@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- FeestDisplay logo ("Pixel-confetti", brand/): the white F and the loose mint pixel inside the adaptive icon's safe zone. -->
+<!-- FeestDisplay logo ("Golf-f", brand/): the white f and the mint dot inside the adaptive icon's safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="23.22" android:translateY="23.92" android:scaleX="0.23500" android:scaleY="0.23500">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M54 28H138A10 10 0 0 1 148 38V72A10 10 0 0 1 138 82H98V108H138A10 10 0 0 1 148 118V152A10 10 0 0 1 138 162H98V218A10 10 0 0 1 88 228H54A10 10 0 0 1 44 218V38A10 10 0 0 1 54 28Z" />
-        <path android:fillColor="#FFA1CCA5" android:pathData="M184.46 33.38L212.65 43.64A10 10 0 0 1 218.62 56.46L208.36 84.65A10 10 0 0 1 195.54 90.62L167.35 80.36A10 10 0 0 1 161.38 67.54L171.64 39.35A10 10 0 0 1 184.46 33.38Z" />
+    <group android:translateX="27.51" android:translateY="28.12" android:scaleX="0.20300" android:scaleY="0.20300">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z" />
+        <path android:fillColor="#FFA1CCA5" android:pathData="M182 44A20 20 0 1 1 222 44A20 20 0 1 1 182 44Z" />
     </group>
 </vector>

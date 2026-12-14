@@ -31,9 +31,11 @@
       "name": "demo-hub",
       "runtimeExecutable": "python3",
       "runtimeArgs": [
-        "tools/demo_hub.py"
+        "tools/demo_hub.py",
+        "--port",
+        "8790"
       ],
-      "port": 8770
+      "port": 8790
     }
   ]
 }
