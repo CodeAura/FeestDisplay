@@ -1,4 +1,4 @@
-# SpotiParty Hub op een Linux-server
+# FeestDisplay Hub op een Linux-server
 
 De Hub zonder scherm, op een server die altijd aan staat. Dashboard: `http://<server>:8770/`, feestscherm:
 `http://<server>:8770/scherm/`, gastenpagina: `http://<server>:8770/gast`.
@@ -24,8 +24,8 @@ docker compose logs hub             # het adres; open het en kies je PIN
 
 | Bestand              | Wat                                                                  |
 | -------------------- | -------------------------------------------------------------------- |
-| `install.sh`         | Kopieert `hub/` en `web/` naar `/opt/spotiparty`, gebruiker `spotiparty`, dienst `spotiparty-hub`, data in `/var/lib/spotiparty` |
+| `install.sh`         | Kopieert `hub/` en `web/` naar `/opt/feestdisplay`, gebruiker `feestdisplay`, dienst `feestdisplay-hub`, data in `/var/lib/feestdisplay` |
 | `Dockerfile`         | `python:3.12-alpine`, alleen de standaardbibliotheek; bouwen vanaf de hoofdmap |
-| `docker-compose.yml` | `network_mode: host` (voor de UDP-discovery op 8771), volume `spotiparty-data` |
+| `docker-compose.yml` | `network_mode: host` (voor de UDP-discovery op 8771), volume `feestdisplay-data` |
 
 Uitleg: [docs/hub/linux-server.md](../docs/hub/linux-server.md).

@@ -1,4 +1,4 @@
-"""SpotiParty in the menu bar (macOS) or the notification area next to the clock (Windows).
+"""FeestDisplay in the menu bar (macOS) or the notification area next to the clock (Windows).
 
     tray = sp_tray.start(root, icon_dir, items)     # None when this platform or build has no tray
     tray.update(items)                              # a new menu (only redrawn when it changed)
@@ -17,14 +17,14 @@ MAC = platform.system() == "Darwin"
 WINDOWS = platform.system() == "Windows"
 
 
-def start(root, icon_dir, items, title="SpotiParty", on_click=None):
+def start(root, icon_dir, items, title="FeestDisplay", on_click=None):
     try:
         if MAC:
             return _MacTray(root, icon_dir, items, title)
         if WINDOWS:
             return _WinTray(root, icon_dir, items, title, on_click)
-    except Exception as e:  # noqa: BLE001  (a missing library or an odd desktop: SpotiParty works without the icon)
-        print("SpotiParty: geen pictogram in de taakbalk:", e)
+    except Exception as e:  # noqa: BLE001  (a missing library or an odd desktop: FeestDisplay works without the icon)
+        print("FeestDisplay: geen pictogram in de taakbalk:", e)
     return None
 
 
@@ -39,11 +39,11 @@ if MAC:
         from AppKit import NSApp, NSImage, NSMenu, NSMenuItem, NSStatusBar, NSVariableStatusItemLength
         from Foundation import NSObject
 
-        class SpotiPartyTrayTarget(NSObject):
+        class FeestDisplayTrayTarget(NSObject):
             """Receives the menu's clicks (Cocoa calls act: with the menu item)."""
 
             def initWithCallback_(self, cb):
-                self = objc.super(SpotiPartyTrayTarget, self).init()
+                self = objc.super(FeestDisplayTrayTarget, self).init()
                 if self is not None:
                     self.cb = cb
                 return self
@@ -58,7 +58,7 @@ class _MacTray:
     def __init__(self, root, icon_dir, items, title):
         self.root = root
         self.callbacks = []
-        self.target = SpotiPartyTrayTarget.alloc().initWithCallback_(self._clicked)
+        self.target = FeestDisplayTrayTarget.alloc().initWithCallback_(self._clicked)
         self.item = NSStatusBar.systemStatusBar().statusItemWithLength_(NSVariableStatusItemLength)
         image = NSImage.alloc().initWithContentsOfFile_(str(icon_dir / "tray-mac.png"))
         if image is not None:
@@ -108,7 +108,7 @@ class _WinTray:
         self.pystray, self.root = pystray, root
         self.on_click = on_click
         self.shown = None
-        self.icon = pystray.Icon("SpotiParty", Image.open(icon_dir / "tray-windows.png"), title,
+        self.icon = pystray.Icon("FeestDisplay", Image.open(icon_dir / "tray-windows.png"), title,
                                  menu=self._menu(items))
         self.shown = _key(items)
         threading.Thread(target=self.icon.run, daemon=True, name="tray").start()
@@ -117,7 +117,7 @@ class _WinTray:
         p = self.pystray
         out = []
         if self.on_click:   # a click on the icon itself (not the menu): the default item, hidden
-            out.append(p.MenuItem("SpotiParty", self._later(self.on_click), default=True, visible=False))
+            out.append(p.MenuItem("FeestDisplay", self._later(self.on_click), default=True, visible=False))
         for it in items:
             if it is None:
                 out.append(p.Menu.SEPARATOR)

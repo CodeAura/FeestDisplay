@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SpotiParty</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23709775'/%3E%3Cstop offset='.5' stop-color='%23415D43'/%3E%3Cstop offset='1' stop-color='%23111D13'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='256' height='256' rx='48' fill='url(%23g)'/%3E%3Cg transform='translate(128 128) scale(.88) translate(-128 -128)'%3E%3Cpath fill='%23FFFFFF' d='M116 20A62 62 0 0 0 116 144A24 24 0 0 1 116 192A22 22 0 0 0 116 236A68 68 0 0 0 116 100A18 18 0 0 1 116 64A22 22 0 0 0 116 20Z'/%3E%3Ccircle cx='185' cy='44' r='25' fill='%23A1CCA5'/%3E%3C/g%3E%3C/svg%3E">
+<title>FeestDisplay</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23709775'/%3E%3Cstop offset='.5' stop-color='%23415D43'/%3E%3Cstop offset='1' stop-color='%23111D13'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='256' height='256' rx='48' fill='url(%23g)'/%3E%3Cg transform='translate(128 128) scale(0.9) translate(-131 -128)'%3E%3Cpath fill='%23FFFFFF' d='M54 28H138A10 10 0 0 1 148 38V72A10 10 0 0 1 138 82H98V108H138A10 10 0 0 1 148 118V152A10 10 0 0 1 138 162H98V218A10 10 0 0 1 88 228H54A10 10 0 0 1 44 218V38A10 10 0 0 1 54 28Z'/%3E%3Cpath class='px' fill='%23A1CCA5' d='M185.57 28.8L218.27 40.7A11.6 11.6 0 0 1 225.2 55.57L213.3 88.27A11.6 11.6 0 0 1 198.43 95.2L165.73 83.3A11.6 11.6 0 0 1 158.8 68.43L170.7 35.73A11.6 11.6 0 0 1 185.57 28.8Z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root { --accent: #a1cca5; --bg: #0a110b; --art: none; }
   * { box-sizing: border-box; }
@@ -44,6 +44,18 @@
   #title { font-size: clamp(16px, 4.6cqh, 52px); font-weight: 700; margin-top: 3cqh; line-height: 1.15;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   #artist { font-size: clamp(13px, 3cqh, 32px); color: #fffc; margin-top: .4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* DJ Mode: VirtualDJ or rekordbox plays. A label above the title; a record where a cover is missing. */
+  #djmode { display: inline-flex; align-items: center; gap: .5em; max-width: 100%; margin-top: 2.6cqh; padding: .34em .9em .34em .7em;
+    border-radius: 99px; color: #fff; font-size: clamp(11px, 2.2cqh, 24px); line-height: 1.2; }
+  #djmode[hidden] { display: none; }
+  #djmode .ic { width: 1.2em; height: 1.2em; flex: none; color: var(--accent); }
+  #djmode b { white-space: nowrap; }
+  #djmode span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #djmode span:not(:empty)::before { content: "· "; }
+  body.dj #title { margin-top: 1.4cqh; }
+  body.noart.dj #cover { background: radial-gradient(circle, #0b130c 0 4%, var(--accent) 4.5% 17%, #111d13 17.5% 18.5%,
+    transparent 19%), repeating-radial-gradient(circle, #17241a 0 1.1%, #0d160f 1.6% 2.2%); border-radius: 50%; }
+  body.notime #bar { visibility: hidden; }
   #bar { height: max(3px, .5cqh); border-radius: .5cqh; background: #fff3; margin-top: 2.4cqh; overflow: hidden; }
   #bar > div { height: 100%; width: 0; background: var(--accent); }
 
@@ -174,7 +186,7 @@
   .qrcard[hidden] { display: none; }
   #corner.both .qrcard span { max-width: 13em; }
 
-  /* From the SpotiParty Hub: a notice and the break fill the screen over the blurred cover. */
+  /* From the FeestDisplay Hub: a notice and the break fill the screen over the blurred cover. */
   #notice { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center;
     padding: 6cqh 6cqw; animation: fade .4s ease-out; }
   #notice[hidden] { display: none; }
@@ -499,10 +511,10 @@
 <!-- The startup screen: logo, name and maker, for a moment while the screen connects. ?splash=0 leaves it out. -->
 <!-- Opened by the desktop app (?fs=1) in a browser that can't start full screen by itself: one click or F does it. -->
 <button id="gofs" class="glass" hidden><i data-icon="maximize"></i><span>Volledig scherm</span><small>klik of druk op F</small></button>
-<div id="splash" aria-label="SpotiParty, door Mike den Hertog">
+<div id="splash" aria-label="FeestDisplay, door Mike den Hertog">
   <div class="splash-in">
-    <svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="splash-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#splash-g)"/><g transform="translate(128 128) scale(.82) translate(-128 -128)"><path fill="#FFFFFF" d="M120 25A57 57 0 0 0 120 139A29 29 0 0 1 120 197A17 17 0 0 0 120 231A63 63 0 0 0 120 105A23 23 0 0 1 120 59A17 17 0 0 0 120 25Z"/><circle cx="178" cy="44" r="20" fill="#A1CCA5"/></g></svg>
-    <div class="name">SpotiParty</div>
+    <svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="splash-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#splash-g)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#FFFFFF" d="M54 28H138A10 10 0 0 1 148 38V72A10 10 0 0 1 138 82H98V108H138A10 10 0 0 1 148 118V152A10 10 0 0 1 138 162H98V218A10 10 0 0 1 88 228H54A10 10 0 0 1 44 218V38A10 10 0 0 1 54 28Z"/><path class="px" fill="#A1CCA5" d="M184.46 33.38L212.65 43.64A10 10 0 0 1 218.62 56.46L208.36 84.65A10 10 0 0 1 195.54 90.62L167.35 80.36A10 10 0 0 1 161.38 67.54L171.64 39.35A10 10 0 0 1 184.46 33.38Z"/></g></svg>
+    <div class="name">FeestDisplay</div>
     <div class="by">door Mike den Hertog</div>
   </div>
 </div>
@@ -513,6 +525,7 @@
 <main id="stage">
   <section id="song">
     <div id="cover"></div>
+    <div id="djmode" class="glass" hidden><i data-icon="headphones"></i><b>DJ Mode</b><span></span></div>
     <div id="title"></div>
     <div id="artist"></div>
     <div id="bar"><div></div></div>
@@ -531,7 +544,7 @@
   </section>
 </main>
 
-<div id="idlemark"><svg viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="idle-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#idle-g)"/><g transform="translate(128 128) scale(.82) translate(-128 -128)"><path fill="#FFFFFF" d="M120 25A57 57 0 0 0 120 139A29 29 0 0 1 120 197A17 17 0 0 0 120 231A63 63 0 0 0 120 105A23 23 0 0 1 120 59A17 17 0 0 0 120 25Z"/><circle cx="178" cy="44" r="20" fill="#A1CCA5"/></g></svg></div>
+<div id="idlemark"><svg viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="idle-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#idle-g)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#FFFFFF" d="M54 28H138A10 10 0 0 1 148 38V72A10 10 0 0 1 138 82H98V108H138A10 10 0 0 1 148 118V152A10 10 0 0 1 138 162H98V218A10 10 0 0 1 88 228H54A10 10 0 0 1 44 218V38A10 10 0 0 1 54 28Z"/><path class="px" fill="#A1CCA5" d="M184.46 33.38L212.65 43.64A10 10 0 0 1 218.62 56.46L208.36 84.65A10 10 0 0 1 195.54 90.62L167.35 80.36A10 10 0 0 1 161.38 67.54L171.64 39.35A10 10 0 0 1 184.46 33.38Z"/></g></svg></div>
 <div id="idle">Zet muziek aan</div>
 <div id="quiz" class="coverbg" hidden><div class="card glass"></div></div>
 <div id="votes" class="pilltop glass" hidden><i data-icon="thumbs-down"></i><span></span><div class="meter"><i></i></div></div>
@@ -595,7 +608,7 @@
 
 <div id="settings" data-source="spotify">
   <form onsubmit="return false">
-    <h2>SpotiParty</h2>
+    <h2>FeestDisplay</h2>
     <p>Wat er nu speelt, groot in beeld, met de songtekst en een QR-code voor je Spotify Jam. Esc sluit dit scherm.</p>
 
     <label for="source">Wat speelt er?</label>
@@ -606,14 +619,14 @@
     </select>
 
     <div data-src="tv">
-      <p>SpotiParty toont wat Spotify op deze tv speelt, als de Hub zelf geen nummer heeft. De afstandsbediening en
+      <p>FeestDisplay toont wat Spotify op deze tv speelt, als de Hub zelf geen nummer heeft. De afstandsbediening en
         het dashboard kunnen de muziek pauzeren en overslaan.</p>
       <div id="tv-access">
-        <p class="err">SpotiParty mag nog niet zien wat er speelt. Geef <b>toegang tot meldingen</b> (SpotiParty leest
+        <p class="err">FeestDisplay mag nog niet zien wat er speelt. Geef <b>toegang tot meldingen</b> (FeestDisplay leest
           geen meldingen).</p>
         <div class="row"><button id="tv-grant" class="go">Toegang geven</button></div>
       </div>
-      <label class="check"><input type="checkbox" id="tv-auto"> SpotiParty vanzelf openen als Spotify begint te spelen</label>
+      <label class="check"><input type="checkbox" id="tv-auto"> FeestDisplay vanzelf openen als Spotify begint te spelen</label>
     </div>
 
     <div data-src="ha">
@@ -646,7 +659,7 @@
         <li>Plak de <b>Client ID</b> hieronder.</li>
       </ol>
       <p id="sp-https" hidden>Let op: Spotify accepteert alleen <code>https://</code>-adressen, of <code>http://127.0.0.1</code>.
-        Open SpotiParty via HTTPS (bijv. Nabu Casa) of op de PC met <code>serve.py</code>.</p>
+        Open FeestDisplay via HTTPS (bijv. Nabu Casa) of op de PC met <code>serve.py</code>.</p>
       <label for="sp-client">Client ID</label>
       <input id="sp-client" autocomplete="off" placeholder="32 tekens">
       <div class="row">
@@ -667,7 +680,7 @@
     </div>
     <div class="msg" id="jam-msg"></div>
 
-    <h3>SpotiParty Hub</h3>
+    <h3>FeestDisplay Hub</h3>
     <p>Met de Hub stuur je meldingen, een pauze-aftelklok en de gasten-wifi naar al je schermen. De desktop-app en
       de Raspberry Pi starten hem vanzelf; open het dashboard op <code>http://&lt;die-computer&gt;:8770</code>.</p>
     <label for="hub-url">Adres van de Hub</label>

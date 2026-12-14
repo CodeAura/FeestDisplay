@@ -7,4 +7,4 @@ icon: life-ring
 
 * Loopt er iets niet zoals verwacht? Begin bij [Problemen oplossen](problemen-oplossen.md).
 * Korte antwoorden op vragen die vaak terugkomen staan bij [Veelgestelde vragen](veelgestelde-vragen.md).
-* Wil je weten wat SpotiParty met je gegevens doet? Lees [Privacy](privacy.md).
+* Wil je weten wat FeestDisplay met je gegevens doet? Lees [Privacy](privacy.md).

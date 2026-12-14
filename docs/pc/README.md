@@ -1,11 +1,11 @@
 ---
-description: SpotiParty als app op je computer, of starten met Python.
+description: FeestDisplay als app op je computer, of starten met Python.
 icon: desktop
 ---
 
 # PC (Windows, Mac en Linux)
 
-Op de PC is SpotiParty twee dingen tegelijk: een **feestscherm** en de [**SpotiParty Hub**](../hub/hub-dashboard.md), het dashboard voor al je schermen. Het scherm volgt **je Spotify-account**, gekoppeld in de Hub. Het maakt dus niet uit waar de muziek speelt: op je telefoon, je speaker, je tv of de PC zelf. Zet je computer aan een tweede scherm of beamer en je hebt een feestscherm.
+Op de PC is FeestDisplay twee dingen tegelijk: een **feestscherm** en de [**FeestDisplay Hub**](../hub/hub-dashboard.md), het dashboard voor al je schermen. Het scherm volgt **je Spotify-account**, gekoppeld in de Hub. Het maakt dus niet uit waar de muziek speelt: op je telefoon, je speaker, je tv of de PC zelf. Zet je computer aan een tweede scherm of beamer en je hebt een feestscherm.
 
 ## Kies hoe je start
 
@@ -14,7 +14,7 @@ Op de PC is SpotiParty twee dingen tegelijk: een **feestscherm** en de [**SpotiP
 ## Wat heb je nodig?
 
 * **Een eigen Spotify-app** om je account aan de Hub te koppelen, met de Redirect URI `http://127.0.0.1:8770/spotify/callback`. Zie [Je eigen Spotify-app maken](../aan-de-slag/spotify-app.md).
-* Voor de nette app-weergave (eigen venster, geen tabbladen): **Microsoft Edge, Google Chrome, Brave of Chromium**. Heb je geen van deze, dan opent SpotiParty in je standaardbrowser. Dat werkt ook prima.
+* Voor de nette app-weergave (eigen venster, geen tabbladen): **Microsoft Edge, Google Chrome, Brave of Chromium**. Heb je geen van deze, dan opent FeestDisplay in je standaardbrowser. Dat werkt ook prima.
 
 ## Hoe het werkt
 

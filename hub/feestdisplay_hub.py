@@ -1,0 +1,1938 @@
+"""FeestDisplay Hub: the admin dashboard for every FeestDisplay screen on your network.
+
+    python hub/feestdisplay_hub.py                 # dashboard on http://<this-computer>:8770/
+    python hub/feestdisplay_hub.py --data DIR --port 8770
+
+The desktop app starts it by itself; a Raspberry Pi runs it as a service (see pi/). No packages needed.
+
+How screens find it
+  * Android TV and other apps send "SPOTIPARTY_HUB?" as a UDP broadcast to port 8771; the hub answers
+    "SPOTIPARTY_HUB <http-port> <name>" and the screen polls http://<hub>:<port>/api/screen.
+  * A browser can't broadcast: the web screen tries http://127.0.0.1:8770 (a hub on the same computer)
+    or the address in its settings / the ?hub= URL option.
+
+Screens only read (GET /api/screen, every 2 s). Everything that changes something is under /api/admin/
+and needs the dashboard PIN, which is printed at start and shown in the desktop app.
+"""
+import argparse
+import base64
+import datetime
+import functools
+import http.server
+import ipaddress
+import json
+import math
+import os
+import pathlib
+import platform
+import random
+import re
+import secrets
+import socket
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import sp_dj  # noqa: E402
+import sp_spotify  # noqa: E402
+import sp_party  # noqa: E402
+import sp_lights  # noqa: E402
+
+PORT = 8770
+DISCOVERY_PORT = 8771
+HERE = pathlib.Path(__file__).resolve().parent
+ONLINE_S = 8            # a screen that polled in the last 8 s is online
+PAUSE_PILL_S = 15 * 60  # the screens show "Party Break om 21:30" only in the last 15 minutes before it
+PAUSE_SET_S = 15        # before that, once set (or the time changed): "Party Break ingesteld om 21:30" this long
+AFTER_BREAK_S = 15      # "we gaan weer verder" stays this long after a break
+SCREEN_KINDS = {"web", "tv", "pi", "ha"}
+MEDIA_CMDS = {"play", "pause", "next", "previous", "volume_up", "volume_down"}
+CMD_TTL_S = 20          # a command a screen hasn't picked up in 20 s is dropped (the moment has passed)
+FADE_S, FADE_STEPS = 20, 10   # "Rustig afronden" and the big pause: the music fades out over 20 s, then pauses
+SUGGEST_H = 6           # the end time stays a suggestion in the dashboard for 6 hours (or until you answer it)
+
+
+def is_spotify_link(s: str) -> bool:
+    """Only a Spotify address goes on the screens, so the Jam code can't send guests anywhere else."""
+    try:
+        u = urllib.parse.urlsplit(s)
+    except ValueError:
+        return False
+    h = (u.hostname or "").lower()
+    return (u.scheme == "https" and len(s) <= 300
+            and (h in ("spotify.link", "open.spotify.com", "spotify.app.link")
+                 or h.endswith(".spotify.link") or h.endswith(".spotify.com")))
+
+
+def jam_valid(url: str):
+    """Does this link still work? False only when Spotify sends it to its bare front page (an unknown or expired
+    spotify.link); True for anything else, and None when we can't tell (offline). Not "leads to /socialsession/":
+    a new Jam's link can be sent elsewhere first, and refusing a link that works is worse than keeping a dead one.
+    shortcut: a Jam that was stopped keeps its address, so that one still counts as valid (Spotify can't be asked)."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (FeestDisplay Hub)"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            final = urllib.parse.urlsplit(r.geturl())
+    except Exception:  # noqa: BLE001
+        return None
+    return not (final.netloc == "open.spotify.com" and final.path in ("", "/") and not final.query)
+
+
+def default_data_dir() -> pathlib.Path:
+    if platform.system() == "Windows":
+        base = pathlib.Path(os.environ.get("LOCALAPPDATA", pathlib.Path.home()))
+    elif platform.system() == "Darwin":
+        base = pathlib.Path.home() / "Library" / "Application Support"
+    else:
+        base = pathlib.Path(os.environ.get("XDG_DATA_HOME", pathlib.Path.home() / ".local" / "share"))
+    # Until 4.6 the app was called SpotiParty: settings from then stay where they are.
+    old, new = base / "SpotiParty", base / "FeestDisplay"
+    return old if old.exists() and not new.exists() else new
+
+
+def lan_addresses():
+    """This computer's address on the home network (best guess), for the dashboard link."""
+    out = []
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))   # no packet is sent; it only picks the outgoing interface
+            out.append(s.getsockname()[0])
+    except OSError:
+        pass
+    return [a for a in out if not a.startswith("127.")] or ["127.0.0.1"]
+
+
+def wifi_qr(w) -> str:
+    """The text a phone camera turns into "Join network" (the de-facto WIFI: format)."""
+    esc = lambda s: "".join("\\" + c if c in '\\;,:"' else c for c in s)  # noqa: E731
+    sec = w.get("security", "WPA")
+    out = f"WIFI:T:{'nopass' if sec == 'nopass' else sec};S:{esc(w.get('ssid', ''))};"
+    if sec != "nopass":
+        out += f"P:{esc(w.get('password', ''))};"
+    if w.get("hidden"):
+        out += "H:true;"
+    return out + ";"
+
+
+DECORS = ("auto", "kerst", "oudnieuw", "koningsdag", "carnaval", "halloween", "verjaardag", "off")
+
+
+def holiday(d):
+    """The decoration "auto" picks for date d (the Hub's own date), or "" for none: carnival (Saturday to Tuesday
+    before Ash Wednesday), King's Day and the evening before, Halloween (24 to 31 October), Christmas (20 to 27
+    December) and New Year (28 December to 2 January). A birthday is never automatic."""
+    y = d.year
+    # Easter (Gregorian, anonymous algorithm): carnival is 50 to 47 days before it.
+    a, b, c = y % 19, y // 100, y % 100
+    h = (19 * a + b - b // 4 - (b - (8 * b + 13) // 25) // 3 + 15) % 30
+    l = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    easter = datetime.date(y, (h + l - 7 * m + 114) // 31, (h + l - 7 * m + 114) % 31 + 1)
+    if 47 <= (easter - d).days <= 50:
+        return "carnaval"
+    king = datetime.date(y, 4, 27)
+    if king.weekday() == 6:   # on a Sunday, King's Day moves to Saturday
+        king = datetime.date(y, 4, 26)
+    if 0 <= (king - d).days <= 1:
+        return "koningsdag"
+    if d.month == 10 and d.day >= 24:
+        return "halloween"
+    if d.month == 12 and 20 <= d.day <= 27:
+        return "kerst"
+    if (d.month == 12 and d.day >= 28) or (d.month == 1 and d.day <= 2):
+        return "oudnieuw"
+    return ""
+
+
+class Hub:
+    def __init__(self, data_dir: pathlib.Path, web_dir: pathlib.Path, port: int = PORT, static_dir=HERE,
+                 setup_pin: bool = False, setup_remote: bool = False):
+        # On the very first start there is no PIN yet: the dashboard asks you to choose one (and type it twice).
+        # setup_pin (a server, a Raspberry Pi): any device on the network may choose it, as there is no screen on
+        # the Hub itself. Otherwise (the desktop app) only this computer may: someone else on the Wi-Fi can't get in
+        # first with a PIN of their own.
+        # setup_remote (a Raspberry Pi): the first PIN from any device too, but an older Pi made up its PIN itself, so
+        # that one still counts as not chosen (the dashboard asks once for your own).
+        self.setup_pin = setup_pin
+        self.setup_remote = setup_remote
+        self.data_dir = pathlib.Path(data_dir)
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+        self.web_dir = pathlib.Path(web_dir)
+        self.static_dir = pathlib.Path(static_dir)
+        self.port = port
+        self.file = self.data_dir / "hub.json"
+        self.lock = threading.RLock()
+        self.cfg = self._load()
+        # The account's music: the Hub's own Spotify login controls whatever device the account plays on.
+        self.spotify = sp_spotify.Spotify(self.cfg, self._save_locked, port)
+        self.dj = sp_dj.DJ(self.cfg)   # DJ Mode: the music comes from VirtualDJ or rekordbox instead
+        self.admin_seen = 0.0   # the dashboard was open then: keep "now playing" fresh
+        # Skip votes and the "Raad het nummer" quiz, played from the guests' phones (/gast).
+        self.party = sp_party.Party(self.cfg)
+        self.party.album_n = lambda: len(self.album)   # the dashboard shows how many photos the slideshow has
+        self.party.album_days = self.album_days         # and which days, for the slideshow's day
+        # The party lights, through Home Assistant (optional).
+        self.lights = sp_lights.Lights(self.cfg, self._save_locked)
+        self.guest_hits = {}    # ip -> [count, window start]: a phone can't flood the hub
+        self.found = {}         # search text -> (when, songs): the same search doesn't ask Spotify again for 10 minutes
+        self.found_uris = {}    # uri -> song, from those searches: a guest can only ask for a song the Hub found
+        self.searched_at = 0    # when a search last went to Spotify
+        # The photo album: photos guests send with a message, kept in <data>/fotos until the host deletes them.
+        self.photo_dir = self.data_dir / "fotos"
+        try:
+            self.album = json.loads((self.photo_dir / "album.json").read_text("utf-8"))
+        except (OSError, ValueError):
+            self.album = []     # newest first: [{id, voter, name, text, at}]; voter never leaves the hub
+        # The key in the slideshow's QR code: whoever scans it sees (and downloads) the whole album.
+        if not self.cfg.get("album_key"):
+            self.cfg["album_key"] = secrets.token_urlsafe(12)
+            self._save()
+        # The Jam link: kept in hub.json while it works, and gone when it stops working or another Spotify account
+        # plays (a Jam belongs to one account). A link saved before the account was noted belongs to the active one.
+        act = self.spotify.active()
+        self.jam, self.jam_note = self.cfg.get("jam", ""), ""
+        self.jam_acct = self.cfg.get("jam_acct") or (act["key"] if act and self.jam else None)
+        self.screens = {}       # id -> {name, kind, ip, seen, song}
+        self.notice = None      # {id, text, style, until (ms or 0 = until removed), targets}
+        self.brk = None         # {id, title, minutes, until (ms), targets}
+        # Afsluiten or the big pause (Feest gepauzeerd): {id, kind "end" or "pause", ...}. See end_start().
+        self.end = None
+        self.end_dismissed = ""  # the end time the host said "Later" to: not suggested again tonight
+        self.held = False       # the last song Spotify reported was paused (it may report none after a while)
+        self._latest_tag, self._latest_at = "", 0.0   # the newest release on GitHub (servers: "Nu bijwerken")
+        self.ident = {}         # screen id -> until (ms)
+        self.queue = {}         # screen id -> [{id, cmd, at}]: media commands waiting for that screen's next poll
+        self.fails = {}         # ip -> [count, blocked_until]
+        self.lockouts = {}      # ip -> how often it was locked out: each time twice as long
+        self.httpd = None
+        self.udp = None
+
+    # ---------- state ----------
+    def _load(self):
+        try:
+            cfg = json.loads(self.file.read_text("utf-8"))
+        except (OSError, ValueError):
+            cfg = {}
+        if "pin" not in cfg:
+            cfg["pin"] = ""            # no PIN until you choose one in the dashboard (POST /api/setup)
+            cfg["pin_chosen"] = True   # ... and then it is your own
+        # Older Hubs made up a PIN themselves: pin_chosen is missing, so the dashboard asks once for a PIN of your own.
+        # A server (setup_pin) never did: since 2.9.0 you chose its first PIN in the dashboard, so that one is yours.
+        if self.setup_pin and cfg.get("pin") and "pin_chosen" not in cfg:
+            cfg["pin_chosen"] = True
+        cfg.setdefault("name", platform.node().split(".")[0] or "FeestDisplay")
+        cfg.setdefault("wifi", {"ssid": "", "password": "", "security": "WPA", "hidden": False, "show": False})
+        cfg.setdefault("names", {})
+        self.file.parent.mkdir(parents=True, exist_ok=True)
+        self.file.write_text(json.dumps(cfg, indent=2), "utf-8")
+        return cfg
+
+    def _save_locked(self):
+        with self.lock:
+            self._save()
+
+    @property
+    def src(self):
+        """Where the music comes from: the DJ's software (DJ Mode) or the Spotify account."""
+        return self.dj if self.dj.on else self.spotify
+
+    def acct(self):
+        """Can the Hub control the music? Only on a Spotify account: in DJ Mode the DJ does."""
+        return not self.dj.on and self.spotify.linked()
+
+    def jam_now(self):
+        """The Jam for screens and guests. It shows the queue, so not during the quiz; a DJ has no Jam."""
+        return "" if self.party.quiz_on or self.dj.on else self.jam
+
+    def set_source(self, b):
+        """"Waar komt de muziek vandaan?": chosen before the party, changeable any time. Returns what is wrong, or ""."""
+        kind = b.get("source")
+        if kind not in sp_dj.SOURCES:
+            return "Kies Spotify, VirtualDJ of rekordbox."
+        address = sp_dj.vdj_address(b.get("address", ""))
+        if str(b.get("address", "")).strip() and not address:
+            return "Dat is geen geldig adres. Bijvoorbeeld 192.168.1.20:8080."
+        with self.lock:
+            self.cfg["source"] = kind
+            if "dj" in b:
+                self.cfg["dj_name"] = sp_party._clean(b["dj"], 40)
+            if kind == "virtualdj":
+                self.cfg["vdj_address"] = address
+                if b.get("password") is not None:   # not sent: the stored one stays
+                    self.cfg["vdj_password"] = str(b["password"])[:200]
+            self._save()
+            self.dj.setup()
+            self.held = False
+            if self.dj.on:   # these work through Spotify's queue and buttons
+                self.cfg["vote_on"] = False
+                self.party.set_next(False)
+                self._save()
+        self.src.refresh()
+        return ""
+
+    def _account(self, cmd):
+        """A play/pause for the break, on the account, in the background (never under the lock)."""
+        def run():
+            try:
+                self.spotify.control(cmd)
+            except sp_spotify.SpotifyError as e:
+                self.spotify.player_err = "Pauze: " + str(e)
+        threading.Thread(target=run, daemon=True, name="hub-spotify").start()
+
+    def _jam_check(self):
+        """Another account plays than the one the Jam link was set with: that Jam is not this music. Take it away."""
+        act = self.spotify.active()
+        key = act["key"] if act else None
+        with self.lock:
+            if self.jam and key != self.jam_acct:
+                self._set_jam("", None, "Er speelt nu een ander Spotify-account. De oude Jam-link is weggehaald: start een "
+                                        "nieuwe Jam en plak die link hier.")
+
+    def _set_jam(self, jam, acct, note=""):
+        """Under the lock. A working link is saved, so it survives a restart; an empty one is removed from hub.json."""
+        self.jam, self.jam_acct, self.jam_note = jam, acct, note
+        self.cfg["jam"], self.cfg["jam_acct"] = jam, acct
+        self._save()
+
+    def _jam_test(self):
+        url = self.jam
+        if url and jam_valid(url) is False:
+            with self.lock:
+                if self.jam == url:
+                    self._set_jam("", None, "De Jam-link werkt niet meer (de Jam is gestopt of verlopen). Start een nieuwe Jam "
+                                            "en plak die link hier.")
+
+    def _spotify_loop(self):
+        # While the dashboard is open, a break runs or a screen is on: what the account plays, every 4 s
+        # (the queue every 20 s), so every screen shows the song of the account the music comes from.
+        last_queue = 0.0
+        last_jam_test = 0   # right after a start too: a saved link may have stopped working while the Hub was off
+        while self.httpd:
+            self._jam_check()
+            t = time.time()
+            if self.jam and t - last_jam_test > 600:   # every 10 minutes: does the Jam link still work?
+                last_jam_test = t
+                threading.Thread(target=self._jam_test, daemon=True, name="hub-jam").start()
+            screens_on = any(t - s["seen"] < ONLINE_S for s in list(self.screens.values()))
+            busy = t - self.admin_seen < 90 or bool(self.brk) or bool(self.end) or screens_on
+            p = self.src.player
+            if busy and (self.dj.on or self.spotify.linked()) and (not p or t - p["at"] >= 4):
+                queue = t - last_queue >= 20
+                if self.dj.on:
+                    self.dj.refresh()
+                else:
+                    self.spotify.refresh(with_queue=queue)
+                if queue:
+                    last_queue = t
+                p = self.src.player
+                if p and p.get("id"):
+                    with self.lock:
+                        self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""), p.get("year", 0))
+            # "Stem het volgende nummer": the winner goes into the queue shortly before this song ends.
+            p = self.src.player
+            if p and p.get("id") and p.get("duration"):
+                pos = p.get("progress", 0) + ((time.time() * 1000 - p.get("progress_at", 0)) if p.get("playing") else 0)
+                with self.lock:
+                    won = self.party.next_due((p["duration"] - pos) / 1000)
+                    if won and self.end and self.end.get("phase") == "vote":
+                        self.end["last_id"] = won["id"]   # the guests chose the last song: no new vote after it
+                        self.party.next_on, self.party.next = False, None
+                if won:
+                    self._queue(won)
+            self._end_tick()
+            self._ha_events()
+            with self.lock:
+                self.party.sample()
+            time.sleep(1)
+
+    def _queue(self, track):
+        """The vote's winner into the account's queue, in the background (never under the lock)."""
+        def run():
+            try:
+                self.spotify.queue(track["uri"])
+                time.sleep(0.5)
+                self.spotify.refresh(with_queue=True)   # Hierna comes back on the screens with the winner in it
+            except sp_spotify.SpotifyError as e:
+                self.spotify.player_err = "Stem het volgende nummer: " + str(e)
+        threading.Thread(target=run, daemon=True, name="hub-queue").start()
+
+    # ---------- Afsluiten and the big pause ----------
+    def _music_stop(self, fade):
+        """Stop the music for the end of the party or the big pause: on the account (faded out first, then the volume
+        back for next time) or on the screens that play it themselves. Returns those screens (to play again).
+        In DJ Mode nothing: the DJ stops the music."""
+        if not self.acct():
+            sids = self._resolve([])
+            self._enqueue(sids, "pause")
+            return sids
+        sp = self.spotify
+
+        def run():
+            vol = (sp.player or {}).get("volume")
+            try:
+                if fade and vol:
+                    for i in range(1, FADE_STEPS + 1):
+                        sp.set_volume(vol * (FADE_STEPS - i) // FADE_STEPS)
+                        time.sleep(FADE_S / FADE_STEPS)
+                sp.control("pause")
+            except sp_spotify.SpotifyError as e:
+                sp.player_err = "Afsluiten: " + str(e)
+            finally:
+                if fade and vol:
+                    sp.set_volume(vol)
+        threading.Thread(target=run, daemon=True, name="hub-fade").start()
+        return []
+
+    def _lights_back(self):
+        """The lights back as they were before the party (the snapshot "Aan" made), in the background."""
+        def run():
+            try:
+                self.lights.switch(False)
+            except sp_lights.LightsError as e:
+                self.lights.err = str(e)
+        threading.Thread(target=run, daemon=True, name="hub-lights-back").start()
+
+    def _thanks(self, e):
+        """Under the lock. The last song is over: the thank-you screen, then the music and the lights. Direct
+        afsluiten: everything back now. Rustig afronden: the music fades out, the lights go warm white, and after
+        the delay (end_delay minutes) they go back too."""
+        e.update(phase="thanks", at=time.time())
+        self.brk = None
+        direct = e["profile"] == "direct"
+        self._music_stop(fade=not direct)
+        if direct or not e["delay"]:
+            e["done"] = True
+            self._lights_back()
+
+    def _end_tick(self):
+        """Every second: has the last song started, or ended? Is it time to put everything back?"""
+        with self.lock:
+            e = self.end
+            if not e or e.get("phase") == "on":
+                return
+            if e["phase"] == "soon":   # the Party Break's time is a guess: only the host starts the last song
+                return
+            p = self.src.player or {}
+            song = p.get("id", "") if p.get("title") else ""
+            out = not p.get("playing") and p.get("duration") and p.get("progress", 0) >= p["duration"] - 5000
+            if e["phase"] == "vote" and e.get("last_id") and song == e["last_id"]:
+                e["phase"] = "last"
+            elif e["phase"] == "last" and (song != e["last_id"] or out):
+                self._thanks(e) if e["kind"] == "end" else self._pause_on(e)
+            elif e["phase"] == "thanks" and not e.get("done") and time.time() >= e["at"] + e["delay"] * 60:
+                e["done"] = True
+                self._lights_back()
+
+    def _ha_state(self):
+        """Under the lock. What Home Assistant hears about, as a snapshot: a change is an event."""
+        e, p, b, n = self.end, self.party, self.brk, self.notice
+        show = p.bingo and p.bingo.get("show")
+        ny = self.newyear()
+        return {"end": (e["kind"], e["phase"]) if e else None, "brk": (b["id"], bool(b.get("resumed"))) if b else None,
+                "bingo": show["until"] if show else 0, "winner": p.winner_until,
+                "ny": ny["year"] if ny and 0 <= self.now_ms() - ny["at"] < 15000 else 0,
+                "notice": n["id"] if n else "", "song": p.song}
+
+    def _ha_events(self):
+        """Every second: what changed since the last time goes to Home Assistant as an event (feestdisplay, with a
+        type), for the host's own automations. Nothing on the first look: then nothing is new."""
+        out = []
+        with self.lock:
+            now, was = self._ha_state(), getattr(self, "ha_prev", None)
+            self.ha_prev = now
+            if was is None:
+                return
+            e, p = self.end, self.party
+            if now["end"] != was["end"]:
+                if now["end"]:
+                    kind, phase = now["end"]
+                    title = e.get("title", "") if kind == "pause" else ""
+                    out.append(({("pause", "soon"): "party_break_gepland", ("pause", "vote"): "party_break_stemmen",
+                                 ("pause", "last"): "party_break_laatste_nummer", ("pause", "on"): "party_break_begint",
+                                 ("end", "vote"): "afsluiten_stemmen", ("end", "last"): "afsluiten_laatste_nummer",
+                                 ("end", "thanks"): "bedankscherm"}[(kind, phase)],
+                                {"title": title, "resume": e.get("resume", ""),
+                                 "at": datetime.datetime.fromtimestamp(e["until"]).strftime("%H:%M")}
+                                if kind == "pause" else {}))
+                elif was["end"][0] == "pause":
+                    out.append(("party_break_voorbij" if was["end"][1] == "on" else "party_break_gestopt", {}))
+                else:
+                    out.append(("afsluiten_klaar" if was["end"][1] == "thanks" else "afsluiten_gestopt", {}))
+            if now["brk"] != was["brk"]:
+                if now["brk"] and (not was["brk"] or was["brk"][0] != now["brk"][0]):
+                    out.append(("pauze_begint", {"title": self.brk.get("title", ""), "minutes": self.brk.get("minutes", 0)}))
+                if was["brk"] and not was["brk"][1] and (not now["brk"] or now["brk"][1]):
+                    out.append(("pauze_voorbij", {}))
+            if now["bingo"] and now["bingo"] != was["bingo"]:
+                out.append(("bingo", {"name": p.bingo["show"]["name"], "rank": p.bingo["show"]["rank"]}))
+            if now["winner"] > time.time() and now["winner"] != was["winner"]:
+                top = p.top()
+                out.append(("winnaar" if p.winner_kind == "winner" else "tussenstand", {"name": top[0][0] if top else ""}))
+            if now["ny"] and now["ny"] != was["ny"]:
+                out.append(("nieuwjaar", {"year": now["ny"]}))
+            if now["notice"] and now["notice"] != was["notice"]:
+                out.append(("melding", {"text": self.notice["text"], "style": self.notice["style"]}))
+            if now["song"] and now["song"] != was["song"]:
+                pl = self.src.player or {}
+                out.append(("nummer", {"title": pl.get("title", ""), "artist": pl.get("artist", "")}))
+        for kind, data in out:   # outside the lock: Home Assistant is called in the background
+            self.lights.fire(kind, data)
+
+    def pause_start(self, b):
+        """Under the lock. The Party Break, wound down like Afsluiten. It never starts by itself. The host starts it now,
+        or sets about when it will be: in so many minutes ("in", the slider) or at a time ("start", HH:MM). That time
+        is a guess, so the screens say "Party Break rond 21:30" and nothing happens when it comes: the host starts the
+        last song (the one playing then, one the guests vote for, or none) or the break from the dashboard."""
+        resume = str(b.get("resume", "")).strip()
+        if resume and not re.fullmatch(r"\d{1,2}:\d{2}", resume):
+            return "Vul de tijd in als 14:30."
+        last = b.get("last") if b.get("last") in ("now", "vote", "none") else "now"
+        if last == "vote" and self.dj.on:
+            return "Stemmen kan niet in DJ Mode: de DJ kiest het laatste nummer."
+        if last == "vote" and not self.spotify.linked():
+            return "Koppel eerst Spotify bij Muziek bedienen: de Hub zet het gekozen nummer in de wachtrij."
+        start = str(b.get("start", "")).strip()
+        try:
+            mins = max(0, min(120, int(b.get("in") or 0)))   # the slider: in so many minutes (0: now)
+        except (TypeError, ValueError):
+            mins = 0
+        until = self._next_time(start) if start else time.time() + mins * 60
+        if until is None:
+            return "Vul de begintijd in als 21:30."
+        self.cfg["pause_last"] = last
+        self.cfg["pause_in"] = mins
+        self._save()
+        e = {"id": secrets.token_hex(4), "kind": "pause", "phase": "soon", "at": time.time(), "set_at": time.time(), "until": until,
+             "last": last, "last_id": "", "resume": resume, "music": bool(b.get("music", True)),
+             "title": sp_party._clean(b.get("title", ""), 80) or "Feest gepauzeerd",
+             "text": sp_party._clean(b.get("text", ""), 160)}
+        self.end = e
+        if not start and not mins:
+            self._pause_last(e)
+        return ""
+
+    @staticmethod
+    def _next_time(hhmm):
+        """The next time the clock says HH:MM (today, or after midnight tomorrow), as a timestamp; None if not a time."""
+        if not re.fullmatch(r"\d{1,2}:\d{2}", hhmm) or int(hhmm.split(":")[0]) > 23 or int(hhmm.split(":")[1]) > 59:
+            return None
+        now = datetime.datetime.now()
+        t = now.replace(hour=int(hhmm.split(":")[0]), minute=int(hhmm.split(":")[1]), second=0, microsecond=0)
+        if t <= now:
+            t += datetime.timedelta(days=1)
+        return t.timestamp()
+
+    def _pause_last(self, e):
+        """Under the lock. The countdown is over (or there was none): the last song before the pause."""
+        p = self.src.player or {}
+        playing = (self.dj.on or self.spotify.linked()) and p.get("title") and p.get("playing")
+        if e["last"] == "vote" and self.acct():
+            was = self.party.next_on
+            if not self.party.set_next(True):
+                e.update(phase="vote", last_id="", next_was=was)
+                return
+        if e["last"] != "none" and playing:
+            e.update(phase="last", last_id=self.party.song)
+            return
+        self._pause_on(e)
+
+    def _pause_on(self, e):
+        """Under the lock. Feest gepauzeerd: the music fades out and stops, the lights go warm white."""
+        if "next_was" in e:
+            self.party.next_on = e["next_was"]
+        self.brk = None
+        acct = e["music"] and self.acct()
+        e.update(phase="on", at=time.time(), acct=acct, paused=self._music_stop(fade=True) if e["music"] else [])
+
+    def end_start(self, b):
+        """Under the lock. Afsluiten: the last song is the one playing now ("now"), one the guests vote for ("vote"),
+        or none: the thank-you screen right away ("none")."""
+        last = b.get("last") if b.get("last") in ("now", "vote", "none") else "now"
+        profile = "direct" if b.get("profile") == "direct" else "rustig"
+        self.cfg["end_profile"] = profile
+        self._save()
+        p = self.src.player or {}
+        playing = (self.dj.on or self.spotify.linked()) and p.get("title") and p.get("playing")
+        e = {"id": secrets.token_hex(4), "kind": "end", "profile": profile, "delay": int(self.cfg.get("end_delay", 10)),
+             "last": last, "phase": "last", "last_id": self.party.song, "at": time.time()}
+        if last == "vote":
+            if self.dj.on:
+                return "Stemmen kan niet in DJ Mode: de DJ kiest het laatste nummer."
+            if not self.spotify.linked():
+                return "Koppel eerst Spotify bij Muziek bedienen: de Hub zet het gekozen nummer in de wachtrij."
+            was = self.party.next_on
+            why = self.party.set_next(True)
+            if why:
+                return why
+            e.update(phase="vote", last_id="", next_was=was)
+        self.end = e
+        if last == "none" or (last == "now" and not playing):
+            self._thanks(e)
+        return ""
+
+    def end_clear(self):
+        """Under the lock. The big pause is over (the music plays again, the lights get their colour back), or
+        Afsluiten is called off or done: the thank-you screen goes, and whatever is still to go back, goes back."""
+        e, self.end = self.end, None
+        if not e:
+            return
+        if e["kind"] == "pause" and e["phase"] == "on":
+            if e.get("acct"):
+                self._account("play")
+            self._enqueue(e.get("paused", []), "play")
+        elif e["phase"] == "vote":
+            self.party.next_on = e.get("next_was", False)
+        elif e["phase"] == "thanks" and not e.get("done"):
+            self._lights_back()
+
+    def end_due(self):
+        """The end time the host set has come (in the last 6 hours, and not answered yet): "HH:MM", else ""."""
+        at = self.cfg.get("end_at", "")
+        if not re.fullmatch(r"\d{2}:\d{2}", at) or self.end:
+            return ""
+        now = datetime.datetime.now()
+        t = now.replace(hour=int(at[:2]), minute=int(at[3:]), second=0, microsecond=0)
+        if t > now:
+            t -= datetime.timedelta(days=1)   # 01:00 on the night that started the day before
+        key = t.isoformat(timespec="minutes")
+        return at if now - t < datetime.timedelta(hours=SUGGEST_H) and key != self.end_dismissed else ""
+
+    def end_screen(self):
+        """What the screens show for Afsluiten or the big pause: a pill for the last song, or the whole screen."""
+        e = self.end
+        if not e:
+            return None
+        if e["phase"] not in ("thanks", "on"):
+            kind = "chosen" if e["phase"] == "vote" and e.get("last_id") else e["phase"]
+            # "vote", "chosen" (the guests chose it) or "last": a pill at the top; for the big pause also "soon"
+            # (the countdown), and the kind starts with "p-".
+            out = {"id": e["id"], "kind": ("p-" if e["kind"] == "pause" else "") + kind}
+            if kind == "soon":
+                left = e["until"] - time.time()
+                if left > PAUSE_PILL_S:   # the countdown only in the last 15 minutes
+                    if time.time() - e.get("set_at", 0) > PAUSE_SET_S:
+                        return None
+                    kind = out["kind"] = "p-set"              # just set: "Party Break ingesteld om 21:30", briefly
+                elif left <= 0:
+                    kind = out["kind"] = "p-due"              # the time has come; the host decides when
+                out["mins"] = max(1, math.ceil((e["until"] - time.time()) / 60))
+                out["at"] = datetime.datetime.fromtimestamp(e["until"]).strftime("%H:%M")   # the Hub's clock
+            if e["kind"] == "pause" and e["title"] != "Feest gepauzeerd":
+                out["title"] = e["title"]   # why the pause is: "We zijn bij het Veerhuys, tot half 3"
+            return out
+        out = dict(self.party.stats(), id=e["id"], kind="thanks" if e["kind"] == "end" else "pause", photos=len(self.album),
+                   host=self.cfg.get("host", ""))
+        show = self.album and self.cfg.get("photos_on", True)
+        out["album"] = f"http://{lan_addresses()[0]}:{self.port}/album?k={self.cfg['album_key']}" if show else ""
+        out["playlist"] = (self.src.player or {}).get("playlist") or ("" if self.dj.on else self.cfg.get("pool_url", ""))
+        if e["kind"] == "pause":
+            out.update(title=e["title"], text=e["text"], resume=e["resume"])
+        return out
+
+    def guest_page_on(self):
+        """Is there anything for guests to do? Then the screens' QR code leads to the guest page."""
+        p = self.party
+        return bool(self.cfg.get("vote_on") or p.quiz_on or self.cfg.get("msg_on") or p.next_on or p.bingo
+                    or self.cfg.get("req_on") or p.year_on or p.buzz_on)
+
+    def music(self):
+        """The song for the screens (the account's, or the DJ's), or None (nothing playing, or not fresh)."""
+        p = self.src.player
+        if not p or not p.get("title") or time.time() - p["at"] > 15:
+            return None
+        if p.get("id"):   # a new song starts its quiz round before any screen or phone sees it
+            self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""), p.get("year", 0))
+        out = {k: p.get(k) for k in ("title", "artist", "album", "art", "duration", "progress", "progress_at",
+                                     "playing", "next", "device", "id")}
+        # During the quiz no "Hierna": it would give the next answer away.
+        n = 0 if self.party.quiz_on else max(0, min(3, int(self.cfg.get("upnext", 3))))
+        out["upnext"] = (p.get("upnext") or [])[:n]
+        out["lyric_delay"] = int(self.cfg.get("lyric_delay", 0))
+        out["lyrics"] = bool(self.cfg.get("lyrics_on", True))   # the dashboard can switch lyrics off on every screen
+        out["karaoke"] = bool(self.cfg.get("karaoke"))           # each word lights up as it is sung
+        if not p.get("duration"):      # a song from a DJ's history: nobody knows where it is, so no timed lyrics
+            out["lyrics"] = False
+        if not n:
+            out["next"] = ""     # "Geen" in the dashboard: older screens show no "Hierna" either
+        return out
+
+    def guest_url(self):
+        return f"http://{lan_addresses()[0]}:{self.port}/gast"
+
+    def guest_ok(self, ip):
+        """At most 40 guest requests a minute per phone."""
+        with self.lock:
+            n, start = self.guest_hits.get(ip, [0, time.time()])
+            if time.time() - start > 60:
+                n, start = 0, time.time()
+            self.guest_hits[ip] = [n + 1, start]
+            return n < 40
+
+    def search(self, text):
+        """Songs for a guest's search, for verzoeknummers. With the Hub's own Spotify login; the same search is
+        remembered for 10 minutes and at most one search a second goes to Spotify, so phones don't use up its limit."""
+        text = " ".join(text.split())[:60].lower()
+        if not self.cfg.get("req_on"):
+            return 200, {"ok": False, "msg": "Verzoeknummers staan nu uit."}
+        if len(text) < 2:
+            return 200, {"ok": False, "msg": "Typ een titel of artiest."}
+        with self.lock:
+            hit = self.found.get(text)
+            if hit and time.time() - hit[0] < 600:
+                return 200, {"ok": True, "songs": hit[1]}
+            if time.time() - self.searched_at < 1:
+                return 200, {"ok": False, "msg": "Het is even druk. Probeer het zo nog eens."}
+            self.searched_at = time.time()
+        try:
+            songs = sp_dj.search(text) if self.dj.on else self.spotify.search(text)
+        except (sp_spotify.SpotifyError, sp_dj.DJError) as e:
+            return 200, {"ok": False, "msg": str(e)}
+        with self.lock:
+            if len(self.found) > 300:
+                self.found, self.found_uris = {}, {}
+            self.found[text] = (time.time(), songs)
+            self.found_uris.update((s["uri"], s) for s in songs)
+        return 200, {"ok": True, "songs": songs}
+
+    def guest_state(self, voter):
+        with self.lock:
+            self.party.seen(voter)
+            out = self.party.guest(voter)
+            m = self.music()
+            hidden = self.party.hides_song()
+            out["song"] = None if not m or hidden else {"title": m["title"], "artist": m["artist"], "id": m.get("id") or ""}
+            out["jam"] = self.jam_now()
+            out["dj"] = self.dj.on
+            out["hub"] = self.cfg["name"]
+            out["host"] = self.cfg.get("host", "")
+            out["album"] = any(a.get("voter") == voter for a in self.album)   # guests see their own photos only
+            # While the host shows the album on the screens (photos on), every guest may see and download all of it.
+            show = (self.cfg.get("album_show", "off") != "off" or self.cfg.get("album_now")) and \
+                self.cfg.get("photos_on", True) and self.album
+            out["album_all"] = f"/album?k={self.cfg['album_key']}" if show else ""
+            out["decor"] = self.decor()
+            return out
+
+    def decor(self):
+        """The decoration the screens and the guest page show: what the host chose, or "auto" (see holiday())."""
+        mode = self.cfg.get("decor", "auto")
+        if mode != "auto":
+            return "" if mode == "off" else mode
+        return holiday(datetime.date.today())
+
+    def newyear(self):
+        """Around midnight on New Year's Eve (two minutes either side), with the New Year decoration on: the moment by
+        the Hub's own clock and the Hub's time now, so every screen counts down to the same second whatever its own
+        clock says. None the rest of the time."""
+        if self.decor() != "oudnieuw":
+            return None
+        now, year = time.time(), datetime.date.today().year
+        for y in (year + 1, year):
+            at = datetime.datetime(y, 1, 1).timestamp()   # midnight, local time
+            if at - 120 <= now <= at + 120:
+                return {"at": round(at * 1000), "now": round(now * 1000), "year": y}
+        return None
+
+    def guest_action(self, action, body):
+        b = body if isinstance(body, dict) else {}
+        voter = str(b.get("voter", ""))[:40]
+        if not (8 <= len(voter) <= 40 and all(c.isalnum() or c in "-_" for c in voter)):
+            return 400, {"error": "voter"}
+        if action == "vote":
+            with self.lock:
+                n, need, skip = self.party.vote(voter)
+            if skip:
+                try:
+                    self.spotify.control("next")
+                except sp_spotify.SpotifyError as e:
+                    return 200, {"votes": [n, need], "msg": "Genoeg stemmen, maar overslaan lukte niet: " + str(e)}
+                return 200, {"votes": [n, need], "msg": "Genoeg stemmen: het nummer wordt overgeslagen!"}
+            return 200, {"votes": [n, need], "msg": f"Gestemd. {n} van {need} stemmen."}
+        if action == "guess":
+            with self.lock:
+                return 200, self.party.guess(voter, str(b.get("name", "")), str(b.get("text", ""))[:120])
+        if action == "message":
+            photo = ""
+            if b.get("photo"):
+                with self.lock:
+                    if not self.cfg.get("msg_on"):
+                        return 200, {"ok": False, "msg": "Berichten sturen staat nu uit."}
+                    if not self.cfg.get("photos_on", True):
+                        return 200, {"ok": False, "msg": "Foto's sturen staat nu uit. Stuur je bericht zonder foto."}
+                    if len(self.album) >= self.ALBUM_MAX:
+                        return 200, {"ok": False, "msg": "Het fotoalbum is vol. Stuur een bericht zonder foto."}
+                photo = self.save_photo(str(b["photo"]))
+                if not photo:
+                    return 200, {"ok": False, "msg": "Die foto lukte niet. Probeer een andere."}
+            with self.lock:
+                out = self.party.message(voter, str(b.get("name", "")), str(b.get("text", ""))[:200], photo)
+                if photo and out.get("ok"):
+                    self.album.insert(0, {"id": photo, "voter": voter, "name": self.party.names.get(voter, "Gast"),
+                                          "text": sp_party._clean(b.get("text", ""), sp_party.MSG_MAX), "at": int(time.time())})
+                    self._save_album()
+                elif photo:
+                    self.delete_photo(photo)
+                return 200, out
+        if action == "next":
+            try:
+                i = int(b.get("i", -1))
+            except (TypeError, ValueError):
+                i = -1
+            with self.lock:
+                return 200, self.party.next_vote(voter, str(b.get("name", "")), i)
+        if action == "search":
+            return self.search(str(b.get("q", "")))
+        if action == "request":
+            with self.lock:
+                song = self.found_uris.get(str(b.get("uri", "")))
+                if not song:
+                    return 200, {"ok": False, "msg": "Zoek het nummer eerst opnieuw."}
+                return 200, self.party.request(voter, str(b.get("name", "")), song)
+        if action == "bingo":
+            with self.lock:
+                return 200, self.party.bingo_claim(voter, str(b.get("name", "")))
+        if action == "year":
+            with self.lock:
+                return 200, self.party.year_guess(voter, str(b.get("name", "")), b.get("year"))
+        if action == "buzz":
+            with self.lock:
+                return 200, self.party.buzzer(voter, str(b.get("name", "")))
+        return 404, {"error": "onbekend"}
+
+    # ---------- the photo album ----------
+    PHOTO_MAX = 3 * 1024 * 1024   # bytes; the guest page sends them resized (about 200 KB)
+    ALBUM_MAX = 300               # photos; the host deletes some to make room
+
+    @staticmethod
+    def photo_id_ok(pid):
+        return len(pid) == 16 and all(c in "0123456789abcdef" for c in pid)
+
+    def save_photo(self, data_url):
+        """A JPEG or PNG from the guest page (a data: URL) into <data>/fotos; its id, or '' when it is not a photo."""
+        try:
+            raw = base64.b64decode(data_url.split(",", 1)[-1], validate=True)
+        except ValueError:
+            return ""
+        if len(raw) > self.PHOTO_MAX or not (raw[:3] == b"\xff\xd8\xff" or raw[:8] == b"\x89PNG\r\n\x1a\n"):
+            return ""
+        pid = secrets.token_hex(8)
+        self.photo_dir.mkdir(parents=True, exist_ok=True)
+        (self.photo_dir / (pid + ".jpg")).write_bytes(raw)
+        return pid
+
+    def _save_album(self):
+        self.photo_dir.mkdir(parents=True, exist_ok=True)
+        tmp = self.photo_dir / "album.tmp"
+        tmp.write_text(json.dumps(self.album, ensure_ascii=False), "utf-8")
+        os.replace(tmp, self.photo_dir / "album.json")
+
+    def album_for(self, voter="", key="", admin=False):
+        """The photos someone may see: all of them with the PIN or the slideshow's key, else the guest's own."""
+        everything = admin or (key and secrets.compare_digest(str(key), self.cfg["album_key"]))
+        return [{k: a.get(k) for k in ("id", "name", "text", "at")} for a in self.album
+                if everything or (voter and a.get("voter") == voter)], bool(everything)
+
+    def album_zip(self):
+        """All photos in one zip (stored, not compressed: JPEGs don't shrink)."""
+        import io
+        import zipfile
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
+            for i, a in enumerate(reversed(self.album), 1):
+                try:
+                    raw = (self.photo_dir / (a["id"] + ".jpg")).read_bytes()
+                except OSError:
+                    continue
+                name = "".join(c for c in a.get("name", "") if c.isalnum() or c in " -_")[:24].strip() or "gast"
+                ext = "png" if raw[:4] == b"\x89PNG" else "jpg"
+                z.writestr(f"{i:03d} {name}.{ext}", raw)
+        return buf.getvalue()
+
+    # ---------- back-up ----------
+    BACKUP_MAX = 200 * 1024 * 1024   # bytes: a full album of guest photos (about 200 KB each) fits many times
+
+    def backup_zip(self):
+        """Under the lock. hub.json (with the Spotify and Home Assistant tokens: the file is secret) without the PIN,
+        and the album (fotos/album.json and the photos). The PIN stays with each Hub: the one you restore on keeps its own."""
+        import io
+        import zipfile
+        cfg = {k: v for k, v in self.cfg.items() if k not in ("pin", "pin_chosen")}
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("hub.json", json.dumps(cfg, indent=2, ensure_ascii=False))
+            album = [a for a in self.album if (self.photo_dir / (a["id"] + ".jpg")).is_file()]
+            z.writestr("fotos/album.json", json.dumps(album, ensure_ascii=False))
+            for a in album:
+                z.write(self.photo_dir / (a["id"] + ".jpg"), "fotos/" + a["id"] + ".jpg", zipfile.ZIP_STORED)
+        return buf.getvalue()
+
+    def restore_zip(self, raw):
+        """A back-up from backup_zip back on this Hub: its settings and album replace these; the PIN stays this Hub's.
+        Only hub.json, fotos/album.json and fotos/<id>.jpg are taken, each within its size, and nothing is written
+        before the whole file checks out. (code, obj)."""
+        import io
+        import zipfile
+        bad = (400, {"error": "Dit is geen back-up van een FeestDisplay Hub."})
+        try:
+            z = zipfile.ZipFile(io.BytesIO(raw))
+            infos = z.infolist()
+        except (zipfile.BadZipFile, ValueError):
+            return bad
+        names = {i.filename for i in infos}
+        if "hub.json" not in names or "fotos/album.json" not in names or len(names) != len(infos):
+            return bad
+        photos, total = {}, 0
+        for i in infos:
+            n = i.filename
+            pid = n[len("fotos/"):-len(".jpg")] if n.startswith("fotos/") and n.endswith(".jpg") else ""
+            if n not in ("hub.json", "fotos/album.json") and not self.photo_id_ok(pid):
+                return 400, {"error": f"Onbekend bestand in de back-up: {n[:60]}"}
+            limit = self.PHOTO_MAX if pid else 4 * 1024 * 1024
+            total += i.file_size
+            if i.file_size > limit or total > self.BACKUP_MAX:
+                return 400, {"error": "De back-up is te groot."}
+        try:
+            cfg = json.loads(z.read("hub.json"))
+            album = json.loads(z.read("fotos/album.json"))
+            for i in infos:
+                if i.filename.endswith(".jpg"):
+                    data = z.read(i)
+                    if len(data) > self.PHOTO_MAX:   # file_size is what the zip says; this is what it holds
+                        return bad
+                    photos[i.filename[len("fotos/"):-len(".jpg")]] = data
+        except (zipfile.BadZipFile, ValueError, KeyError, OSError, RuntimeError, EOFError):
+            return bad
+        if not (isinstance(cfg, dict) and isinstance(album, list)
+                and all(isinstance(a, dict) and a.get("id") in photos for a in album)):
+            return bad
+        with self.lock:
+            for k in ("pin", "pin_chosen"):
+                cfg.pop(k, None)
+                if k in self.cfg:
+                    cfg[k] = self.cfg[k]
+            self.cfg.clear()            # in place: Spotify and the games hold this very dict
+            self.cfg.update(cfg)
+            self.dj.setup()
+            self.lights = sp_lights.Lights(self.cfg, self._save_locked)   # it holds cfg["lights"] itself
+            self.jam, self.jam_acct, self.jam_note = self.cfg.get("jam", ""), self.cfg.get("jam_acct"), ""
+            self.cfg.setdefault("album_key", secrets.token_urlsafe(12))
+            self._save()
+            self.photo_dir.mkdir(parents=True, exist_ok=True)
+            for pid, data in photos.items():
+                (self.photo_dir / (pid + ".jpg")).write_bytes(data)
+            for a in self.album:        # this Hub's own photos that are not in the back-up
+                if a.get("id") not in photos:
+                    (self.photo_dir / (a["id"] + ".jpg")).unlink(missing_ok=True)
+            self.album = album
+            self._save_album()
+        return 200, {"ok": True, "photos": len(album)}
+
+    @staticmethod
+    def photo_day(a):
+        """The day a photo came in, by the Hub's clock: "2026-12-06"."""
+        return time.strftime("%Y-%m-%d", time.localtime(a.get("at") or 0))
+
+    def album_days(self):
+        """[{day, n}], newest day first: for the dashboard's day choice."""
+        days = {}
+        for a in self.album:
+            d = self.photo_day(a)
+            days[d] = days.get(d, 0) + 1
+        return [{"day": d, "n": n} for d, n in sorted(days.items(), reverse=True)]
+
+    def slideshow(self):
+        """The album on the screens: by hand from the dashboard, or (when the dashboard says so) while the music is
+        paused or a break runs. None otherwise."""
+        # Photos switched off in the dashboard: no slideshow either (a pause shows the pause sign only).
+        if not self.album or not self.cfg.get("photos_on", True):
+            return None
+        if not self.cfg.get("album_now"):
+            if self.cfg.get("album_show", "off") != "pause":
+                return None
+            if not (self.music_paused() or (self.brk and not self.brk.get("resumed"))):
+                return None
+        # One day chosen in the dashboard: that day's photos in a random order (the same order on every screen),
+        # with the date on the screens. A day without photos (deleted since): all of them.
+        day = self.cfg.get("album_day", "")
+        pick = [a for a in self.album if self.photo_day(a) == day] if day else []
+        if pick:
+            pick = random.Random(day).sample(pick, min(60, len(pick)))
+        else:
+            day, pick = "", self.album[:60]
+        return {"photos": [{k: a.get(k) for k in ("id", "name", "text", "at")} for a in pick], "day": day,
+                "url": f"http://{lan_addresses()[0]}:{self.port}/album?k={self.cfg['album_key']}"}
+
+    def music_paused(self):
+        """The host paused the music. With Spotify linked at the Hub: a song that stopped (after a few minutes on pause
+        Spotify reports no song at all, the device went idle; that is still the host's pause). Nothing played yet, or
+        it played out, is no pause: then the screens say "Zet muziek aan in Spotify". Without Spotify at the Hub (a
+        screen with its own Spotify login): what the screens report, a song on them and none of them playing."""
+        if self.dj.on:   # a deck standing still is the DJ's business, not a paused party
+            return False
+        if self.spotify.linked():
+            p = self.spotify.player
+            if p and p.get("title"):
+                self.held = not p.get("playing")
+            return self.held
+        heard = self._screens_with_music()
+        return bool(heard) and not any(s["playing"] for s in heard)
+
+    def _screens_with_music(self):
+        t = time.time()
+        return [s for s in self.screens.values() if t - s["seen"] < ONLINE_S and s.get("song")]
+
+    def delete_photo(self, pid):
+        if not self.photo_id_ok(pid):
+            return
+        with self.lock:
+            self.album = [a for a in self.album if a["id"] != pid]
+            self._save_album()
+            for m in self.party.shown + self.party.msgs + ([self.party.msg_now] if self.party.msg_now else []):
+                if m.get("photo") == pid:
+                    m["photo"] = ""
+        try:
+            (self.photo_dir / (pid + ".jpg")).unlink()
+        except OSError:
+            pass
+
+    def _save(self):
+        tmp = self.file.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.cfg, indent=2), "utf-8")
+        os.replace(tmp, self.file)
+
+    @staticmethod
+    def now_ms():
+        return int(time.time() * 1000)
+
+    def _expire(self):
+        t = self.now_ms()
+        if self.notice and self.notice["until"] and self.notice["until"] < t:
+            self.notice = None
+        if self.brk and not self.brk.get("resumed") and self.brk["until"] < t:
+            # The break is over: the music goes on where it was paused.
+            self.brk["resumed"] = True
+            if self.brk.get("music"):
+                self._enqueue(self.brk["paused"], "play")
+                if self.brk.get("acct"):
+                    self._account("play")
+        if self.brk and self.brk["until"] + AFTER_BREAK_S * 1000 < t:
+            self.brk = None
+        self.ident = {k: v for k, v in self.ident.items() if v > t}
+        old = time.time() - CMD_TTL_S
+        self.queue = {k: [c for c in v if c["at"] > old] for k, v in self.queue.items() if any(c["at"] > old for c in v)}
+
+    def _resolve(self, targets, need_ctl=True):
+        """The screens a command goes to: the chosen ones, or every online screen that can control its music (in DJ
+        Mode none can: the music is the DJ's)."""
+        if need_ctl and self.dj.on:
+            return []
+        t = time.time()
+        ids = targets or [k for k, s in self.screens.items() if t - s["seen"] < ONLINE_S]
+        return [k for k in ids if k in self.screens and (self.screens[k].get("ctl") or not need_ctl)]
+
+    def _enqueue(self, sids, cmd):
+        for sid in sids:
+            q = self.queue.setdefault(sid, [])
+            q.append({"id": secrets.token_hex(4), "cmd": cmd, "at": time.time()})
+            del q[:-10]
+
+    @staticmethod
+    def _for(item, sid):
+        return item if item and (not item["targets"] or sid in item["targets"]) else None
+
+    # ---------- screens ----------
+    def screen_poll(self, q, ip):
+        sid = q.get("id", "")
+        if not (4 <= len(sid) <= 40 and all(c.isalnum() or c in "-_" for c in sid)):
+            return 400, {"error": "id"}
+        kind = q.get("kind", "web") if q.get("kind") in SCREEN_KINDS else "web"
+        with self.lock:
+            self._expire()
+            first = sid not in self.screens
+            prev = self.screens.get(sid, {})
+            # What the screen reports back: can it control its music, is it playing, how did the last command go.
+            res = q.get("res", "")[:160]
+            self.screens[sid] = {"name": q.get("name", "")[:60] or kind.upper(), "kind": kind, "ip": ip,
+                                 "seen": time.time(), "song": q.get("song", "")[:120], "v": q.get("v", "")[:20],
+                                 "ctl": q.get("ctl") == "1", "playing": q.get("playing") == "1",
+                                 "res": res or prev.get("res", ""), "ph": q.get("ph", "")[:8]}
+            if first and len(self.screens) > 200:   # forget the longest-gone screen
+                del self.screens[min(self.screens, key=lambda k: self.screens[k]["seen"])]
+            # "pro" stays in the answer, always true: older screens only show the hub features when it is.
+            out = {"now": self.now_ms(), "hub": self.cfg["name"], "pro": True,
+                   "name": self.cfg["names"].get(sid) or self.screens[sid]["name"],
+                   "jam": self.jam_now(), "cmds": [{"id": c["id"], "cmd": c["cmd"]} for c in self.queue.pop(sid, [])]}
+            w = self.cfg["wifi"]
+            out.update(notice=self._for(self.notice, sid), brk=self._for(self.brk, sid), end=self.end_screen(),
+                       wifi={"ssid": w["ssid"], "password": "" if w["security"] == "nopass" else w["password"],
+                             "qr": wifi_qr(w)} if w.get("show") and w.get("ssid") else None,
+                       ident=sid in self.ident,
+                       # The song of the account the music comes from (the hub's Spotify login): screens show this
+                       # one, not whatever account happens to be signed in on the TV or in the browser.
+                       music=self.music(),
+                       # Spotify is linked at the hub only; screens without it say "Koppel je Spotify aan de Hub".
+                       spotify=self.dj.on or self.spotify.linked(),
+                       dj={"app": sp_dj.NAMES[self.dj.kind], "name": self.cfg.get("dj_name", "")} if self.dj.on else None,   # DJ Mode
+                       party=self.party.screen(self.now_ms()),
+                       album=self.slideshow(),
+                       decor=self.decor(),
+                       newyear=self.newyear(),   # the countdown to midnight on New Year's Eve
+                       # With skip votes or the quiz on, the screens' QR code leads to the guest page (Jam there too).
+                       guest=self.guest_url() if self.guest_page_on() else "",
+                       # What the guest page offers, so the screen can say what scanning does.
+                       guest_has={"jam": bool(self.jam_now()), "skip": bool(self.cfg.get("vote_on")),
+                                  "quiz": bool(self.party.quiz_on), "msg": bool(self.cfg.get("msg_on")),
+                                  "photos": bool(self.cfg.get("msg_on") and self.cfg.get("photos_on", True)),
+                                  "next": bool(self.party.next_on), "bingo": bool(self.party.bingo),
+                                  "req": bool(self.cfg.get("req_on")),
+                                  "year": self.party.year_on, "buzz": self.party.buzz_on})
+            e = self.end
+            warm = bool(e and e["phase"] in ("on", "thanks") and not e.get("done"))
+            self.lights.tick(q.get("c", "")[:6].lower(), self._dim(), self._moment(out["newyear"]), warm)
+            for k in ("notice", "brk"):
+                if out[k]:
+                    out[k] = {x: y for x, y in out[k].items() if x not in ("targets", "paused", "resumed", "music")}
+            return 200, out
+
+    def _dim(self):
+        """The lights dim while the music is paused or during a break."""
+        m = self.music()
+        playing = m.get("playing") if m else any(s["playing"] for s in self._screens_with_music())
+        return not playing or bool(self.brk and not self.brk.get("resumed"))
+
+    def _moment(self, ny):
+        """A moment for the lights to flash: a bingo, the winner of the evening, midnight, a new notice. "" otherwise."""
+        t, p = time.time(), self.party
+        show = p.bingo and p.bingo.get("show")
+        if show and t < show["until"]:
+            return f"bingo{show['until']}"
+        if t < p.winner_until:
+            return f"winner{p.winner_until}"
+        if ny and 0 <= self.now_ms() - ny["at"] < 15000:
+            return f"ny{ny['year']}"
+        n = self.notice
+        if n and t - n.get("at", 0) < 15:   # only just sent: blink once for it, not again after a bingo
+            return f"notice-{n['style']}-{n['id']}"
+        return ""
+
+    # ---------- updates on a Linux server or in Proxmox ----------
+    # server/install.sh installs the updater (root) and a systemd path unit that starts it when the Hub drops a file
+    # in its data folder: the Hub itself runs as a user without rights and can't install anything.
+    UPDATE_PATH_UNITS = [pathlib.Path(f"/etc/systemd/system/{n}-update.path") for n in ("feestdisplay", "spotiparty")]
+    RELEASES = "https://api.github.com/repos/CodeAura/SpotiParty/releases/latest"
+
+    def version(self):
+        try:
+            return json.loads((self.static_dir / "whats_new.json").read_text("utf-8")).get("version", "")
+        except (OSError, ValueError):
+            return ""
+
+    def _latest(self):
+        """The newest release on GitHub, asked at most every 30 minutes (in the background: the dashboard never waits)."""
+        t = time.time()
+        if t - self._latest_at < 1800:
+            return self._latest_tag
+        self._latest_at = t
+
+        def ask():
+            try:
+                req = urllib.request.Request(self.RELEASES, headers={"Accept": "application/vnd.github+json",
+                                                                     "User-Agent": "FeestDisplay-Hub"})
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    self._latest_tag = str(json.load(r).get("tag_name", "")).lstrip("v")
+            except (OSError, ValueError):
+                self._latest_at = t - 1500   # try again in 5 minutes
+        threading.Thread(target=ask, daemon=True, name="hub-latest").start()
+        return self._latest_tag
+
+    def updater(self):
+        """Is something watching update-now? The systemd path unit (server/install.sh, Proxmox) or the Docker
+        updater container (SPOTIPARTY_UPDATES=1 in server/docker-compose.yml)."""
+        return any(p.exists() for p in self.UPDATE_PATH_UNITS) or os.environ.get("SPOTIPARTY_UPDATES") == "1"
+
+    def update_state(self):
+        if not self.updater():
+            return {"server": False}
+        try:
+            status = json.loads((self.data_dir / "update-status.json").read_text("utf-8"))
+        except (OSError, ValueError):
+            status = {}
+        return {"server": True, "version": self.version(), "latest": self._latest(), "status": status,
+                "asked": (self.data_dir / "update-now").exists()}
+
+    # ---------- admin ----------
+    def admin_state(self):
+        with self.lock:
+            self._expire()
+            t = time.time()
+            screens = [{"id": k, "name": self.cfg["names"].get(k) or s["name"], "kind": s["kind"], "ip": s["ip"],
+                        "online": t - s["seen"] < ONLINE_S, "ago": int(t - s["seen"]), "song": s["song"],
+                        "ctl": s.get("ctl", False), "playing": s.get("playing", False), "res": s.get("res", ""),
+                        "ph": s.get("ph", "")}
+                       for k, s in sorted(self.screens.items(), key=lambda kv: kv[1]["name"].lower())]
+            brk = {k: v for k, v in self.brk.items() if k != "paused"} if self.brk else None
+            sp = self.spotify
+            spotify = {"linked": sp.linked(), "client": self.cfg.get("sp_client", ""), "redirect": sp.redirect,
+                       "relay": sp.RELAY,
+                       "player": sp.player, "error": sp.player_err, "accounts": sp.accounts()}
+            return {"now": self.now_ms(), "name": self.cfg["name"], "host": self.cfg.get("host", ""), "spotify": spotify, "dj": self.dj.admin(),
+                    "pin_chosen": bool(self.cfg.get("pin_chosen")),
+                    "party": self.party.admin(), "decor_now": self.decor(), "lights": self.lights.admin(), "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
+                    "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"], "screens": screens,
+                    "end": {k: v for k, v in self.end.items() if k != "paused"} if self.end else None,
+                    "end_cfg": {"profile": self.cfg.get("end_profile", "rustig"), "delay": self.cfg.get("end_delay", 10),
+                                "at": self.cfg.get("end_at", ""),
+                                "pause_last": self.cfg.get("pause_last", "now"),
+                                "pause_in": self.cfg.get("pause_in", 15)}, "end_due": self.end_due(),
+                    "photos": len(self.album), "update": self.update_state(),
+                    "urls": [f"http://{a}:{self.port}/" for a in lan_addresses()]}
+
+    def admin(self, action, body):
+        b = body if isinstance(body, dict) else {}
+        self.admin_seen = time.time()
+        # A new Jam link is tried first (a network call, so outside the lock).
+        if action == "jam":
+            jam = str(b.get("jam", "")).strip()
+            if jam and is_spotify_link(jam) and jam_valid(jam) is False:
+                return 400, {"error": "Die Jam-link werkt niet (meer). Start een nieuwe Jam in Spotify en kopieer de nieuwe link."}
+        # The account's music: network calls, so outside the lock.
+        try:
+            if action == "source":
+                err = self.set_source(b)
+                return (400, {"error": err}) if err else (200, {"dj": self.dj.admin()})
+            if action == "spotify-login":
+                client = str(b.get("client", "")).strip()
+                if not (len(client) == 32 and all(c in "0123456789abcdefABCDEF" for c in client)):
+                    return 400, {"error": "Dat lijkt geen Client ID (32 tekens, cijfers en a-f)."}
+                # Opened from another device (a phone, a Hub on a server): back to this address via the website.
+                hub = str(b.get("hub", "")).rstrip("/")
+                local = urllib.parse.urlsplit(hub).hostname in ("127.0.0.1", "localhost", "::1")
+                ok = re.fullmatch(r"http://[A-Za-z0-9.-]+:\d{2,5}", hub) and not local
+                return 200, {"url": self.spotify.login_url(client, hub if ok else "")}
+            if action == "spotify-code":
+                self.spotify.finish(str(b.get("url", "")))
+                self.spotify.refresh()
+                return 200, {}
+            if action == "spotify-unlink":
+                with self.lock:
+                    key = str(b.get("key", ""))
+                    if key:
+                        self.spotify.remove(key)
+                    else:
+                        self.spotify.unlink()
+                return 200, {}
+            if action == "spotify-use":
+                with self.lock:
+                    self.spotify.use(str(b.get("key", "")))
+                self._jam_check()
+                self.spotify.refresh(with_queue=True)
+                return 200, {}
+            if action == "playlists":
+                return 200, {"playlists": self.spotify.playlists()}
+            if action == "pool":
+                name, tracks = self.spotify.playlist(str(b.get("playlist", "")))
+                if not tracks:
+                    return 400, {"error": "Die afspeellijst heeft geen nummers die de Hub kan gebruiken."}
+                with self.lock:
+                    self.party.set_pool(name, tracks)
+                    pid = sp_spotify.playlist_id(str(b.get("playlist", "")))
+                    self.cfg["pool_url"] = f"https://open.spotify.com/playlist/{pid}" if pid else ""   # the thank-you screen's QR
+                    self._save()
+                    return 200, self.party.admin()
+            if action == "request":
+                # A guest's song request: approved, the Hub puts it in the account's queue (outside the lock).
+                with self.lock:
+                    r = self.party.request_take(str(b.get("id", "")))
+                    if not r:
+                        return 404, {"error": "Dat verzoek is er niet meer."}
+                    r["state"] = "busy" if b.get("ok") else "no"
+                if b.get("ok") and not self.dj.on:   # in DJ Mode the host passes it on: the DJ decides when
+                    try:
+                        self.spotify.queue(r["uri"])
+                    except sp_spotify.SpotifyError:
+                        r["state"] = "err"
+                        raise
+                if b.get("ok"):
+                    r["state"] = "ok"
+                with self.lock:
+                    return 200, self.party.admin()
+            if action == "media":
+                cmd = str(b.get("cmd", ""))
+                if cmd not in MEDIA_CMDS:
+                    return 400, {"error": "Onbekende opdracht."}
+                if self.dj.on:
+                    return 400, {"error": "In DJ Mode bedient de DJ de muziek."}
+                self.spotify.control(cmd)
+                return 200, {}
+        except sp_spotify.SpotifyError as e:
+            return 400, {"error": str(e)}
+        # The party lights: Home Assistant is called outside the lock.
+        if action == "ha-test":   # the dashboard's "Test sturen": one event, also with events off
+            with self.lock:
+                self.lights.configure(b)
+            if not self.lights.c["url"] or not self.lights.c["token"]:
+                return 400, {"error": "Vul eerst het adres van Home Assistant en een token in."}
+            self.lights.fire("test", {"hub": self.cfg["name"]}, test=True)
+            return 200, {"lights": self.lights.admin()}
+        if action in ("lights", "lights-fetch"):
+            try:
+                with self.lock:
+                    self.lights.configure(b)
+                if action == "lights-fetch":
+                    self.lights.fetch()
+                elif "on" in b:
+                    self.lights.switch(bool(b["on"]))
+                return 200, {"lights": self.lights.admin()}
+            except (sp_lights.LightsError, ValueError) as e:
+                return 400, {"error": str(e) if isinstance(e, sp_lights.LightsError) else "Ongeldige waarde."}
+        targets = [str(x) for x in b.get("targets", []) if isinstance(x, str)][:200]
+        with self.lock:
+            if action == "pin":
+                pin = str(b.get("pin", ""))
+                problem = self.pin_problem(pin)
+                if problem:
+                    return 400, {"error": problem}
+                self.cfg["pin"] = pin
+                self.cfg["pin_chosen"] = True
+                self._save()
+                return 200, {}
+            if action == "pin-keep":   # "Huidige PIN houden": don't ask again
+                self.cfg["pin_chosen"] = True
+                self._save()
+                return 200, {}
+            if action == "name":
+                self.cfg["name"] = str(b.get("name", "")).strip()[:40] or self.cfg["name"]
+                if "host" in b:   # who throws the party: guests see "Feest bij <host>" (empty: the Hub's name)
+                    self.cfg["host"] = str(b.get("host", "")).strip()[:40]
+                self._save()
+                return 200, {}
+            if action == "screen":
+                sid, name = str(b.get("id", "")), str(b.get("name", "")).strip()[:60]
+                if b.get("forget"):
+                    self.screens.pop(sid, None)
+                    self.cfg["names"].pop(sid, None)
+                elif name:
+                    self.cfg["names"][sid] = name
+                else:
+                    self.cfg["names"].pop(sid, None)
+                self._save()
+                return 200, {}
+            if action == "party":
+                if "upnext" in b:
+                    self.cfg["upnext"] = max(0, min(3, int(b["upnext"])))
+                if "lyrics_on" in b:
+                    self.cfg["lyrics_on"] = bool(b["lyrics_on"])
+                if "karaoke" in b:
+                    self.cfg["karaoke"] = bool(b["karaoke"])
+                if "lyric_delay" in b:
+                    self.cfg["lyric_delay"] = max(0, min(5000, int(b["lyric_delay"])))
+                if "vote_on" in b:
+                    self.cfg["vote_on"] = bool(b["vote_on"]) and not self.dj.on   # skipping is up to the DJ
+                if "vote_needed" in b:
+                    self.cfg["vote_needed"] = max(0, min(50, int(b["vote_needed"])))   # 0: automatic
+                if b.get("decor") in DECORS:
+                    self.cfg["decor"] = b["decor"]
+                self._save()
+                return 200, self.party.admin()
+            if action == "quiz":
+                self.party.set_quiz(bool(b.get("on")))
+                if b.get("on") and self.src.player and self.src.player.get("id"):
+                    self.party.song = ""   # start the first round on the song playing now
+                    p = self.src.player
+                    self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""), p.get("year", 0))
+                return 200, self.party.admin()
+            if action in ("year", "buzz"):   # "Raad het jaar", "Snelle ronde": the first round on the song playing now
+                p = self.src.player if self.src.player and self.src.player.get("id") else {}
+                if action == "year":
+                    self.party.set_year(bool(b.get("on")), p.get("title", ""), p.get("year", 0))
+                else:
+                    self.party.set_buzz(bool(b.get("on")), p.get("title", ""))
+                return 200, self.party.admin()
+            if action == "buzz-verdict":
+                if not self.party.buzz_verdict(bool(b.get("ok"))):
+                    return 404, {"error": "Er drukte niemand op de buzzer."}
+                return 200, self.party.admin()
+            if action == "quiz-reset" or action == "new-party":
+                self.party.new_party()
+                return 200, self.party.admin()
+            if action == "update":
+                if not self.updater():
+                    return 400, {"error": "Deze Hub werkt zichzelf bij (de app), of draait in Docker: zie de handleiding."}
+                (self.data_dir / "update-now").write_text(str(int(time.time())), "utf-8")   # systemd starts the updater
+                return 200, {"update": self.update_state()}
+            if action == "winner":
+                if not self.party.show_winner(str(b.get("kind", "winner"))):
+                    return 400, {"error": "Er zijn nog geen punten: speel eerst een spel."}
+                return 200, self.party.admin()
+            if action == "messages":
+                if "auto" in b:
+                    self.cfg["msg_auto"] = bool(b["auto"])
+                if "on" in b:
+                    self.party.set_messages(bool(b.get("on")))
+                if "photos" in b:
+                    self.cfg["photos_on"] = bool(b["photos"])
+                if "album_day" in b:   # "" is every day
+                    day = str(b["album_day"])
+                    self.cfg["album_day"] = day if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) else ""
+                if b.get("album_show") in ("off", "pause"):
+                    self.cfg["album_show"] = b["album_show"]
+                if "album_now" in b:
+                    on = bool(b["album_now"])
+                    if on and not self.cfg.get("photos_on", True):
+                        return 400, {"error": "Foto's staan uit. Zet eerst \"Gasten mogen een foto meesturen\" aan."}
+                    if on and not self.album:
+                        return 400, {"error": "Er staan nog geen foto's in het album. Voeg er een toe of laat gasten er een sturen."}
+                    self.cfg["album_now"] = on
+                self._save()
+                return 200, self.party.admin()
+            if action == "requests":
+                self.party.set_requests(bool(b.get("on")))
+                self._save()
+                return 200, self.party.admin()
+            if action == "message":
+                if not self.party.approve(str(b.get("id", "")), bool(b.get("ok"))):
+                    return 404, {"error": "Dat bericht is er niet meer."}
+                return 200, self.party.admin()
+            if action == "photo-delete":
+                self.delete_photo(str(b.get("id", "")))
+                return 200, {"album": self.album}
+            if action == "host-msg":
+                # The host's own message, without a photo: no approval, straight into the queue for the screens.
+                text = sp_party._clean(b.get("text", ""), sp_party.MSG_MAX)
+                if not text:
+                    return 400, {"error": "Typ eerst een bericht."}
+                wait = len(self.party.shown) + (1 if self.party.msg_now else 0)
+                name = f"{self.cfg.get('host') or self.cfg.get('name') or 'FeestDisplay'} (Host)"
+                self.party.shown.append({"id": secrets.token_hex(4), "voter": "host", "name": name, "text": text, "photo": ""})
+                return 200, {"ok": True, "wait": wait}
+            if action == "photo-add":
+                # The host's own photo (from the dashboard, already cut to 4:3 there): straight into the album, and
+                # onto the screens as an approved message, after the ones already waiting.
+                if len(self.album) >= self.ALBUM_MAX:
+                    return 400, {"error": "Het fotoalbum is vol. Verwijder eerst een paar foto's."}
+                pid = self.save_photo(str(b.get("photo", "")))
+                if not pid:
+                    return 400, {"error": "Die foto lukte niet. Probeer een andere."}
+                text = sp_party._clean(b.get("text", ""), sp_party.MSG_MAX)
+                # The host's name if set ("Mike (Host)"), else the hub's name ("Woonkamer-pc (Host)"). Not in notices.
+                name = f"{self.cfg.get('host') or self.cfg.get('name') or 'FeestDisplay'} (Host)"
+                self.album.insert(0, {"id": pid, "voter": "", "name": name, "text": text, "at": int(time.time())})
+                self._save_album()
+                wait = len(self.party.shown) + (1 if self.party.msg_now else 0)
+                self.party.shown.append({"id": secrets.token_hex(4), "voter": "host", "name": name, "text": text, "photo": pid})
+                return 200, {"ok": True, "photos": len(self.album), "wait": wait}
+            if action == "next":
+                why = "Stemmen kan niet in DJ Mode: de DJ kiest de nummers." if self.dj.on and b.get("on") else \
+                    self.party.set_next(bool(b.get("on")))
+                if why:
+                    return 400, {"error": why}
+                return 200, self.party.admin()
+            if action == "bingo":
+                why = self.party.set_bingo(bool(b.get("on")))
+                if why:
+                    return 400, {"error": why}
+                return 200, self.party.admin()
+            if action == "jam":
+                jam = str(b.get("jam", "")).strip()
+                if jam and not is_spotify_link(jam):
+                    return 400, {"error": "Dat is geen Spotify-link. Kopieer de uitnodiging van je Jam (https://spotify.link/…)."}
+                act = self.spotify.active()
+                self._set_jam(jam, act["key"] if act else None)
+                return 200, {"jam": jam}
+            if action == "notice":
+                text = str(b.get("text", "")).strip()[:280]
+                if not text:
+                    return 400, {"error": "Typ eerst een bericht."}
+                secs = max(0, min(int(b.get("seconds", 30) or 0), 24 * 3600))
+                style = b.get("style") if b.get("style") in ("info", "party", "alert") else "info"
+                self.notice = {"id": secrets.token_hex(4), "text": text, "style": style, "secs": secs,
+                               "until": self.now_ms() + secs * 1000 if secs else 0, "targets": targets, "at": time.time()}
+                return 200, {}
+            if action == "notice-clear":
+                self.notice = None
+                return 200, {}
+            if action == "break":
+                mins = float(b.get("minutes", 0) or 0)
+                if not 0 < mins <= 240:
+                    return 400, {"error": "Kies 1 tot 240 minuten."}
+                if self.brk and self.brk.get("music") and not self.brk.get("resumed"):
+                    self._enqueue(self.brk["paused"], "play")   # a new break replaces a running one
+                    if self.brk.get("acct") and not (b.get("music", True) and self.acct()):
+                        self._account("play")
+                music = bool(b.get("music", True))
+                acct = music and self.acct()
+                paused = self._resolve(targets) if music and not acct else []
+                self.brk = {"id": secrets.token_hex(4), "title": str(b.get("title", "")).strip()[:60] or "Pauze",
+                            "minutes": mins, "until": self.now_ms() + int(mins * 60000), "targets": targets,
+                            "music": music, "paused": paused, "resumed": False, "acct": acct}
+                if acct:
+                    self._account("pause")
+                self._enqueue(paused, "pause")
+                return 200, {"paused": len(paused) + (1 if acct else 0), "account": acct}
+            if action == "break-extend":
+                if self.brk:
+                    self.brk["until"] = max(self.brk["until"], self.now_ms()) + int(float(b.get("minutes", 5)) * 60000)
+                    if self.brk.get("resumed"):   # extended after it ran out: pause the music again
+                        self.brk["resumed"] = False
+                        if self.brk.get("music"):
+                            self._enqueue(self.brk["paused"], "pause")
+                            if self.brk.get("acct"):
+                                self._account("pause")
+                return 200, {}
+            if action == "break-clear":
+                if self.brk and self.brk.get("music") and not self.brk.get("resumed"):
+                    self._enqueue(self.brk["paused"], "play")
+                    if self.brk.get("acct"):
+                        self._account("play")
+                self.brk = None
+                return 200, {}
+            if action == "end-settings":
+                if b.get("profile") in ("rustig", "direct"):
+                    self.cfg["end_profile"] = b["profile"]
+                if "delay" in b:
+                    self.cfg["end_delay"] = max(0, min(120, int(b["delay"])))
+                if "at" in b:
+                    at = str(b["at"]).strip()
+                    if at and not (re.fullmatch(r"\d{2}:\d{2}", at) and int(at[:2]) < 24 and int(at[3:]) < 60):
+                        return 400, {"error": "Vul een tijd in als 01:00."}
+                    self.cfg["end_at"] = at
+                self._save()
+                return 200, {}
+            if action == "end-later":   # the end time's suggestion: not again tonight
+                now = datetime.datetime.now()
+                at = self.cfg.get("end_at", "00:00")
+                t = now.replace(hour=int(at[:2]), minute=int(at[3:]), second=0, microsecond=0)
+                self.end_dismissed = (t - datetime.timedelta(days=1) if t > now else t).isoformat(timespec="minutes")
+                return 200, {}
+            if action == "end":
+                if self.end:
+                    return 400, {"error": "Afsluiten of de Party Break loopt al. Stop die eerst."}
+                why = self.end_start(b)
+                if why:
+                    return 400, {"error": why}
+                return 200, {"phase": self.end["phase"]}
+            if action == "end-now":   # the thank-you screen now, without waiting for the last song
+                if self.end and self.end["phase"] not in ("thanks", "on"):
+                    if self.end["phase"] == "vote":
+                        self.party.next_on, self.party.next = False, None
+                        self.end.pop("next_was", None)
+                    self._thanks(self.end) if self.end["kind"] == "end" else self._pause_on(self.end)
+                return 200, {}
+            if action == "bigpause":
+                if self.end:
+                    return 400, {"error": "Afsluiten of de Party Break loopt al. Stop die eerst."}
+                why = self.pause_start(b)
+                if why:
+                    return 400, {"error": why}
+                return 200, {"phase": self.end["phase"]}
+            if action == "bigpause-go":   # the host: now the last song before the Party Break
+                e = self.end
+                if not e or e["kind"] != "pause" or e["phase"] != "soon":
+                    return 400, {"error": "Er wacht geen Party Break."}
+                self._pause_last(e)
+                return 200, {"phase": e["phase"]}
+            if action == "bigpause-at":   # the host changes the Party Break's start time while it waits
+                e = self.end
+                if not e or e["kind"] != "pause" or e["phase"] != "soon":
+                    return 400, {"error": "Er wacht geen Party Break op zijn begintijd."}
+                until = self._next_time(str(b.get("start", "")).strip())
+                if until is None:
+                    return 400, {"error": "Vul de begintijd in als 21:30."}
+                e["until"], e["set_at"] = until, time.time()   # the screens say so again, briefly
+                return 200, {}
+            if action == "end-clear":
+                self.end_clear()
+                return 200, {}
+            if action == "wifi":
+                sec = b.get("security") if b.get("security") in ("WPA", "WEP", "nopass") else "WPA"
+                self.cfg["wifi"] = {"ssid": str(b.get("ssid", ""))[:32], "password": str(b.get("password", ""))[:63],
+                                    "security": sec, "hidden": bool(b.get("hidden")), "show": bool(b.get("show"))}
+                self._save()
+                return 200, {"qr": wifi_qr(self.cfg["wifi"])}
+            if action == "identify":
+                self.ident[str(b.get("id", ""))] = self.now_ms() + 8000
+                return 200, {}
+        return 404, {"error": "onbekend"}
+
+    def needs_pin(self):
+        """First start of a server: no PIN chosen yet."""
+        return not self.cfg.get("pin")
+
+    @staticmethod
+    def pin_problem(pin):
+        """Why a PIN can't be used, or "" when it can."""
+        if not (pin.isdigit() and 4 <= len(pin) <= 12):
+            return "Een PIN is 4 tot 12 cijfers."
+        if len(set(pin)) == 1 or pin in "01234567890123456789" or pin in "98765432109876543210":
+            return "Kies een PIN die niet makkelijk te raden is (niet 0000 of 1234)."
+        return ""
+
+    def setup_allowed(self, ip):
+        return self.setup_pin or self.setup_remote or ip in ("127.0.0.1", "::1") or ip.startswith("127.") or ip == "::ffff:127.0.0.1"
+
+    def setup(self, pin, ip="127.0.0.1"):
+        """Choose the first PIN. Only while there is none: after that it changes in the dashboard, with the PIN."""
+        if not self.setup_allowed(ip):
+            return 403, {"error": "Kies de PIN op de computer waar FeestDisplay draait: klik daar op Dashboard in het "
+                                  "FeestDisplay-venster. Daarna kun je hier inloggen."}
+        pin = str(pin or "")
+        problem = self.pin_problem(pin)
+        if problem:
+            return 400, {"error": problem}
+        with self.lock:
+            if not self.needs_pin():
+                return 409, {"error": "Er is al een PIN. Log in met die PIN."}
+            self.cfg["pin"] = pin
+            self.cfg["pin_chosen"] = True
+            self._save()
+        return 200, {}
+
+    def pin_ok(self, pin, ip):
+        if self.needs_pin():
+            return False
+        with self.lock:
+            n, until = self.fails.get(ip, [0, 0])
+            if until > time.time():
+                return False
+            if secrets.compare_digest(str(pin), self.cfg["pin"]):
+                self.fails.pop(ip, None)
+                self.lockouts.pop(ip, None)
+                return True
+            # 5 wrong PINs: locked for a minute, then 2, 4, 8 ... up to an hour (a 4-digit PIN can't be tried through).
+            n += 1
+            rounds = self.lockouts.get(ip, 0)
+            self.fails[ip] = [n, 0]
+            if n >= 5:
+                self.lockouts[ip] = rounds + 1
+                self.fails[ip] = [0, time.time() + min(3600, 60 * 2 ** rounds)]
+            return False
+
+    # ---------- servers ----------
+    def start(self):
+        handler = functools.partial(HubHandler, self)
+        self.httpd = HubServer(("0.0.0.0", self.port), handler)
+        self.httpd.daemon_threads = True
+        threading.Thread(target=self.httpd.serve_forever, daemon=True, name="hub-http").start()
+        threading.Thread(target=self._spotify_loop, daemon=True, name="hub-spotify-now").start()
+        try:
+            self.udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            self.udp.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            self.udp.bind(("0.0.0.0", DISCOVERY_PORT))
+            threading.Thread(target=self._discovery, daemon=True, name="hub-udp").start()
+        except OSError as e:
+            print(f"FeestDisplay Hub: discovery off ({e}); screens need the hub address.", file=sys.stderr)
+            self.udp = None
+        return self
+
+    def _discovery(self):
+        while self.udp:
+            try:
+                data, addr = self.udp.recvfrom(256)
+            except OSError:
+                return
+            if data.strip() == b"SPOTIPARTY_HUB?":
+                reply = f"SPOTIPARTY_HUB {self.port} {self.cfg['name']}".encode()[:200]
+                try:
+                    self.udp.sendto(reply, addr)
+                except OSError:
+                    pass
+
+    def stop(self):
+        if self.httpd:
+            self.httpd.shutdown()
+            self.httpd.server_close()
+        if self.udp:
+            u, self.udp = self.udp, None
+            u.close()
+
+
+class HubServer(http.server.ThreadingHTTPServer):
+    # The default backlog is 5 waiting connections: a screen asks for its 6 scripts at once, and a phone or TV got
+    # the 6th refused, so the screen never started. Room for many screens and phones at the same moment.
+    request_queue_size = 128
+    daemon_threads = True
+
+
+def home_origin(origin):
+    """The origin of a page on the home network (Home Assistant at http://homeassistant.local:8123 or
+    http://192.168.1.5:8123, with the FeestDisplay Hub card), or "" for anything else (a site on the internet). Such a
+    page may use the admin API, with the PIN like the dashboard: that is no more than any device on the network can
+    do already, and a website elsewhere still can't drive the Hub through your browser."""
+    try:
+        u = urllib.parse.urlsplit(origin or "")
+        host = (u.hostname or "").lower()
+    except ValueError:
+        return ""
+    if u.scheme not in ("http", "https") or not host:
+        return ""
+    try:
+        ip = ipaddress.ip_address(host)
+        ok = ip.is_private or ip.is_loopback or ip.is_link_local
+    except ValueError:
+        ok = "." not in host or host.endswith((".local", ".lan", ".home", ".home.arpa", ".internal", ".localdomain"))
+    return origin if ok else ""
+
+
+class HubHandler(http.server.BaseHTTPRequestHandler):
+    server_version = "FeestDisplayHub/1"
+    STATIC = {"/": ("dashboard.html", "text/html; charset=utf-8"),
+              "/qr.js": ("qr.js", "text/javascript; charset=utf-8"),
+              "/icons.js": ("icons.js", "text/javascript; charset=utf-8"),
+              "/gsap.js": ("gsap.min.js", "text/javascript; charset=utf-8"),   # animations: guest page, dashboard
+              "/lenis.js": ("lenis.min.js", "text/javascript; charset=utf-8"),   # the dashboard's smooth scrolling
+              "/decor.js": ("decor.js", "text/javascript; charset=utf-8"),   # seasonal decoration: Christmas, New Year, King's Day and more
+              "/whats_new.json": ("whats_new.json", "application/json; charset=utf-8")}   # the dashboard's "Wat is er nieuw"
+    SCREEN_FILES = {"index.html": "text/html; charset=utf-8", "party.js": "text/javascript; charset=utf-8",
+                    "hub.js": "text/javascript; charset=utf-8", "qr.js": "text/javascript; charset=utf-8",
+                    "icons.js": "text/javascript; charset=utf-8", "gsap.min.js": "text/javascript; charset=utf-8",
+                    "Flip.min.js": "text/javascript; charset=utf-8", "decor.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
+
+    def __init__(self, hub, *a, **kw):
+        self.hub = hub
+        super().__init__(*a, **kw)
+
+    def log_message(self, *args):
+        pass
+
+    # Libraries that never change within a release (GSAP, Flip, Lenis): screens and phones may keep them a day,
+    # instead of fetching 100 KB again on every start (a TV notices that).
+    LIBS = {"gsap.min.js", "Flip.min.js", "lenis.min.js"}
+
+    def _send(self, code, obj=None, raw=None, ctype="application/json; charset=utf-8", cors=False, headers=None,
+              cache=False):
+        body = raw if raw is not None else json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "public, max-age=86400" if cache else "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        ha = self._ha_origin()
+        if ha:   # the FeestDisplay Hub card in Home Assistant
+            self.send_header("Access-Control-Allow-Origin", ha)
+            self.send_header("Vary", "Origin")
+        elif cors:
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+        else:
+            self.send_header("X-Frame-Options", "DENY")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _body(self, cap):
+        """The JSON body, or None when it is missing a sane length, too big, or not JSON. Never reads more than cap
+        bytes, and never waits for bytes a client announced but doesn't send (a negative length did that)."""
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+            if not 0 <= n <= cap:
+                return None
+            body = json.loads(self.rfile.read(n) or b"{}")
+            return body if isinstance(body, dict) else None
+        except (ValueError, OSError):
+            return None
+
+    def _ha_origin(self):
+        """A page on the home network calling the admin API from another origin (the Hub card in Home Assistant)."""
+        origin = self.headers.get("Origin", "")
+        if not self.path.startswith("/api/admin/") or not origin:
+            return ""
+        if urllib.parse.urlsplit(origin).netloc == self.headers.get("Host", ""):
+            return ""
+        return home_origin(origin)
+
+    def do_OPTIONS(self):
+        # Chrome's private-network preflight for screens on another origin; the Hub card's preflight for the admin API.
+        ha = self._ha_origin()
+        self.send_response(204)
+        if ha:
+            self.send_header("Access-Control-Allow-Origin", ha)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-SpotiParty-Pin")
+            self.send_header("Access-Control-Max-Age", "600")
+        else:
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_GET(self):
+        url = urllib.parse.urlsplit(self.path)
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}
+        if url.path == "/api/screen":
+            code, obj = self.hub.screen_poll(q, self.client_address[0])
+            return self._send(code, obj, cors=True)
+        if url.path == "/scherm":
+            self.send_response(301)
+            self.send_header("Location", "/scherm/" + (("?" + url.query) if url.query else ""))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if url.path.startswith("/scherm/"):
+            # The screen itself, from this hub: any browser or TV on the network opens http://<hub>:8770/scherm/,
+            # and the Android TV app shows it, so every screen is always as new as the hub.
+            name = url.path[len("/scherm/"):] or "index.html"
+            if name in self.SCREEN_FILES:
+                try:
+                    return self._send(200, raw=(self.hub.web_dir / name).read_bytes(), ctype=self.SCREEN_FILES[name],
+                                      cache=name in self.LIBS)
+                except OSError:
+                    pass
+            return self._send(404, {"error": "niet gevonden"})
+        if url.path in ("/gast", "/gast/"):
+            try:
+                return self._send(200, raw=(self.hub.static_dir / "guest.html").read_bytes(), ctype="text/html; charset=utf-8")
+            except OSError:
+                return self._send(404, {"error": "niet gevonden"})
+        if url.path.startswith("/foto/") and url.path.endswith(".jpg"):
+            pid = url.path[len("/foto/"):-4]
+            if self.hub.photo_id_ok(pid):
+                try:
+                    raw = (self.hub.photo_dir / (pid + ".jpg")).read_bytes()
+                    return self._send(200, raw=raw, ctype="image/png" if raw[:4] == b"\x89PNG" else "image/jpeg", cors=True)
+                except OSError:
+                    pass
+            return self._send(404, {"error": "niet gevonden"})
+        if url.path in ("/album", "/album/"):
+            try:
+                return self._send(200, raw=(self.hub.static_dir / "album.html").read_bytes(), ctype="text/html; charset=utf-8")
+            except OSError:
+                return self._send(404, {"error": "niet gevonden"})
+        if url.path in ("/api/album", "/api/album.zip"):
+            if not self.hub.guest_ok(self.client_address[0]):
+                return self._send(429, {"error": "Even rustig aan."})
+            pin = self.headers.get("X-SpotiParty-Pin", "")
+            admin = bool(pin) and self.hub.pin_ok(pin, self.client_address[0])
+            with self.hub.lock:
+                photos, everything = self.hub.album_for(q.get("voter", ""), q.get("k", ""), admin)
+                if url.path == "/api/album.zip":
+                    if not everything:
+                        return self._send(403, {"error": "Alleen met de QR-code van de slideshow."})
+                    return self._send(200, raw=self.hub.album_zip(), ctype="application/zip",
+                                      headers={"Content-Disposition": 'attachment; filename="FeestDisplay-fotos.zip"'})
+                # The key goes to the host only: with it, the album page offers the download.
+                return self._send(200, {"hub": self.hub.cfg["name"], "host": self.hub.cfg.get("host", ""), "album": photos, "all": everything,
+                                        "k": self.hub.cfg["album_key"] if everything else ""})
+        if url.path == "/api/guest":
+            if not self.hub.guest_ok(self.client_address[0]):
+                return self._send(429, {"error": "Even rustig aan."})
+            return self._send(200, self.hub.guest_state(q.get("voter", "")))
+        if url.path == "/spotify/callback":
+            try:
+                self.hub.spotify.finish(url.query)
+                self.hub.spotify.refresh()
+                text, ok = "Spotify is gekoppeld aan de FeestDisplay Hub. Je kunt dit venster sluiten.", True
+            except sp_spotify.SpotifyError as e:
+                text, ok = str(e), False
+            page = (f"<!doctype html><meta charset=utf-8><title>FeestDisplay Hub</title><body style='font:18px system-ui;"
+                    f"background:#0a110b;color:#fff;display:grid;place-items:center;height:90vh;text-align:center'>"
+                    f"<div><div style='font-size:60px'>{'✅' if ok else '⚠️'}</div><p>{text}</p></div>"
+                    + ("<script>setTimeout(()=>window.close(),1500)</script>" if ok else ""))
+            return self._send(200, raw=page.encode(), ctype="text/html; charset=utf-8")
+        if url.path == "/api/ping":
+            return self._send(200, {"hub": self.hub.cfg["name"], "port": self.hub.port}, cors=True)
+        if url.path == "/api/setup":
+            return self._send(200, {"needed": self.hub.needs_pin(), "hub": self.hub.cfg["name"],
+                                    "here": self.hub.setup_allowed(self.client_address[0])})
+        if url.path == "/api/admin/state":
+            if self.hub.needs_pin():
+                return self._send(401, {"error": "Kies eerst een PIN.", "setup": True})
+            if not self.hub.pin_ok(self.headers.get("X-SpotiParty-Pin", ""), self.client_address[0]):
+                return self._send(401, {"error": "PIN klopt niet."})
+            self.hub.admin_seen = time.time()
+            return self._send(200, self.hub.admin_state())
+        if url.path == "/api/admin/backup.zip":
+            if self.hub.needs_pin() or not self.hub.pin_ok(self.headers.get("X-SpotiParty-Pin", ""), self.client_address[0]):
+                return self._send(401, {"error": "PIN klopt niet."})
+            with self.hub.lock:
+                raw = self.hub.backup_zip()
+            day = datetime.date.today().isoformat()
+            return self._send(200, raw=raw, ctype="application/zip",
+                              headers={"Content-Disposition": f'attachment; filename="FeestDisplay-back-up-{day}.zip"'})
+        if url.path in self.STATIC:
+            name, ctype = self.STATIC[url.path]
+            path = (self.hub.web_dir if name in ("qr.js", "icons.js", "gsap.min.js", "lenis.min.js", "decor.js") else self.hub.static_dir) / name
+            try:
+                return self._send(200, raw=path.read_bytes(), ctype=ctype, cache=name in self.LIBS)
+            except OSError:
+                pass
+        self._send(404, {"error": "niet gevonden"})
+
+    def do_POST(self):
+        url = urllib.parse.urlsplit(self.path)
+        if url.path.startswith("/api/guest/"):
+            # Guests on the home network: no PIN, only skip votes and quiz guesses, rate-limited per phone.
+            if not self.hub.guest_ok(self.client_address[0]):
+                return self._send(429, {"error": "Even rustig aan."})
+            cap = 5 * 1024 * 1024 if url.path == "/api/guest/message" else 4096   # a message may carry a photo
+            body = self._body(cap)
+            if body is None:
+                big = self.headers.get("Content-Length", "0").isdigit() and int(self.headers["Content-Length"]) > cap
+                return self._send(413, {"error": "Die foto is te groot."}) if big else self._send(400, {"error": "json"})
+            code, obj = self.hub.guest_action(url.path[len("/api/guest/"):], body)
+            return self._send(code, obj)
+        if not url.path.startswith("/api/admin/") and url.path != "/api/setup":
+            return self._send(404, {"error": "niet gevonden"})
+        # Same-origin, or a page on the home network (the Hub card in Home Assistant): a page elsewhere on the web
+        # can't drive the hub through your browser.
+        origin = self.headers.get("Origin")
+        if origin and urllib.parse.urlsplit(origin).netloc != self.headers.get("Host", "") and not self._ha_origin():
+            return self._send(403, {"error": "origin"})
+        if url.path == "/api/setup":
+            body = self._body(1024)
+            if body is None:
+                return self._send(400, {"error": "json"})
+            return self._send(*self.hub.setup(body.get("pin"), self.client_address[0]))
+        if self.hub.needs_pin():
+            return self._send(401, {"error": "Kies eerst een PIN.", "setup": True})
+        if not self.hub.pin_ok(self.headers.get("X-SpotiParty-Pin", ""), self.client_address[0]):
+            return self._send(401, {"error": "PIN klopt niet."})
+        if url.path == "/api/admin/restore":   # the back-up itself (a zip), not JSON
+            n = self.headers.get("Content-Length", "")
+            if not n.isdigit() or int(n) > self.hub.BACKUP_MAX:
+                return self._send(413, {"error": "De back-up is te groot."})
+            return self._send(*self.hub.restore_zip(self.rfile.read(int(n))))
+        cap = 5 * 1024 * 1024 if url.path == "/api/admin/photo-add" else 64 * 1024   # a photo from the dashboard
+        body = self._body(cap)
+        if body is None:
+            return self._send(400, {"error": "json"})
+        try:
+            code, obj = self.hub.admin(url.path[len("/api/admin/"):], body)
+        except (TypeError, ValueError):
+            code, obj = 400, {"error": "Ongeldige invoer."}
+        self._send(code, obj)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--port", type=int, default=PORT)
+    ap.add_argument("--data", type=pathlib.Path, default=default_data_dir())
+    ap.add_argument("--web", type=pathlib.Path, default=HERE.parent / "web")
+    ap.add_argument("--setup-remote", action="store_true",
+                    help="the first PIN may be chosen from any device on the network (a Raspberry Pi); a PIN the Hub "
+                         "made up earlier is still offered to be replaced")
+    ap.add_argument("--setup-pin", action="store_true",
+                    help="the first PIN may be chosen from any device on the network (a server, a Raspberry Pi); without it only on this computer")
+    a = ap.parse_args()
+    hub = Hub(a.data, a.web, a.port, setup_pin=a.setup_pin, setup_remote=a.setup_remote).start()
+    for u in hub.admin_state()["urls"]:
+        print(f"FeestDisplay Hub: {u}")
+    if hub.needs_pin():
+        where = "hierboven" if hub.setup_pin or hub.setup_remote else f"op deze computer (http://127.0.0.1:{hub.port}/)"
+        print(f"Nog geen PIN: open het dashboard {where} en kies er een.   (Ctrl+C stopt)")
+    else:
+        print(f"Dashboard-PIN: {hub.cfg['pin']}   (Ctrl+C stopt)")
+    try:
+        while True:
+            time.sleep(3600)
+    except KeyboardInterrupt:
+        hub.stop()
+
+
+if __name__ == "__main__":
+    main()

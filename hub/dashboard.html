@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SpotiParty Hub</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23709775'/%3E%3Cstop offset='.5' stop-color='%23415D43'/%3E%3Cstop offset='1' stop-color='%23111D13'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='256' height='256' rx='48' fill='url(%23g)'/%3E%3Cg transform='translate(128 128) scale(.88) translate(-128 -128)'%3E%3Cpath fill='%23FFFFFF' d='M116 20A62 62 0 0 0 116 144A24 24 0 0 1 116 192A22 22 0 0 0 116 236A68 68 0 0 0 116 100A18 18 0 0 1 116 64A22 22 0 0 0 116 20Z'/%3E%3Ccircle cx='185' cy='44' r='25' fill='%23A1CCA5'/%3E%3C/g%3E%3C/svg%3E">
+<title>FeestDisplay Hub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23709775'/%3E%3Cstop offset='.5' stop-color='%23415D43'/%3E%3Cstop offset='1' stop-color='%23111D13'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='256' height='256' rx='48' fill='url(%23g)'/%3E%3Cg transform='translate(128 128) scale(0.9) translate(-131 -128)'%3E%3Cpath fill='%23FFFFFF' d='M54 28H138A10 10 0 0 1 148 38V72A10 10 0 0 1 138 82H98V108H138A10 10 0 0 1 148 118V152A10 10 0 0 1 138 162H98V218A10 10 0 0 1 88 228H54A10 10 0 0 1 44 218V38A10 10 0 0 1 54 28Z'/%3E%3Cpath class='px' fill='%23A1CCA5' d='M185.57 28.8L218.27 40.7A11.6 11.6 0 0 1 225.2 55.57L213.3 88.27A11.6 11.6 0 0 1 198.43 95.2L165.73 83.3A11.6 11.6 0 0 1 158.8 68.43L170.7 35.73A11.6 11.6 0 0 1 185.57 28.8Z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root { --accent: #a1cca5; --bg: #0a110b; --card: #111a12; --line: #ffffff17; --muted: #9fb0a0; --err: #ff7b72; }
   * { box-sizing: border-box; }
@@ -257,6 +257,24 @@
   header .help:hover { background: #ffffff1c; }
   section[id] { scroll-margin-top: 120px; }
 
+  /* Waar komt de muziek vandaan: Spotify, or a DJ with VirtualDJ or rekordbox */
+  #src { position: fixed; inset: 0; z-index: 21; display: none; place-items: center; padding: 16px; background: #000000b8; }
+  #src.open { display: grid; }
+  #src .card { width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: #162418;
+    border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  #src h3 { margin: 0 0 4px; font-size: 19px; } #src p { color: #d7e3d8; font-size: 14px; }
+  #src .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 4px; }
+  #src .opts label { display: grid; justify-items: center; gap: 4px; margin: 0; padding: 16px 8px 14px; border: 1px solid var(--line);
+    border-radius: 14px; color: #fff; cursor: pointer; text-align: center; }
+  #src .opts input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  #src .opts .ic { width: 28px; height: 28px; color: var(--accent); }
+  #src .opts span { color: var(--muted); font-size: 12px; }
+  #src .opts label:has(:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  #src .opts label:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+  #src .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+  @media (max-width: 480px) { #src .opts { grid-template-columns: 1fr; } }
+  body.djmode .no-dj { display: none !important; }   /* these work through Spotify's queue and buttons */
+
   /* Aan de slag: what still needs doing, with a button to each card */
   #start { background: linear-gradient(135deg, #a1cca51f, transparent 60%), var(--card); }
   #start .steps { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 10px; }
@@ -351,12 +369,12 @@
 </head>
 <body>
 <aside id="side" aria-label="Pagina's">
-  <a class="logo" href="#overzicht"><svg viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#lg)"/><g transform="translate(128 128) scale(.82) translate(-128 -128)"><path fill="#fff" d="M120 25A57 57 0 0 0 120 139A29 29 0 0 1 120 197A17 17 0 0 0 120 231A63 63 0 0 0 120 105A23 23 0 0 1 120 59A17 17 0 0 0 120 25Z"/><circle cx="178" cy="44" r="20" fill="#A1CCA5"/></g></svg><div><b>SpotiParty</b><small>Hub</small></div></a>
+  <a class="logo" href="#overzicht"><svg viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#lg)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#fff" d="M54 28H138A10 10 0 0 1 148 38V72A10 10 0 0 1 138 82H98V108H138A10 10 0 0 1 148 118V152A10 10 0 0 1 138 162H98V218A10 10 0 0 1 88 228H54A10 10 0 0 1 44 218V38A10 10 0 0 1 54 28Z"/><path class="px" fill="#A1CCA5" d="M184.46 33.38L212.65 43.64A10 10 0 0 1 218.62 56.46L208.36 84.65A10 10 0 0 1 195.54 90.62L167.35 80.36A10 10 0 0 1 161.38 67.54L171.64 39.35A10 10 0 0 1 184.46 33.38Z"/></g></svg><div><b>FeestDisplay</b><small>Hub</small></div></a>
   <div id="side-pages" style="display:contents"></div>
   <div class="foot" id="side-foot"></div>
 </aside>
 <header>
-  <svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#lg2)"/><g transform="translate(128 128) scale(.82) translate(-128 -128)"><path fill="#fff" d="M120 25A57 57 0 0 0 120 139A29 29 0 0 1 120 197A17 17 0 0 0 120 231A63 63 0 0 0 120 105A23 23 0 0 1 120 59A17 17 0 0 0 120 25Z"/><circle cx="178" cy="44" r="20" fill="#A1CCA5"/></g></svg>
+  <svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#lg2)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#fff" d="M54 28H138A10 10 0 0 1 148 38V72A10 10 0 0 1 138 82H98V108H138A10 10 0 0 1 148 118V152A10 10 0 0 1 138 162H98V218A10 10 0 0 1 88 228H54A10 10 0 0 1 44 218V38A10 10 0 0 1 54 28Z"/><path class="px" fill="#A1CCA5" d="M184.46 33.38L212.65 43.64A10 10 0 0 1 218.62 56.46L208.36 84.65A10 10 0 0 1 195.54 90.62L167.35 80.36A10 10 0 0 1 161.38 67.54L171.64 39.35A10 10 0 0 1 184.46 33.38Z"/></g></svg>
   <h1><span id="page-title">Overzicht</span> <span id="hubname" style="color:var(--muted);font-weight:400"></span></h1>
   <button class="help" id="tour-open" title="Laat zien hoe alles werkt"><i data-icon="circle-help"></i>Uitleg</button>
 </header>
@@ -379,7 +397,7 @@
   <section class="wide" id="s-screens">
     <h2><i data-icon="monitor"></i>Schermen <small id="count"></small>
       <button class="x" id="forget-off" hidden title="Haal alle schermen weg die nu offline zijn">Offline vergeten</button></h2>
-    <div id="screens"><p class="empty">Nog geen schermen. Open SpotiParty op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p></div>
+    <div id="screens"><p class="empty">Nog geen schermen. Open FeestDisplay op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p></div>
   </section>
 
   <section class="wide" id="p-quick" aria-label="Snel naar"></section>
@@ -399,6 +417,12 @@
   <div class="cards">
   <section id="s-music">
     <h2><i data-icon="music"></i>Muziek bedienen <small id="m-acct"></small></h2>
+    <div class="live" id="m-src"><i data-icon="music"></i><div><b></b><span></span></div><button id="m-src-change">Wijzigen</button></div>
+    <div id="m-dj" hidden>
+      <div class="nowplaying" id="m-dj-song"></div>
+      <p id="m-dj-text"></p>
+      <div class="msg" id="m-dj-msg"></div>
+    </div>
     <div id="m-linked" hidden>
       <div class="accts" id="m-accts" aria-label="Spotify-accounts"></div>
       <div class="nowplaying" id="m-song"></div>
@@ -436,7 +460,7 @@
       <div class="msg" id="sp-msg"></div>
     </div>
   </section>
-  <section id="s-jam">
+  <section id="s-jam" class="no-dj">
     <h2><i data-icon="users"></i>Spotify Jam</h2>
     <div class="jam-alert" id="j-alert" hidden><i data-icon="circle-help"></i><span id="j-alert-text"></span></div>
     <div class="wifi">
@@ -505,7 +529,7 @@
       <div class="msg" id="pl-msg"></div>
     </div>
 
-    <div class="gm">
+    <div class="gm no-dj">
       <h2><i data-icon="vote"></i>Stem het volgende nummer</h2>
       <p>Gasten kiezen uit drie nummers uit de afspeellijst en hebben daar 20 seconden voor. Daarna zet de Hub de winnaar in
         de wachtrij. Wie op de winnaar stemde, krijgt 10 punten.</p>
@@ -527,7 +551,7 @@
       <h2><i data-icon="list-music"></i>Verzoeknummers</h2>
       <label class="check"><input type="checkbox" id="rq-on"> Gasten mogen een nummer aanvragen</label>
       <p>Gasten zonder Spotify zoeken op de gastenpagina een nummer en vragen het aan. Keur je het goed, dan zet de Hub het
-        in de wachtrij van het gekoppelde account.</p>
+        in de wachtrij van het gekoppelde account. In DJ Mode geef je het zelf door aan de DJ.</p>
       <div class="msgs" id="rq-list"></div>
       <div class="msg" id="rq-msg"></div>
     </div>
@@ -612,7 +636,7 @@
     <div class="msg" id="n-msg"></div>
   </section>
   <div class="side">
-  <section id="s-skip">
+  <section id="s-skip" class="no-dj">
     <h2><i data-icon="thumbs-down"></i>Skip-stemmen <small id="v-live"></small></h2>
     <p>Gasten stemmen op hun telefoon om het nummer over te slaan. Zijn er genoeg stemmen, dan slaat de Hub het over.</p>
     <label class="check"><input type="checkbox" id="p-vote"> Gasten mogen stemmen om over te slaan</label>
@@ -654,7 +678,7 @@
     <div class="msg" id="l-msg"></div>
     <label style="margin-top:18px">Events voor je eigen automatiseringen</label>
     <label class="check"><input type="checkbox" id="l-events"> Vertel Home Assistant wat er op het feest gebeurt</label>
-    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">De Hub stuurt het event <code>spotiparty</code> met een <code>type</code>, zoals <code>party_break_begint</code>, <code>bingo</code>, <code>winnaar</code> of <code>nummer</code>. Daarmee maak je in Home Assistant je eigen automatiseringen, bijvoorbeeld een discobal aan bij de winnaar. Werkt met hetzelfde adres en dezelfde token, ook zonder lampen. <span id="l-ev-last"></span></p>
+    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">De Hub stuurt het event <code>feestdisplay</code> met een <code>type</code>, zoals <code>party_break_begint</code>, <code>bingo</code>, <code>winnaar</code> of <code>nummer</code>. Daarmee maak je in Home Assistant je eigen automatiseringen, bijvoorbeeld een discobal aan bij de winnaar. Werkt met hetzelfde adres en dezelfde token, ook zonder lampen. <span id="l-ev-last"></span></p>
     <div class="row"><button id="l-ev-test">Test sturen</button></div>
     <div class="msg" id="l-ev-msg"></div>
   </section>
@@ -773,8 +797,8 @@
     <h2><i data-icon="sliders-horizontal"></i>Welkom bij je Hub</h2>
     <p>Deze Hub is net geïnstalleerd. Kies een PIN (4 tot 12 cijfers): daarmee open je dit dashboard, ook op je
       telefoon. Alleen wie de PIN kent, kan de muziek en de schermen bedienen.</p>
-    <p id="setup-away" hidden><b>Kies de PIN op de computer waar SpotiParty draait:</b> klik daar op <b>Dashboard</b>
-      in het SpotiParty-venster. Zo kan niemand anders op je wifi je voor zijn. Daarna log je hier in met die PIN.</p>
+    <p id="setup-away" hidden><b>Kies de PIN op de computer waar FeestDisplay draait:</b> klik daar op <b>Dashboard</b>
+      in het FeestDisplay-venster. Zo kan niemand anders op je wifi je voor zijn. Daarna log je hier in met die PIN.</p>
     <div id="setup-fields">
     <label for="new-pin">Nieuwe PIN</label>
     <input id="new-pin" inputmode="numeric" autocomplete="new-password" maxlength="12" type="password">
@@ -797,8 +821,8 @@
     <div class="msg" id="ch-msg"></div>
   </form>
   <form id="login-form" onsubmit="return false">
-    <h2><i data-icon="sliders-horizontal"></i>SpotiParty Hub</h2>
-    <p>Vul de PIN in. Je vindt hem in het venster van de SpotiParty-app, of in de terminal van je Raspberry Pi.</p>
+    <h2><i data-icon="sliders-horizontal"></i>FeestDisplay Hub</h2>
+    <p>Vul de PIN in. Je vindt hem in het venster van de FeestDisplay-app, of in de terminal van je Raspberry Pi.</p>
     <input id="pin" inputmode="numeric" autocomplete="current-password" maxlength="12" type="password">
     <div class="row"><button class="go" id="pin-go">Inloggen</button></div>
     <div class="msg" id="pin-msg"></div>
@@ -819,6 +843,36 @@
   </div>
 </div>
 
+<div id="src" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="src-title">
+  <form class="card">
+    <h3 id="src-title">Waar komt de muziek vandaan?</h3>
+    <p>Kies dit voor het feest begint. Wisselen kan altijd, bij Muziek.</p>
+    <div class="opts">
+      <label><input type="radio" name="src" value="spotify"><i data-icon="music"></i><b>Spotify</b><span>Jouw account of een Jam</span></label>
+      <label><input type="radio" name="src" value="virtualdj"><i data-icon="headphones"></i><b>VirtualDJ</b><span>DJ Mode</span></label>
+      <label><input type="radio" name="src" value="rekordbox"><i data-icon="disc-3"></i><b>rekordbox</b><span>DJ Mode</span></label>
+    </div>
+    <div id="src-vdj" hidden>
+      <p>Zet in VirtualDJ de plugin <b>Network Control</b> aan (bij Master Effects, met een Pro-licentie). Vul hier het adres
+        van de DJ-computer in met de poort uit die plugin. Draait de Hub op dezelfde computer en heb je de plugin niet?
+        Laat het adres dan leeg: de Hub leest de tracklist van VirtualDJ, die ongeveer 45 seconden achterloopt.</p>
+      <div class="row">
+        <label style="flex:2">Adres<input id="src-address" autocomplete="off" spellcheck="false" placeholder="192.168.1.20:8080"></label>
+        <label style="flex:1">Wachtwoord<input id="src-password" type="password" autocomplete="new-password"></label>
+      </div>
+    </div>
+    <div id="src-rb" hidden>
+      <p>De Hub moet op de computer van de DJ draaien (Windows of Mac, rekordbox 6 of 7). Hij leest de geschiedenis van
+        rekordbox en verandert niets. rekordbox zet een nummer daar pas na ongeveer een minuut in, dus het scherm loopt
+        zo veel achter en toont geen songtekst.</p>
+    </div>
+    <div id="src-name" hidden>
+      <label>Naam van de DJ (mag leeg)<input id="src-dj" maxlength="40" autocomplete="off" placeholder="DJ Sanne"></label>
+    </div>
+    <div class="msg" id="src-msg"></div>
+    <div class="foot"><button type="button" id="src-cancel">Annuleren</button><button class="go" id="src-ok">Opslaan</button></div>
+  </form>
+</div>
 <div id="news" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="news-title">
   <div class="card">
     <h3 id="news-title"></h3>
@@ -851,7 +905,7 @@
 /** The intro of the screens and the guest page, here too: logo, name and maker. Once per visit (a reload skips it),
  *  and with Decoratie > Voorbeeld, then with that decoration (slinger, lucht, hoedje) for as long as it stands. */
 const Splash = (() => {
-  const LOGO = `<svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="splash-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#splash-g)"/><g transform="translate(128 128) scale(.82) translate(-128 -128)"><path fill="#FFFFFF" d="M120 25A57 57 0 0 0 120 139A29 29 0 0 1 120 197A17 17 0 0 0 120 231A63 63 0 0 0 120 105A23 23 0 0 1 120 59A17 17 0 0 0 120 25Z"/><circle cx="178" cy="44" r="20" fill="#A1CCA5"/></g></svg>`;
+  const LOGO = `<svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="splash-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#splash-g)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#FFFFFF" d="M54 28H138A10 10 0 0 1 148 38V72A10 10 0 0 1 138 82H98V108H138A10 10 0 0 1 148 118V152A10 10 0 0 1 138 162H98V218A10 10 0 0 1 88 228H54A10 10 0 0 1 44 218V38A10 10 0 0 1 54 28Z"/><path class="px" fill="#A1CCA5" d="M184.46 33.38L212.65 43.64A10 10 0 0 1 218.62 56.46L208.36 84.65A10 10 0 0 1 195.54 90.62L167.35 80.36A10 10 0 0 1 161.38 67.54L171.64 39.35A10 10 0 0 1 184.46 33.38Z"/></g></svg>`;
   let el = null;
   function end() {
     if (!el) return;
@@ -864,8 +918,8 @@ const Splash = (() => {
     if (el) { el.remove(); el = null; }
     el = document.createElement("div");
     el.id = "splash";
-    el.setAttribute("aria-label", "SpotiParty, door Mike den Hertog");
-    el.innerHTML = `<div class="in">${LOGO}<div class="name">SpotiParty</div><div class="by">door Mike den Hertog</div></div>`;
+    el.setAttribute("aria-label", "FeestDisplay, door Mike den Hertog");
+    el.innerHTML = `<div class="in">${LOGO}<div class="name">FeestDisplay</div><div class="by">door Mike den Hertog</div></div>`;
     document.body.append(el);
     el.onclick = end;
     if (typeof Decor !== "undefined") { Decor.set(""); if (theme) Decor.set(theme); }
@@ -879,7 +933,7 @@ const Splash = (() => {
       gsap.timeline({ onComplete: () => { if (el === me) end(); } })
         .from(logo, { scale: 0, rotation: -30, duration: 1, ease: "back.out(1.6)" })
         .from(logo.querySelector("path"), { ...c, scale: .3, opacity: 0, duration: .6, ease: "back.out(2.2)" }, .35)
-        .from(logo.querySelector("circle"), { ...c, scale: 0, duration: .9, ease: "elastic.out(1, .35)" }, .7)
+        .from(logo.querySelector(".px"), { ...c, scale: 0, rotation: -140, duration: .9, ease: "elastic.out(1, .35)" }, .7)
         .from(name.children, { yPercent: 115, rotation: 6, duration: .75, ease: "power4.out", stagger: .04 }, .4)
         .from(el.querySelector(".by"), { y: 14, opacity: 0, duration: .6, ease: "power3.out" }, .95)
         .to(logo, { scale: 1.06, duration: .3, ease: "power1.inOut", yoyo: true, repeat: 1 }, 1.45)
@@ -1036,7 +1090,7 @@ function kpi(id, n) {
   gsap.to(o, { v: n, duration: .8, ease: "power2.out", overwrite: true, onUpdate: () => { el.textContent = Math.round(o.v); } });
 }
 function renderKpis(s) {
-  const p = s.spotify && s.spotify.player, pa = s.party || {};
+  const p = playerOf(s), pa = s.party || {};
   $("k-song").textContent = p && p.title ? p.title : "Er speelt niets";
   $("k-artist").textContent = p && p.title ? (p.artist || "") + (p.playing ? "" : " · gepauzeerd") : "";
   const art = p && p.title && /^https:\/\//.test(p.art || "") ? p.art : "";
@@ -1224,7 +1278,7 @@ function render() {
         <button data-act="rename" data-id="${esc(x.id)}">Naam</button>
         <button data-act="forget" data-id="${esc(x.id)}">Vergeten</button>
       </div>
-    </div>`).join("") : `<p class="empty">Nog geen schermen. Open SpotiParty op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p>`;
+    </div>`).join("") : `<p class="empty">Nog geen schermen. Open FeestDisplay op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p>`;
 
   const n = s.notice;
   $("notice-live").innerHTML = n ? `<div class="live"><div><b>Staat nu op het scherm</b>${esc(n.text)}
@@ -1327,7 +1381,7 @@ $("l-ev-test").onclick = async () => {
   try {
     await api("ha-test", { url: $("l-url").value, token: $("l-token").value });
     $("l-token").value = "";
-    msg("l-ev-msg", "Verstuurd: het event spotiparty met type test. Kijk in Home Assistant bij Ontwikkelhulpmiddelen, Events.");
+    msg("l-ev-msg", "Verstuurd: het event feestdisplay met type test. Kijk in Home Assistant bij Ontwikkelhulpmiddelen, Events.");
     setTimeout(refresh, 1500);
   } catch (err) { msg("l-ev-msg", err.message, true); }
 };
@@ -1395,8 +1449,80 @@ $("m-accts").onclick = async e => {
 };
 $("sp-cancel").onclick = e => { e.preventDefault(); addingAccount = false; renderPlayer(); };
 
+// ---------- Waar komt de muziek vandaan: Spotify, or DJ Mode with VirtualDJ or rekordbox ----------
+const djOn = s => !!(s.dj && s.dj.name);
+const playerOf = s => djOn(s) ? s.dj.player : s.spotify && s.spotify.player;
+const Source = (() => {
+  const box = $("src"), form = box.querySelector("form"), pick = () => (form.querySelector("[name=src]:checked") || {}).value;
+  let after = null;
+  function show() {
+    const k = pick();
+    $("src-vdj").hidden = k !== "virtualdj";
+    $("src-rb").hidden = k !== "rekordbox";
+    $("src-name").hidden = k === "spotify" || !k;
+  }
+  /** then: what to do once it is chosen. Without a choice yet there is nothing to cancel. */
+  function open(then) {
+    const d = state.dj || {};
+    after = then || null;
+    form.querySelector(`[value=${d.source || "spotify"}]`).checked = true;
+    $("src-address").value = d.address || "";
+    $("src-password").value = "";
+    $("src-password").placeholder = d.has_password ? "Opgeslagen" : "Leeg als er geen is";
+    $("src-dj").value = d.dj || "";
+    $("src-cancel").hidden = !d.source;
+    msg("src-msg", "");
+    show();
+    box.classList.add("open");
+    form.querySelector("[name=src]:checked").focus();
+  }
+  const close = () => box.classList.remove("open");
+  form.onchange = show;
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const k = pick(), b = { source: k };
+    if (k !== "spotify") b.dj = $("src-dj").value;
+    if (k === "virtualdj") {
+      b.address = $("src-address").value;
+      // An empty field keeps the stored password, unless the address changed: then it is another computer's.
+      if ($("src-password").value || b.address.trim() !== ((state.dj || {}).address || "")) b.password = $("src-password").value;
+    }
+    msg("src-msg", "Verbinden…");
+    try { await api("source", b); } catch (err) { msg("src-msg", err.message, true); return; }
+    close();
+    const then = after;
+    await refresh().catch(() => {});
+    if (then) then();
+  };
+  $("src-cancel").onclick = close;
+  addEventListener("keydown", e => { if (e.key === "Escape" && box.classList.contains("open") && (state.dj || {}).source) close(); });
+  $("m-src-change").onclick = () => open();
+  return { open, isOpen: () => box.classList.contains("open") };
+})();
+
+function renderSource() {
+  const d = state.dj || {}, on = djOn(state), p = d.player;
+  document.body.classList.toggle("djmode", on);
+  const b = $("m-src");
+  b.querySelector("b").textContent = on ? `DJ Mode met ${d.name}` : "Spotify";
+  b.querySelector("span").textContent = on ? (d.dj || "De DJ bedient de muziek") : "Je account, op elk apparaat";
+  $("m-dj").hidden = !on;
+  if (!on) return;
+  $("m-dj-song").textContent = p && p.title ? p.title + (p.artist ? " – " + p.artist : "") : "Er speelt niets";
+  $("m-dj-text").textContent = d.error ? "" : d.via === "network" ? "Verbonden met VirtualDJ. De schermen volgen de plaat die op de master staat."
+    : d.via === "tracklist" ? "De Hub leest de tracklist van VirtualDJ op deze computer. Een nieuw nummer komt ongeveer 45 seconden later op het scherm."
+    : "De Hub leest de geschiedenis van rekordbox. Een nieuw nummer komt ongeveer een minuut later op het scherm.";
+  msg("m-dj-msg", d.error || "", !!d.error);
+}
+
 function renderPlayer() {
   const sp = state.spotify || {};
+  renderSource();
+  if (djOn(state)) {
+    $("m-linked").hidden = $("m-unlinked").hidden = $("k-player").hidden = true;
+    $("m-acct").textContent = state.dj.name;
+    return;
+  }
   renderAccounts(sp);
   $("m-linked").hidden = !sp.linked;
   $("m-unlinked").hidden = !!sp.linked && !addingAccount;
@@ -1751,7 +1877,7 @@ $("up-check").onclick = async () => {
   } catch (e) { msg("up-check-msg", e.message, true); }
 };
 $("up-now").onclick = async () => {
-  const p = state.spotify && state.spotify.player;
+  const p = playerOf(state);
   if (p && p.playing && !confirm("Er speelt muziek. De Hub start even opnieuw tijdens het bijwerken. Nu bijwerken?")) return;
   try {
     upFrom = state.update.version; upAt = Date.now() / 1000 - 2;
@@ -1824,7 +1950,7 @@ for (const ok of [true, false]) {
 }
 $("q-reset").onclick = async () => {
   if (!confirm("Nieuw feest? Alle punten van de avond gaan terug naar nul.")) return;
-  try { await api("new-party", {}); msg("sc-msg", "Alle punten staan weer op nul."); refresh(); }
+  try { await api("new-party", {}); msg("sc-msg", "Alle punten staan weer op nul."); await refresh(); Source.open(); }
   catch (e) { msg("sc-msg", e.message, true); }
 };
 
@@ -1947,6 +2073,10 @@ async function refresh() {
   render();
   renderStart();
   if (state.pin_chosen === false && !chooseAsked) { chooseAsked = true; showChoose(); return; }
+  if (state.dj && !state.dj.source) {   // before the first party: where does the music come from?
+    if (!Source.isOpen()) Source.open();
+    return;
+  }
   if (!tourAsked && !Tour.seen() && $("choose-form").hidden) {   // once, the first time: the tour, and no "new" yet
     tourAsked = true; Tour.start(); News.skip();
   } else if ($("choose-form").hidden && !$("tour").classList.contains("open")) News.maybe();
@@ -1960,16 +2090,18 @@ const store = {
 function renderStart() {
   const s = state, sp = s.spotify || {}, pa = s.party || {};
   const steps = [
-    { done: !!sp.linked, title: "Koppel je Spotify", text: "Dan zien de schermen wat er speelt en bedien je de muziek hier.",
+    djOn(s) ? { done: !!(s.dj.player && s.dj.player.title), title: `Verbind ${s.dj.name}`,
+      text: s.dj.error || "Laat de DJ een plaat draaien: die komt dan op de schermen.", go: "s-music", btn: "Naar Muziek" }
+    : { done: !!sp.linked, title: "Koppel je Spotify", text: "Dan zien de schermen wat er speelt en bedien je de muziek hier.",
       go: "s-music", btn: "Naar Muziek" },
     { done: s.screens.some(x => x.online), title: "Verbind een scherm",
-      text: "Open SpotiParty op je tv, pc of Raspberry Pi: hij meldt zich vanzelf.", go: "s-screens", btn: "Naar Schermen" },
-    { done: !!s.jam, title: "Zet je Spotify Jam klaar", text: "Plak de Jam-link: alle schermen tonen dan de QR-code.",
+      text: "Open FeestDisplay op je tv, pc of Raspberry Pi: hij meldt zich vanzelf.", go: "s-screens", btn: "Naar Schermen" },
+    !djOn(s) && { done: !!s.jam, title: "Zet je Spotify Jam klaar", text: "Plak de Jam-link: alle schermen tonen dan de QR-code.",
       go: "s-jam", btn: "Naar Jam" },
     { done: !!(pa.vote_on || pa.quiz_on || pa.msg_on || pa.next_on || pa.bingo || pa.year_on || pa.buzz_on),
       title: "Laat je gasten meedoen", text: "Zet een spel of berichten aan: gasten doen mee met hun telefoon.",
       go: "s-party", btn: "Naar Spellen" },
-  ];
+  ].filter(Boolean);
   const n = steps.filter(x => x.done).length;
   const box = $("start");
   box.hidden = n === steps.length || store.get("start-hidden") === "1";
@@ -1998,7 +2130,7 @@ const News = (() => {
     const n = await load();
     if (!n || store.get("news") === n.version) return;
     if (off()) { store.set("news", n.version); return; }
-    $("news-title").innerHTML = Icon.svg("sparkles") + esc(n.title || "Nieuw in SpotiParty " + n.version);
+    $("news-title").innerHTML = Icon.svg("sparkles") + esc(n.title || "Nieuw in FeestDisplay " + n.version);
     $("news-items").innerHTML = (n.items || []).map(([icon, title, text]) =>
       `<div class="item">${Icon.svg(icon)}<div><b>${esc(title)}</b><span>${esc(text)}</span></div></div>`).join("");
     $("news-show").checked = true;
@@ -2021,7 +2153,7 @@ const News = (() => {
 // ---------- the tour: every card explained, one step at a time ----------
 const Tour = (() => {
   const STEPS = [
-    { title: "Welkom bij je SpotiParty Hub", icon: "sparkles",
+    { title: "Welkom bij je FeestDisplay Hub", icon: "sparkles",
       text: `<p>Vanaf hier bedien je alle schermen, de muziek en de feestspellen. In een minuut laten we zien waar alles staat.</p>
         <p style="margin-top:8px">Je kunt deze uitleg altijd terugzien met <b>Uitleg</b> rechtsboven.</p>` },
     { el: "s-screens", title: "Schermen", icon: "monitor",
@@ -2031,7 +2163,8 @@ const Tour = (() => {
     { el: "start", title: "Aan de slag", icon: "rocket",
       text: `<p>Wat er nog moet gebeuren voor een werkend feest. Klik op een stap en je gaat meteen naar de goede plek.</p>` },
     { el: "s-music", title: "Muziek bedienen", icon: "music",
-      text: `<p>Koppel hier je Spotify-account. Daarna zie je wat er speelt en bedien je de muziek: vorige, pauze, volgende en het volume.</p>
+      text: `<p>Kies met <b>Wijzigen</b> waar de muziek vandaan komt: Spotify, of een DJ met VirtualDJ of rekordbox (DJ Mode).</p>
+        <p style="margin-top:8px">Koppel hier je Spotify-account. Daarna zie je wat er speelt en bedien je de muziek: vorige, pauze, volgende en het volume.</p>
         <p style="margin-top:8px">Meerdere accounts? Wissel met de knoppen bovenaan.</p>` },
     { el: "s-jam", title: "Spotify Jam", icon: "users",
       text: `<p>Start een Jam in Spotify, kopieer de link en plak hem hier. Alle schermen tonen dan dezelfde QR-code: gasten scannen hem en zetten hun eigen nummers in de wachtrij.</p>` },
@@ -2230,7 +2363,7 @@ $("bk-down").onclick = async () => {
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Er ging iets mis (" + r.status + ").");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(await r.blob());
-    a.download = (r.headers.get("Content-Disposition") || "").match(/filename="(.+)"/)?.[1] || "SpotiParty-back-up.zip";
+    a.download = (r.headers.get("Content-Disposition") || "").match(/filename="(.+)"/)?.[1] || "FeestDisplay-back-up.zip";
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     msg("bk-msg", "Back-up gedownload. Bewaar hem op een veilige plek: hij is geheim.");
   } catch (e) { msg("bk-msg", e.message, true); }

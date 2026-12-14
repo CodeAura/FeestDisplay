@@ -9,13 +9,13 @@ Een release op GitHub is voor drie dingen tegelijk de bron:
 
 | Wie                         | Zoekt in de nieuwste release naar          |
 | --------------------------- | ------------------------------------------ |
-| Mensen die downloaden       | `SpotiParty-Setup-<versie>.exe`            |
-| De **auto-updater** (Windows, vanaf 3.2.1) | `SpotiParty-Setup-<versie>.exe`, met precies die naam |
-| De **auto-updater** (Mac, vanaf 2.7.1) | `SpotiParty-macos-apple-silicon.dmg` en `SpotiParty-macos-intel.dmg`, met precies die naam |
-| De **auto-updater** (Linux)  | `SpotiParty-linux-x86_64.AppImage`, met precies die naam |
-| **HACS** (Home Assistant)   | `spotiparty-card.js` als bijlage           |
+| Mensen die downloaden       | `FeestDisplay-Setup-<versie>.exe`            |
+| De **auto-updater** (Windows, vanaf 3.2.1) | `FeestDisplay-Setup-<versie>.exe`, met precies die naam |
+| De **auto-updater** (Mac, vanaf 2.7.1) | `FeestDisplay-macos-apple-silicon.dmg` en `FeestDisplay-macos-intel.dmg`, met precies die naam |
+| De **auto-updater** (Linux)  | `FeestDisplay-linux-x86_64.AppImage`, met precies die naam |
+| **HACS** (Home Assistant)   | `feestdisplay-card.js` als bijlage           |
 
-De nieuwste release is nu [**v4.6.0**](https://github.com/CodeAura/SpotiParty/releases/tag/v4.6.0), met `SpotiParty-Setup-4.6.0.exe`, de twee Mac-`.dmg`'s, `SpotiParty-linux-x86_64.AppImage`, `spotiparty-card.js` en, nog even, `spotiparty-hub.tar.gz` (alleen voor Hubs op 3.20.1 en 3.20.2).
+Tot en met 4.6.0 heette de app SpotiParty. De updaters van die versies zoeken bestanden met de oude naam. Daarom zet de workflow elk bestand er twee keer bij: `FeestDisplay-*` en `SpotiParty-*` (en `spotiparty-card.js` en `spotiparty-hub.tar.gz`). **Haal die oude namen niet weg, en hernoem de repository niet**, zolang er nog mensen op 4.6 of ouder zitten: hun updater accepteert alleen downloads van `CodeAura/SpotiParty`.
 
 ## Stap voor stap
 
@@ -41,7 +41,7 @@ Op een Windows-pc of -VM:
 powershell -ExecutionPolicy Bypass -File desktop\build-windows.ps1 -Version 2.7.1
 ```
 
-Het script schrijft het versienummer in `desktop/sp_version.py`, bouwt `SpotiParty.exe`, test of de pagina en de Hub antwoorden en maakt `desktop\dist\SpotiParty-Setup-2.7.1.exe`. Commit de gewijzigde `sp_version.py`. Zie [Desktop-app zelf bouwen](desktop-app-bouwen.md).
+Het script schrijft het versienummer in `desktop/sp_version.py`, bouwt `FeestDisplay.exe`, test of de pagina en de Hub antwoorden en maakt `desktop\dist\FeestDisplay-Setup-2.7.1.exe`. Commit de gewijzigde `sp_version.py`. Zie [Desktop-app zelf bouwen](desktop-app-bouwen.md).
 {% endstep %}
 
 {% step %}
@@ -53,7 +53,7 @@ Op een Mac met Apple silicon, **nadat** `desktop/sp_version.py` het nieuwe numme
 ./desktop/build-macos.sh
 ```
 
-Resultaat: `desktop/dist/SpotiParty-macos-apple-silicon.dmg`. Het script zet het versienummer in de app; de Mac-updater installeert de `.dmg` alleen als dat nummer **precies** gelijk is aan de tag. Op een Intel-Mac maak je zo `SpotiParty-macos-intel.dmg`.
+Resultaat: `desktop/dist/FeestDisplay-macos-apple-silicon.dmg`. Het script zet het versienummer in de app; de Mac-updater installeert de `.dmg` alleen als dat nummer **precies** gelijk is aan de tag. Op een Intel-Mac maak je zo `FeestDisplay-macos-intel.dmg`.
 {% endstep %}
 
 {% step %}
@@ -65,19 +65,19 @@ Na een wijziging in `web/`:
 python tools/build_ha.py
 ```
 
-Dat maakt `dist/spotiparty-card.js`, met het hele scherm erin. Commit die ook.
+Dat maakt `dist/feestdisplay-card.js`, met het hele scherm erin. Commit die ook.
 {% endstep %}
 
 {% step %}
 ### Maak de release
 
-Maak op GitHub een release met tag `v2.7.1` en zet de bestanden erbij als bijlage: `SpotiParty-Setup-2.7.1.exe`, `SpotiParty-macos-apple-silicon.dmg` en `spotiparty-card.js`. Schrijf de releasenotes in het Nederlands, zoals de eerdere releases.
+Maak op GitHub een release met tag `v2.7.1` en zet de bestanden erbij als bijlage: `FeestDisplay-Setup-2.7.1.exe`, `FeestDisplay-macos-apple-silicon.dmg` en `feestdisplay-card.js`. Schrijf de releasenotes in het Nederlands, zoals de eerdere releases.
 {% endstep %}
 {% endstepper %}
 
 {% hint style="warning" %}
-* Mist `spotiparty-card.js`, dan meldt HACS _"The installed content has no spotiparty-card.js"_.
-* Heet de setup anders dan `SpotiParty-Setup-<versie>.exe`, of is de versie niet hoger, dan ziet de auto-updater hem niet.
+* Mist `feestdisplay-card.js`, dan meldt HACS _"The installed content has no feestdisplay-card.js"_.
+* Heet de setup anders dan `FeestDisplay-Setup-<versie>.exe`, of is de versie niet hoger, dan ziet de auto-updater hem niet.
 * Heet de `.dmg` anders, of klopt het versienummer in de Mac-app niet met de tag, dan laat de Mac-updater hem staan.
 {% endhint %}
 
@@ -87,9 +87,9 @@ De workflow `.github/workflows/desktop.yml` (**Desktop apps**) kan ook bouwen:
 
 | Job                     | Draait op        | Maakt                                                                                     |
 | ----------------------- | ---------------- | ----------------------------------------------------------------------------------------- |
-| `windows`               | `windows-latest` | `SpotiParty.exe` en `SpotiParty-Setup-<versie>.exe`, plus een rooktest voor de pagina en de Hub |
-| `macos` (apple-silicon) | `macos-latest`   | `SpotiParty-macos-apple-silicon.dmg`                                                      |
-| `macos` (intel)         | `macos-15-intel` | `SpotiParty-macos-intel.dmg`                                                              |
+| `windows`               | `windows-latest` | `FeestDisplay.exe` en `FeestDisplay-Setup-<versie>.exe`, plus een rooktest voor de pagina en de Hub |
+| `macos` (apple-silicon) | `macos-latest`   | `FeestDisplay-macos-apple-silicon.dmg`                                                      |
+| `macos` (intel)         | `macos-15-intel` | `FeestDisplay-macos-intel.dmg`                                                              |
 | `release`               | `ubuntu-latest`  | Zet alle bestanden bij de release (alleen bij een tag)                                    |
 
 Een testbuild start je met **Actions → Desktop apps → Run workflow**; de bestanden staan dan onder **Artifacts**. Een tag die met `v` begint start de hele workflow:
@@ -100,17 +100,17 @@ git push origin v2.7.1
 ```
 
 {% hint style="info" %}
-De workflow schrijft het versienummer **niet** in `desktop/sp_version.py`. Werk dat bestand dus bij vóór je de tag pusht, anders denkt de app dat hij een oudere versie is en blijft hij updates aanbieden. De workflow zet ook de Linux-AppImage en `dist/spotiparty-card.js` bij de release; bouw de kaart dus vóór de tag opnieuw (`python tools/build_ha.py`).
+De workflow schrijft het versienummer **niet** in `desktop/sp_version.py`. Werk dat bestand dus bij vóór je de tag pusht, anders denkt de app dat hij een oudere versie is en blijft hij updates aanbieden. De workflow zet ook de Linux-AppImage en `dist/feestdisplay-card.js` bij de release; bouw de kaart dus vóór de tag opnieuw (`python tools/build_ha.py`).
 {% endhint %}
 
 ```mermaid
 flowchart LR
-    V[sp_version.py en<br/>dist/spotiparty-card.js bijwerken] --> T[Tag v2.7.1]
+    V[sp_version.py en<br/>dist/feestdisplay-card.js bijwerken] --> T[Tag v2.7.1]
     T --> W[Windows-setup]
     T --> M[macOS .dmg]
     W --> R[GitHub Release]
     M --> R
-    C[spotiparty-card.js] --> R
+    C[feestdisplay-card.js] --> R
     R --> U[Auto-updater<br/>Windows- en Mac-apps]
     R --> H[HACS]
 ```

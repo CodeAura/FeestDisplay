@@ -1,6 +1,6 @@
 # Table of contents
 
-* [Welkom bij SpotiParty](README.md)
+* [Welkom bij FeestDisplay](README.md)
 * [Aan de slag](aan-de-slag/README.md)
   * [Je eigen Spotify-app maken](aan-de-slag/spotify-app.md)
   * [Een Spotify Jam starten](aan-de-slag/spotify-jam.md)
@@ -23,8 +23,9 @@
   * [Kaart toevoegen](home-assistant/kaart-toevoegen.md)
   * [Volledig scherm en opties](home-assistant/volledig-scherm.md)
   * [Extra's en problemen oplossen](home-assistant/extras.md)
-* [SpotiParty Hub](hub/README.md)
+* [FeestDisplay Hub](hub/README.md)
   * [Hub en admin-dashboard](hub/hub-dashboard.md)
+  * [DJ Mode (VirtualDJ en rekordbox)](hub/dj-mode.md)
   * [Feestspellen](hub/feestspellen.md)
   * [Hub op een Linux-server](hub/linux-server.md)
   * [Hub op Proxmox](hub/proxmox.md)

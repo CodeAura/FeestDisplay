@@ -1,4 +1,4 @@
-"""The SpotiParty window on Windows and macOS: what plays (with the cover and the controls), the Hub's address and
+"""The FeestDisplay window on Windows and macOS: what plays (with the cover and the controls), the Hub's address and
 PIN, the buttons, updates and the footer. Plain Tk, drawn on canvases so it looks the same on both systems
 (a tk.Button on macOS ignores its colours).
 
@@ -32,7 +32,7 @@ class Context:
     art_dir = None          # brand/app
     version = ""
     this = "deze computer"  # "deze Mac" / "deze pc"
-    hub = None              # spotiparty_hub.Hub when this computer is the Hub
+    hub = None              # feestdisplay_hub.Hub when this computer is the Hub
     remote = ""             # "ip:port" when this computer is a screen of another Hub
     remote_label = ""
     hub_busy = None         # why the Hub could not start (port taken), "" when unknown
@@ -174,7 +174,7 @@ class Window:
             root.logo = tk.PhotoImage(file=str(ctx.art_dir / "window-logo.png"))
             tk.Label(head, image=root.logo, bg=BG, bd=0).pack(side="left")
         except (tk.TclError, TypeError):
-            tk.Label(head, text="SpotiParty", fg=TEXT, bg=BG, font=f(16, "bold")).pack(side="left")
+            tk.Label(head, text="FeestDisplay", fg=TEXT, bg=BG, font=f(16, "bold")).pack(side="left")
         ok = not (ctx.hub is None and ctx.hub_busy is not None)
         pill_text = "Draait" if ok else "Geen Hub"
         pf = f(9, "bold")
@@ -303,7 +303,7 @@ class Window:
             who = f" door {ctx.hub_busy}" if ctx.hub_busy else ""
             tk.Label(box, text="DE HUB KON NIET STARTEN", fg=ERR, bg=CARD, font=f(8, "bold")).pack(anchor="w")
             tk.Label(box, text=f"Poort {ctx.hub_port} is bezet{who}. Daardoor is er geen dashboard. Sluit dat "
-                               f"programma (of herstart {ctx.this}) en start SpotiParty opnieuw. Het scherm werkt wel.",
+                               f"programma (of herstart {ctx.this}) en start FeestDisplay opnieuw. Het scherm werkt wel.",
                      fg=TEXT, bg=CARD, font=f(10), wraplength=WIDTH - 40, justify="left").pack(anchor="w", pady=(8, 0))
         elif ctx.remote:
             tk.Label(box, text="SCHERM VAN DE HUB", fg=DIM, bg=CARD, font=f(8, "bold")).pack(anchor="w")
@@ -366,7 +366,7 @@ class Window:
                     import base64
                     data = base64.b64decode(url.split(",", 1)[1])
                 else:
-                    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "SpotiParty"}),
+                    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "FeestDisplay"}),
                                                 timeout=8) as r:
                         data = r.read()
                 im = Image.open(io.BytesIO(data)).convert("RGB").resize((144, 144), Image.LANCZOS)

@@ -5,13 +5,21 @@ icon: circle-question
 
 # Veelgestelde vragen
 
+## Waarom heet SpotiParty nu FeestDisplay?
+
+FeestDisplay werkt niet alleen met Spotify, maar ook met VirtualDJ, rekordbox en elke speler in Home Assistant. Een naam met "Spot" erin paste daar niet meer bij. Het is dezelfde app, en je instellingen blijven bewaard.
+
+## Kan het met een DJ?
+
+Ja, met VirtualDJ of rekordbox. Zie [DJ Mode](../hub/dj-mode.md).
+
 ## Heb ik de Hub nodig?
 
 Voor bijna alles wel. De Hub koppelt Spotify, zet de Jam-link op alle schermen en regelt meldingen, de pauze en de feestspellen. De Windows-app en de Raspberry Pi starten hem vanzelf. Zonder Hub toont een Android TV nog wel wat er op de tv zelf speelt, en volgt de Home Assistant-kaart nog wel je mediaspelers.
 
 ## Kan ik meer dan één Hub hebben?
 
-Nee, er draait één Hub per netwerk. Start je de app op een tweede pc, dan wordt die een scherm van de eerste Hub. In het SpotiParty-venster kun je kiezen welke pc de Hub is.
+Nee, er draait één Hub per netwerk. Start je de app op een tweede pc, dan wordt die een scherm van de eerste Hub. In het FeestDisplay-venster kun je kiezen welke pc de Hub is.
 
 ## Heb ik Spotify Premium nodig?
 
@@ -21,7 +29,7 @@ Ja, om een Jam te starten en om een eigen Spotify-app te maken (een regel van Sp
 
 Nee. Ze scannen de QR-code met hun camera. Voor de Jam gebruiken ze hun eigen Spotify-app; voor de Skip-stemmen en de quiz alleen hun browser. Ze moeten wel op hetzelfde netwerk zitten als de Hub.
 
-## Hoe werk ik SpotiParty bij?
+## Hoe werk ik FeestDisplay bij?
 
 | Waar           | Hoe                                                                                                       |
 | -------------- | --------------------------------------------------------------------------------------------------------- |
@@ -32,12 +40,12 @@ Nee. Ze scannen de QR-code met hun camera. Voor de Jam gebruiken ze hun eigen Sp
 
 ## Is er een Mac-app?
 
-Release 2.7.0 bevat alleen de Windows-app. Op een Mac start je SpotiParty met Python, of je bouwt de app zelf. Zie [macOS](../pc/macos.md).
+Ja, voor Macs met Apple silicon en met Intel. Zie [macOS](../pc/macos.md).
 
-## Waarom staat SpotiParty niet in de Play Store?
+## Waarom staat FeestDisplay niet in de Play Store?
 
 De Android TV-app bouw je zelf; hij staat niet in de Play Store. Het scherm zelf komt van de Hub. Zie [Stap 2: De app bouwen](../android-tv/stap-2-bouwen.md).
 
 ## Komt er iets van mij op internet?
 
-Nee. Er is geen SpotiParty-server en geen account. Zie [Privacy](privacy.md).
+Er is geen FeestDisplay-server en geen account. De Hub zoekt wel songteksten op bij lrclib.net, en in DJ Mode hoezen bij Apple: die krijgen alleen gegevens van het nummer. Zie [Privacy](privacy.md).

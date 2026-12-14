@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The SpotiParty Hub on Proxmox VE, in a small Debian container (LXC). Run it in the shell of the Proxmox host
+# The FeestDisplay Hub on Proxmox VE, in a small Debian container (LXC). Run it in the shell of the Proxmox host
 # (Datacenter → your node → Shell), as root:
 #
 #   bash -c "$(curl -fsSL https://raw.githubusercontent.com/CodeAura/SpotiParty/main/server/proxmox.sh)"
@@ -11,7 +11,7 @@
 #   bash proxmox.sh --ctid 120 --ip 192.168.1.50/24 --gw 192.168.1.1
 #
 #   --ctid N          container number (default: the next free one)
-#   --hostname NAME   name of the container (default: spotiparty)
+#   --hostname NAME   name of the container (default: feestdisplay)
 #   --storage NAME    storage for the container's disk (default: local-lvm, else the first that can hold one)
 #   --bridge NAME     network bridge (default: vmbr0)
 #   --ip dhcp|ADDRESS dhcp (default) or a fixed address like 192.168.1.50/24 (/24 when left out)
@@ -22,13 +22,13 @@
 #   --no-auto-update  no nightly update to the newest release inside the container
 #
 # What it does: downloads the newest Debian template if needed, makes an unprivileged container that starts with
-# Proxmox, installs git, Python and sudo in it, clones SpotiParty (the newest release) and runs server/install.sh there.
+# Proxmox, installs git, Python and sudo in it, clones FeestDisplay (the newest release) and runs server/install.sh there.
 # The container gets its own address on your network, so TVs and phones find the Hub like any other computer.
-# Every step's output goes to /tmp/spotiparty-proxmox.log. Remove the container with:  pct stop <ctid> && pct destroy <ctid>
+# Every step's output goes to /tmp/feestdisplay-proxmox.log. Remove the container with:  pct stop <ctid> && pct destroy <ctid>
 set -euo pipefail
 
 REPO=https://github.com/CodeAura/SpotiParty.git
-CTID="" HOSTNAME_CT=spotiparty STORAGE="" BRIDGE=vmbr0 IP=dhcp GW="" VLAN="" MEMORY=512 DISK=4 CORES=1 PORT=8770
+CTID="" HOSTNAME_CT=feestdisplay STORAGE="" BRIDGE=vmbr0 IP=dhcp GW="" VLAN="" MEMORY=512 DISK=4 CORES=1 PORT=8770
 AUTOUPDATE=1
 ASK=1; [ $# -eq 0 ] || ASK=0   # no options: ask (when there is a terminal)
 while [ $# -gt 0 ]; do
@@ -52,7 +52,7 @@ while [ $# -gt 0 ]; do
 done
 
 # ---------- looks: a header, and a spinner that turns into a check mark per step ----------
-LOG=/tmp/spotiparty-proxmox.log
+LOG=/tmp/feestdisplay-proxmox.log
 : > "$LOG"
 if [ -t 1 ]; then
   GN=$'\033[1;92m' RD=$'\033[1;91m' YW=$'\033[33m' BL=$'\033[36m' DM=$'\033[2m' BD=$'\033[1m' CL=$'\033[0m'
@@ -125,11 +125,11 @@ command -v pct >/dev/null && command -v pveam >/dev/null && command -v pvesm >/d
 [ -n "$CTID" ] || CTID="$(pvesh get /cluster/nextid)"
 
 # ---------- the windows (whiptail, as on every Proxmox host), or plain questions without it ----------
-TITLE="SpotiParty Hub"
+TITLE="FeestDisplay Hub"
 if [ "$ASK" = 1 ] && [ -r /dev/tty ]; then
   if command -v whiptail >/dev/null; then
     # whiptail draws on the terminal and gives the answer on stderr: swap them to catch it.
-    box() { whiptail --backtitle "SpotiParty · Hub voor Proxmox VE" --title "$TITLE" "$@" 3>&1 1>&2 2>&3 </dev/tty; }
+    box() { whiptail --backtitle "FeestDisplay · Hub voor Proxmox VE" --title "$TITLE" "$@" 3>&1 1>&2 2>&3 </dev/tty; }
     input() { box --inputbox "$1" 10 64 "$2" || die "Gestopt, er is niets gemaakt."; }
     note() { box --msgbox "$1" 9 64 || true; }
   else
@@ -138,7 +138,7 @@ if [ "$ASK" = 1 ] && [ -r /dev/tty ]; then
     box() { return 1; }
   fi
 
-  box --yesno "Dit maakt een nieuwe container met de SpotiParty Hub erin:\n\nhet dashboard, de gastenpagina en het feestscherm voor alle schermen in huis.\n\nDoorgaan?" 13 64 \
+  box --yesno "Dit maakt een nieuwe container met de FeestDisplay Hub erin:\n\nhet dashboard, de gastenpagina en het feestscherm voor alle schermen in huis.\n\nDoorgaan?" 13 64 \
     || { command -v whiptail >/dev/null && die "Gestopt, er is niets gemaakt."; }
   MODE=1
   if command -v whiptail >/dev/null; then
@@ -247,7 +247,7 @@ NET="name=eth0,bridge=$BRIDGE,ip=$IP"
 step "Container $CTID maken" pct create "$CTID" "$TSTORE:vztmpl/$TEMPLATE" \
   --hostname "$HOSTNAME_CT" --cores "$CORES" --memory "$MEMORY" --swap 256 \
   --rootfs "$STORAGE:$DISK" --net0 "$NET" --unprivileged 1 --features nesting=1 \
-  --onboot 1 --description "SpotiParty Hub (https://github.com/CodeAura/SpotiParty)"
+  --onboot 1 --description "FeestDisplay Hub (https://github.com/CodeAura/SpotiParty)"
 step "Container starten" pct start "$CTID"
 # Waiting for the network, in two parts so you see which one takes the time: an address (DHCP), then a name
 # lookup (DNS). Asked every second; a DNS that doesn't answer is replaced after 10 seconds.
@@ -280,25 +280,25 @@ dns() {
 step "IP-adres krijgen" address
 step "Internet bereiken" dns
 
-# ---------- SpotiParty in the container ----------
+# ---------- FeestDisplay in the container ----------
 run() { pct exec "$CTID" -- env LANG=C.UTF-8 LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive bash -c "$1"; }
-# sudo too: the handleiding's commands (sudo spotiparty-update ...) work in the container as they are.
+# sudo too: the handleiding's commands (sudo feestdisplay-update ...) work in the container as they are.
 step "Git, Python en sudo installeren" run "apt-get update -qq && apt-get install -y -qq git python3 ca-certificates sudo"
-step "SpotiParty ophalen (de nieuwste release)" run "git clone -q $REPO /usr/local/src/SpotiParty && cd /usr/local/src/SpotiParty \
+step "FeestDisplay ophalen (de nieuwste release)" run "git clone -q $REPO /usr/local/src/FeestDisplay && cd /usr/local/src/FeestDisplay \
   && latest=\$(git tag -l 'v[0-9]*' --sort=-v:refname | sed -n 1p) \
   && { [ -z \"\$latest\" ] || git -c advice.detachedHead=false checkout -q \"\$latest\"; }"
 OPTS="--port $PORT"
 [ "$AUTOUPDATE" = 1 ] || OPTS="$OPTS --no-auto-update"
-step "De Hub installeren en starten" run "/usr/local/src/SpotiParty/server/install.sh $OPTS"
+step "De Hub installeren en starten" run "/usr/local/src/FeestDisplay/server/install.sh $OPTS"
 
 ADDR="$(pct exec "$CTID" -- hostname -I 2>/dev/null | awk '{print $1}')"
 [ -n "$ADDR" ] || ADDR="<adres-van-container-$CTID>"
 # The real address in the container's notes in Proxmox (Summary).
-pct set "$CTID" --description "SpotiParty Hub: http://$ADDR:$PORT/ (https://github.com/CodeAura/SpotiParty)" >/dev/null 2>&1 || true
-VERSION="$(pct exec "$CTID" -- git -C /usr/local/src/SpotiParty describe --tags --always 2>/dev/null || true)"
+pct set "$CTID" --description "FeestDisplay Hub: http://$ADDR:$PORT/ (https://github.com/CodeAura/SpotiParty)" >/dev/null 2>&1 || true
+VERSION="$(pct exec "$CTID" -- git -C /usr/local/src/FeestDisplay describe --tags --always 2>/dev/null || true)"
 
 echo
-printf '  %s %sDe SpotiParty Hub draait!%s  %s%s%s\n\n' "$OK" "$GN$BD" "$CL" "$DM" "${VERSION:-}" "$CL"
+printf '  %s %sDe FeestDisplay Hub draait!%s  %s%s%s\n\n' "$OK" "$GN$BD" "$CL" "$DM" "${VERSION:-}" "$CL"
 printf '  %sDashboard%s    %shttp://%s:%s/%s\n' "$BD" "$CL" "$BL" "$ADDR" "$PORT" "$CL"
 printf '  %sFeestscherm%s  %shttp://%s:%s/scherm/%s\n' "$BD" "$CL" "$BL" "$ADDR" "$PORT" "$CL"
 printf '  %sGasten%s       %shttp://%s:%s/gast%s\n\n' "$BD" "$CL" "$BL" "$ADDR" "$PORT" "$CL"
@@ -308,5 +308,5 @@ info "De tv-app vindt de Hub vanzelf; een browser of smart-tv opent het feestsch
 [ "$AUTOUPDATE" = 1 ] && info "Updates: elke nacht vanzelf (niet als er muziek speelt), of in het dashboard onder Hub → Updates."
 [ "$IP" = dhcp ] && info "Tip: geef de container een vast adres in je router (DHCP-reservering), dan blijft het dashboard op hetzelfde adres."
 echo
-printf '  %sIn de container:%s pct enter %s    %sLogboek:%s pct exec %s -- journalctl -u spotiparty-hub -f\n' "$DM" "$CL" "$CTID" "$DM" "$CL" "$CTID"
+printf '  %sIn de container:%s pct enter %s    %sLogboek:%s pct exec %s -- journalctl -u feestdisplay-hub -f\n' "$DM" "$CL" "$CTID" "$DM" "$CL" "$CTID"
 printf '  %sVerwijderen:%s pct stop %s && pct destroy %s    %sInstallatielog:%s %s\n\n' "$DM" "$CL" "$CTID" "$CTID" "$DM" "$CL" "$LOG"

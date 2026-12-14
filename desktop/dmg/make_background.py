@@ -1,11 +1,11 @@
-"""The picture behind the SpotiParty .dmg window: the logo on top, the app on the left, Apps on the right, an arrow
+"""The picture behind the FeestDisplay .dmg window: the logo on top, the app on the left, Apps on the right, an arrow
 between them.
 
     python desktop/dmg/make_background.py            # writes background.png (1x) and background@2x.png next to it
 
 The window is 640 x 400 points (settings.py). The logo is logo.png / logo@2x.png here, rendered from
-brand/spotiparty-horizontal.svg. Finder puts the icons on top; this only draws the arrow and the words.
-The font is Plus Jakarta Sans from the website (site/node_modules), else the Mac's system font. The PNGs are in git,
+brand/feestdisplay-horizontal.svg. Finder puts the icons on top; this only draws the arrow and the words.
+The font is Plus Jakarta Sans (give its file as the second argument), else the Mac's system font. The PNGs are in git,
 so building the .dmg does not need this script.
 """
 import pathlib
@@ -23,7 +23,7 @@ TEXT = (17, 29, 19)             # the brand's night green, as ink
 MUTED = (92, 112, 95)
 PINK = (112, 151, 117)          # the brand's fern green (brand/LOGO-GEBRUIK.md)
 
-JAKARTA = ROOT / "site/node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2"
+JAKARTA = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "plus-jakarta-sans.woff2"
 SYSTEM = pathlib.Path("/System/Library/Fonts/SFNS.ttf")
 
 
@@ -61,8 +61,8 @@ def draw(scale):
     logo = Image.open(HERE / ("logo@2x.png" if s == 2 else "logo.png")).convert("RGBA")
     img.paste(logo, (int((W * s - logo.width) / 2), int(30 * s)), logo)
 
-    title = "Sleep SpotiParty naar Apps"
-    sub = "Daarna start je SpotiParty vanuit Apps. Updates gaan vanzelf."
+    title = "Sleep FeestDisplay naar Apps"
+    sub = "Daarna start je FeestDisplay vanuit Apps. Updates gaan vanzelf."
     ft, fs = font(19 * s, 700), font(13 * s, 500)
     d.text((W * s / 2, 312 * s), title, font=ft, fill=TEXT, anchor="mm")
     d.text((W * s / 2, 340 * s), sub, font=fs, fill=MUTED, anchor="mm")

@@ -1,5 +1,5 @@
 ---
-description: De SpotiParty-kaart in je dashboard zetten en aan de Hub koppelen.
+description: De FeestDisplay-kaart in je dashboard zetten en aan de Hub koppelen.
 icon: table-cells-large
 ---
 
@@ -9,13 +9,13 @@ icon: table-cells-large
 {% step %}
 ### Open je dashboard in bewerkmodus
 
-Open het dashboard waar SpotiParty moet komen en klik rechtsboven op het **potlood** (**Dashboard bewerken**).
+Open het dashboard waar FeestDisplay moet komen en klik rechtsboven op het **potlood** (**Dashboard bewerken**).
 {% endstep %}
 
 {% step %}
-### Voeg de SpotiParty-kaart toe
+### Voeg de FeestDisplay-kaart toe
 
-Kies **+ Kaart toevoegen** en zoek **SpotiParty**. Staat hij er niet tussen, kies dan onderaan **Handmatig** (_Manual_).
+Kies **+ Kaart toevoegen** en zoek **FeestDisplay**. Staat hij er niet tussen, kies dan onderaan **Handmatig** (_Manual_).
 {% endstep %}
 
 {% step %}
@@ -24,12 +24,12 @@ Kies **+ Kaart toevoegen** en zoek **SpotiParty**. Staat hij er niet tussen, kie
 Plak dit in de code-editor van de kaart:
 
 ```yaml
-type: custom:spotiparty-card
+type: custom:feestdisplay-card
 hub: http://192.168.1.20:8770
 fullscreen: true
 ```
 
-Vervang `192.168.1.20` door het adres van de pc waar de [Hub](../hub/hub-dashboard.md) draait. Dat staat in het SpotiParty-venster op die pc, en bovenaan het Hub-dashboard.
+Vervang `192.168.1.20` door het adres van de pc waar de [Hub](../hub/hub-dashboard.md) draait. Dat staat in het FeestDisplay-venster op die pc, en bovenaan het Hub-dashboard.
 
 Wil je liever een gewone kaart in je dashboard, laat `fullscreen: true` dan weg.
 {% endstep %}
@@ -60,6 +60,6 @@ De tv en de pc-app vinden de Hub zelf op het netwerk. Een webpagina in Home Assi
 ## Hoe ziet het eruit?
 
 * **Brede kaart of volledig scherm:** hoes links, songtekst in het midden, QR-code rechtsonder. Net als op de tv.
-* **Smalle kaart:** SpotiParty zet alles vanzelf onder elkaar.
+* **Smalle kaart:** FeestDisplay zet alles vanzelf onder elkaar.
 
 Volgende: [Volledig scherm en alle opties](volledig-scherm.md).

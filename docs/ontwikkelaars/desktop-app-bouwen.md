@@ -1,5 +1,5 @@
 ---
-description: SpotiParty.exe, de Windows-installer, de Mac-app en de Linux-AppImage zelf maken met PyInstaller.
+description: FeestDisplay.exe, de Windows-installer, de Mac-app en de Linux-AppImage zelf maken met PyInstaller.
 icon: box
 ---
 
@@ -19,8 +19,8 @@ Eén commando, op een Mac met **Python 3.10 of nieuwer met Tk 8.6** (de Python v
 
 Het script maakt een eigen bouwomgeving in `desktop/build/`, bouwt de app, ondertekent hem ad hoc en maakt de `.dmg`. Resultaat:
 
-* `desktop/dist/SpotiParty.app`
-* `desktop/dist/SpotiParty-macos-apple-silicon.dmg` (of `-intel.dmg` op een Mac met Intel)
+* `desktop/dist/FeestDisplay.app`
+* `desktop/dist/FeestDisplay-macos-apple-silicon.dmg` (of `-intel.dmg` op een Mac met Intel)
 
 De app wordt gebouwd voor de processor van de Mac waarop je bouwt. Voor de Intel-versie bouw je op een Intel-Mac.
 {% endtab %}
@@ -32,7 +32,7 @@ Eén commando, op Linux met **Python 3.10 of nieuwer met Tk** (Ubuntu/Debian: `s
 ./desktop/build-linux.sh
 ```
 
-Het script maakt een eigen bouwomgeving in `desktop/build/linux/`, bouwt de app met PyInstaller en pakt hem in met [appimagetool](https://github.com/AppImage/appimagetool). Resultaat: `desktop/dist/SpotiParty-linux-x86_64.AppImage`. Bouw op de oudste Linux die je wilt ondersteunen; GitHub Actions bouwt op Ubuntu 22.04.
+Het script maakt een eigen bouwomgeving in `desktop/build/linux/`, bouwt de app met PyInstaller en pakt hem in met [appimagetool](https://github.com/AppImage/appimagetool). Resultaat: `desktop/dist/FeestDisplay-linux-x86_64.AppImage`. Bouw op de oudste Linux die je wilt ondersteunen; GitHub Actions bouwt op Ubuntu 22.04.
 {% endtab %}
 
 {% tab title="Windows" %}
@@ -43,10 +43,10 @@ winget install Python.Python.3.12 JRSoftware.InnoSetup
 powershell -ExecutionPolicy Bypass -File desktop\build-windows.ps1 -Version 2.7.0
 ```
 
-Het script schrijft de versie in `desktop/sp_version.py` (de auto-updater vergelijkt ermee; zonder `-Version` stopt het script), maakt een eigen bouwomgeving in `desktop\build\`, bouwt `SpotiParty.exe`, start hem één keer om te controleren of de pagina en de Hub antwoorden, en maakt de installer. Resultaat:
+Het script schrijft de versie in `desktop/sp_version.py` (de auto-updater vergelijkt ermee; zonder `-Version` stopt het script), maakt een eigen bouwomgeving in `desktop\build\`, bouwt `FeestDisplay.exe`, start hem één keer om te controleren of de pagina en de Hub antwoorden, en maakt de installer. Resultaat:
 
-* `desktop\dist\SpotiParty.exe`
-* `desktop\dist\SpotiParty-Setup-2.7.0.exe`
+* `desktop\dist\FeestDisplay.exe`
+* `desktop\dist\FeestDisplay-Setup-2.7.0.exe`
 
 Een Windows-VM op een Mac (bijvoorbeeld Parallels met Windows 11 op ARM) werkt ook. Gebruik daar een **x64**-Python (`py install 3.13-64`), zodat de `.exe` op gewone pc's draait.
 {% endtab %}
@@ -54,14 +54,14 @@ Een Windows-VM op een Mac (bijvoorbeeld Parallels met Windows 11 op ARM) werkt o
 
 ## De Windows-installer maken
 
-`desktop/installer.iss` maakt van `SpotiParty.exe` een installer met [Inno Setup 6](https://jrsoftware.org/isinfo.php). De installer:
+`desktop/installer.iss` maakt van `FeestDisplay.exe` een installer met [Inno Setup 6](https://jrsoftware.org/isinfo.php). De installer:
 
 * installeert alleen voor de huidige gebruiker, zonder beheerdersrechten;
-* zet SpotiParty in het Startmenu, en desgewenst op het bureaublad;
+* zet FeestDisplay in het Startmenu, en desgewenst op het bureaublad;
 * maakt een vermelding onder **Instellingen → Apps** om te verwijderen;
 * vraagt bij verwijderen of de instellingen en Spotify-koppeling ook weg moeten (standaard: nee).
 
-De auto-updater (`desktop/sp_update.py`) draait deze installer later stil opnieuw, met de nieuwe versie. Hij werkt alleen voor een SpotiParty die met de installer is geïnstalleerd (naast `unins000.exe`); een losse `.exe` of een start vanuit de broncode wordt nooit bijgewerkt.
+De auto-updater (`desktop/sp_update.py`) draait deze installer later stil opnieuw, met de nieuwe versie. Hij werkt alleen voor een FeestDisplay die met de installer is geïnstalleerd (naast `unins000.exe`); een losse `.exe` of een start vanuit de broncode wordt nooit bijgewerkt.
 
 `build-windows.ps1` doet dit al. Met de hand:
 
@@ -69,11 +69,11 @@ De auto-updater (`desktop/sp_update.py`) draait deze installer later stil opnieu
 "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=2.7.0 desktop\installer.iss
 ```
 
-Resultaat: `desktop/dist/SpotiParty-Setup-2.7.0.exe`. Zorg dat `/DAppVersion` en `desktop/sp_version.py` hetzelfde versienummer hebben.
+Resultaat: `desktop/dist/FeestDisplay-Setup-2.7.0.exe`. Zorg dat `/DAppVersion` en `desktop/sp_version.py` hetzelfde versienummer hebben.
 
 ## Een .dmg maken (macOS)
 
-Dat doet `desktop/build-macos.sh` al, met [dmgbuild](https://github.com/dmgbuild/dmgbuild). Open je de `.dmg`, dan zie je een klein venster: SpotiParty links, de map **Apps** rechts en een roze pijl ertussen, met *Sleep SpotiParty naar Apps* eronder.
+Dat doet `desktop/build-macos.sh` al, met [dmgbuild](https://github.com/dmgbuild/dmgbuild). Open je de `.dmg`, dan zie je een klein venster: FeestDisplay links, de map **Apps** rechts en een roze pijl ertussen, met *Sleep FeestDisplay naar Apps* eronder.
 
 | Bestand | Wat |
 |---|---|

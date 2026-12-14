@@ -1,4 +1,4 @@
-// SpotiParty Hub on a browser screen: notices, the break countdown, the guest Wi-Fi QR and "which screen
+// FeestDisplay Hub on a browser screen: notices, the break countdown, the guest Wi-Fi QR and "which screen
 // is this?". The screen asks the hub every 2 s (GET /api/screen); the hub never needs to reach the screen.
 // Where the hub is: ?hub=http://ip:8770, the address in ⚙, or this computer (the desktop app and the Pi run one).
 "use strict";
@@ -49,7 +49,7 @@ const Hub = (() => {
     const b = base();
     if (!b) { apply(null); status = ""; hubDown("Geen Hub-adres ingesteld: druk op S (of het tandwiel) en vul het in bij Hub."); return; }
     if (location.protocol === "https:" && b.startsWith("http:")) {
-      status = "Deze pagina draait via https://, de Hub via http://: de browser blokkeert dat. Open SpotiParty via http:// op je eigen netwerk.";
+      status = "Deze pagina draait via https://, de Hub via http://: de browser blokkeert dat. Open FeestDisplay via http:// op je eigen netwerk.";
       hubDown("Open deze pagina via http:// op je eigen netwerk.");
       return;
     }
@@ -71,7 +71,7 @@ const Hub = (() => {
       if (++fails >= 3) {
         apply(null);
         status = `Geen Hub gevonden op ${b}.`;
-        hubDown(`${b.replace(/^https?:\/\//, "")} antwoordt niet. Staat SpotiParty aan op de Hub-pc?`);
+        hubDown(`${b.replace(/^https?:\/\//, "")} antwoordt niet. Staat FeestDisplay aan op de Hub-pc?`);
       }
     }
   }
@@ -299,10 +299,16 @@ const Hub = (() => {
       Decor.set(d && d.decor || "");
       Decor.newyear(d && d.newyear || null);
     }
+    // DJ Mode: the music comes from VirtualDJ or rekordbox on the DJ's computer.
+    const dj = d && d.dj || null, wasDj = document.body.classList.contains("dj");
+    document.body.classList.toggle("dj", !!dj);
+    $("djmode").hidden = !dj;
+    $("djmode").querySelector("span").textContent = dj && dj.name || "";
+    if (!!dj !== wasDj) showJam();
     // What the empty screen says: Spotify is linked at the Hub only.
     if (source !== "ha") {
-      $("idle").textContent = !d ? "Geen SpotiParty Hub gevonden. Start SpotiParty op de pc met de Hub."
-        : d.spotify === false ? HUB_NEEDED : "Zet muziek aan in Spotify";
+      $("idle").textContent = !d ? "Geen FeestDisplay Hub gevonden. Start FeestDisplay op de pc met de Hub."
+        : dj ? `DJ Mode: wacht op de eerste plaat${dj.name ? " van " + dj.name : ""}` : d.spotify === false ? HUB_NEEDED : "Zet muziek aan in Spotify";
     }
     // The Jam link set in the dashboard counts on every screen.
     const jam = d && d.jam && isSpotifyLink(d.jam) ? d.jam : "";

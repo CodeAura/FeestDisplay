@@ -127,8 +127,8 @@ class Spotify:
         return f"http://127.0.0.1:{self.port}/spotify/callback"
 
     # From a phone or another computer (a Hub on a server): Spotify only allows https there, so it sends the browser
-    # to this page on SpotiParty's website, which sends it straight on to the Hub's address carried in "state".
-    RELAY = "https://spotiparty.netlify.app/callback.html"
+    # to this page on FeestDisplay's website, which sends it straight on to the Hub's address carried in "state".
+    RELAY = "https://feestdisplay.nl/callback.html"
 
     def linked(self):
         a = self.active()

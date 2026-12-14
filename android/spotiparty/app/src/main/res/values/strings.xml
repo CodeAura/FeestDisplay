@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Everything else on screen comes from the SpotiParty Hub (web/index.html), or assets/start.html. -->
-    <string name="app_name">SpotiParty</string>
-</resources>

@@ -1,12 +1,12 @@
 ---
-description: De SpotiParty Hub op Proxmox VE, in een kleine container, met één commando.
+description: De FeestDisplay Hub op Proxmox VE, in een kleine container, met één commando.
 icon: boxes-stacked
 ---
 
 # Hub op Proxmox
 
 Heb je een Proxmox-server die altijd aan staat? Dan is dat een prima plek voor de Hub. Eén script maakt er een kleine
-Debian-container (LXC) voor, zet SpotiParty erin en zorgt dat hij zichzelf bijwerkt. Alle schermen in huis gebruiken
+Debian-container (LXC) voor, zet FeestDisplay erin en zorgt dat hij zichzelf bijwerkt. Alle schermen in huis gebruiken
 daarna die Hub.
 
 | Wat je krijgt | |
@@ -48,7 +48,7 @@ Na een overzicht met **Ja** zie je elke stap voorbijkomen met een groen vinkje:
 
 1. de nieuwste Debian-template (13 of 12) zoeken en zo nodig downloaden;
 2. de container maken en starten, en wachten tot hij online is;
-3. Git, Python en **sudo** erin installeren, de nieuwste SpotiParty-release ophalen en `server/install.sh` draaien;
+3. Git, Python en **sudo** erin installeren, de nieuwste FeestDisplay-release ophalen en `server/install.sh` draaien;
 4. aan het eind het adres van het dashboard tonen (dat staat ook bij de container in Proxmox, onder **Summary**).
 
 Dat duurt een paar minuten, vooral het downloaden van de template.
@@ -91,7 +91,7 @@ bash proxmox.sh --ctid 120 --ip 192.168.1.50/24 --gw 192.168.1.1
 | Optie | Standaard | Wat het doet |
 | --- | --- | --- |
 | `--ctid 120` | het volgende vrije nummer | Het nummer van de container |
-| `--hostname spotiparty` | `spotiparty` | De naam van de container |
+| `--hostname feestdisplay` | `feestdisplay` | De naam van de container |
 | `--storage local-lvm` | `local-lvm`, anders de eerste die kan | Waar de schijf van de container komt |
 | `--bridge vmbr0` | `vmbr0` | De netwerkbrug |
 | `--ip 192.168.1.50` | `dhcp` | Een vast adres (`/24` als je geen netmasker opgeeft; de gateway is dan die van de host) |
@@ -112,9 +112,9 @@ gevallen vanzelf.
 | Wat | Hoe (in de shell van de Proxmox-host) |
 | --- | --- |
 | In de container kijken | `pct enter <ctid>` |
-| Logboek van de Hub | `pct exec <ctid> -- journalctl -u spotiparty-hub -f` |
-| Nu bijwerken | In het dashboard: het venster **Update beschikbaar → Bijwerken naar …** (zelf kijken: **Hub → Controleren op updates**), of `pct exec <ctid> -- /usr/local/sbin/spotiparty-update --now` |
-| PIN vergeten | `pct exec <ctid> -- cat /var/lib/spotiparty/hub.json` (bij `"pin"`) |
+| Logboek van de Hub | `pct exec <ctid> -- journalctl -u feestdisplay-hub -f` |
+| Nu bijwerken | In het dashboard: het venster **Update beschikbaar → Bijwerken naar …** (zelf kijken: **Hub → Controleren op updates**), of `pct exec <ctid> -- /usr/local/sbin/feestdisplay-update --now` |
+| PIN vergeten | `pct exec <ctid> -- cat /var/lib/feestdisplay/hub.json` (bij `"pin"`) |
 | Herstarten | `pct reboot <ctid>` |
 | Verwijderen | `pct stop <ctid> && pct destroy <ctid>` |
 
@@ -132,3 +132,7 @@ gevallen vanzelf.
 | Er staat een firewall aan in Proxmox | Zet in de container (of in **Datacenter → Firewall**) poort 8770/tcp en 8771/udp open. |
 
 Liever een gewone VM of een andere Linux-server? Zie [Hub op een Linux-server](linux-server.md).
+
+## Hub van voor 5.0
+
+FeestDisplay heette tot en met versie 4.6 SpotiParty. Een Hub die toen is neergezet, houdt bij het bijwerken zijn oude namen, zodat je instellingen blijven werken. Lees dan in deze handleiding `spotiparty` waar `feestdisplay` staat: de dienst `spotiparty-hub`, en de mappen `/opt/spotiparty` en `/var/lib/spotiparty`.

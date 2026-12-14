@@ -6,7 +6,7 @@
   <g font-size="14" fill="#b9bcc6">
     <text x="55" y="120">App name</text>
     <rect x="55" y="128" width="510" height="34" rx="8" fill="#0a110b" stroke="#2f4232"/>
-    <text x="68" y="150" fill="#fff">SpotiParty</text>
+    <text x="68" y="150" fill="#fff">FeestDisplay</text>
     <text x="55" y="186">App description</text>
     <rect x="55" y="194" width="510" height="34" rx="8" fill="#0a110b" stroke="#2f4232"/>
     <text x="68" y="216" fill="#fff">Wat er speelt op mijn scherm</text>

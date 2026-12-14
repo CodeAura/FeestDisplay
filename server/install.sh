@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The SpotiParty Hub on a Linux server (Debian, Ubuntu, Fedora, Arch, ... anything with systemd and Python 3.8+).
+# The FeestDisplay Hub on a Linux server (Debian, Ubuntu, Fedora, Arch, ... anything with systemd and Python 3.8+).
 # No screen and no desktop needed: the dashboard, the guest page and the screen itself come from this server.
 #
 #   sudo ./server/install.sh                  # install or update (your settings stay)
@@ -8,19 +8,24 @@
 #   sudo ./server/install.sh --no-auto-update # no nightly update to the newest release
 #   sudo ./server/install.sh --uninstall
 #
-# What it does: copies hub/ and web/ to /opt/spotiparty, makes a system user "spotiparty" without a login, and
-# adds the service spotiparty-hub. Settings (PIN, Spotify login, Jam link) are kept in /var/lib/spotiparty.
-# Updates: every night at about 04:30 the timer spotiparty-update checks GitHub for a newer release (a v* tag) and,
-# if there is one and no music plays, installs it with this script. By hand: sudo spotiparty-update
+# What it does: copies hub/ and web/ to /opt/feestdisplay, makes a system user "feestdisplay" without a login, and
+# adds the service feestdisplay-hub. Settings (PIN, Spotify login, Jam link) are kept in /var/lib/feestdisplay.
+# Updates: every night at about 04:30 the timer feestdisplay-update checks GitHub for a newer release (a v* tag) and,
+# if there is one and no music plays, installs it with this script. By hand: sudo feestdisplay-update
 set -euo pipefail
 
-DEST=/opt/spotiparty
-DATA=/var/lib/spotiparty
-SVC=/etc/systemd/system/spotiparty-hub.service
-UPD=/usr/local/sbin/spotiparty-update
-UPD_SVC=/etc/systemd/system/spotiparty-update.service
-UPD_TIMER=/etc/systemd/system/spotiparty-update.timer
-UPD_PATH=/etc/systemd/system/spotiparty-update.path   # "Nu bijwerken" in the dashboard
+# Until 4.6 the app was called SpotiParty. A server installed then keeps its folders, user and services under that
+# name (nothing to move, your own scripts keep working); a new one gets feestdisplay.
+APPID=feestdisplay
+[ -e /etc/systemd/system/spotiparty-hub.service ] && APPID=spotiparty
+
+DEST=/opt/${APPID}
+DATA=/var/lib/${APPID}
+SVC=/etc/systemd/system/${APPID}-hub.service
+UPD=/usr/local/sbin/${APPID}-update
+UPD_SVC=/etc/systemd/system/${APPID}-update.service
+UPD_TIMER=/etc/systemd/system/${APPID}-update.timer
+UPD_PATH=/etc/systemd/system/${APPID}-update.path   # "Nu bijwerken" in the dashboard
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 PORT=8770 FIREWALL=0 UNINSTALL=0 AUTOUPDATE=1
 while [ $# -gt 0 ]; do
@@ -40,11 +45,11 @@ command -v systemctl >/dev/null || { echo "Dit script heeft systemd nodig. Gebru
 case "$PORT" in ''|*[!0-9]*) echo "--port moet een getal zijn." >&2; exit 2 ;; esac
 
 if [ "$UNINSTALL" = 1 ]; then
-  systemctl disable --now spotiparty-hub spotiparty-update.timer spotiparty-update.path 2>/dev/null || true
+  systemctl disable --now ${APPID}-hub ${APPID}-update.timer ${APPID}-update.path 2>/dev/null || true
   rm -f "$SVC" "$UPD" "$UPD_SVC" "$UPD_TIMER" "$UPD_PATH"
   systemctl daemon-reload
   rm -rf "$DEST"
-  echo "De SpotiParty Hub is verwijderd. De instellingen staan nog in $DATA (verwijder die zelf als je wilt)."
+  echo "De FeestDisplay Hub is verwijderd. De instellingen staan nog in $DATA (verwijder die zelf als je wilt)."
   exit 0
 fi
 
@@ -60,15 +65,15 @@ if [ -z "$PY" ]; then
   PY="$(command -v python3)"
 fi
 "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 8))' || { echo "Python 3.8 of nieuwer is nodig ($("$PY" -V))." >&2; exit 1; }
-[ -f "$SRC/web/index.html" ] && [ -f "$SRC/hub/spotiparty_hub.py" ] || { echo "Start dit script vanuit de SpotiParty-map." >&2; exit 1; }
+[ -f "$SRC/web/index.html" ] && [ -f "$SRC/hub/feestdisplay_hub.py" ] || { echo "Start dit script vanuit de FeestDisplay-map." >&2; exit 1; }
 
-echo "→ Gebruiker spotiparty"
-if ! id spotiparty >/dev/null 2>&1; then
+echo "→ Gebruiker ${APPID}"
+if ! id ${APPID} >/dev/null 2>&1; then
   NOLOGIN="$(command -v nologin || echo /bin/false)"
-  useradd --system --home-dir "$DATA" --no-create-home --shell "$NOLOGIN" spotiparty
+  useradd --system --home-dir "$DATA" --no-create-home --shell "$NOLOGIN" ${APPID}
 fi
 mkdir -p "$DATA"
-chown spotiparty: "$DATA"
+chown ${APPID}: "$DATA"
 chmod 750 "$DATA"
 
 echo "→ Bestanden naar $DEST"
@@ -80,17 +85,17 @@ rm -rf "$DEST"
 mv "$DEST.new" "$DEST"
 chmod -R a+rX "$DEST"
 
-echo "→ Dienst spotiparty-hub (:$PORT)"
+echo "→ Dienst ${APPID}-hub (:$PORT)"
 cat > "$SVC" <<EOF
 [Unit]
-Description=SpotiParty Hub (dashboard, guest page and screen on :$PORT)
+Description=FeestDisplay Hub (dashboard, guest page and screen on :$PORT)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
-User=spotiparty
-Group=spotiparty
-ExecStart=$PY $DEST/hub/spotiparty_hub.py --data $DATA --web $DEST/web --port $PORT --setup-pin
+User=${APPID}
+Group=${APPID}
+ExecStart=$PY $DEST/hub/feestdisplay_hub.py --data $DATA --web $DEST/web --port $PORT --setup-pin
 Restart=always
 RestartSec=3
 Environment=PYTHONUNBUFFERED=1
@@ -108,8 +113,8 @@ RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 WantedBy=multi-user.target
 EOF
 systemctl daemon-reload
-systemctl enable spotiparty-hub >/dev/null
-systemctl restart spotiparty-hub
+systemctl enable ${APPID}-hub >/dev/null
+systemctl restart ${APPID}-hub
 
 # ---------- back to git (3.20.3) ----------
 # In 3.20.1 and 3.20.2 the updater downloaded spotiparty-hub.tar.gz instead of using git. A folder updated or
@@ -149,9 +154,9 @@ if [ "$AUTOUPDATE" = 1 ] && command -v git >/dev/null && git -C "$SRC" rev-parse
   echo "→ Automatische updates (elke nacht rond 04:30)"
   cat > "$UPD" <<EOF
 #!/usr/bin/env bash
-# Made by SpotiParty's server/install.sh: updates the Hub to the newest release on GitHub (the highest v* tag).
-# Run by the timer spotiparty-update every night, by "Nu bijwerken" in the dashboard (the Hub drops update-now in
-# its data folder and the path unit starts this), or by hand:  sudo spotiparty-update [--now]
+# Made by FeestDisplay's server/install.sh: updates the Hub to the newest release on GitHub (the highest v* tag).
+# Run by the timer feestdisplay-update every night, by "Nu bijwerken" in the dashboard (the Hub drops update-now in
+# its data folder and the path unit starts this), or by hand:  sudo feestdisplay-update [--now]
 set -euo pipefail
 SRC="$SRC"
 PORT="$PORT"
@@ -163,10 +168,10 @@ if [ -e "\$DATA/update-now" ]; then rm -f "\$DATA/update-now"; NOW=--now; fi
 status() {
   msg="\$(printf '%s' "\$2" | tr -d '"\\\\' | tr '\n' ' ')"
   printf '{"state": "%s", "msg": "%s", "at": %s}\n' "\$1" "\$msg" "\$(date +%s)" > "\$DATA/update-status.json"
-  chown spotiparty: "\$DATA/update-status.json" 2>/dev/null || true
+  chown ${APPID}: "\$DATA/update-status.json" 2>/dev/null || true
 }
 # A failure says which command failed, in the dashboard too.
-trap 'status error "Bijwerken mislukte bij: \$BASH_COMMAND. Logboek: journalctl -u spotiparty-update"' ERR
+trap 'status error "Bijwerken mislukte bij: \$BASH_COMMAND. Logboek: journalctl -u ${APPID}-update"' ERR
 status checking "Zoeken naar een nieuwe versie..."
 # systemd starts this without HOME; and git refuses a folder of another user (cloned by you, run as root) unless
 # it is marked safe. Both only for this run, nothing in your git settings changes.
@@ -179,8 +184,8 @@ latest="\$(git tag -l 'v[0-9]*' --sort=-v:refname | sed -n 1p)"
 [ -n "\$latest" ] || { echo "Geen release gevonden op GitHub."; status error "Geen release gevonden op GitHub."; exit 0; }
 # Only forward: a checkout that already contains this release (or is newer) stays as it is.
 if git merge-base --is-ancestor "\$latest" HEAD; then
-  echo "SpotiParty is bijgewerkt (\$(git describe --tags --always))."
-  status uptodate "SpotiParty is al bijgewerkt."
+  echo "FeestDisplay is bijgewerkt (\$(git describe --tags --always))."
+  status uptodate "FeestDisplay is al bijgewerkt."
   exit 0
 fi
 if [ -n "\$(git status --porcelain --untracked-files=no)" ]; then
@@ -198,11 +203,11 @@ except Exception:
     sys.exit(1)
 PY
 then
-  echo "Er speelt muziek: \$latest wordt de volgende nacht geïnstalleerd (of nu met: spotiparty-update --now)."
+  echo "Er speelt muziek: \$latest wordt de volgende nacht geïnstalleerd (of nu met: ${APPID}-update --now)."
   status waiting "Er speelt muziek: \$latest komt vannacht, of druk op Nu bijwerken."
   exit 0
 fi
-echo "SpotiParty bijwerken naar \$latest"
+echo "FeestDisplay bijwerken naar \$latest"
 status installing "Bijwerken naar \$latest... De Hub start zo opnieuw."
 git -c advice.detachedHead=false checkout -q "\$latest"
 chown -R "\$owner" "\$SRC"   # git ran as root: the folder stays its owner's
@@ -211,7 +216,7 @@ EOF
   chmod 755 "$UPD"
   cat > "$UPD_SVC" <<EOF
 [Unit]
-Description=SpotiParty Hub: update to the newest release
+Description=FeestDisplay Hub: update to the newest release
 After=network-online.target
 Wants=network-online.target
 
@@ -221,7 +226,7 @@ ExecStart=$UPD
 EOF
   cat > "$UPD_TIMER" <<EOF
 [Unit]
-Description=SpotiParty Hub: look for a new release every night
+Description=FeestDisplay Hub: look for a new release every night
 
 [Timer]
 OnCalendar=*-*-* 04:30
@@ -234,20 +239,20 @@ EOF
   # "Nu bijwerken" in the dashboard: the Hub (no rights of its own) drops this file, systemd starts the updater.
   cat > "$UPD_PATH" <<EOF
 [Unit]
-Description=SpotiParty Hub: update when the dashboard asks
+Description=FeestDisplay Hub: update when the dashboard asks
 
 [Path]
 PathExists=$DATA/update-now
-Unit=spotiparty-update.service
+Unit=${APPID}-update.service
 
 [Install]
 WantedBy=paths.target
 EOF
   systemctl daemon-reload
-  systemctl enable --now spotiparty-update.timer >/dev/null 2>&1
-  systemctl enable --now spotiparty-update.path >/dev/null 2>&1
+  systemctl enable --now ${APPID}-update.timer >/dev/null 2>&1
+  systemctl enable --now ${APPID}-update.path >/dev/null 2>&1
 elif [ "$AUTOUPDATE" = 0 ]; then
-  systemctl disable --now spotiparty-update.timer spotiparty-update.path 2>/dev/null || true
+  systemctl disable --now ${APPID}-update.timer ${APPID}-update.path 2>/dev/null || true
   rm -f "$UPD" "$UPD_SVC" "$UPD_TIMER" "$UPD_PATH"
   systemctl daemon-reload
 else
@@ -276,7 +281,7 @@ IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 [ -n "$IP" ] || IP="<ip-van-deze-server>"
 
 echo
-echo "SpotiParty Hub draait."
+echo "FeestDisplay Hub draait."
 if [ -z "$PIN" ]; then
   echo "  Dashboard:  http://$IP:$PORT/        Open het en kies je PIN (de eerste keer)."
 else
@@ -285,8 +290,8 @@ fi
 echo "  Scherm:     http://$IP:$PORT/scherm/  (open dit op een tv, tablet of pc)"
 echo "  Gasten:     http://$IP:$PORT/gast"
 echo
-echo "Status:  systemctl status spotiparty-hub     Logboek:  journalctl -u spotiparty-hub -f"
-[ -x "$UPD" ] && echo "Updates: elke nacht vanzelf (journalctl -u spotiparty-update), of nu: sudo spotiparty-update"
+echo "Status:  systemctl status ${APPID}-hub     Logboek:  journalctl -u ${APPID}-hub -f"
+[ -x "$UPD" ] && echo "Updates: elke nacht vanzelf (journalctl -u ${APPID}-update), of nu: sudo ${APPID}-update"
 if [ "$FIREWALL" = 0 ] && { command -v ufw >/dev/null || command -v firewall-cmd >/dev/null; }; then
   echo "Staat er een firewall aan? Zet dan poort $PORT/tcp en 8771/udp open, of start dit script met --firewall."
 fi

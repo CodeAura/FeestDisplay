@@ -5,14 +5,14 @@ icon: rocket
 
 # Aan de slag
 
-SpotiParty bestaat uit twee delen:
+FeestDisplay bestaat uit twee delen:
 
 * **De Hub**: een klein programma op je pc of Raspberry Pi. Daar koppel je één keer je Spotify-account en je Jam-link, en vandaar bestuur je alle schermen. De Windows-app en de Pi starten hem vanzelf.
 * **De schermen**: een Android TV, een pc, een Raspberry Pi of een kaart in Home Assistant. Ze melden zich vanzelf bij de Hub en laten allemaal hetzelfde feestscherm zien.
 
 ```mermaid
 flowchart LR
-    SP[(Je Spotify-account)] --- H[SpotiParty Hub<br/>pc of Raspberry Pi :8770]
+    SP[(Je Spotify-account)] --- H[FeestDisplay Hub<br/>pc of Raspberry Pi :8770]
     D[Dashboard<br/>telefoon of pc] -->|PIN| H
     H --> TV[📺 Android TV]
     H --> PC[💻 PC]
@@ -45,7 +45,8 @@ flowchart LR
 ## De volgorde die we aanraden
 
 1. Installeer de Hub: de [Windows-app](../pc/windows.md) of een [Raspberry Pi](../raspberry-pi/README.md).
-2. Maak [je eigen Spotify-app](spotify-app.md) en koppel je account in het [Hub-dashboard](../hub/hub-dashboard.md).
-3. [Start een Spotify Jam](spotify-jam.md) en plak de link in het dashboard.
-4. Voeg schermen toe: [Android TV](../android-tv/), [Home Assistant](../home-assistant/) of een tweede pc.
-5. Zet eventueel de [feestspellen](../hub/feestspellen.md) aan.
+2. Kies in het [Hub-dashboard](../hub/hub-dashboard.md) waar de muziek vandaan komt. Heb je een DJ met VirtualDJ of rekordbox, ga dan naar [DJ Mode](../hub/dj-mode.md) en sla stap 3 en 4 over.
+3. Maak [je eigen Spotify-app](spotify-app.md) en koppel je account in het [Hub-dashboard](../hub/hub-dashboard.md).
+4. [Start een Spotify Jam](spotify-jam.md) en plak de link in het dashboard.
+5. Voeg schermen toe: [Android TV](../android-tv/), [Home Assistant](../home-assistant/) of een tweede pc.
+6. Zet eventueel de [feestspellen](../hub/feestspellen.md) aan.

@@ -1,4 +1,4 @@
-"""SpotiParty on the PC: serves this folder on http://127.0.0.1:8769/ and opens it in the browser.
+"""FeestDisplay on the PC: serves this folder on http://127.0.0.1:8769/ and opens it in the browser.
 
     python serve.py            # then add http://127.0.0.1:8769/index.html as a Redirect URI in your Spotify app
     python serve.py --port 9000 --no-browser
@@ -30,7 +30,7 @@ def main():
     root = pathlib.Path(__file__).resolve().parent
     server = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), functools.partial(Handler, directory=str(root)))
     url = f"http://127.0.0.1:{a.port}/index.html"
-    print(f"SpotiParty: {url}  (Ctrl+C stops)")
+    print(f"FeestDisplay: {url}  (Ctrl+C stops)")
     if not a.no_browser:
         webbrowser.open(url)
     try:

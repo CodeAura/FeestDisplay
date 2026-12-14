@@ -1,41 +1,31 @@
 {
-  "version": "4.6.0",
-  "title": "Nieuw in SpotiParty 4.6.0",
+  "version": "5.0.0",
+  "title": "SpotiParty heet nu FeestDisplay",
   "items": [
     [
-      "lightbulb",
-      "Events naar Home Assistant",
-      "De Hub vertelt Home Assistant wat er op het feest gebeurt: een nieuw nummer, een melding, de Party Break, bingo, de winnaar. Maak er je eigen automatiseringen mee, bijvoorbeeld een discobal bij de winnaar. Aan te zetten onder Sfeer, bij Lampen."
+      "sparkles",
+      "Nieuwe naam, nieuw logo",
+      "SpotiParty heet voortaan FeestDisplay, met een eigen site: feestdisplay.nl. Je instellingen, schermen en foto's blijven zoals ze waren."
     ],
     [
-      "message-square-text",
-      "Bericht van de host",
-      "Bij Gasten stuur je met Bericht sturen zelf een bericht naar de schermen. Het gaat zonder goedkeuring meteen in de wachtrij, met jouw naam als host erbij, net als je eigen foto's."
+      "headphones",
+      "DJ Mode",
+      "Draait er een DJ? Koppel VirtualDJ of rekordbox en de schermen volgen de plaat, met hoes en het label DJ Mode."
     ],
     [
-      "coffee",
-      "Party Break op jouw teken",
-      "De tijd van de Party Break is een schatting: hij begint nooit vanzelf, ook niet als het later wordt. Stel hem in met de schuif of een tijd, en start hem zelf met Laatste nummer of Nu Party Break."
-    ],
-    [
-      "monitor",
-      "Rustiger op de schermen",
-      "Na het instellen staat even Party Break ingesteld om (tijd) met de reden bovenaan. Daarna pas weer in de laatste 15 minuten, en als de tijd voorbij is: De Party Break komt eraan."
+      "music",
+      "Kies waar de muziek vandaan komt",
+      "De Hub vraagt het voor het feest begint: Spotify, VirtualDJ of rekordbox. Wisselen kan altijd, onder Muziek."
     ],
     [
       "list-music",
-      "Laatste nummer voor de Party Break",
-      "Kies het nummer dat dan speelt, laat de gasten stemmen, of pauzeer meteen. Met Nu Party Break sla je het wachten over."
+      "Verzoeknummers voor de DJ",
+      "Ook zonder Spotify vragen gasten een nummer aan. Jij keurt het goed en geeft het door aan de DJ."
     ],
     [
-      "monitor",
-      "Offline schermen opruimen",
-      "Bij Schermen haalt de knop Offline vergeten in één keer alle schermen weg die niet meer aan staan."
-    ],
-    [
-      "party-popper",
-      "Bedankt namens de host",
-      "Heb je een naam voor de host ingevuld, dan staat op het bedankscherm aan het eind Bedankt namens die naam."
+      "settings",
+      "Nieuw adres voor de Spotify-login",
+      "Log je in vanaf je telefoon of een server? Zet dan https://feestdisplay.nl/callback.html bij de Redirect URIs van je Spotify-app. Wie al gekoppeld is, hoeft niets te doen."
     ]
   ]
 }

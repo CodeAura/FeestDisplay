@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
-# Opens the SpotiParty screen full screen on Linux (Fedora, SteamOS, Ubuntu, Arch, ...). Written by linux/install.sh
-# to ~/.local/share/spotiparty/screen.sh and started from the app menu, at login (--autostart) or from Steam.
+# Opens the FeestDisplay screen full screen on Linux (Fedora, SteamOS, Ubuntu, Arch, ...). Written by linux/install.sh
+# to ~/.local/share/feestdisplay/screen.sh and started from the app menu, at login (--autostart) or from Steam.
 #
 # The screen itself comes from the Hub (http://<hub>:8770/scherm/), so it is always as new as the Hub.
-# Settings: ~/.config/spotiparty/screen.conf (HUB=192.168.1.20:8770, NAME=Woonkamer). No HUB: it looks for one.
+# Settings: ~/.config/feestdisplay/screen.conf (HUB=192.168.1.20:8770, NAME=Woonkamer). No HUB: it looks for one.
 set -uo pipefail
 
-CONF="${XDG_CONFIG_HOME:-$HOME/.config}/spotiparty/screen.conf"
+# The folder this script was installed in: feestdisplay, or spotiparty for a screen from before the new name.
+APPID="$(basename "$(cd "$(dirname "$0")" && pwd)")"
+[ "$APPID" = spotiparty ] || APPID=feestdisplay
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/${APPID}/screen.conf"
 HUB="" NAME="$(hostname 2>/dev/null || echo Linux)"
 # shellcheck source=/dev/null
 [ -f "$CONF" ] && . "$CONF"
 
-say() { echo "SpotiParty: $*" >&2; command -v notify-send >/dev/null && notify-send -i spotiparty SpotiParty "$*" 2>/dev/null || true; }
+say() { echo "FeestDisplay: $*" >&2; command -v notify-send >/dev/null && notify-send -i ${APPID} FeestDisplay "$*" 2>/dev/null || true; }
 
 answers() { python3 - "$1" <<'PY' 2>/dev/null
 import sys, urllib.request
@@ -51,7 +54,7 @@ for _ in $(seq 1 20); do
   sleep 2
 done
 if [ -z "$FOUND" ]; then
-  say "Geen Hub gevonden${HUB:+ op $HUB}. Staat SpotiParty aan op je Hub? Of zet het adres vast: ~/.local/share/spotiparty/install.sh --hub <ip>"
+  say "Geen Hub gevonden${HUB:+ op $HUB}. Staat FeestDisplay aan op je Hub? Of zet het adres vast: ~/.local/share/${APPID}/install.sh --hub <ip>"
   [ -z "$HUB" ] && exit 1
   FOUND="$HUB"   # open it anyway: the screen keeps trying and shows why
 fi
@@ -60,10 +63,10 @@ URL="http://$FOUND/scherm/?kiosk=1&kind=web&name=$NAME_Q&hub=$FOUND"
 
 # No screen saver or sleep while the screen is open (logind; KDE and GNOME honour it).
 INHIBIT=()
-command -v systemd-inhibit >/dev/null && INHIBIT=(systemd-inhibit --what=idle:sleep --who=SpotiParty --why="Feestscherm" --mode=block)
+command -v systemd-inhibit >/dev/null && INHIBIT=(systemd-inhibit --what=idle:sleep --who=FeestDisplay --why="Feestscherm" --mode=block)
 if [ -n "${DISPLAY:-}" ] && command -v xset >/dev/null; then xset s off -dpms s noblank 2>/dev/null || true; fi
 
-DATA="${XDG_DATA_HOME:-$HOME/.local/share}/spotiparty"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/${APPID}"
 CHROME_FLAGS=(--kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble
   --check-for-update-interval=31536000 --password-store=basic --autoplay-policy=no-user-gesture-required)
 
@@ -90,7 +93,7 @@ if command -v flatpak >/dev/null; then
   for app in org.chromium.Chromium com.google.Chrome com.brave.Browser com.microsoft.Edge io.github.ungoogled_software.ungoogled_chromium; do
     if flatpak info "$app" >/dev/null 2>&1; then
       # The profile in the app's own folder: a Flatpak browser may not write elsewhere in your home.
-      exec ${INHIBIT[@]+"${INHIBIT[@]}"} flatpak run "$app" "${CHROME_FLAGS[@]}" --user-data-dir="$HOME/.var/app/$app/spotiparty" "$URL"
+      exec ${INHIBIT[@]+"${INHIBIT[@]}"} flatpak run "$app" "${CHROME_FLAGS[@]}" --user-data-dir="$HOME/.var/app/$app/${APPID}" "$URL"
     fi
   done
 fi
@@ -100,9 +103,9 @@ if command -v firefox >/dev/null; then
   exec ${INHIBIT[@]+"${INHIBIT[@]}"} firefox --kiosk --new-instance --profile "$DATA/firefox" "$URL"
 fi
 if command -v flatpak >/dev/null && flatpak info org.mozilla.firefox >/dev/null 2>&1; then
-  mkdir -p "$HOME/.var/app/org.mozilla.firefox/spotiparty"
-  firefox_prefs "$HOME/.var/app/org.mozilla.firefox/spotiparty"
-  exec ${INHIBIT[@]+"${INHIBIT[@]}"} flatpak run org.mozilla.firefox --kiosk --new-instance --profile "$HOME/.var/app/org.mozilla.firefox/spotiparty" "$URL"
+  mkdir -p "$HOME/.var/app/org.mozilla.firefox/${APPID}"
+  firefox_prefs "$HOME/.var/app/org.mozilla.firefox/${APPID}"
+  exec ${INHIBIT[@]+"${INHIBIT[@]}"} flatpak run org.mozilla.firefox --kiosk --new-instance --profile "$HOME/.var/app/org.mozilla.firefox/${APPID}" "$URL"
 fi
 say "Geen browser gevonden. Installeer Chromium: op Fedora 'sudo dnf install chromium', op SteamOS via Discover (of: flatpak install flathub org.chromium.Chromium)."
 exit 1

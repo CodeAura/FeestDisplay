@@ -1,15 +1,16 @@
-"""A SpotiParty Hub with made-up music and guests, for screenshots of the screen, the dashboard and the guest page.
+"""A FeestDisplay Hub with made-up music and guests, for screenshots of the screen, the dashboard and the guest page.
 
     python3 tools/demo_hub.py                  # Hub on http://127.0.0.1:8770, PIN 1234, scene "screen"
-    echo games > /tmp/spotiparty-demo/scene    # switch the scene while it runs
+    echo games > /tmp/feestdisplay-demo/scene    # switch the scene while it runs
 
-The real Hub (hub/spotiparty_hub.py) runs with a fake Spotify account: it "plays" Zomeravond by De Voorbeelden
+The real Hub (hub/feestdisplay_hub.py) runs with a fake Spotify account: it "plays" Zomeravond by De Voorbeelden
 (cover: tools/demo/cover.jpg) and the party games have five guests. Nothing talks to Spotify. Open the screen at
 http://127.0.0.1:8770/scherm/?hub=127.0.0.1:8770&name=Woonkamer-pc and seed the lyrics first (see LYRICS below:
 the screen reads them from localStorage "party.lyr.v3.de voorbeelden\\nzomeravond").
 
 Scenes: screen, next (the next song, Neonlicht), pause (the music paused), games, notice, quiz, reveal, winner,
-year (Raad het jaar), yearreveal, buzz (Snelle ronde: Daan pressed first), buzzok.
+year (Raad het jaar), yearreveal, buzz (Snelle ronde: Daan pressed first), buzzok, dj (DJ Mode with VirtualDJ),
+djhistory (DJ Mode with rekordbox: no position, no cover), choose (no music source chosen yet).
 """
 import argparse
 import math
@@ -23,7 +24,7 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "hub"))
 import sp_party  # noqa: E402
-import spotiparty_hub as H  # noqa: E402
+import feestdisplay_hub as H  # noqa: E402
 
 COVER = "data:image/jpeg;base64," + base64.b64encode((ROOT / "tools/demo/cover.jpg").read_bytes()).decode()
 SONG = {"id": "demo-zomeravond", "title": "Zomeravond", "artist": "De Voorbeelden", "album": "Zomeravond",
@@ -66,7 +67,7 @@ class FakeSpotify:
         self.playing = True
         self.refresh()
 
-    RELAY = "https://spotiparty.netlify.app/callback.html"
+    RELAY = "https://feestdisplay.nl/callback.html"
 
     def linked(self):
         return True
@@ -122,6 +123,17 @@ class FakeSpotify:
         pass
 
 
+class FakeDeck:
+    """A DJ's software playing the next song; from a history nobody knows where it is."""
+    def __init__(self, via):
+        self.via = via
+
+    def read(self):
+        song = SONG2 if self.via == "network" else {"title": "Strandfeest", "artist": "Zandkastelen", "duration": 0}
+        return {"title": song["title"], "artist": song["artist"], "playing": True, "duration": song["duration"],
+                "progress": 28500 if song["duration"] else 0}
+
+
 def pool_tracks():
     return [{"id": f"demo-{i}", "uri": f"spotify:track:demo{i}", "title": t, "artist": a} for i, (t, a) in enumerate(POOL)]
 
@@ -131,6 +143,11 @@ def set_scene(hub, scene):
     with hub.lock:
         hub.notice = None
         hub.cfg.update(vote_on=False, msg_on=False, vote_needed=4)
+        kind = {"dj": "virtualdj", "djhistory": "rekordbox", "choose": ""}.get(scene, "spotify")
+        hub.cfg.update(source=kind, dj_name="DJ Sanne")
+        hub.dj.setup()
+        hub.dj.reader = FakeDeck("network" if scene == "dj" else "history")
+        H.sp_dj.details = lambda artist, title: {"art": NEON if title == SONG2["title"] else "", "album": title, "year": SONG2["year"]}
         act = hub.spotify.active()
         hub.jam, hub.jam_acct, hub.jam_note = "https://open.spotify.com/socialsession/5ma7h1pxUeK2VZ5pDlDGqP", act and act["key"], ""
         p.quiz_on, p.round, p.next_on, p.next, p.bingo = False, None, False, None, None
@@ -199,20 +216,22 @@ def set_scene(hub, scene):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--port", type=int, default=8770)
-    ap.add_argument("--data", type=pathlib.Path, default=pathlib.Path("/tmp/spotiparty-demo"))
+    ap.add_argument("--data", type=pathlib.Path, default=pathlib.Path("/tmp/feestdisplay-demo"))
     a = ap.parse_args()
     a.data.mkdir(parents=True, exist_ok=True)
     (a.data / "hub.json").write_text(json.dumps({
-        "pin": "1234", "pin_chosen": True, "name": "Woonkamer-pc",
+        "pin": "1234", "pin_chosen": True, "source": "spotify", "name": "Woonkamer-pc",
         "lights": {"url": "http://homeassistant.local:8123", "token": "demo", "ids": ["light.woonkamer", "light.staande_lamp"],
                    "found": [{"id": "light.keuken", "name": "Keuken"}, {"id": "light.staande_lamp", "name": "Staande lamp"},
                              {"id": "light.woonkamer", "name": "Woonkamer"}], "bright": 70, "on": False}}), "utf-8")
     H.sp_spotify.Spotify = FakeSpotify
+    H.lan_addresses = lambda: ["192.168.1.20"]   # the screenshots don't show your own address
+    H.sp_lights.Lights.fire = lambda *a, **k: None   # there is no Home Assistant
     hub = H.Hub(a.data, ROOT / "web", a.port).start()
     scene_file = a.data / "scene"
     scene_file.write_text("screen", "utf-8")
     current = ""
-    print(f"SpotiParty demo Hub: http://127.0.0.1:{a.port}/  PIN 1234  scene file {scene_file}", flush=True)
+    print(f"FeestDisplay demo Hub: http://127.0.0.1:{a.port}/  PIN 1234  scene file {scene_file}", flush=True)
     try:
         while True:
             for sid, name, kind, ip in SCREENS:   # three more screens that are always online

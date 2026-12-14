@@ -1,4 +1,4 @@
-"""SpotiParty Hub: the party lights, through Home Assistant.
+"""FeestDisplay Hub: the party lights, through Home Assistant.
 
 The host gives the Hub the address of Home Assistant and a long-lived token, and picks lights. "Aan" first snapshots
 those lights in a scene (scene.create), so "Uit" puts every light back exactly as it was (scene.turn_on). While the
@@ -7,7 +7,7 @@ during a break, and flash on a bingo, the winner of the evening and midnight on 
 screens makes them blink twice; an important one (Belangrijk) for 8 seconds.
 
 Events: with the same address and token the Hub tells Home Assistant what happens at the party (the event
-"spotiparty", with a "type" such as party_break_begint, bingo or winnaar), so the host can make their own
+"feestdisplay", with a "type" such as party_break_begint, bingo or winnaar), so the host can make their own
 automations: a disco ball on for the winner, the blinds down when the Party Break starts. That works without lights.
 
 Every call to Home Assistant runs in the background or outside the Hub's lock: a slow Home Assistant never slows the
@@ -21,8 +21,9 @@ import time
 import urllib.error
 import urllib.request
 
-EVENT = "spotiparty"        # the event type in Home Assistant; what happened is in its data: {"type": ...}
-SCENE = "spotiparty_voor"   # the lights as they were before the party: "Uit" puts them back
+EVENT = "feestdisplay"      # the event type in Home Assistant; what happened is in its data: {"type": ...}
+OLD_EVENT = "spotiparty"    # the same event under the app's old name: automations from before 5.0 keep working
+SCENE = "feestdisplay_voor" # the lights as they were before the party: "Uit" puts them back
 DIM = 0.25                  # paused or a break: a quarter of the brightness
 MIN_GAP_S = 4               # at most one colour change every 4 seconds (Zigbee lights don't like more)
 COLOR_MODES = {"hs", "xy", "rgb", "rgbw", "rgbww"}   # lights that can take the cover's colour (not only white)
@@ -131,6 +132,7 @@ class Lights:
         def run():
             try:
                 self._call("POST", f"/api/events/{EVENT}", body)
+                self._call("POST", f"/api/events/{OLD_EVENT}", body)
                 self.ev_last, self.ev_err = f"{kind} om {time.strftime('%H:%M')}", ""
             except LightsError as e:
                 self.ev_err = str(e)

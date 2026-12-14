@@ -1,6 +1,6 @@
-; SpotiParty Windows installer (Inno Setup 6).
-; Build the app first (desktop/dist/SpotiParty.exe, see desktop/README.md), then:
-;   ISCC.exe desktop\installer.iss                      -> desktop\dist\SpotiParty-Setup-1.0.0.exe
+; FeestDisplay Windows installer (Inno Setup 6).
+; Build the app first (desktop/dist/FeestDisplay.exe, see desktop/README.md), then:
+;   ISCC.exe desktop\installer.iss                      -> desktop\dist\FeestDisplay-Setup-1.0.0.exe
 ;   ISCC.exe /DAppVersion=1.2.0 desktop\installer.iss   -> another version
 ; Installs for the current user only: no administrator rights and no install-mode question.
 
@@ -10,22 +10,23 @@
 
 [Setup]
 AppId={{6B0E4C9A-3F2D-4E7B-9A51-5C2B7D8E1F40}
-AppName=SpotiParty
+AppName=FeestDisplay
 AppVersion={#AppVersion}
-AppVerName=SpotiParty {#AppVersion}
+AppVerName=FeestDisplay {#AppVersion}
 AppPublisher=CodeAura
 AppPublisherURL=https://github.com/CodeAura/SpotiParty
 AppSupportURL=https://github.com/CodeAura/SpotiParty
 VersionInfoVersion={#AppVersion}
-DefaultDirName={autopf}\SpotiParty
-DefaultGroupName=SpotiParty
+DefaultDirName={autopf}\FeestDisplay
+DefaultGroupName=FeestDisplay
 DisableProgramGroupPage=yes
+UsePreviousGroup=no
 PrivilegesRequired=lowest
 OutputDir=dist
-OutputBaseFilename=SpotiParty-Setup-{#AppVersion}
+OutputBaseFilename=FeestDisplay-Setup-{#AppVersion}
 SetupIconFile=icon.ico
-UninstallDisplayIcon={app}\SpotiParty.exe
-UninstallDisplayName=SpotiParty
+UninstallDisplayIcon={app}\FeestDisplay.exe
+UninstallDisplayName=FeestDisplay
 WizardStyle=modern
 ; Dutch or English from the Windows language; the language question only for other languages.
 ShowLanguageDialog=auto
@@ -43,33 +44,54 @@ Name: "dutch"; MessagesFile: "compiler:Languages\Dutch.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-dutch.RemoveData=Ook je SpotiParty-instellingen en Spotify-login op deze PC verwijderen?
-english.RemoveData=Also remove your SpotiParty settings and Spotify login from this PC?
+dutch.RemoveData=Ook je FeestDisplay-instellingen en Spotify-login op deze PC verwijderen?
+english.RemoveData=Also remove your FeestDisplay settings and Spotify login from this PC?
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "dist\SpotiParty.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "dist\FeestDisplay.exe"; DestDir: "{app}"; Flags: ignoreversion
+; Until 4.6 the app was called SpotiParty: its updater starts SpotiParty.exe again after this setup, and shortcuts
+; you pinned yourself point there. So where that file exists, it becomes the new version too.
+Source: "dist\FeestDisplay.exe"; DestDir: "{app}"; DestName: "SpotiParty.exe"; Flags: ignoreversion; Check: OldExe
+
+[InstallDelete]
+Type: files; Name: "{autoprograms}\SpotiParty\*.lnk"
+Type: dirifempty; Name: "{autoprograms}\SpotiParty"
+Type: files; Name: "{autodesktop}\SpotiParty.lnk"
 
 [Icons]
-Name: "{group}\SpotiParty"; Filename: "{app}\SpotiParty.exe"
-Name: "{group}\{cm:UninstallProgram,SpotiParty}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\SpotiParty"; Filename: "{app}\SpotiParty.exe"; Tasks: desktopicon
+Name: "{group}\FeestDisplay"; Filename: "{app}\FeestDisplay.exe"
+Name: "{group}\{cm:UninstallProgram,FeestDisplay}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\FeestDisplay"; Filename: "{app}\FeestDisplay.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\SpotiParty.exe"; Description: "{cm:LaunchProgram,SpotiParty}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\FeestDisplay.exe"; Description: "{cm:LaunchProgram,FeestDisplay}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-; Stop a running SpotiParty and its app window before the files are removed.
-Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM SpotiParty.exe"; Flags: runhidden; RunOnceId: "StopSpotiParty"
+; Stop a running FeestDisplay and its app window before the files are removed.
+Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM FeestDisplay.exe /IM SpotiParty.exe"; Flags: runhidden; RunOnceId: "StopFeestDisplay"
 
 [Code]
+function OldExe: Boolean;
+begin
+  Result := FileExists(ExpandConstant('{app}\SpotiParty.exe'));
+end;
+
+// The settings folder: one from before 5.0 keeps the app's old name.
+function DataFolder: String;
+begin
+  Result := ExpandConstant('{localappdata}\FeestDisplay');
+  if not DirExists(Result) then
+    Result := ExpandConstant('{localappdata}\SpotiParty');
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
-  if (CurUninstallStep = usPostUninstall) and DirExists(ExpandConstant('{localappdata}\SpotiParty')) then
+  if (CurUninstallStep = usPostUninstall) and DirExists(DataFolder) then
     // A silent uninstall keeps the data; otherwise the user chooses (No is the default).
     if (not UninstallSilent) and
        (MsgBox(CustomMessage('RemoveData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) then
-      DelTree(ExpandConstant('{localappdata}\SpotiParty'), True, True, True);
+      DelTree(DataFolder, True, True, True);
 end;

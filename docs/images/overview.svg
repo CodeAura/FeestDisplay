@@ -14,7 +14,7 @@
 
   <!-- the Hub -->
   <rect x="290" y="96" width="262" height="186" rx="16" fill="#16341f" stroke="#a1cca5" stroke-width="2"/>
-  <text x="421" y="128" fill="#fff" font-size="17" font-weight="700" text-anchor="middle">🎛️  SpotiParty Hub</text>
+  <text x="421" y="128" fill="#fff" font-size="17" font-weight="700" text-anchor="middle">🎛️  FeestDisplay Hub</text>
   <text x="421" y="149" fill="#b9bcc6" font-size="12.5" text-anchor="middle">pc of Raspberry Pi · poort 8770</text>
   <g font-size="13" fill="#fff">
     <text x="312" y="178">• Spotify, één keer gekoppeld</text>

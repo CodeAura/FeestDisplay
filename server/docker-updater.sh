@@ -1,5 +1,5 @@
 #!/bin/sh
-# The "updater" service in server/docker-compose.yml: updates the SpotiParty Hub container to the newest release on
+# The "updater" service in server/docker-compose.yml: updates the FeestDisplay Hub container to the newest release on
 # GitHub (the highest v* tag). It runs next to the Hub with the repository in /src, the Hub's data volume in /data
 # and the Docker socket, and:
 #   * every night at about 04:30 (local time): only when no music plays;
@@ -21,7 +21,7 @@ playing() {
 
 update() {   # $1: now | night
   status checking "Zoeken naar een nieuwe versie..."
-  cd "$SRC" || { status error "De map met SpotiParty ontbreekt in de updater."; return; }
+  cd "$SRC" || { status error "De map met FeestDisplay ontbreekt in de updater."; return; }
   owner="$(stat -c %u:%g "$SRC")"
   if ! git fetch -q --tags --force origin; then
     status error "GitHub niet bereikbaar. Probeer het later opnieuw."; return
@@ -29,10 +29,10 @@ update() {   # $1: now | night
   latest="$(git tag -l 'v[0-9]*' --sort=-v:refname | head -1)"
   if [ -z "$latest" ]; then status error "Geen release gevonden op GitHub."; return; fi
   if git merge-base --is-ancestor "$latest" HEAD; then
-    chown -R "$owner" .git; status uptodate "SpotiParty is al bijgewerkt."; return
+    chown -R "$owner" .git; status uptodate "FeestDisplay is al bijgewerkt."; return
   fi
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
-    chown -R "$owner" .git; status error "Er zijn eigen wijzigingen in de SpotiParty-map: niet bijgewerkt."; return
+    chown -R "$owner" .git; status error "Er zijn eigen wijzigingen in de FeestDisplay-map: niet bijgewerkt."; return
   fi
   if [ "$1" = night ] && playing; then
     chown -R "$owner" .git; status waiting "Er speelt muziek: $latest komt de volgende nacht, of druk op Bijwerken."; return
@@ -68,7 +68,7 @@ if [ -n "$ver" ] && cd "$SRC"; then
   fi
 fi
 night=""
-echo "SpotiParty-updater: elke nacht rond 04:30, en als het dashboard erom vraagt."
+echo "FeestDisplay-updater: elke nacht rond 04:30, en als het dashboard erom vraagt."
 while true; do
   if [ -e "$DATA/update-now" ]; then
     rm -f "$DATA/update-now"

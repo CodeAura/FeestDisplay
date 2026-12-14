@@ -1,25 +1,25 @@
 ---
-description: SpotiParty openen en verbinden met de Hub.
+description: FeestDisplay openen en verbinden met de Hub.
 icon: qrcode
 ---
 
 # Stap 5: Openen en verbinden met de Hub
 
-De tv toont het scherm van je [SpotiParty Hub](../hub/hub-dashboard.md). Alles wat je instelt (Spotify, de Jam-link,
+De tv toont het scherm van je [FeestDisplay Hub](../hub/hub-dashboard.md). Alles wat je instelt (Spotify, de Jam-link,
 de komende nummers, meldingen, de pauze en de feestspellen) doe je in het dashboard; op de tv hoef je bijna niets.
 
 {% stepper %}
 {% step %}
-### Open SpotiParty
+### Open FeestDisplay
 
-Start **SpotiParty** vanuit het app-overzicht van de tv. De tv zoekt de Hub op het netwerk en laadt daarna het
+Start **FeestDisplay** vanuit het app-overzicht van de tv. De tv zoekt de Hub op het netwerk en laadt daarna het
 feestscherm. De volgende keer gebruikt hij meteen dezelfde Hub.
 {% endstep %}
 
 {% step %}
 ### Alleen als het nodig is: het adres invullen
 
-Blijft de tv op **De SpotiParty Hub zoeken** staan? Sommige routers blokkeren dat zoeken. Vul dan met de afstandsbediening
+Blijft de tv op **De FeestDisplay Hub zoeken** staan? Sommige routers blokkeren dat zoeken. Vul dan met de afstandsbediening
 het adres in dat in het dashboard staat, bijvoorbeeld `192.168.1.20:8770`, en kies **Verbinden**.
 {% endstep %}
 
@@ -51,13 +51,13 @@ bij **Spotify Jam** en klik **Op alle schermen**. Op de tv verschijnt de QR-code
 | Knop                         | Wat het doet                                                                             |
 | ---------------------------- | ---------------------------------------------------------------------------------------- |
 | **Menu**                     | De instellingen van het scherm: naam, Hub-adres, **Vanzelf openen als Spotify begint te spelen** |
-| **Terug**                    | Instellingen sluiten, of SpotiParty sluiten                                              |
+| **Terug**                    | Instellingen sluiten, of FeestDisplay sluiten                                              |
 | **Afspelen/pauze, volgende, vorige** | Bedienen wat er op de tv speelt                                                    |
 
 ## Updates
 
 Het scherm komt van de Hub. Werkt de Hub zichzelf bij (de Windows- en Mac-app doen dat vanzelf; op een server met
-`git pull` en het installatiescript), dan heeft de tv de nieuwe versie zodra je SpotiParty opnieuw opent. De app zelf
+`git pull` en het installatiescript), dan heeft de tv de nieuwe versie zodra je FeestDisplay opnieuw opent. De app zelf
 hoeft alleen opnieuw als dat in de release-notes staat.
 
 Klaar! Je tv is nu een feestscherm.

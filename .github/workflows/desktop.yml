@@ -1,5 +1,5 @@
-# Builds SpotiParty for the desktop: SpotiParty.exe (Windows), SpotiParty.dmg (macOS, Apple silicon and Intel) and
-# SpotiParty-linux-x86_64.AppImage (Linux: Fedora, Bazzite, SteamOS, ...).
+# Builds FeestDisplay for the desktop: FeestDisplay.exe (Windows), FeestDisplay.dmg (macOS, Apple silicon and Intel) and
+# FeestDisplay-linux-x86_64.AppImage (Linux: Fedora, Bazzite, SteamOS, ...).
 # Run it by hand under Actions → Desktop apps → Run workflow (the files appear under the run's Artifacts),
 # or push a tag like v1.0.0 to also attach them to a GitHub release.
 name: Desktop apps
@@ -20,31 +20,35 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyinstaller pillow certifi pystray
-      - name: Build SpotiParty.exe
+      - run: pip install pyinstaller pillow certifi pystray sqlcipher3-wheels
+      - name: Test DJ Mode (VirtualDJ and rekordbox)
+        run: python tools/test_dj.py
+        env:
+          PYTHONUTF8: "1"
+      - name: Build FeestDisplay.exe
         run: >
-          pyinstaller --noconfirm --onefile --windowed --name SpotiParty
+          pyinstaller --noconfirm --onefile --windowed --name FeestDisplay
           --icon "${{ github.workspace }}/desktop/icon.ico" --add-data "${{ github.workspace }}/web;web"
           --add-data "${{ github.workspace }}/hub;hub"
           --add-data "${{ github.workspace }}/brand/app;brand/app" --hidden-import pystray._win32 --paths "${{ github.workspace }}/hub"
           --distpath desktop/dist --workpath build --specpath build/spec
-          desktop/spotiparty_app.py
+          desktop/feestdisplay_app.py
         shell: bash
       - name: Smoke test
         shell: pwsh
         run: |
-          $p = Start-Process desktop/dist/SpotiParty.exe -PassThru
+          $p = Start-Process desktop/dist/FeestDisplay.exe -PassThru
           $ok = $false
           foreach ($i in 1..20) {
-            try { if ((Invoke-WebRequest http://127.0.0.1:8769/index.html -UseBasicParsing).Content -match 'SpotiParty') { $ok = $true; break } } catch {}
+            try { if ((Invoke-WebRequest http://127.0.0.1:8769/index.html -UseBasicParsing).Content -match 'FeestDisplay') { $ok = $true; break } } catch {}
             Start-Sleep 1
           }
           $hubOk = $false
           try { $hubOk = (Invoke-WebRequest http://127.0.0.1:8770/api/ping -UseBasicParsing).Content -match 'hub' } catch {}
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-          if (-not $ok) { throw "SpotiParty.exe did not serve the page" }
-          if (-not $hubOk) { throw "SpotiParty.exe did not start the hub" }
-      - name: Build SpotiParty-Setup.exe
+          if (-not $ok) { throw "FeestDisplay.exe did not serve the page" }
+          if (-not $hubOk) { throw "FeestDisplay.exe did not start the hub" }
+      - name: Build FeestDisplay-Setup.exe
         shell: pwsh
         run: |
           $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0-dev' }
@@ -54,10 +58,10 @@ jobs:
           if ($LASTEXITCODE) { throw "ISCC failed" }
       - uses: actions/upload-artifact@v4
         with:
-          name: SpotiParty-windows
+          name: FeestDisplay-windows
           path: |
-            desktop/dist/SpotiParty.exe
-            desktop/dist/SpotiParty-Setup-*.exe
+            desktop/dist/FeestDisplay.exe
+            desktop/dist/FeestDisplay-Setup-*.exe
 
   macos:
     strategy:
@@ -74,16 +78,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build SpotiParty.app and .dmg
+      - name: Build FeestDisplay.app and .dmg
         run: |
           ./desktop/build-macos.sh
-          cp "desktop/dist/SpotiParty-macos-${{ matrix.arch }}.dmg" .
+          cp desktop/dist/*-macos-${{ matrix.arch }}.dmg .
         env:
           PYTHON: python
       - uses: actions/upload-artifact@v4
         with:
-          name: SpotiParty-macos-${{ matrix.arch }}
-          path: SpotiParty-macos-${{ matrix.arch }}.dmg
+          name: FeestDisplay-macos-${{ matrix.arch }}
+          path: "*-macos-${{ matrix.arch }}.dmg"
 
   linux:
     # The oldest Ubuntu GitHub has: the AppImage then runs on every newer Linux (its libraries are at least as new).
@@ -92,22 +96,22 @@ jobs:
       - uses: actions/checkout@v4
       - name: Python with Tk
         run: sudo apt-get update -q && sudo apt-get install -yq python3-tk python3-venv libpython3-dev binutils xvfb
-      - name: Build SpotiParty-linux-x86_64.AppImage
+      - name: Build FeestDisplay-linux-x86_64.AppImage
         run: ./desktop/build-linux.sh
       - name: Smoke test
         run: |
           export APPIMAGE_EXTRACT_AND_RUN=1
-          desktop/dist/SpotiParty-linux-x86_64.AppImage --check-https
-          xvfb-run -a desktop/dist/SpotiParty-linux-x86_64.AppImage &
+          desktop/dist/FeestDisplay-linux-x86_64.AppImage --check-https
+          xvfb-run -a desktop/dist/FeestDisplay-linux-x86_64.AppImage &
           # The Hub starts a moment after the screen (first it looks for another Hub on the network).
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8770/api/ping 2>/dev/null | grep -q hub && break; sleep 1; done
-          curl -fsS http://127.0.0.1:8769/index.html | grep -q SpotiParty || { echo "the screen did not start"; exit 1; }
+          curl -fsS http://127.0.0.1:8769/index.html | grep -q FeestDisplay || { echo "the screen did not start"; exit 1; }
           curl -fsS http://127.0.0.1:8770/api/ping | grep -q hub || { echo "the hub did not start"; exit 1; }
-          pkill -f SpotiParty || true
+          pkill -f FeestDisplay || true
       - uses: actions/upload-artifact@v4
         with:
-          name: SpotiParty-linux
-          path: desktop/dist/SpotiParty-linux-x86_64.AppImage
+          name: FeestDisplay-linux
+          path: desktop/dist/FeestDisplay-linux-x86_64.AppImage
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -120,7 +124,15 @@ jobs:
           path: out
           merge-multiple: true
       - name: The Home Assistant card (HACS looks for it in the release)
-        run: cp dist/spotiparty-card.js out/
+        run: cp dist/feestdisplay-card.js dist/spotiparty-card.js out/
+      # Until 4.6 the app was called SpotiParty, and those copies only update from files with that name (the Mac one
+      # also wants a SpotiParty.app inside: the macos job makes that .dmg). Remove this, the second .dmg in
+      # build-macos.sh and OldExe in installer.iss once nobody runs 4.6 or older any more.
+      - name: The same files under the old name, for copies up to 4.6
+        run: |
+          cd out
+          cp FeestDisplay-linux-x86_64.AppImage SpotiParty-linux-x86_64.AppImage
+          for f in FeestDisplay-Setup-*.exe; do cp "$f" "SpotiParty${f#FeestDisplay}"; done
       # Only for Hubs on 3.20.1 and 3.20.2: their updater downloads this file. From 3.20.3 servers update with git
       # again; this step can go once those Hubs have moved on (a few releases after 3.20.3).
       - name: The Hub for servers on 3.20.1 and 3.20.2
@@ -129,6 +141,7 @@ jobs:
           cp -R hub web server pi linux LICENSE .dockerignore pkg/SpotiParty/
           cp desktop/*.py desktop/icon.png pkg/SpotiParty/desktop/
           cp -R brand/app pkg/SpotiParty/brand/
+          cp hub/feestdisplay_hub.py pkg/SpotiParty/hub/spotiparty_hub.py   # the name their updater looks for
           find pkg -name __pycache__ -prune -exec rm -rf {} +
           tar -czf out/spotiparty-hub.tar.gz -C pkg SpotiParty
       - uses: softprops/action-gh-release@v2

@@ -1,5 +1,5 @@
 ---
-description: Een nieuwe versie op de tv zetten, of SpotiParty weer weghalen.
+description: Een nieuwe versie op de tv zetten, of FeestDisplay weer weghalen.
 icon: arrows-rotate
 ---
 
@@ -14,9 +14,9 @@ Meestal hoeft dat niet: het scherm komt van de Hub en is dus altijd zo nieuw als
 2. Haal de nieuwste code op en bouw opnieuw, **op dezelfde PC als de eerste keer**:
 
 ```bash
-cd SpotiParty
+cd FeestDisplay
 git pull
-cd android/spotiparty && ./gradlew assembleRelease
+cd android/feestdisplay && ./gradlew assembleRelease
 cd ../..
 ```
 
@@ -24,7 +24,7 @@ cd ../..
 
 ```bash
 adb connect 192.168.1.50
-adb install -r android/spotiparty/app/build/outputs/apk/release/app-release.apk
+adb install -r android/feestdisplay/app/build/outputs/apk/release/app-release.apk
 ```
 
 4. Zet foutopsporing weer uit.
@@ -37,7 +37,7 @@ adb install -r android/spotiparty/app/build/outputs/apk/release/app-release.apk
 
 {% tabs %}
 {% tab title="Via de tv" %}
-Ga naar **Instellingen → Apps**, kies **SpotiParty** en dan **Verwijderen**.
+Ga naar **Instellingen → Apps**, kies **FeestDisplay** en dan **Verwijderen**.
 {% endtab %}
 
 {% tab title="Via ADB" %}
@@ -47,4 +47,4 @@ adb uninstall io.github.cleanyourtv.partymode
 {% endtab %}
 {% endtabs %}
 
-Met de app verdwijnen ook alle instellingen: SpotiParty slaat niets op buiten de tv.
+Met de app verdwijnen ook alle instellingen: FeestDisplay slaat niets op buiten de tv.

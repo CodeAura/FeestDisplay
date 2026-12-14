@@ -11,7 +11,7 @@ Met **ADB** zet je de gebouwde apps vanaf je PC op de tv. ADB zit in de _platfor
 {% step %}
 ### Verbinding maken
 
-Voer dit uit in de map `SpotiParty`, met het IP-adres van je tv uit [stap 1](stap-1-debuggen.md):
+Voer dit uit in de map `FeestDisplay`, met het IP-adres van je tv uit [stap 1](stap-1-debuggen.md):
 
 ```bash
 adb connect 192.168.1.50
@@ -23,10 +23,10 @@ Controleer de verbinding met `adb devices`. Je tv staat in de lijst met de statu
 {% endstep %}
 
 {% step %}
-### SpotiParty installeren
+### FeestDisplay installeren
 
 ```bash
-adb install -r android/spotiparty/app/build/outputs/apk/release/app-release.apk
+adb install -r android/feestdisplay/app/build/outputs/apk/release/app-release.apk
 ```
 
 Je ziet `Success` als het gelukt is. De `-r` zorgt ervoor dat een oudere versie gewoon wordt vervangen.

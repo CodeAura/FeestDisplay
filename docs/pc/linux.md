@@ -1,11 +1,11 @@
 ---
-description: SpotiParty op Linux, zoals Fedora, Bazzite en SteamOS (Steam Deck).
+description: FeestDisplay op Linux, zoals Fedora, Bazzite en SteamOS (Steam Deck).
 icon: linux
 ---
 
 # Linux (Fedora, SteamOS, Bazzite)
 
-Op Linux is SpotiParty dezelfde app als op Windows en Mac: een **feestscherm** en de [**Hub**](../hub/hub-dashboard.md) met het dashboard. Je krijgt hem als één **AppImage**-bestand. Dat draait zonder installatie en zonder sudo, dus ook op SteamOS en Bazzite, waar het systeem alleen-lezen is.
+Op Linux is FeestDisplay dezelfde app als op Windows en Mac: een **feestscherm** en de [**Hub**](../hub/hub-dashboard.md) met het dashboard. Je krijgt hem als één **AppImage**-bestand. Dat draait zonder installatie en zonder sudo, dus ook op SteamOS en Bazzite, waar het systeem alleen-lezen is.
 
 ## Wat heb je nodig?
 
@@ -16,38 +16,38 @@ Op Linux is SpotiParty dezelfde app als op Windows en Mac: een **feestscherm** e
 
 ## Installeren
 
-1. Download `SpotiParty-linux-x86_64.AppImage` bij de [nieuwste release](https://github.com/CodeAura/SpotiParty/releases/latest).
+1. Download `FeestDisplay-linux-x86_64.AppImage` bij de [nieuwste release](https://github.com/CodeAura/SpotiParty/releases/latest).
 2. Zet het waar je het wilt houden, bijvoorbeeld in `~/Applications`.
 3. Maak het uitvoerbaar: klik er met rechts op, kies **Eigenschappen** en vink **Uitvoeren als programma** aan (KDE: tabblad **Rechten**, **Is uitvoerbaar**). Of in een terminal:
 
    ```bash
-   chmod +x ~/Applications/SpotiParty-linux-x86_64.AppImage
+   chmod +x ~/Applications/FeestDisplay-linux-x86_64.AppImage
    ```
 4. Dubbelklik erop.
 
-Bij de eerste start zet SpotiParty zichzelf in je **app-menu**. Daarna werkt het net als op [Windows](windows.md): het venster toont wat er speelt en het adres van het dashboard. Klik op **Hub instellen** om je PIN te kiezen, en daarna op **Scherm openen**.
+Bij de eerste start zet FeestDisplay zichzelf in je **app-menu**. Daarna werkt het net als op [Windows](windows.md): het venster toont wat er speelt en het adres van het dashboard. Klik op **Hub instellen** om je PIN te kiezen, en daarna op **Scherm openen**.
 
 Draait er al een Hub op je netwerk (een andere pc, een Raspberry Pi, een server)? Dan wordt deze computer vanzelf een scherm van die Hub.
 
-**Updaten gaat vanzelf.** Staat er een nieuwe versie klaar, dan zie je dat in het SpotiParty-venster. Die wordt geïnstalleerd bij de volgende start, of meteen met **Nu bijwerken**. SpotiParty vervangt dan zijn eigen AppImage-bestand. Zet het bestand daarom in een map waar je zelf mag schrijven.
+**Updaten gaat vanzelf.** Staat er een nieuwe versie klaar, dan zie je dat in het FeestDisplay-venster. Die wordt geïnstalleerd bij de volgende start, of meteen met **Nu bijwerken**. FeestDisplay vervangt dan zijn eigen AppImage-bestand. Zet het bestand daarom in een map waar je zelf mag schrijven.
 
 ## Steam Deck en Bazzite in Game Mode
 
-1. Start SpotiParty één keer in **Desktop Mode**, zodat het in je app-menu staat.
+1. Start FeestDisplay één keer in **Desktop Mode**, zodat het in je app-menu staat.
 2. Open Steam en kies **Games → Add a Non-Steam Game to My Library**.
-3. Vink **SpotiParty** aan en kies **Add Selected Programs**.
+3. Vink **FeestDisplay** aan en kies **Add Selected Programs**.
 
-Nu start je SpotiParty in Game Mode uit je bibliotheek.
+Nu start je FeestDisplay in Game Mode uit je bibliotheek.
 
 ## Alleen een scherm, zonder app
 
-Wil je op deze computer alleen een feestscherm, terwijl de Hub ergens anders draait? Dan kan het ook met een klein script, zonder de app. Download de SpotiParty-map (de broncode bij de release, of `git clone`) en start daarin:
+Wil je op deze computer alleen een feestscherm, terwijl de Hub ergens anders draait? Dan kan het ook met een klein script, zonder de app. Download de FeestDisplay-map (de broncode bij de release, of `git clone`) en start daarin:
 
 ```bash
 ./linux/install.sh
 ```
 
-Daarna staat **SpotiParty** in je app-menu. Het opent alleen het feestscherm en zoekt zelf je Hub.
+Daarna staat **FeestDisplay** in je app-menu. Het opent alleen het feestscherm en zoekt zelf je Hub.
 
 | Wat je wilt | Commando |
 | --- | --- |
@@ -56,15 +56,15 @@ Daarna staat **SpotiParty** in je app-menu. Het opent alleen het feestscherm en 
 | Vanzelf openen na het inloggen | `./linux/install.sh --autostart` |
 | Verwijderen | `./linux/install.sh --uninstall` |
 
-Installeer niet de app én het script: ze zetten allebei **SpotiParty** in je app-menu.
+Installeer niet de app én het script: ze zetten allebei **FeestDisplay** in je app-menu.
 
 ## Waar staat wat?
 
 | Onderdeel | Waar |
 | --- | --- |
-| Instellingen van de app en de Hub (PIN, Spotify, foto's) | `~/.local/share/SpotiParty` |
-| App-menu | `~/.local/share/applications/spotiparty.desktop` |
-| Browserprofiel van het scherm | `~/.local/share/SpotiParty/browser` (Flatpak: `~/.var/app/<browser>/spotiparty`) |
+| Instellingen van de app en de Hub (PIN, Spotify, foto's) | `~/.local/share/FeestDisplay` |
+| App-menu | `~/.local/share/applications/feestdisplay.desktop` |
+| Browserprofiel van het scherm | `~/.local/share/FeestDisplay/browser` (Flatpak: `~/.var/app/<browser>/feestdisplay`) |
 
 {% hint style="info" %}
 Andere apparaten moeten de Hub kunnen bereiken op poort **8770** (TCP) en **8771** (UDP, om hem te vinden). Op Fedora, Bazzite en SteamOS staat dat standaard open. Heb je zelf een strengere firewall ingesteld, open die poorten dan.

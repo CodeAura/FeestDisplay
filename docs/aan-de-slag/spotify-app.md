@@ -7,9 +7,9 @@ icon: key
 
 # Je eigen Spotify-app maken
 
-SpotiParty heeft geen eigen server en geen eigen Spotify-koppeling. Je koppelt Spotify met **je eigen Spotify-app**. Dat klinkt groot, maar het is gewoon een registratie in het Developer Dashboard van Spotify: twee minuten werk, en gratis.
+FeestDisplay heeft geen eigen server en geen eigen Spotify-koppeling. Je koppelt Spotify met **je eigen Spotify-app**. Dat klinkt groot, maar het is gewoon een registratie in het Developer Dashboard van Spotify: twee minuten werk, en gratis.
 
-Sinds versie 2.5.0 doe je dat **op één plek: de** [**SpotiParty Hub**](../hub/hub-dashboard.md). Alle schermen (tv's, pc, Raspberry Pi en Home Assistant) tonen daarna het nummer van dat account, met songtekst en de komende nummers. De schermen zelf hebben geen Spotify-login meer.
+Sinds versie 2.5.0 doe je dat **op één plek: de** [**FeestDisplay Hub**](../hub/hub-dashboard.md). Alle schermen (tv's, pc, Raspberry Pi en Home Assistant) tonen daarna het nummer van dat account, met songtekst en de komende nummers. De schermen zelf hebben geen Spotify-login meer.
 
 ## Wanneer heb je dit nodig?
 
@@ -43,7 +43,7 @@ Ga naar [developer.spotify.com/dashboard](https://developer.spotify.com/dashboar
 {% step %}
 ### Kies Create app
 
-Vul een **naam** en een **omschrijving** in. Wat je invult maakt niet uit, bijvoorbeeld _SpotiParty_ en _Feestscherm thuis_. Een website mag je leeg laten.
+Vul een **naam** en een **omschrijving** in. Wat je invult maakt niet uit, bijvoorbeeld _FeestDisplay_ en _Feestscherm thuis_. Een website mag je leeg laten.
 {% endstep %}
 
 {% step %}
@@ -57,7 +57,13 @@ http://127.0.0.1:8770/spotify/callback
 
 Het Hub-dashboard toont dit adres ook, bij **🎵 Muziek bedienen**. Draait je Hub op een andere poort, dan staat daar het juiste adres.
 
-Draait je Hub op een server (Linux, Proxmox, Docker), of log je in vanaf je telefoon? Gebruik dan toch dit adres: na het inloggen kopieer je het adres uit de adresbalk en plak je het in het dashboard.
+Draait je Hub op een server (Linux, Proxmox, Docker), of log je in vanaf je telefoon? Zet dan ook dit adres erbij:
+
+```
+https://feestdisplay.nl/callback.html
+```
+
+Die pagina stuurt je browser na het inloggen terug naar je eigen Hub. Er wordt niets bewaard. Stond hier nog `https://spotiparty.netlify.app/callback.html`, vervang dat dan door het nieuwe adres. Een account dat al gekoppeld is, blijft werken.
 
 {% hint style="danger" %}
 Gebruik `127.0.0.1` en **niet** `localhost`. Spotify weigert `localhost` als Redirect URI. Gewone `http://`-adressen worden alleen geaccepteerd voor zo'n _loopback_-adres; al het andere moet `https://` zijn. ([Spotify: Redirect URIs](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri))
@@ -75,7 +81,7 @@ Bij de vraag welke API's je app gebruikt, vink je **Web API** aan. Andere vinkje
 
 Open je app in het dashboard en ga naar **Settings**. Kopieer de **Client ID**: 32 tekens met cijfers en de letters a tot en met f, bijvoorbeeld `0123456789abcdef0123456789abcdef`.
 
-Een **Client Secret** heb je niet nodig. SpotiParty logt in met de veilige PKCE-methode, waarbij geen geheim in de app hoeft te staan.
+Een **Client Secret** heb je niet nodig. FeestDisplay logt in met de veilige PKCE-methode, waarbij geen geheim in de app hoeft te staan.
 {% endstep %}
 
 {% step %}
@@ -83,7 +89,7 @@ Een **Client Secret** heb je niet nodig. SpotiParty logt in met de veilige PKCE-
 
 Open het dashboard op `http://<adres-van-de-hub>:8770`, ga naar **🎵 Muziek bedienen**, plak de **Client ID** en klik **Inloggen bij Spotify**. Log in en kies **Akkoord**.
 
-Log je in op je **telefoon** of op een andere computer dan de Hub? Dan probeert die daarna `127.0.0.1` te openen en dat **mislukt**. Dat hoort zo! Kopieer het **hele adres** uit de adresbalk, plak het in het dashboard en klik **Koppelen**.
+Log je in op je **telefoon** of op een andere computer dan de Hub? Met het adres `https://feestdisplay.nl/callback.html` kom je vanzelf terug bij je Hub. Opent je browser toch `127.0.0.1` en **mislukt** dat? Kopieer dan het **hele adres** uit de adresbalk, plak het in het dashboard en klik **Koppelen**.
 {% endstep %}
 {% endstepper %}
 
@@ -99,10 +105,10 @@ Wil je een ander account aan de Hub koppelen, bijvoorbeeld van een huisgenoot? O
 Voor gasten die alleen via de **Jam** nummers toevoegen, of die meedoen met de [feestspellen](../hub/feestspellen.md), hoef je niets te doen. Zij loggen niet in bij jouw app.
 {% endhint %}
 
-## Welke rechten vraagt SpotiParty?
+## Welke rechten vraagt FeestDisplay?
 
 * `user-read-playback-state`: wat er speelt en wat erna komt
 * `user-read-currently-playing`: het huidige nummer
 * `user-modify-playback-state`: afspelen, pauzeren, overslaan en het volume, voor de knoppen in het dashboard, de pauze-aftelklok en de 👎 Skip-stemmen
 
-SpotiParty bedient je muziek alleen als jij (of de stemming van je gasten) daarom vraagt. Het kan niets aan je playlists, bibliotheek of account veranderen.
+FeestDisplay bedient je muziek alleen als jij (of de stemming van je gasten) daarom vraagt. Het kan niets aan je playlists, bibliotheek of account veranderen.

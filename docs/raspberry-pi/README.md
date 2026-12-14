@@ -1,27 +1,27 @@
 ---
-description: SpotiParty als vast feestscherm (en Hub) op een Raspberry Pi.
+description: FeestDisplay als vast feestscherm (en Hub) op een Raspberry Pi.
 icon: microchip
 ---
 
 # Raspberry Pi
 
-Een Raspberry Pi aan een tv of beamer is een prima vast feestscherm. Hij start SpotiParty vanzelf op volledig scherm, en kan ook de [Hub](../hub/hub-dashboard.md) zijn voor al je andere schermen.
+Een Raspberry Pi aan een tv of beamer is een prima vast feestscherm. Hij start FeestDisplay vanzelf op volledig scherm, en kan ook de [Hub](../hub/hub-dashboard.md) zijn voor al je andere schermen.
 
 ## Wat heb je nodig?
 
 * Een **Raspberry Pi 4 of 5** (een Pi 3 werkt, maar trager) met **Raspberry Pi OS (64-bit) met desktop**, Bookworm of nieuwer.
 * Automatisch inloggen aan (standaard bij Raspberry Pi OS; anders `sudo raspi-config` → **System Options → Boot / Auto Login → Desktop Autologin**).
-* De SpotiParty-map op de Pi, bijvoorbeeld via een USB-stick of `git clone`.
+* De FeestDisplay-map op de Pi, bijvoorbeeld via een USB-stick of `git clone`.
 
 ## Installeren
 
 ```bash
-cd SpotiParty
+cd FeestDisplay
 sudo ./pi/install.sh
 sudo reboot
 ```
 
-Na de herstart opent SpotiParty vanzelf. Het script toont het adres van het dashboard: open het en kies daar de eerste keer je PIN.
+Na de herstart opent FeestDisplay vanzelf. Het script toont het adres van het dashboard: open het en kies daar de eerste keer je PIN.
 
 | Wat je wilt | Commando |
 | --- | --- |
@@ -45,9 +45,13 @@ Op het scherm zelf hoef je meestal niets in te stellen. Wil je een Home Assistan
 
 | Onderdeel | Waar |
 | --- | --- |
-| Bestanden | `/opt/spotiparty` |
-| Scherm (webserver op `127.0.0.1:8769`) | dienst `spotiparty-web` |
-| Hub (dashboard op `:8770`) | dienst `spotiparty-hub`, instellingen in `/var/lib/spotiparty` |
-| Chromium op volledig scherm | `~/.config/autostart/spotiparty.desktop` |
+| Bestanden | `/opt/feestdisplay` |
+| Scherm (webserver op `127.0.0.1:8769`) | dienst `feestdisplay-web` |
+| Hub (dashboard op `:8770`) | dienst `feestdisplay-hub`, instellingen in `/var/lib/feestdisplay` |
+| Chromium op volledig scherm | `~/.config/autostart/feestdisplay.desktop` |
 
-Bijwerken: haal de nieuwe versie op (`git pull` in de SpotiParty-map) en draai `sudo ./pi/install.sh` opnieuw. Je instellingen blijven bewaard.
+Bijwerken: haal de nieuwe versie op (`git pull` in de FeestDisplay-map) en draai `sudo ./pi/install.sh` opnieuw. Je instellingen blijven bewaard.
+
+## Hub van voor 5.0
+
+FeestDisplay heette tot en met versie 4.6 SpotiParty. Een Hub die toen is neergezet, houdt bij het bijwerken zijn oude namen, zodat je instellingen blijven werken. Lees dan in deze handleiding `spotiparty` waar `feestdisplay` staat: de dienst `spotiparty-hub`, en de mappen `/opt/spotiparty` en `/var/lib/spotiparty`.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Opens SpotiParty full screen in Chromium once the local web server answers. Started after login
-# (~/.config/autostart/spotiparty.desktop, written by install.sh). Argument: the address to open.
+# Opens FeestDisplay full screen in Chromium once the local web server answers. Started after login
+# (~/.config/autostart/feestdisplay.desktop, written by install.sh). Argument: the address to open.
 URL="${1:-http://127.0.0.1:8769/index.html?kiosk=1&kind=pi}"
 
 for _ in $(seq 1 60); do
@@ -19,4 +19,4 @@ BROWSER="$(command -v chromium-browser || command -v chromium || true)"
 # A profile of its own, so the Spotify login and settings survive a reboot and stay apart from normal browsing.
 exec "$BROWSER" --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble \
   --check-for-update-interval=31536000 --password-store=basic \
-  --user-data-dir="$HOME/.config/spotiparty-browser" "$URL"
+  --user-data-dir="$HOME/.config/feestdisplay-browser" "$URL"

@@ -449,7 +449,7 @@ class Party:
         """track: {uri, title, artist} from the Hub's search. The host approves it; then it goes in the queue."""
         if not self.cfg.get("req_on"):
             return {"ok": False, "msg": "Verzoeknummers staan nu uit."}
-        if not str(track.get("uri", "")).startswith("spotify:track:"):
+        if not str(track.get("uri", "")).startswith(("spotify:track:", "itunes:")):   # itunes: in DJ Mode
             return {"ok": False, "msg": "Kies eerst een nummer."}
         if sum(1 for r in self.reqs if r["voter"] == voter and r["state"] == "wait") >= REQ_WAIT_MAX:
             return {"ok": False, "msg": "Je hebt al genoeg verzoeken open staan. Wacht tot de host ze bekijkt."}

@@ -6,40 +6,41 @@ icon: folder-tree
 # Projectstructuur
 
 ```
-SpotiParty/
+FeestDisplay/
 ├── android/
-│   ├── spotiparty/   SpotiParty voor Android TV: een WebView met http://<hub>:8770/scherm/
+│   ├── feestdisplay/   FeestDisplay voor Android TV: een WebView met http://<hub>:8770/scherm/
 │   └── lyrics/       Oude Lyrics-add-on (niet meer nodig)
 ├── web/              Het feestscherm: PC, Raspberry Pi, Home Assistant en (via de Hub) Android TV
 │   ├── index.html
 │   ├── party.js      Spotify, Home Assistant, lrclib en de weergave
 │   ├── hub.js        Alles van de Hub: Spotify-nummer, Jam, meldingen, pauze, wifi, feestspellen
-│   ├── spotiparty-card.js  De Home Assistant-kaart (ook volledig scherm)
+│   ├── feestdisplay-card.js  De Home Assistant-kaart (ook volledig scherm)
 │   ├── qr.js         QR-codes zonder bibliotheek
 │   ├── icons.js      Iconen (Lucide, ISC-licentie), ook voor het dashboard en de gastenpagina
 │   ├── gsap.min.js   GSAP en Flip.min.js: animaties op het scherm en de gastenpagina
 │   ├── decor.js      Decoratie (kerst, oud & nieuw, Koningsdag, ...) op het scherm en de gastenpagina (keuze in het dashboard)
 │   ├── serve.py      Kleine server op 127.0.0.1:8769
 │   └── start.cmd     Dubbelklik-starter voor Windows
-├── hub/              De SpotiParty Hub: admin-dashboard op :8770
-│   ├── spotiparty_hub.py   Server, UDP-discovery op :8771
+├── hub/              De FeestDisplay Hub: admin-dashboard op :8770
+│   ├── feestdisplay_hub.py   Server, UDP-discovery op :8771
 │   ├── dashboard.html      Het admin-dashboard
 │   ├── guest.html          De gastenpagina /gast (Jam, Skip, quiz)
 │   ├── sp_spotify.py       Het Spotify-account van de Hub (login, wat speelt, bediening)
 │   ├── sp_party.py         Skip-stemmen, de quiz en de andere spellen
+│   ├── sp_dj.py            DJ Mode: VirtualDJ, rekordbox en het opzoeken van hoezen
 │   └── sp_lights.py        De feestverlichting via Home Assistant
 ├── linux/            Een scherm op Linux (Fedora, SteamOS): install.sh en screen.sh, zonder sudo
 ├── pi/               Raspberry Pi: install.sh en kiosk.sh
 ├── server/           De Hub op een Linux-server: install.sh (systemd), Dockerfile, docker-compose.yml
 ├── desktop/
-│   ├── spotiparty_app.py   De desktop-app (scherm + Hub + venster)
+│   ├── feestdisplay_app.py   De desktop-app (scherm + Hub + venster)
 │   ├── sp_update.py        Auto-updater: nieuwste GitHub-release (Windows en Mac)
 │   ├── sp_version.py       Versie van deze build
 │   ├── build-windows.ps1   Bouwt de .exe en de installer
 │   ├── build-macos.sh      Bouwt de .app en de .dmg
 │   ├── installer.iss       Inno Setup-script voor de Windows-installer
 │   └── icon.ico / icon.png
-├── dist/spotiparty-card.js   De Home Assistant-kaart in één bestand (tools/build_ha.py)
+├── dist/feestdisplay-card.js   De Home Assistant-kaart in één bestand (tools/build_ha.py)
 ├── tools/build_ha.py  Bouwt de kaart
 ├── tools/demo_hub.py  Een Hub met verzonnen muziek en gasten, voor screenshots
 ├── tools/demo_screenshots.py  Maakt alle screenshots opnieuw (met Playwright)
@@ -57,7 +58,7 @@ flowchart TB
         TB --> WV[MainActivity<br/>WebView]
         HF[HubFinder] --> WV
     end
-    HF -->|UDP :8771| HUB[SpotiParty Hub]
+    HF -->|UDP :8771| HUB[FeestDisplay Hub]
     WV -->|http :8770/scherm/| HUB
     PJ -->|http :8770| HUB
     subgraph WEB[Web: PC, Pi en Home Assistant]

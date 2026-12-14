@@ -11,10 +11,10 @@ Zoek hieronder de melding of het probleem dat je ziet.
 
 | Probleem                                    | Oplossing                                                                                                                                                                  |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **⚠️ Hub niet verbonden** bovenin het scherm | Het scherm bereikt de Hub niet. Draait de app of de Pi met de Hub? Klopt het adres (⚙ → **SpotiParty Hub**, `hub:` in de kaart, of **Menu** op de tv)? Zit het scherm op hetzelfde netwerk? |
-| Tv, telefoon of gasten vinden de Hub niet   | Windows: sta SpotiParty toe op **Privénetwerken** in Windows Defender Firewall. Mac: kies **Sta toe** bij inkomende verbindingen.                                          |
+| **⚠️ Hub niet verbonden** bovenin het scherm | Het scherm bereikt de Hub niet. Draait de app of de Pi met de Hub? Klopt het adres (⚙ → **FeestDisplay Hub**, `hub:` in de kaart, of **Menu** op de tv)? Zit het scherm op hetzelfde netwerk? |
+| Tv, telefoon of gasten vinden de Hub niet   | Windows: sta FeestDisplay toe op **Privénetwerken** in Windows Defender Firewall. Mac: kies **Sta toe** bij inkomende verbindingen.                                          |
 | _Deze pagina draait via https://, de Hub via http://_ | Een https-pagina mag de Hub op http niet bereiken. Open Home Assistant op dat scherm via het lokale `http://`-adres.                                              |
-| PIN vergeten                                | De PIN staat in het SpotiParty-venster op de Hub-pc. Op een Pi of server: `sudo cat /var/lib/spotiparty/hub.json` (bij `"pin"`).                                          |
+| PIN vergeten                                | De PIN staat in het FeestDisplay-venster op de Hub-pc. Op een Pi of server: `sudo cat /var/lib/feestdisplay/hub.json` (bij `"pin"`).                                          |
 | Gasten komen niet op de gastenpagina        | Ze moeten op hetzelfde netwerk zitten als de Hub. Een afgeschermd gasten-wifi blokkeert dat.                                                                              |
 | _Log opnieuw in bij Spotify, dan mag de Hub de muziek bedienen_ | Een oudere koppeling mist het recht om de muziek te bedienen. Ontkoppel Spotify in het dashboard en log opnieuw in.                                    |
 | _Spotify staat bediening alleen toe met Premium_ | De muziekknoppen, de pauze en de Skip-stemmen werken alleen met een Premium-account.                                                                  |
@@ -36,17 +36,17 @@ Zoek hieronder de melding of het probleem dat je ziet.
 | Probleem                                               | Oplossing                                                                                                                                                       |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | _Geen songtekst voor dit nummer_                       | [lrclib.net](https://lrclib.net) heeft dit nummer niet. Bij heel nieuwe of onbekende nummers komt dat voor.                                                     |
-| **Tv:** blijft op _De SpotiParty Hub zoeken_ | Draait de Hub, in hetzelfde netwerk? Vul anders het adres uit het dashboard in op de tv (bijv. `192.168.1.20:8770`) en kies **Verbinden**. |
+| **Tv:** blijft op _De FeestDisplay Hub zoeken_ | Draait de Hub, in hetzelfde netwerk? Vul anders het adres uit het dashboard in op de tv (bijv. `192.168.1.20:8770`) en kies **Verbinden**. |
 
 ## Android TV
 
 | Probleem                                     | Oplossing                                                                                                   |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| _SpotiParty mag nog niet zien wat er speelt_ | Zet **Meldingstoegang** aan, zie [Stap 4: Toegang geven](../android-tv/stap-4-toegang-geven.md).            |
+| _FeestDisplay mag nog niet zien wat er speelt_ | Zet **Meldingstoegang** aan, zie [Stap 4: Toegang geven](../android-tv/stap-4-toegang-geven.md).            |
 | De QR-code voor je telefoon werkt niet       | Je telefoon moet op hetzelfde wifi-netwerk zitten als de tv.                                                |
 | _De tv is niet verbonden met een netwerk_    | De tv heeft geen netwerk. Controleer wifi of kabel.                                                         |
 | _Dat is geen Spotify-link_                   | Plak de uitnodiging van je Jam, die begint met `https://spotify.link/`.                                     |
-| SpotiParty opent niet vanzelf                | Dat staat standaard uit. Geef **Weergeven vóór andere apps** (stap 4) en zet **Vanzelf openen** aan in de instellingen van het scherm (**Menu**). |
+| FeestDisplay opent niet vanzelf                | Dat staat standaard uit. Geef **Weergeven vóór andere apps** (stap 4) en zet **Vanzelf openen** aan in de instellingen van het scherm (**Menu**). |
 | De tv verschijnt niet in het dashboard       | Druk op **Menu**, scan de code en vul het adres van de Hub in.                                               |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE`         | Je bouwt op een andere PC dan eerst. Zie [Updaten en verwijderen](../android-tv/updaten-en-verwijderen.md). |
 
@@ -54,10 +54,10 @@ Zoek hieronder de melding of het probleem dat je ziet.
 
 | Probleem                                  | Oplossing                                                                                                              |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| De app opent niets                        | Draait SpotiParty al, of gebruikt een ander programma poort 8769 of 8770? Sluit het andere programma of de oude SpotiParty. |
-| De app werkt zichzelf niet bij, of start niet meer | Op Windows kan dat pas vanaf 3.2.1, en alleen met de installer. De updater van 2.7.0 t/m 3.2.0 werkte niet, en zolang er een update klaarstond sloot SpotiParty bij het starten meteen af. Installeer [`SpotiParty-Setup-3.2.1.exe`](https://github.com/CodeAura/SpotiParty/releases/download/v3.2.1/SpotiParty-Setup-3.2.1.exe) één keer met de hand; je instellingen blijven staan. |
+| De app opent niets                        | Draait FeestDisplay al, of gebruikt een ander programma poort 8769 of 8770? Sluit het andere programma of de oude FeestDisplay. |
+| De app werkt zichzelf niet bij, of start niet meer | Op Windows kan dat pas vanaf 3.2.1, en alleen met de installer. De updater van 2.7.0 t/m 3.2.0 werkte niet, en zolang er een update klaarstond sloot FeestDisplay bij het starten meteen af. Installeer [`SpotiParty-Setup-3.2.1.exe`](https://github.com/CodeAura/SpotiParty/releases/download/v3.2.1/SpotiParty-Setup-3.2.1.exe) één keer met de hand; je instellingen blijven staan. |
 | Windows: _Windows heeft uw pc beschermd_  | Klik **Meer informatie → Toch uitvoeren**. Zie [Windows](../pc/windows.md).                                            |
-| Mac: _SpotiParty kan niet worden geopend_ | Ga naar **Systeeminstellingen → Privacy en beveiliging → Open toch**. Zie [macOS](../pc/macos.md).                     |
+| Mac: _FeestDisplay kan niet worden geopend_ | Ga naar **Systeeminstellingen → Privacy en beveiliging → Open toch**. Zie [macOS](../pc/macos.md).                     |
 | Mijn scherminstellingen zijn weg          | De app en `serve.py` bewaren hun scherminstellingen apart. Zie [Starten met Python](../pc/python.md).                  |
 
 ## Home Assistant
@@ -66,11 +66,11 @@ Zoek hieronder de melding of het probleem dat je ziet.
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | De kaart blijft op _Zet muziek aan_ staan | Geen speler met een titel speelt. Kies een vaste speler met `entity:` in de kaart.                                                             |
 | Geen Jam-code, meldingen of pauze         | Vul `hub:` in de kaart in. Druk in de kaart op **S**: onder Hub staat of hij verbonden is.                                                      |
-| HACS: _no spotiparty-card.js_             | De release mist het kaartbestand. Werk bij naar de nieuwste versie (2.7.0 heeft het wel).                                                      |
+| HACS: _no feestdisplay-card.js_             | De release mist het kaartbestand. Werk bij naar de nieuwste versie (2.7.0 heeft het wel).                                                      |
 | _Token nodig_                             | De pagina draait niet via `/local/` van je eigen Home Assistant. Vul een access token in via de ⚙, zie [Extra's](../home-assistant/extras.md). |
-| De kaart blijft leeg of geeft 404         | De bestanden staan niet in `/config/www/spotiparty/`, of de map `www` is nieuw en Home Assistant is nog niet herstart.                         |
+| De kaart blijft leeg of geeft 404         | De bestanden staan niet in `/config/www/feestdisplay/`, of de map `www` is nieuw en Home Assistant is nog niet herstart.                         |
 | Na een update zie ik nog de oude versie   | Ververs met **Ctrl+Shift+R** (Mac: **Cmd+Shift+R**).                                                                                           |
 
 {% hint style="info" %}
-Staat je probleem er niet tussen? Kijk bij de [veelgestelde vragen](veelgestelde-vragen.md) of meld het als _issue_ op [GitHub](https://github.com/CodeAura/SpotiParty/issues).
+Staat je probleem er niet tussen? Kijk bij de [veelgestelde vragen](veelgestelde-vragen.md) mail naar [info@feestdisplay.nl](mailto:info@feestdisplay.nl), of meld het als _issue_ op [GitHub](https://github.com/CodeAura/SpotiParty/issues).
 {% endhint %}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds SpotiParty for macOS on this Mac, without GitHub Actions:
-#   desktop/dist/SpotiParty.app  and  desktop/dist/SpotiParty-macos-<apple-silicon|intel>.dmg
+# Builds FeestDisplay for macOS on this Mac, without GitHub Actions:
+#   desktop/dist/FeestDisplay.app  and  desktop/dist/FeestDisplay-macos-<apple-silicon|intel>.dmg
 #
 #   ./desktop/build-macos.sh
 #   PYTHON=/path/to/python3 ./desktop/build-macos.sh   # a specific Python (3.10 or newer, with Tk)
@@ -19,7 +19,7 @@ case "$(uname -m)" in
   *) echo "Onbekende processor: $(uname -m)" >&2; exit 1 ;;
 esac
 
-# A Python with Tk 8.6 (the small SpotiParty window). Apple's /usr/bin/python3 has the old Tk 8.5: avoid it.
+# A Python with Tk 8.6 (the small FeestDisplay window). Apple's /usr/bin/python3 has the old Tk 8.5: avoid it.
 PY="${PYTHON:-}"
 if [ -z "$PY" ]; then
   for c in python3.13 python3.12 python3.11 python3 /usr/local/bin/python3 /opt/homebrew/bin/python3; do
@@ -42,20 +42,20 @@ echo "→ Bouwomgeving in desktop/build/venv"
 # dmgbuild draws the .dmg window (background, icon places) without scripting Finder.
 "$WORK/venv/bin/pip" install --quiet --upgrade pyinstaller pillow certifi pyobjc-framework-Cocoa "dmgbuild==1.6.2"
 
-echo "→ SpotiParty.app ($ARCH)"
+echo "→ FeestDisplay.app ($ARCH)"
 # Absolute paths: PyInstaller resolves --add-data and --icon relative to the spec folder.
-"$WORK/venv/bin/pyinstaller" --noconfirm --clean --windowed --name SpotiParty \
+"$WORK/venv/bin/pyinstaller" --noconfirm --clean --windowed --name FeestDisplay \
   --icon "$ROOT/desktop/icon.png" \
   --add-data "$ROOT/web:web" --add-data "$ROOT/hub:hub" --add-data "$ROOT/brand/app:brand/app" --paths "$ROOT/hub" --hidden-import AppKit --hidden-import Foundation \
   --osx-bundle-identifier io.github.codeaura.spotiparty \
   --distpath "$OUT" --workpath "$WORK/work" --specpath "$WORK/spec" \
-  "$ROOT/desktop/spotiparty_app.py" > "$WORK/pyinstaller.log" 2>&1 \
+  "$ROOT/desktop/feestdisplay_app.py" > "$WORK/pyinstaller.log" 2>&1 \
   || { tail -30 "$WORK/pyinstaller.log"; exit 1; }
 
 # The version from desktop/sp_version.py in the bundle, so Finder's "Get Info" shows it (PyInstaller says 0.0.0).
 VERSION="$(sed -n 's/^VERSION = "\(.*\)"/\1/p' "$ROOT/desktop/sp_version.py")"
 if [ -n "$VERSION" ]; then
-  PLIST="$OUT/SpotiParty.app/Contents/Info.plist"
+  PLIST="$OUT/FeestDisplay.app/Contents/Info.plist"
   for KEY in CFBundleShortVersionString CFBundleVersion; do
     /usr/libexec/PlistBuddy -c "Set :$KEY $VERSION" "$PLIST" 2>/dev/null \
       || /usr/libexec/PlistBuddy -c "Add :$KEY string $VERSION" "$PLIST"
@@ -65,19 +65,30 @@ fi
 
 # Ad-hoc signature over the whole bundle: macOS then remembers "allow incoming connections" (the Hub on :8770)
 # instead of asking at every start. Not an Apple Developer ID: the first start still needs "Open anyway".
-codesign --force --deep --sign - "$OUT/SpotiParty.app"
+codesign --force --deep --sign - "$OUT/FeestDisplay.app"
 
-# The .dmg opens as a small window: SpotiParty on the left, Apps on the right, an arrow "drag me there" between them.
+# The .dmg opens as a small window: FeestDisplay on the left, Apps on the right, an arrow "drag me there" between them.
 # The layout is in desktop/dmg/settings.py, the picture in desktop/dmg/background(@2x).png (make_background.py).
-echo "→ SpotiParty-macos-$ARCH.dmg"
-rm -f "$OUT/SpotiParty-macos-$ARCH.dmg"
+echo "→ FeestDisplay-macos-$ARCH.dmg"
+rm -f "$OUT/FeestDisplay-macos-$ARCH.dmg"
 tiffutil -cathidpicheck "$ROOT/desktop/dmg/background.png" "$ROOT/desktop/dmg/background@2x.png" \
   -out "$WORK/dmg-background.tiff" > /dev/null
-"$WORK/venv/bin/dmgbuild" -s "$ROOT/desktop/dmg/settings.py" -D app="$OUT/SpotiParty.app" \
-  -D bg="$WORK/dmg-background.tiff" "SpotiParty" "$OUT/SpotiParty-macos-$ARCH.dmg" > "$WORK/dmgbuild.log" 2>&1 \
+"$WORK/venv/bin/dmgbuild" -s "$ROOT/desktop/dmg/settings.py" -D app="$OUT/FeestDisplay.app" \
+  -D bg="$WORK/dmg-background.tiff" "FeestDisplay" "$OUT/FeestDisplay-macos-$ARCH.dmg" > "$WORK/dmgbuild.log" 2>&1 \
   || { tail -20 "$WORK/dmgbuild.log"; exit 1; }
+
+# The same app once more as SpotiParty.app in SpotiParty-macos-*.dmg: copies up to 4.6 (when the app had that name)
+# only update from that. Their next update after this one makes it FeestDisplay.app.
+echo "→ SpotiParty-macos-$ARCH.dmg (voor wie nog op 4.6 of ouder zit)"
+OLD="$WORK/old/SpotiParty.app"
+rm -rf "$WORK/old" "$OUT/SpotiParty-macos-$ARCH.dmg"
+mkdir -p "$WORK/old"
+ditto "$OUT/FeestDisplay.app" "$OLD"
+"$WORK/venv/bin/dmgbuild" -s "$ROOT/desktop/dmg/settings.py" -D app="$OLD" \
+  -D bg="$WORK/dmg-background.tiff" "FeestDisplay" "$OUT/SpotiParty-macos-$ARCH.dmg" > "$WORK/dmgbuild-old.log" 2>&1 \
+  || { tail -20 "$WORK/dmgbuild-old.log"; exit 1; }
 
 echo
 echo "✅ Klaar:"
-echo "   $OUT/SpotiParty.app"
-echo "   $OUT/SpotiParty-macos-$ARCH.dmg ($(du -h "$OUT/SpotiParty-macos-$ARCH.dmg" | cut -f1))"
+echo "   $OUT/FeestDisplay.app"
+echo "   $OUT/FeestDisplay-macos-$ARCH.dmg ($(du -h "$OUT/FeestDisplay-macos-$ARCH.dmg" | cut -f1))"

@@ -1,5 +1,5 @@
 ---
-description: De SpotiParty Hub op een Linux-server of in Docker, zonder scherm.
+description: De FeestDisplay Hub op een Linux-server of in Docker, zonder scherm.
 icon: server
 ---
 
@@ -29,17 +29,17 @@ Werkt op elke Linux met systemd en Python 3.8 of nieuwer: Debian, Ubuntu, Raspbe
 Python installeert het script zelf als het er nog niet is.
 
 ```bash
-git clone https://github.com/CodeAura/SpotiParty.git
-cd SpotiParty
+git clone https://github.com/CodeAura/SpotiParty.git FeestDisplay
+cd FeestDisplay
 sudo ./server/install.sh
 ```
 
 Het script:
 
-* zet `hub/` en `web/` in `/opt/spotiparty`;
-* maakt een systeemgebruiker `spotiparty` zonder login;
-* start de dienst `spotiparty-hub`, ook na een herstart;
-* bewaart je instellingen (PIN, Spotify-login, Jam-link) in `/var/lib/spotiparty`.
+* zet `hub/` en `web/` in `/opt/feestdisplay`;
+* maakt een systeemgebruiker `feestdisplay` zonder login;
+* start de dienst `feestdisplay-hub`, ook na een herstart;
+* bewaart je instellingen (PIN, Spotify-login, Jam-link) in `/var/lib/feestdisplay`.
 
 Aan het eind staat het adres van het dashboard in beeld.
 
@@ -52,34 +52,34 @@ Aan het eind staat het adres van het dashboard in beeld.
 | `--port 8770`  | Een andere poort voor het dashboard                            |
 | `--firewall`   | Zet poort 8770/tcp en 8771/udp open in ufw of firewalld        |
 | `--no-auto-update` | Geen automatische updates (zie hieronder)                  |
-| `--uninstall`  | Haalt de dienst en `/opt/spotiparty` weg (je instellingen blijven) |
+| `--uninstall`  | Haalt de dienst en `/opt/feestdisplay` weg (je instellingen blijven) |
 
 ### Bijwerken gaat vanzelf
 
-Het script zet ook de timer `spotiparty-update` aan. Elke nacht rond **04:30** kijkt die op GitHub of er een nieuwere
+Het script zet ook de timer `feestdisplay-update` aan. Elke nacht rond **04:30** kijkt die op GitHub of er een nieuwere
 release is, en installeert die dan met hetzelfde script. Je instellingen blijven staan.
 
 * Speelt er op dat moment muziek, dan wacht de update tot de volgende nacht: een feest wordt nooit onderbroken.
 * Alleen echte releases (`v2.9.0` en zo), nooit half-afgemaakt werk.
-* Nu meteen bijwerken: staat er een nieuwe versie klaar, dan verschijnt in het dashboard het venster **Update beschikbaar**. Druk op **Bijwerken naar …** (of kijk zelf met **Hub → Controleren op updates**): de server installeert hem en de Hub start na een halve minuut opnieuw. In de terminal kan het ook: `sudo spotiparty-update` (of `sudo spotiparty-update --now`, ook als er muziek speelt).
-* Een server die je installeerde vóór 3.11.5 krijgt de knop na de eerstvolgende update (vannacht, of één keer `sudo spotiparty-update --now`).
-* Wat er gebeurde: `journalctl -u spotiparty-update`. Wanneer de volgende keer is: `systemctl list-timers spotiparty-update`.
+* Nu meteen bijwerken: staat er een nieuwe versie klaar, dan verschijnt in het dashboard het venster **Update beschikbaar**. Druk op **Bijwerken naar …** (of kijk zelf met **Hub → Controleren op updates**): de server installeert hem en de Hub start na een halve minuut opnieuw. In de terminal kan het ook: `sudo feestdisplay-update` (of `sudo feestdisplay-update --now`, ook als er muziek speelt).
+* Een server die je installeerde vóór 3.11.5 krijgt de knop na de eerstvolgende update (vannacht, of één keer `sudo feestdisplay-update --now`).
+* Wat er gebeurde: `journalctl -u feestdisplay-update`. Wanneer de volgende keer is: `systemctl list-timers feestdisplay-update`.
 * Liever zelf bijwerken? Start het script met `--no-auto-update`.
 
-Dit werkt alleen als je SpotiParty met `git clone` hebt neergezet, zoals hierboven.
+Dit werkt alleen als je FeestDisplay met `git clone` hebt neergezet, zoals hierboven.
 
 **Status en logboek:**
 
 ```bash
-systemctl status spotiparty-hub
-journalctl -u spotiparty-hub -f
+systemctl status feestdisplay-hub
+journalctl -u feestdisplay-hub -f
 ```
 
 ## Met Docker
 
 ```bash
-git clone https://github.com/CodeAura/SpotiParty.git
-cd SpotiParty/server
+git clone https://github.com/CodeAura/SpotiParty.git FeestDisplay
+cd FeestDisplay/server
 docker compose up -d --build
 docker compose logs hub      # het adres; open het en kies je PIN
 ```
@@ -88,7 +88,7 @@ De container gebruikt `network_mode: host`, zodat Android TV de Hub vanzelf vind
 het dashboard het goede adres toont. Dat werkt alleen op Linux. Op Docker Desktop (Mac of Windows) zet je in
 `server/docker-compose.yml` de regel `network_mode` uit en de `ports` aan; de tv vul je dan zelf het adres van de Hub in.
 
-**Bijwerken:** naast de Hub draait een kleine container `spotiparty-updater`. Staat er een nieuwe versie klaar, dan verschijnt in het dashboard het venster **Update beschikbaar**: druk op **Bijwerken naar …**: de updater haalt de nieuwste release op, bouwt de Hub opnieuw en start hem. Elke nacht rond **04:30** doet hij dat ook vanzelf, behalve als er muziek speelt. De instellingen blijven in het volume `spotiparty-data`.
+**Bijwerken:** naast de Hub draait een kleine container `feestdisplay-updater`. Staat er een nieuwe versie klaar, dan verschijnt in het dashboard het venster **Update beschikbaar**: druk op **Bijwerken naar …**: de updater haalt de nieuwste release op, bouwt de Hub opnieuw en start hem. Elke nacht rond **04:30** doet hij dat ook vanzelf, behalve als er muziek speelt. De instellingen blijven in het volume `feestdisplay-data`.
 
 {% hint style="info" %}
 De updater gebruikt de Docker-socket (`/var/run/docker.sock`) om de Hub opnieuw te bouwen. Daarmee kan hij Docker op deze machine besturen. Wil je dat niet, start dan alleen de Hub met `docker compose up -d --build hub` en werk zelf bij met `git pull && docker compose up -d --build hub`.
@@ -110,3 +110,7 @@ Zie ook [Spotify koppelen](hub-dashboard.md).
   `?name=Keuken`.
 * **Windows- en Mac-app, Raspberry Pi en Home Assistant:** vul bij **Hub** het adres van de server in, bijvoorbeeld
   `http://192.168.1.10:8770`.
+
+## Hub van voor 5.0
+
+FeestDisplay heette tot en met versie 4.6 SpotiParty. Een Hub die toen is neergezet, houdt bij het bijwerken zijn oude namen, zodat je instellingen blijven werken. Lees dan in deze handleiding `spotiparty` waar `feestdisplay` staat: de dienst `spotiparty-hub`, en de mappen `/opt/spotiparty` en `/var/lib/spotiparty`.

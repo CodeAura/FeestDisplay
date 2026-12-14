@@ -1,20 +1,25 @@
 """Auto-update for the desktop app (Windows, macOS, Linux): the newest GitHub release, downloaded in the background.
 
-Only for an installed copy: on Windows SpotiParty.exe as the setup installed it (next to unins000.exe), on macOS
-SpotiParty.app in a folder this user may write to (Applications), not run from the .dmg or from a quarantine
+Only for an installed copy: on Windows FeestDisplay.exe as the setup installed it (next to unins000.exe), on macOS
+FeestDisplay.app in a folder this user may write to (Applications), not run from the .dmg or from a quarantine
 copy; on Linux the AppImage file, where this user may replace it. A copy run from source or a loose .exe is never
 touched. The flow:
   1. At start and every 6 hours: ask GitHub for the latest release of CodeAura/SpotiParty.
   2. Newer than this version and it has this platform's file: download it to <data>/update/.
-       Windows: SpotiParty-Setup-<version>.exe
-       macOS:   SpotiParty-macos-<apple-silicon|intel>.dmg (saved as SpotiParty-<version>-macos-<arch>.dmg)
-       Linux:   SpotiParty-linux-x86_64.AppImage (saved as SpotiParty-<version>-linux-x86_64.AppImage)
-  3. Install: at the next start of SpotiParty by itself (before the Hub starts, so no party is interrupted),
-     or at once with "Nu bijwerken". Then SpotiParty starts again.
+       Windows: FeestDisplay-Setup-<version>.exe
+       macOS:   FeestDisplay-macos-<apple-silicon|intel>.dmg (saved as FeestDisplay-<version>-macos-<arch>.dmg)
+       Linux:   FeestDisplay-linux-x86_64.AppImage (saved as FeestDisplay-<version>-linux-x86_64.AppImage)
+  3. Install: at the next start of FeestDisplay by itself (before the Hub starts, so no party is interrupted),
+     or at once with "Nu bijwerken". Then FeestDisplay starts again.
        Windows: the setup runs silently.
-       macOS: a small script waits for SpotiParty to quit, mounts the .dmg, checks the app in it (signature,
+       macOS: a small script waits for FeestDisplay to quit, mounts the .dmg, checks the app in it (signature,
        bundle id, version), swaps it for the old one and opens it. If any check fails the old app stays.
-       Linux: a small script waits for SpotiParty to quit, puts the new AppImage in the old one's place and starts it.
+       Linux: a small script waits for FeestDisplay to quit, puts the new AppImage in the old one's place and starts it.
+
+Until 4.6 the app was called SpotiParty. Its updater only takes files named SpotiParty-* from releases in
+CodeAura/SpotiParty, so .github/workflows/desktop.yml attaches each file under the old name too, and the repository
+keeps that name until those copies have moved on. This updater accepts the repository under both names. On macOS the
+first update from here also renames SpotiParty.app to FeestDisplay.app.
 """
 import base64
 import json
@@ -28,13 +33,14 @@ import sys
 import urllib.request
 
 REPO = "CodeAura/SpotiParty"
-API = os.environ.get("SPOTIPARTY_UPDATE_API", f"https://api.github.com/repos/{REPO}/releases/latest")
-BUNDLE_ID = "io.github.codeaura.spotiparty"
+REPOS = (REPO, "CodeAura/FeestDisplay")   # the repository may move to the new name: GitHub forwards the old one
+API = os.environ.get("FEESTDISPLAY_UPDATE_API", f"https://api.github.com/repos/{REPO}/releases/latest")
+BUNDLE_ID = "io.github.codeaura.spotiparty"   # unchanged: macOS and the old updater know the app by it
 MIN_SIZE = 2_000_000   # a real setup or .dmg is 11-14 MB: anything much smaller is an error page, not an update
 MAC = sys.platform == "darwin"
 LINUX = sys.platform.startswith("linux")
 LINUX_ARCH = platform.machine() or "x86_64"   # only x86_64 is built (PCs, Steam Deck)
-TEST = bool(os.environ.get("SPOTIPARTY_UPDATE_TEST"))
+TEST = bool(os.environ.get("FEESTDISPLAY_UPDATE_TEST"))
 
 
 def mac_arch() -> str:
@@ -42,17 +48,17 @@ def mac_arch() -> str:
 
 
 if MAC:
-    REMOTE = re.compile(rf"^SpotiParty-macos-{mac_arch()}\.dmg$")           # the release asset
-    LOCAL = re.compile(rf"^SpotiParty-(\d+\.\d+\.\d+)-macos-{mac_arch()}\.dmg$")   # the downloaded copy
-    LOCAL_GLOB = "SpotiParty-*-macos-*.dmg"
+    REMOTE = re.compile(rf"^FeestDisplay-macos-{mac_arch()}\.dmg$")           # the release asset
+    LOCAL = re.compile(rf"^FeestDisplay-(\d+\.\d+\.\d+)-macos-{mac_arch()}\.dmg$")   # the downloaded copy
+    LOCAL_GLOB = "FeestDisplay-*-macos-*.dmg"
 elif LINUX:
-    REMOTE = re.compile(rf"^SpotiParty-linux-{re.escape(LINUX_ARCH)}\.AppImage$")
-    LOCAL = re.compile(rf"^SpotiParty-(\d+\.\d+\.\d+)-linux-{re.escape(LINUX_ARCH)}\.AppImage$")
-    LOCAL_GLOB = "SpotiParty-*-linux-*.AppImage"
+    REMOTE = re.compile(rf"^FeestDisplay-linux-{re.escape(LINUX_ARCH)}\.AppImage$")
+    LOCAL = re.compile(rf"^FeestDisplay-(\d+\.\d+\.\d+)-linux-{re.escape(LINUX_ARCH)}\.AppImage$")
+    LOCAL_GLOB = "FeestDisplay-*-linux-*.AppImage"
 else:
-    REMOTE = re.compile(r"^SpotiParty-Setup-(\d+\.\d+\.\d+)\.exe$")
+    REMOTE = re.compile(r"^FeestDisplay-Setup-(\d+\.\d+\.\d+)\.exe$")
     LOCAL = REMOTE
-    LOCAL_GLOB = "SpotiParty-Setup-*.exe"
+    LOCAL_GLOB = "FeestDisplay-Setup-*.exe"
 
 
 def parse(v: str):
@@ -61,9 +67,9 @@ def parse(v: str):
 
 
 def app_bundle():
-    """macOS: the SpotiParty.app this process runs from, or None."""
+    """macOS: the FeestDisplay.app this process runs from, or None."""
     exe = pathlib.Path(sys.executable).resolve()
-    app = exe.parent.parent.parent   # SpotiParty.app/Contents/MacOS/SpotiParty
+    app = exe.parent.parent.parent   # FeestDisplay.app/Contents/MacOS/FeestDisplay
     return app if app.suffix == ".app" and exe.parent.name == "MacOS" else None
 
 
@@ -125,9 +131,9 @@ class Updater:
             if not m:
                 continue
             if MAC:
-                return a, f"SpotiParty-{latest}-macos-{mac_arch()}.dmg"
+                return a, f"FeestDisplay-{latest}-macos-{mac_arch()}.dmg"
             if LINUX:
-                return a, f"SpotiParty-{latest}-linux-{LINUX_ARCH}.AppImage"
+                return a, f"FeestDisplay-{latest}-linux-{LINUX_ARCH}.AppImage"
             if parse(m.group(1)) == parse(latest):
                 return a, a["name"]
         return None, None
@@ -137,7 +143,7 @@ class Updater:
         """Download the newest update when there is one. Returns (version, path) or None. Never raises."""
         try:
             req = urllib.request.Request(API, headers={"Accept": "application/vnd.github+json",
-                                                       "User-Agent": "SpotiParty-Updater"})
+                                                       "User-Agent": "FeestDisplay-Updater"})
             with urllib.request.urlopen(req, timeout=15) as r:
                 rel = json.load(r)
             if rel.get("draft") or rel.get("prerelease"):
@@ -154,13 +160,13 @@ class Updater:
                 self.ready = have
                 return have
             url = asset["browser_download_url"]
-            if not url.startswith(f"https://github.com/{REPO}/releases/download/") and not TEST:
+            if not url.startswith(tuple(f"https://github.com/{r}/releases/download/" for r in REPOS)) and not TEST:
                 return self.pending()
             self.folder.mkdir(parents=True, exist_ok=True)
             dest = self.folder / name
             part = dest.with_suffix(".part")
             self.status = f"Update {latest} wordt gedownload…"
-            req = urllib.request.Request(url, headers={"User-Agent": "SpotiParty-Updater"})
+            req = urllib.request.Request(url, headers={"User-Agent": "FeestDisplay-Updater"})
             with urllib.request.urlopen(req, timeout=60) as r, open(part, "wb") as out:
                 total = int(asset.get("size") or r.headers.get("Content-Length") or 0)
                 done = 0
@@ -188,10 +194,10 @@ class Updater:
 
     # ---------- install ----------
     def install(self, update: pathlib.Path, reopen: bool = False) -> None:
-        """Install in a separate process and start SpotiParty again afterwards.
+        """Install in a separate process and start FeestDisplay again afterwards.
         reopen: also open the screen window again (an update at start, before any window was open; with
         "Nu bijwerken" the window that is open reconnects by itself).
-        The caller stops this SpotiParty right after, so the update can replace it."""
+        The caller stops this FeestDisplay right after, so the update can replace it."""
         if MAC:
             return self._install_mac(update, reopen)
         if LINUX:
@@ -202,23 +208,25 @@ class Updater:
             return "'" + str(text).replace("'", "''") + "'"
 
         # PowerShell (in every Windows 10/11), as one encoded block: no quoting for cmd to get wrong.
-        # 1. Wait until this SpotiParty.exe has quit (the program and its unpacker, and any other copy of it);
+        # 1. Wait until this FeestDisplay.exe has quit (the program and its unpacker, and any other copy of it);
         #    after 30 s stop it: the setup can't replace a running .exe, and the Restart Manager the setup asks
         #    for can't always close it (on Windows on ARM it gives up on the emulator's cache).
         # 2. Install with only the setup's progress window (no questions). A setup that fails is removed, so the
         #    next start doesn't try it again.
         # 3. Start the new version (the old one again if the setup failed), always.
         script = f"""$ErrorActionPreference = 'SilentlyContinue'
-$old = {{ Get-Process -Name SpotiParty | Where-Object {{ $_.Path -eq {ps(exe)} }} }}
+$old = {{ Get-Process -Name FeestDisplay, SpotiParty | Where-Object {{ $_.Path -eq {ps(exe)} }} }}
 & $old | Wait-Process -Timeout 30
 & $old | Stop-Process -Force
 Start-Sleep -Seconds 1
 $p = Start-Process -FilePath {ps(update)} -ArgumentList '/SILENT','/SUPPRESSMSGBOXES','/NORESTART','/CLOSEAPPLICATIONS' -Wait -PassThru
 if (-not $p -or $p.ExitCode -ne 0) {{ Remove-Item -LiteralPath {ps(update)} -Force }}
-Start-Process -FilePath {ps(exe)} -ArgumentList {"'--updated','--open'" if reopen else "'--updated'"}
+$new = {ps(exe.with_name("FeestDisplay.exe"))}
+if (-not (Test-Path -LiteralPath $new)) {{ $new = {ps(exe)} }}
+Start-Process -FilePath $new -ArgumentList {"'--updated','--open'" if reopen else "'--updated'"}
 """
         encoded = base64.b64encode(script.encode("utf-16-le")).decode()
-        # Without PyInstaller's own variables, else the new SpotiParty.exe looks for this one's unpacked files.
+        # Without PyInstaller's own variables, else the new FeestDisplay.exe looks for this one's unpacked files.
         env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("_PYI_", "_MEIPASS"))}
         env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
         subprocess.Popen(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
@@ -239,16 +247,17 @@ Start-Process -FilePath {ps(exe)} -ArgumentList {"'--updated','--open'" if reope
         # Plain sh, only tools every Mac has. Every failure ends with the old app opened again.
         script.write_text(f"""#!/bin/sh
 APP={q(str(app))}
+TO={q(str(app.with_name("FeestDisplay.app") if app.name == "SpotiParty.app" else app))}
 DMG={q(str(dmg))}
 WANT={q(version)}
-MNT="$(mktemp -d /tmp/spotiparty-update.XXXXXX)"
+MNT="$(mktemp -d /tmp/feestdisplay-update.XXXXXX)"
 reopen() {{ open -a "$APP" --env HOME="$HOME" --args --updated{' --open' if reopen else ''}; }}
 # A rejected update is removed: the next check downloads it again instead of retrying it at every start.
 fail() {{ echo "update failed: $1"; hdiutil detach "$MNT" -quiet -force 2>/dev/null; rmdir "$MNT" 2>/dev/null; rm -f "$DMG"; reopen; exit 1; }}
-# Wait for SpotiParty to quit (at most 30 s).
+# Wait for FeestDisplay to quit (at most 30 s).
 i=0; while kill -0 {os.getpid()} 2>/dev/null && [ $i -lt 60 ]; do sleep 0.5; i=$((i+1)); done
 hdiutil attach "$DMG" -nobrowse -readonly -noautoopen -mountpoint "$MNT" -quiet || fail "mount"
-NEW="$MNT/SpotiParty.app"
+NEW="$MNT/FeestDisplay.app"
 [ -d "$NEW" ] || fail "no app in dmg"
 ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$NEW/Contents/Info.plist" 2>/dev/null)"
 VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$NEW/Contents/Info.plist" 2>/dev/null)"
@@ -259,7 +268,8 @@ rm -rf "$APP.new" "$APP.old"
 ditto "$NEW" "$APP.new" || fail "copy"
 hdiutil detach "$MNT" -quiet -force; rmdir "$MNT" 2>/dev/null
 mv "$APP" "$APP.old" || {{ rm -rf "$APP.new"; reopen; exit 1; }}
-if mv "$APP.new" "$APP"; then rm -rf "$APP.old"; else mv "$APP.old" "$APP"; fi
+[ "$TO" != "$APP" ] && [ -e "$TO" ] && TO="$APP"   # there is a FeestDisplay.app already: leave that one alone
+if mv "$APP.new" "$TO"; then rm -rf "$APP.old"; APP="$TO"; else mv "$APP.old" "$APP"; fi
 xattr -dr com.apple.quarantine "$APP" 2>/dev/null
 rm -f "$DMG"
 echo "updated to $WANT"

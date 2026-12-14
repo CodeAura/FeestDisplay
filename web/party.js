@@ -1,4 +1,4 @@
-// SpotiParty for a browser: the PC, or a Home Assistant dashboard (Webpage card / iframe panel).
+// FeestDisplay for a browser: the PC, or a Home Assistant dashboard (Webpage card / iframe panel).
 // What plays comes from your Spotify account (Web API, PKCE, read-only) or from a Home Assistant media player.
 // Lyrics come from lrclib.net, the same source as the Lyrics add-on. Everything is kept in this browser only.
 "use strict";
@@ -63,6 +63,8 @@ function setNow(track) {
   document.body.classList.toggle("idle", !now);
   if (!now) { shownKey = ""; return; }
   $("song").classList.toggle("paused", !now.playing);
+  document.body.classList.toggle("noart", !now.art);
+  document.body.classList.toggle("notime", !now.durationMs);   // a song from a DJ's history: nobody knows where it is
   if (now.art !== shownArt) showArt(now.art);
   if (now.key === shownKey) return;
   const first = !shownKey;
@@ -440,7 +442,7 @@ function karaoke(index, ahead) {
 let pausedAt = 0;
 function showHeld() {
   pausedAt = now && !now.playing ? pausedAt || Date.now() : 0;
-  const show = !!pausedAt && Date.now() - pausedAt > 2500 && $("pause").hidden && !document.body.classList.contains("quiz");
+  const show = !!pausedAt && !document.body.classList.contains("dj") && Date.now() - pausedAt > 2500 && $("pause").hidden && !document.body.classList.contains("quiz");
   if ($("held").hidden === show) $("held").hidden = !show;
 }
 
@@ -560,7 +562,7 @@ const Spotify = (() => {
   async function control(cmd) {
     if (!linked()) return "Spotify is niet gekoppeld op dit scherm.";
     if (!store.get("sp_scope").includes("user-modify-playback-state"))
-      return "log op dit scherm opnieuw in bij Spotify (S of het tandwiel), dan mag SpotiParty de muziek bedienen.";
+      return "log op dit scherm opnieuw in bij Spotify (S of het tandwiel), dan mag FeestDisplay de muziek bedienen.";
     const send = async (method, path) => {
       let r = await fetch("https://api.spotify.com/v1" + path, { method, headers: { Authorization: "Bearer " + await access() } });
       if (r.status === 401) r = await fetch("https://api.spotify.com/v1" + path, { method, headers: { Authorization: "Bearer " + await access(true) } });
@@ -578,7 +580,7 @@ const Spotify = (() => {
     if (r.ok || r.status === 204) { setTimeout(pollNow, 600); return ""; }
     const body = await r.json().catch(() => ({}));
     const reason = (body.error && (body.error.reason || body.error.message)) || "";
-    if (r.status === 401 || /scope/i.test(reason)) return "log op dit scherm opnieuw in bij Spotify (S of het tandwiel), dan mag SpotiParty de muziek bedienen.";
+    if (r.status === 401 || /scope/i.test(reason)) return "log op dit scherm opnieuw in bij Spotify (S of het tandwiel), dan mag FeestDisplay de muziek bedienen.";
     if (/PREMIUM/i.test(reason)) return "Spotify staat bediening alleen toe met Premium.";
     if (r.status === 404 || /NO_ACTIVE_DEVICE/i.test(reason)) return "er speelt nu geen Spotify op dit account.";
     if (/RESTRICT|already/i.test(reason)) return "";   // already paused / playing: nothing to do
@@ -782,7 +784,7 @@ const HA = (() => {
 
 /** Can this screen pause, play and skip the music it shows? (For the Hub's buttons and the break.) */
 // ---------- Android TV ----------
-/** In the SpotiParty TV app (a WebView), window.SpotiPartyTV is the app: what plays on the TV itself (its media
+/** In the FeestDisplay TV app (a WebView), window.SpotiPartyTV is the app: what plays on the TV itself (its media
  *  session, with notification access) and the remote's play/pause/skip. Only used when the Hub has no song. */
 const TV = (() => {
   const b = window.SpotiPartyTV;
@@ -859,7 +861,7 @@ function jamText() {
   return [icon, title, text];
 }
 function showJam() {
-  const jam = hubGuest || hubJam || store.get("jam");
+  const jam = hubGuest || hubJam || (document.body.classList.contains("dj") ? "" : store.get("jam"));
   const box = $("jam");
   box.hidden = !jam || params.get("jam") === "0";
   const [icon, title, text] = jamText();
@@ -1037,7 +1039,7 @@ function splashIntro(gs, el, logo, hold, done) {
   gs.timeline({ onComplete: done })
     .from(logo, { scale: 0, rotation: -30, duration: 1, ease: "back.out(1.6)" })
     .from(logo.querySelector("path"), { ...c, scale: .3, opacity: 0, duration: .6, ease: "back.out(2.2)" }, .35)
-    .from(logo.querySelector("circle"), { ...c, scale: 0, duration: .9, ease: "elastic.out(1, .35)" }, .7)
+    .from(logo.querySelector(".px"), { ...c, scale: 0, rotation: -140, duration: .9, ease: "elastic.out(1, .35)" }, .7)
     .from(name.children, { yPercent: 115, rotation: 6, duration: .75, ease: "power4.out", stagger: .04 }, .4)
     .from(el.querySelector(".by"), { y: 14, opacity: 0, duration: .6, ease: "power3.out" }, .95)
     .to(logo, { scale: 1.06, duration: .3, ease: "power1.inOut", yoyo: true, repeat: 1 }, 1.45)
@@ -1048,7 +1050,7 @@ function splashIntro(gs, el, logo, hold, done) {
 /** The logo above "Zet muziek aan": it pops in and then floats gently, only while nothing plays. */
 const idleFloat = Motion && Motion.timeline({ repeat: -1, yoyo: true, paused: true })
   .to("#idlemark", { y: "-2cqh", rotation: 3, duration: 2.4, ease: "sine.inOut" })
-  .to("#idlemark circle", { scale: 1.25, transformOrigin: "50% 50%", duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+  .to("#idlemark .px", { scale: 1.25, transformOrigin: "50% 50%", duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
 let idleShown = false;
 function idleMotion() {
   const idle = document.body.classList.contains("idle");

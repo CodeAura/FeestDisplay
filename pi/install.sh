@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SpotiParty on a Raspberry Pi (Raspberry Pi OS Bookworm or newer, with desktop).
+# FeestDisplay on a Raspberry Pi (Raspberry Pi OS Bookworm or newer, with desktop).
 #
 #   sudo ./pi/install.sh                     # screen + hub on this Pi
 #   sudo ./pi/install.sh --no-hub            # only a screen (the hub runs on another Pi or PC)
@@ -8,12 +8,16 @@
 #   sudo ./pi/install.sh --name "Keuken"     # this screen's name in the dashboard
 #   sudo ./pi/install.sh --uninstall
 #
-# What it does: copies web/ and hub/ to /opt/spotiparty, adds two small services (spotiparty-web on
-# 127.0.0.1:8769, spotiparty-hub on :8770) and opens Chromium full screen after login. Only Python 3 and
+# What it does: copies web/ and hub/ to /opt/feestdisplay, adds two small services (feestdisplay-web on
+# 127.0.0.1:8769, feestdisplay-hub on :8770) and opens Chromium full screen after login. Only Python 3 and
 # Chromium are needed; both come with Raspberry Pi OS.
 set -euo pipefail
 
-DEST=/opt/spotiparty
+# Until 4.6 the app was called SpotiParty: a Pi installed then keeps its folders and services under that name.
+APPID=feestdisplay
+[ -d /opt/spotiparty ] && APPID=spotiparty
+
+DEST=/opt/${APPID}
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 HUB=1 SCREEN=1 HUB_URL="" NAME="Raspberry Pi" UNINSTALL=0
 while [ $# -gt 0 ]; do
@@ -32,19 +36,19 @@ done
 [ "$(id -u)" -eq 0 ] || { echo "Start met sudo: sudo $0 $*" >&2; exit 1; }
 USER_NAME="${SUDO_USER:-$(logname 2>/dev/null || echo pi)}"
 USER_HOME="$(getent passwd "$USER_NAME" | cut -d: -f6)"
-AUTOSTART="$USER_HOME/.config/autostart/spotiparty.desktop"
+AUTOSTART="$USER_HOME/.config/autostart/${APPID}.desktop"
 
 if [ "$UNINSTALL" = 1 ]; then
-  systemctl disable --now spotiparty-web spotiparty-hub 2>/dev/null || true
-  rm -f /etc/systemd/system/spotiparty-web.service /etc/systemd/system/spotiparty-hub.service "$AUTOSTART"
+  systemctl disable --now ${APPID}-web ${APPID}-hub 2>/dev/null || true
+  rm -f /etc/systemd/system/${APPID}-web.service /etc/systemd/system/${APPID}-hub.service "$AUTOSTART"
   systemctl daemon-reload
   rm -rf "$DEST"
-  echo "SpotiParty is verwijderd. De instellingen van de hub staan nog in /var/lib/spotiparty (verwijder die zelf als je wilt)."
+  echo "FeestDisplay is verwijderd. De instellingen van de hub staan nog in /var/lib/${APPID} (verwijder die zelf als je wilt)."
   exit 0
 fi
 
 command -v python3 >/dev/null || apt-get install -y python3
-[ -f "$SRC/web/index.html" ] && [ -f "$SRC/hub/spotiparty_hub.py" ] || { echo "Start dit script vanuit de SpotiParty-map." >&2; exit 1; }
+[ -f "$SRC/web/index.html" ] && [ -f "$SRC/hub/feestdisplay_hub.py" ] || { echo "Start dit script vanuit de FeestDisplay-map." >&2; exit 1; }
 
 echo "→ Bestanden naar $DEST"
 rm -rf "$DEST.new"
@@ -55,10 +59,10 @@ mv "$DEST.new" "$DEST"
 chmod +x "$DEST/pi/kiosk.sh"
 
 if [ "$SCREEN" = 1 ]; then
-  echo "→ Dienst spotiparty-web (127.0.0.1:8769)"
-  cat > /etc/systemd/system/spotiparty-web.service <<EOF
+  echo "→ Dienst ${APPID}-web (127.0.0.1:8769)"
+  cat > /etc/systemd/system/${APPID}-web.service <<EOF
 [Unit]
-Description=SpotiParty screen (web app on 127.0.0.1:8769)
+Description=FeestDisplay screen (web app on 127.0.0.1:8769)
 After=network.target
 
 [Service]
@@ -73,18 +77,18 @@ EOF
 fi
 
 if [ "$HUB" = 1 ]; then
-  echo "→ Dienst spotiparty-hub (:8770, dashboard)"
-  mkdir -p /var/lib/spotiparty
-  chown "$USER_NAME" /var/lib/spotiparty
-  cat > /etc/systemd/system/spotiparty-hub.service <<EOF
+  echo "→ Dienst ${APPID}-hub (:8770, dashboard)"
+  mkdir -p /var/lib/${APPID}
+  chown "$USER_NAME" /var/lib/${APPID}
+  cat > /etc/systemd/system/${APPID}-hub.service <<EOF
 [Unit]
-Description=SpotiParty Hub (admin dashboard on :8770)
+Description=FeestDisplay Hub (admin dashboard on :8770)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 User=$USER_NAME
-ExecStart=/usr/bin/python3 $DEST/hub/spotiparty_hub.py --data /var/lib/spotiparty --web $DEST/web --setup-remote
+ExecStart=/usr/bin/python3 $DEST/hub/feestdisplay_hub.py --data /var/lib/${APPID} --web $DEST/web --setup-remote
 Restart=always
 RestartSec=3
 
@@ -94,8 +98,8 @@ EOF
 fi
 
 systemctl daemon-reload
-if [ "$SCREEN" = 1 ]; then systemctl enable --now spotiparty-web; fi
-if [ "$HUB" = 1 ]; then systemctl enable --now spotiparty-hub; fi
+if [ "$SCREEN" = 1 ]; then systemctl enable --now ${APPID}-web; fi
+if [ "$HUB" = 1 ]; then systemctl enable --now ${APPID}-hub; fi
 
 if [ "$SCREEN" = 1 ]; then
   echo "→ Chromium-kiosk na het inloggen"
@@ -105,7 +109,7 @@ if [ "$SCREEN" = 1 ]; then
   cat > "$AUTOSTART" <<EOF
 [Desktop Entry]
 Type=Application
-Name=SpotiParty
+Name=FeestDisplay
 Exec=$DEST/pi/kiosk.sh "http://127.0.0.1:8769/index.html?${QUERY//%/%%}"
 X-GNOME-Autostart-enabled=true
 EOF
@@ -115,11 +119,11 @@ EOF
 fi
 
 echo
-echo "✅ SpotiParty staat erop."
+echo "✅ FeestDisplay staat erop."
 if [ "$HUB" = 1 ]; then
   sleep 2
   IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
-  PIN="$(python3 -c 'import json;print(json.load(open("/var/lib/spotiparty/hub.json"))["pin"])' 2>/dev/null || echo '?')"
+  PIN="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["pin"])' "/var/lib/${APPID}/hub.json" 2>/dev/null || echo '?')"
   if [ -n "$PIN" ] && [ "$PIN" != "?" ]; then
     echo "   Dashboard: http://${IP:-<ip-van-de-pi>}:8770   PIN: $PIN"
   else
@@ -127,5 +131,5 @@ if [ "$HUB" = 1 ]; then
   fi
 fi
 if [ "$SCREEN" = 1 ]; then
-  echo "   Herstart de Pi (sudo reboot): daarna opent SpotiParty vanzelf. Toets S voor de instellingen."
+  echo "   Herstart de Pi (sudo reboot): daarna opent FeestDisplay vanzelf. Toets S voor de instellingen."
 fi

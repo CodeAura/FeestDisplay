@@ -12,7 +12,7 @@
     <g font-family="Consolas, monospace" font-size="12">
       <text x="60" y="184" fill="#b9bcc6">📁 config</text>
       <text x="78" y="206" fill="#b9bcc6">📁 www</text>
-      <text x="96" y="228" fill="#fff">📁 spotiparty</text>
+      <text x="96" y="228" fill="#fff">📁 feestdisplay</text>
       <text x="114" y="250" fill="#a1cca5">index.html</text>
       <text x="114" y="270" fill="#a1cca5">party.js</text>
       <text x="114" y="290" fill="#a1cca5">qr.js</text>
@@ -43,7 +43,7 @@
     <rect x="624" y="140" width="230" height="104" rx="8" fill="#0a110b" stroke="#ff3b6b" stroke-width="2"/>
     <g font-family="Consolas, monospace" font-size="11.5" fill="#fff">
       <text x="634" y="162">type: iframe</text>
-      <text x="634" y="182">url: /local/spotiparty/</text>
+      <text x="634" y="182">url: /local/feestdisplay/</text>
       <text x="634" y="198">  index.html?source=ha</text>
       <text x="634" y="214">  &amp;entity=media_player.x</text>
       <text x="634" y="234">aspect_ratio: 16:9</text>

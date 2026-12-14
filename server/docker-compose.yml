@@ -1,7 +1,8 @@
-# The SpotiParty Hub with Docker Compose:
+# The FeestDisplay Hub with Docker Compose:
 #   cd server && docker compose up -d --build
 # Updating: "Bijwerken" in the dashboard (Hub -> Updates), every night at about 04:30 by the updater below, or by hand:
 #   git pull && docker compose up -d --build   (the settings stay in the volume)
+# The app was called SpotiParty up to 4.6: the container, image and volume keep that name, so updating keeps your data.
 services:
   hub:
     build:

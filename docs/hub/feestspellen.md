@@ -68,7 +68,7 @@ Klik op **Quiz starten**. Bij elk nieuw nummer:
 
 Tijdens de quiz verdwijnen *Hierna* en de Jam van de schermen en de gastenpagina, en gaat **Stem het volgende nummer** uit: die verklappen welk nummer er komt.
 
-SpotiParty is mild met spelling: hoofdletters, "(Remix)", "feat. …" en een lidwoord als _The_ tellen niet mee, en een kleine typefout mag. De punten tellen mee in de [stand van de avond](#stand-van-de-avond).
+FeestDisplay is mild met spelling: hoofdletters, "(Remix)", "feat. …" en een lidwoord als _The_ tellen niet mee, en een kleine typefout mag. De punten tellen mee in de [stand van de avond](#stand-van-de-avond).
 
 ## ⏳ Raad het jaar
 

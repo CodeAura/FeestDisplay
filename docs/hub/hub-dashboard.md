@@ -1,15 +1,15 @@
 ---
-description: De SpotiParty Hub - het admin-dashboard voor al je schermen.
+description: De FeestDisplay Hub - het admin-dashboard voor al je schermen.
 icon: sliders
 ---
 
 # Hub en admin-dashboard
 
-De **SpotiParty Hub** is een klein programma op je PC of Raspberry Pi. Alle schermen op je netwerk melden zich daar. Vanaf het dashboard koppel je Spotify, zet je de Jam-link op alle schermen, bedien je de muziek, start je de feestspellen en stuur je meldingen, een pauze en de gasten-wifi naar je schermen.
+De **FeestDisplay Hub** is een klein programma op je PC of Raspberry Pi. Alle schermen op je netwerk melden zich daar. Vanaf het dashboard koppel je Spotify, zet je de Jam-link op alle schermen, bedien je de muziek, start je de feestspellen en stuur je meldingen, een pauze en de gasten-wifi naar je schermen.
 
 ```mermaid
 flowchart LR
-    D[Dashboard<br/>telefoon of PC] -->|PIN| H[SpotiParty Hub<br/>PC of Raspberry Pi :8770]
+    D[Dashboard<br/>telefoon of PC] -->|PIN| H[FeestDisplay Hub<br/>PC of Raspberry Pi :8770]
     TV[Android TV] -->|vindt de Hub zelf| H
     PC[PC-scherm] --> H
     PI[Raspberry Pi] --> H
@@ -22,16 +22,16 @@ flowchart LR
 
 | Waar | Hoe |
 | --- | --- |
-| **Desktop-app** (Windows, Mac, of `desktop/spotiparty_app.py`) | Start vanzelf. Klik op **Dashboard** in het venster: de eerste keer kies je daar je PIN. Daarna toont het venster het adres en de **PIN**. Er draait één Hub per netwerk: een tweede pc wordt een scherm van de eerste. |
+| **Desktop-app** (Windows, Mac, of `desktop/feestdisplay_app.py`) | Start vanzelf. Klik op **Dashboard** in het venster: de eerste keer kies je daar je PIN. Daarna toont het venster het adres en de **PIN**. Er draait één Hub per netwerk: een tweede pc wordt een scherm van de eerste. |
 | **Raspberry Pi** | `sudo ./pi/install.sh` zet hem als dienst neer. Zie [Raspberry Pi](../raspberry-pi/README.md). |
-| **Python** | `python3 hub/spotiparty_hub.py`: het adres staat in de terminal; de eerste keer kies je de PIN op `http://127.0.0.1:8770` op die computer. |
+| **Python** | `python3 hub/feestdisplay_hub.py`: het adres staat in de terminal; de eerste keer kies je de PIN op `http://127.0.0.1:8770` op die computer. |
 
 Open daarna het dashboard op `http://<adres-van-die-computer>:8770`, ook op je telefoon, en vul de PIN in.
 
 ### De eerste keer: kies je PIN
 
 * **Een nieuwe Hub** heeft nog geen PIN. Open je het dashboard, dan krijg je **Welkom bij je Hub**: kies een PIN van 4 tot 12 cijfers en vul hem nog een keer in. Makkelijk te raden PIN's zoals `0000` of `1234` gaan niet.
-* **Desktop-app:** dat kan alleen op de computer waar SpotiParty draait, via **Hub instellen** in het venster. Tot er een PIN is, kan het feestscherm nog niet open. Opent iemand het dashboard eerst op een telefoon, dan staat daar dat de PIN op die computer gekozen moet worden. Zo kan niemand anders op je wifi je voor zijn met een eigen PIN.
+* **Desktop-app:** dat kan alleen op de computer waar FeestDisplay draait, via **Hub instellen** in het venster. Tot er een PIN is, kan het feestscherm nog niet open. Opent iemand het dashboard eerst op een telefoon, dan staat daar dat de PIN op die computer gekozen moet worden. Zo kan niemand anders op je wifi je voor zijn met een eigen PIN.
 * **Raspberry Pi en server:** die hebben geen eigen scherm, dus daar kies je de PIN vanaf elk apparaat in je netwerk. Doe dat meteen na het installeren.
 * **Een oudere Hub** met een PIN die hij zelf bedacht (de desktop-app of een Raspberry Pi van vóór 3.6.0): na het inloggen vraagt het dashboard één keer om een eigen PIN. Kies er een (twee keer invullen) of klik op **Huidige PIN houden**.
 * **Later wijzigen** doe je bij **Hub**: vul de nieuwe PIN twee keer in en klik op **Opslaan**.
@@ -52,6 +52,10 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 
 Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten. De grafieken vullen zich vanzelf, elke minuut een punt (tot 12 uur terug); **Nieuw feest** begint ze opnieuw.
 
+## Waar komt de muziek vandaan?
+
+Voor het feest begint vraagt het dashboard welke bron de schermen volgen: **Spotify**, **VirtualDJ** of **rekordbox**. De vraag komt de eerste keer, en opnieuw na **Nieuw feest**. Wisselen kan altijd met **Wijzigen** bij **Muziek bedienen**. Hoe je een DJ koppelt, staat in [DJ Mode](dj-mode.md).
+
 ## De eerste keer: uitleg en "Aan de slag"
 
 * **Intro:** net als de schermen en de gastenpagina opent het dashboard met het logo en de naam. Dat gebeurt één keer per bezoek; tik erop om het over te slaan.
@@ -63,17 +67,17 @@ Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten
 Of je de uitleg al hebt gezien, onthoudt elke browser zelf: op je telefoon zie je hem dus ook één keer.
 
 {% hint style="warning" %}
-**Windows** vraagt de eerste keer of SpotiParty op het netwerk mag. Kies **Privénetwerken**, anders kunnen de tv en je telefoon de Hub niet bereiken.
+**Windows** vraagt de eerste keer of FeestDisplay op het netwerk mag. Kies **Privénetwerken**, anders kunnen de tv en je telefoon de Hub niet bereiken.
 {% endhint %}
 
 ## Schermen koppelen
 
 | Scherm | Koppelen |
 | --- | --- |
-| **Android TV** | Vanzelf: de tv zoekt de Hub op het netwerk. Lukt dat niet (sommige routers blokkeren dat), vul dan het adres in op de instelpagina op je telefoon onder **SpotiParty Hub**. Daar geef je de tv ook een naam. |
-| **PC-scherm** | Vanzelf als de Hub op dezelfde PC draait (de desktop-app). Anders: ⚙ → **SpotiParty Hub** → adres. |
+| **Android TV** | Vanzelf: de tv zoekt de Hub op het netwerk. Lukt dat niet (sommige routers blokkeren dat), vul dan het adres in op de instelpagina op je telefoon onder **FeestDisplay Hub**. Daar geef je de tv ook een naam. |
+| **PC-scherm** | Vanzelf als de Hub op dezelfde PC draait (de desktop-app). Anders: ⚙ → **FeestDisplay Hub** → adres. |
 | **Raspberry Pi** | Vanzelf; met een Hub op een andere computer: `sudo ./pi/install.sh --hub 192.168.1.20`. |
-| **Home Assistant** | `hub: http://192.168.1.20:8770` in de [SpotiParty-kaart](../home-assistant/volledig-scherm.md), of `&hub=…` achter het adres van de Webpagina-kaart. |
+| **Home Assistant** | `hub: http://192.168.1.20:8770` in de [FeestDisplay-kaart](../home-assistant/volledig-scherm.md), of `&hub=…` achter het adres van de Webpagina-kaart. |
 
 {% hint style="info" %}
 Een scherm dat via **https://** draait (bijvoorbeeld Home Assistant via Nabu Casa) mag de Hub op `http://` niet bereiken: dat blokkeert de browser. Open Home Assistant op dat scherm via het lokale `http://`-adres.
@@ -81,7 +85,7 @@ Een scherm dat via **https://** draait (bijvoorbeeld Home Assistant via Nabu Cas
 
 ## Eerst: Spotify en de Jam
 
-1. **🎵 Muziek bedienen**: plak de **Client ID** van je [Spotify-app](../aan-de-slag/spotify-app.md) en klik **Inloggen bij Spotify**. In je Spotify-app moet de Redirect URI `http://127.0.0.1:8770/spotify/callback` staan (het dashboard toont hem). Log je in op je telefoon, dan opent `127.0.0.1` daarna niet: kopieer het hele adres uit de adresbalk, plak het in het dashboard en klik **Koppelen**.
+1. **🎵 Muziek bedienen**: plak de **Client ID** van je [Spotify-app](../aan-de-slag/spotify-app.md) en klik **Inloggen bij Spotify**. In je Spotify-app moet de Redirect URI staan die het dashboard toont: `http://127.0.0.1:8770/spotify/callback`, of `https://feestdisplay.nl/callback.html` als je inlogt vanaf je telefoon of de Hub op een server draait.
 2. **🎶 Spotify Jam**: plak de link van je [Jam](../aan-de-slag/spotify-jam.md) en klik **Op alle schermen**. Met **Weghalen** haal je hem van alle schermen.
 
    De Hub onthoudt de Jam-link zolang hij werkt, ook na een herstart. Hij haalt hem zelf weg als hij niet meer werkt (dat controleert hij na het starten en daarna elke 10 minuten) of als er een ander Spotify-account gaat spelen. De kaart **Spotify Jam** knippert dan, met de uitleg waarom. Een link die niet werkt, slaat de Hub niet op.
@@ -134,7 +138,7 @@ Klik op **Afsluiten**. Met **Nu bedanken** sla je het wachten op het laatste num
 
 Het **bedankscherm** staat op alle schermen: "Bedankt voor een geweldige avond! We gaan langzaam afronden.", met "Bedankt namens" de host als je op de pagina Hub een naam voor de host hebt ingevuld, met de winnaar van de avond, het aantal gespeelde nummers, de meest gespeelde artiest, het aantal berichten en foto's, de beste bingospeler, en QR-codes naar het fotoalbum en de afspeellijst (die waar de muziek vandaan komt, of anders die van de spellen). Met **Weghalen** gaat het weg; nog niet teruggezette lampen gaan dan ook terug.
 
-**Automatische eindtijd**: vul een tijd in en klik **Opslaan**. Vanaf die tijd (tot 6 uur later) staat bovenaan het dashboard de vraag of je wilt afsluiten of een Party Break plannen. Het is alleen een voorstel: SpotiParty doet nooit zelf iets. **Later** verbergt de vraag voor die avond.
+**Automatische eindtijd**: vul een tijd in en klik **Opslaan**. Vanaf die tijd (tot 6 uur later) staat bovenaan het dashboard de vraag of je wilt afsluiten of een Party Break plannen. Het is alleen een voorstel: FeestDisplay doet nooit zelf iets. **Later** verbergt de vraag voor die avond.
 
 ### Party Break
 
@@ -176,7 +180,7 @@ De kleur komt van de schermen: er moet dus minstens één scherm aan staan.
 
 Met hetzelfde adres en dezelfde token vertelt de Hub Home Assistant wat er op het feest gebeurt. Dat werkt ook als je geen lampen laat meedoen. Je zet het aan of uit met **Vertel Home Assistant wat er op het feest gebeurt** in de kaart **Lampen**. Met **Test sturen** stuur je één test-event.
 
-De Hub stuurt het event `spotiparty`. In de data staat bij `type` wat er gebeurde:
+De Hub stuurt het event `feestdisplay`. In de data staat bij `type` wat er gebeurde:
 
 | `type` | Wanneer | Extra data |
 |---|---|---|
@@ -200,7 +204,7 @@ Een voorbeeld: de discobal (een slimme stekker) gaat 30 seconden aan bij de winn
 alias: Discobal bij de winnaar
 triggers:
   - trigger: event
-    event_type: spotiparty
+    event_type: feestdisplay
     event_data:
       type: winnaar
 actions:
@@ -214,7 +218,7 @@ actions:
 mode: single
 ```
 
-Wat de Hub stuurt zie je in Home Assistant bij **Ontwikkelhulpmiddelen → Events**: vul bij **Luisteren naar events** `spotiparty` in.
+Wat de Hub stuurt zie je in Home Assistant bij **Ontwikkelhulpmiddelen → Events**: vul bij **Luisteren naar events** `feestdisplay` in.
 
 ## Back-up
 

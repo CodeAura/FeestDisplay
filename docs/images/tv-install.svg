@@ -21,7 +21,7 @@
     <text x="372" y="99" fill="#fff" font-size="16" font-weight="700">Bouwen op de PC</text>
     <rect x="336" y="118" width="230" height="80" rx="8" fill="#0a110b"/>
     <g font-family="Consolas, monospace" font-size="12" fill="#a1cca5">
-      <text x="346" y="140">cd android/spotiparty</text>
+      <text x="346" y="140">cd android/feestdisplay</text>
       <text x="346" y="160">./gradlew assembleRelease</text>
       <text x="346" y="180">(idem in android/lyrics)</text>
     </g>
@@ -45,10 +45,10 @@
     <text x="84" y="324" fill="#fff" font-size="16" font-weight="700">Toegang geven</text>
     <text x="48" y="354">Instellingen → Apps → Speciale app-toegang:</text>
     <rect x="48" y="366" width="372" height="34" rx="8" fill="#0a110b" stroke="#ff3b6b" stroke-width="2"/>
-    <text x="60" y="388" fill="#fff">Meldingstoegang → SpotiParty</text>
+    <text x="60" y="388" fill="#fff">Meldingstoegang → FeestDisplay</text>
     <rect x="378" y="375" width="34" height="16" rx="8" fill="#a1cca5"/><circle cx="404" cy="383" r="6" fill="#fff"/>
     <rect x="48" y="410" width="372" height="34" rx="8" fill="#0a110b" stroke="#2f4232"/>
-    <text x="60" y="432" fill="#fff">Weergeven vóór andere apps → SpotiParty</text>
+    <text x="60" y="432" fill="#fff">Weergeven vóór andere apps → FeestDisplay</text>
     <text x="60" y="472">Verplicht: Meldingstoegang (ziet wat er speelt).</text>
     <text x="60" y="488">Optioneel: vóór andere apps (opent vanzelf).</text>
     <!-- 5 -->
@@ -62,7 +62,7 @@
     <rect x="564" y="384" width="70" height="7" rx="3" fill="#ffffff88"/>
     <rect x="620" y="396" width="48" height="48" rx="4" fill="#fff"/>
     <g fill="#000"><rect x="624" y="400" width="11" height="11"/><rect x="653" y="400" width="11" height="11"/><rect x="624" y="429" width="11" height="11"/><rect x="642" y="420" width="7" height="7"/></g>
-    <text x="496" y="436" fill="#fff" font-size="11">SpotiParty op de tv</text>
+    <text x="496" y="436" fill="#fff" font-size="11">FeestDisplay op de tv</text>
     <!-- hub -->
     <rect x="752" y="355" width="104" height="92" rx="10" fill="#16341f" stroke="#a1cca5" stroke-width="2"/>
     <text x="804" y="384" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">🎛️ Hub</text>

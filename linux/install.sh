@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# A SpotiParty screen on Linux: Fedora, SteamOS (Steam Deck), Ubuntu, Arch, ... No sudo needed: everything goes in
+# A FeestDisplay screen on Linux: Fedora, SteamOS (Steam Deck), Ubuntu, Arch, ... No sudo needed: everything goes in
 # your own home folder, so it also works on SteamOS, where the system is read-only.
 #
-#   ./linux/install.sh                        # SpotiParty in the app menu; it finds the Hub on the network itself
+#   ./linux/install.sh                        # FeestDisplay in the app menu; it finds the Hub on the network itself
 #   ./linux/install.sh --hub 192.168.1.20     # always that Hub (port 8770 unless you add one: 192.168.1.20:8771)
 #   ./linux/install.sh --name "Steam Deck"    # this screen's name in the Hub dashboard
 #   ./linux/install.sh --autostart            # also open the screen by itself after you log in
@@ -12,13 +12,16 @@
 # computer can run it too: sudo ./server/install.sh. The screen needs a browser: Chromium (best) or Firefox.
 set -euo pipefail
 
-SELF="$(cd "$(dirname "$0")" && pwd)"   # linux/ in the SpotiParty folder, or the installed copy
+SELF="$(cd "$(dirname "$0")" && pwd)"   # linux/ in the FeestDisplay folder, or the installed copy
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
-CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/spotiparty"
-DEST="$DATA/spotiparty"
-APP="$DATA/applications/spotiparty.desktop"
-ICON="$DATA/icons/hicolor/scalable/apps/spotiparty.svg"
-AUTO="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/spotiparty.desktop"
+# Until 4.6 the app was called SpotiParty: a screen installed then keeps its folders under that name.
+APPID=feestdisplay
+[ -d "$DATA/spotiparty" ] && APPID=spotiparty
+CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/${APPID}"
+DEST="$DATA/${APPID}"
+APP="$DATA/applications/${APPID}.desktop"
+ICON="$DATA/icons/hicolor/scalable/apps/${APPID}.svg"
+AUTO="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/${APPID}.desktop"
 HUB="" NAME="" AUTOSTART=0 UNINSTALL=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -40,11 +43,11 @@ fi
 if [ "$UNINSTALL" = 1 ]; then
   rm -rf "$DEST" "$CONF_DIR" "$APP" "$ICON" "$AUTO"
   command -v update-desktop-database >/dev/null && update-desktop-database "$DATA/applications" 2>/dev/null || true
-  echo "SpotiParty-scherm verwijderd. (Staat het in Steam, haal het daar zelf weg.)"
+  echo "FeestDisplay-scherm verwijderd. (Staat het in Steam, haal het daar zelf weg.)"
   exit 0
 fi
 
-[ -f "$SELF/screen.sh" ] || { echo "screen.sh ontbreekt naast dit script: start het vanuit de SpotiParty-map." >&2; exit 1; }
+[ -f "$SELF/screen.sh" ] || { echo "screen.sh ontbreekt naast dit script: start het vanuit de FeestDisplay-map." >&2; exit 1; }
 command -v python3 >/dev/null || { echo "Python 3 ontbreekt. Fedora: sudo dnf install python3" >&2; exit 1; }
 
 # A bare IP gets the Hub's usual port.
@@ -57,7 +60,7 @@ echo "→ Bestanden naar $DEST"
 mkdir -p "$DEST" "$CONF_DIR" "$(dirname "$APP")" "$(dirname "$ICON")"
 if [ "$SELF" != "$DEST" ]; then   # run again from the installed copy (to change --hub or --name): nothing to copy
   cp "$SELF/screen.sh" "$SELF/install.sh" "$DEST/"
-  [ -f "$SELF/../brand/spotiparty-app-icon.svg" ] && cp "$SELF/../brand/spotiparty-app-icon.svg" "$ICON"
+  [ -f "$SELF/../brand/feestdisplay-app-icon.svg" ] && cp "$SELF/../brand/feestdisplay-app-icon.svg" "$ICON"
 fi
 chmod +x "$DEST/screen.sh" "$DEST/install.sh"
 
@@ -73,15 +76,15 @@ HUB="${HUB:-$OLD_HUB}"
 NAME="${NAME:-${OLD_NAME:-$(hostname 2>/dev/null || echo Linux)}}"
 printf 'HUB=%q\nNAME=%q\n' "$HUB" "$NAME" > "$CONF_DIR/screen.conf"
 
-echo "→ SpotiParty in het app-menu"
+echo "→ FeestDisplay in het app-menu"
 cat > "$APP" <<EOF
 [Desktop Entry]
 Type=Application
-Name=SpotiParty
+Name=FeestDisplay
 GenericName=Feestscherm
-Comment=Het SpotiParty-scherm op volledig scherm
+Comment=Het FeestDisplay-scherm op volledig scherm
 Exec=$DEST/screen.sh
-Icon=spotiparty
+Icon=${APPID}
 Terminal=false
 Categories=AudioVideo;Audio;Player;
 EOF
@@ -107,7 +110,7 @@ fi
 
 . /etc/os-release 2>/dev/null || true
 echo
-echo "✅ Het SpotiParty-scherm staat erop: zoek SpotiParty in je app-menu."
+echo "✅ Het FeestDisplay-scherm staat erop: zoek FeestDisplay in je app-menu."
 echo "   Hub: ${HUB:-wordt vanzelf gezocht op je netwerk}   Naam in het dashboard: $NAME"
 if [ -z "$BROWSER" ]; then
   echo
@@ -125,5 +128,5 @@ fi
 if [ "${ID:-}" = steamos ] || [ "${ID:-}" = bazzite ]; then
   echo
   echo "Steam Deck / Bazzite: wil je het scherm in Game Mode? Open Steam hier in Desktop Mode, kies"
-  echo "   Games → Add a Non-Steam Game to My Library → SpotiParty → Add Selected Programs."
+  echo "   Games → Add a Non-Steam Game to My Library → FeestDisplay → Add Selected Programs."
 fi

@@ -1,9 +1,9 @@
-SpotiParty - Licentievoorwaarden
+FeestDisplay - Licentievoorwaarden
 
 Copyright (c) 2026 CodeAura. Alle rechten voorbehouden.
 
-Deze voorwaarden gelden voor SpotiParty: de broncode, de apps (desktop, Android TV, Raspberry Pi,
-Home Assistant-kaart), de SpotiParty Hub, de website en de documentatie ("de Software"). Door de
+Deze voorwaarden gelden voor FeestDisplay: de broncode, de apps (desktop, Android TV, Raspberry Pi,
+Home Assistant-kaart), de FeestDisplay Hub, de website en de documentatie ("de Software"). Door de
 Software te installeren of te gebruiken ga je akkoord met deze voorwaarden.
 
 1. Eigendom
@@ -12,10 +12,10 @@ Software te installeren of te gebruiken ga je akkoord met deze voorwaarden.
    CodeAura.
 
 2. Gratis versie
-   Je mag de gratis versie van SpotiParty installeren en gebruiken op je eigen apparaten, voor
+   Je mag de gratis versie van FeestDisplay installeren en gebruiken op je eigen apparaten, voor
    persoonlijk en niet-commercieel gebruik.
 
-3. SpotiParty Pro
+3. FeestDisplay Pro
    a. De Pro-functies mag je alleen gebruiken met een geldige licentiecode die je bij CodeAura hebt
       gekocht.
    b. Een licentiecode is voor de koper en zijn of haar huishouden, op apparaten in dat huishouden.
@@ -51,7 +51,7 @@ Software te installeren of te gebruiken ga je akkoord met deze voorwaarden.
    blijven onverlet.
 
 8. Spotify
-   SpotiParty heeft niets te maken met Spotify AB en is niet door Spotify goedgekeurd. Spotify en
+   FeestDisplay heeft niets te maken met Spotify AB en is niet door Spotify goedgekeurd. Spotify en
    Jam zijn handelsmerken van Spotify AB.
 
 9. Toepasselijk recht
@@ -86,4 +86,4 @@ Software te installeren of te gebruiken ga je akkoord met deze voorwaarden.
    - De Gradle-wrapper (gradlew, gradlew.bat en gradle/wrapper/) valt onder de Apache License 2.0;
      zie de kop van die bestanden.
 
-Vragen of toestemming nodig? Neem contact op via https://spotiparty.netlify.app.
+Vragen of toestemming nodig? Neem contact op via https://feestdisplay.nl.

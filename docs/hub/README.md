@@ -1,14 +1,15 @@
 ---
-description: Wat de SpotiParty Hub doet.
+description: Wat de FeestDisplay Hub doet.
 icon: sliders
 ---
 
-# SpotiParty Hub
+# FeestDisplay Hub
 
-De **SpotiParty Hub** is het hart van SpotiParty. Hij draait op je pc of Raspberry Pi; alle schermen in huis melden zich daar, en vanaf één dashboard (ook op je telefoon) bestuur je ze allemaal.
+De **FeestDisplay Hub** is het hart van FeestDisplay. Hij draait op je pc of Raspberry Pi; alle schermen in huis melden zich daar, en vanaf één dashboard (ook op je telefoon) bestuur je ze allemaal.
 
 | Functie                          | Wat het doet                                                                                                                  |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Kies je muziek**               | Spotify, VirtualDJ of rekordbox. Zie [DJ Mode](dj-mode.md).                                                                  |
 | **Spotify koppelen**             | Eén Spotify-account voor alle schermen. De schermen hebben geen eigen login.                                                  |
 | **Muziek bedienen**              | Vorige, afspelen/pauze, volgende en het volume, op welk apparaat je account ook speelt.                                       |
 | **Jam-link**                     | Eén keer plakken, dezelfde QR-code op alle schermen.                                                                          |

@@ -1,5 +1,5 @@
-# Builds SpotiParty for Windows on a Windows PC, without GitHub Actions:
-#   desktop\dist\SpotiParty.exe  and  desktop\dist\SpotiParty-Setup-<version>.exe
+# Builds FeestDisplay for Windows on a Windows PC, without GitHub Actions:
+#   desktop\dist\FeestDisplay.exe  and  desktop\dist\FeestDisplay-Setup-<version>.exe
 #
 #   powershell -ExecutionPolicy Bypass -File desktop\build-windows.ps1 -Version 2.4.0
 #
@@ -39,25 +39,25 @@ if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Geef een versie mee, zoals -V
 [IO.File]::WriteAllText((Join-Path $Root "desktop\sp_version.py"),
   "# The version of this build. desktop/build-windows.ps1 -Version writes it; the auto-updater compares with it.`nVERSION = `"$Version`"`n")
 
-Write-Host "-> SpotiParty.exe"
+Write-Host "-> FeestDisplay.exe"
 # Absolute paths: PyInstaller resolves --icon and --add-data relative to the spec folder.
-& (Join-Path $Venv "Scripts\pyinstaller.exe") --noconfirm --clean --onefile --windowed --name SpotiParty `
+& (Join-Path $Venv "Scripts\pyinstaller.exe") --noconfirm --clean --onefile --windowed --name FeestDisplay `
   --icon "$Root\desktop\icon.ico" --add-data "$Root\web;web" --add-data "$Root\hub;hub" --add-data "$Root\brand\app;brand\app" --paths "$Root\hub" --hidden-import sp_party --hidden-import sp_lights --hidden-import pystray._win32 `
-  --distpath $Out --workpath "$Work\work" --specpath "$Work\spec" "$Root\desktop\spotiparty_app.py"
+  --distpath $Out --workpath "$Work\work" --specpath "$Work\spec" "$Root\desktop\feestdisplay_app.py"
 if ($LASTEXITCODE) { throw "PyInstaller failed" }
 
 Write-Host "-> Rooktest"
-# A SpotiParty that still runs would answer instead (a second start only opens a window): stop it first.
-Get-Process -Name SpotiParty -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+# A FeestDisplay that still runs would answer instead (a second start only opens a window): stop it first.
+Get-Process -Name FeestDisplay -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep 1
 if (Get-NetTCPConnection -State Listen -LocalPort 8769, 8770 -ErrorAction SilentlyContinue) {
   Write-Warning "Poort 8769 of 8770 is al in gebruik: de rooktest test dan niet deze build."
 }
 # -TimeoutSec: a request that hangs counts as a miss, so the test can never wait forever.
-$p = Start-Process (Join-Path $Out "SpotiParty.exe") -PassThru
+$p = Start-Process (Join-Path $Out "FeestDisplay.exe") -PassThru
 $ok = $false; $hubOk = $false
 foreach ($i in 1..30) {
-  try { if ((Invoke-WebRequest http://127.0.0.1:8769/index.html -UseBasicParsing -TimeoutSec 3).Content -match "SpotiParty") { $ok = $true; break } } catch {}
+  try { if ((Invoke-WebRequest http://127.0.0.1:8769/index.html -UseBasicParsing -TimeoutSec 3).Content -match "FeestDisplay") { $ok = $true; break } } catch {}
   Start-Sleep 1
 }
 foreach ($i in 1..10) {
@@ -65,20 +65,20 @@ foreach ($i in 1..10) {
   Start-Sleep 1
 }
 # --onefile runs as two processes (a launcher and the app): stop both, or the next run finds this one.
-Get-Process -Name SpotiParty -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-if (-not $ok) { throw "SpotiParty.exe gaf de pagina niet (127.0.0.1:8769)" }
+Get-Process -Name FeestDisplay -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+if (-not $ok) { throw "FeestDisplay.exe gaf de pagina niet (127.0.0.1:8769)" }
 if (-not $hubOk) { Write-Warning "De Hub antwoordde niet op :8770 (draait er al een Hub op dit netwerk? Dan wordt deze pc een scherm)." }
 
 $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
           "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) {
-  Write-Warning "Inno Setup 6 niet gevonden: alleen SpotiParty.exe gemaakt. Installeer: winget install JRSoftware.InnoSetup"
+  Write-Warning "Inno Setup 6 niet gevonden: alleen FeestDisplay.exe gemaakt. Installeer: winget install JRSoftware.InnoSetup"
 } else {
-  Write-Host "-> SpotiParty-Setup-$Version.exe"
+  Write-Host "-> FeestDisplay-Setup-$Version.exe"
   & $iscc /Q "/DAppVersion=$Version" (Join-Path $Root "desktop\installer.iss")
   if ($LASTEXITCODE) { throw "ISCC failed" }
 }
 
 Write-Host ""
 Write-Host "Klaar:"
-Get-ChildItem $Out -Filter "SpotiParty*.exe" | ForEach-Object { Write-Host ("   {0} ({1:N1} MB)" -f $_.FullName, ($_.Length / 1MB)) }
+Get-ChildItem $Out -Filter "FeestDisplay*.exe" | ForEach-Object { Write-Host ("   {0} ({1:N1} MB)" -f $_.FullName, ($_.Length / 1MB)) }

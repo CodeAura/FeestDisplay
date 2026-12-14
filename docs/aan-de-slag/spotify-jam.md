@@ -5,7 +5,7 @@ icon: users
 
 # Een Spotify Jam starten
 
-Met een **Jam** zetten je vrienden nummers in jouw wachtrij, vanaf hun eigen telefoon. SpotiParty zet de uitnodiging als QR-code in beeld, zodat iedereen in de kamer met een camera kan meedoen.
+Met een **Jam** zetten je vrienden nummers in jouw wachtrij, vanaf hun eigen telefoon. FeestDisplay zet de uitnodiging als QR-code in beeld, zodat iedereen in de kamer met een camera kan meedoen.
 
 {% hint style="info" %}
 Om een Jam te **starten** heb je **Spotify Premium** nodig. Vrienden met een gratis account kunnen wel meedoen en nummers toevoegen. ([Spotify Support: Start or join a Jam](https://support.spotify.com/us/article/jam/))
@@ -41,7 +41,7 @@ Tik op **Uitnodigen → Link kopiëren**. Je krijgt een link die begint met `htt
 {% endstep %}
 
 {% step %}
-### Plak de link in SpotiParty
+### Plak de link in FeestDisplay
 
 Plak de link in het [Hub-dashboard](../hub/hub-dashboard.md) bij **🎶 Spotify Jam** en klik **Op alle schermen**. Alle schermen (tv's, pc, Raspberry Pi en Home Assistant) tonen dan dezelfde QR-code.
 

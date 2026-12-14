@@ -5,15 +5,15 @@ icon: expand
 
 # Volledig scherm en alle opties
 
-Met `fullscreen: true` legt SpotiParty zich over het hele Home Assistant-venster, zonder zijbalk en kopregel: ideaal voor een wandtablet of een tv met je dashboard.
+Met `fullscreen: true` legt FeestDisplay zich over het hele Home Assistant-venster, zonder zijbalk en kopregel: ideaal voor een wandtablet of een tv met je dashboard.
 
 ```yaml
-type: custom:spotiparty-card
+type: custom:feestdisplay-card
 hub: http://192.168.1.20:8770
 fullscreen: true
 ```
 
-Linksboven staat een **✕** (zichtbaar als je de muis beweegt of hem selecteert) om terug te gaan naar het dashboard. Kom je later terug op dat dashboard, dan staat SpotiParty weer op volledig scherm.
+Linksboven staat een **✕** (zichtbaar als je de muis beweegt of hem selecteert) om terug te gaan naar het dashboard. Kom je later terug op dat dashboard, dan staat FeestDisplay weer op volledig scherm.
 
 ## Alle opties
 

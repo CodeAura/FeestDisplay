@@ -1,4 +1,4 @@
-# Builds the Android TV apps (SpotiParty and Lyrics) to check they compile; the APKs appear under the run's
+# Builds the Android TV apps (FeestDisplay and Lyrics) to check they compile; the APKs appear under the run's
 # Artifacts. Both are signed with this run's debug key: install them together, or build your own (docs: Android TV).
 name: Android TV apps
 
@@ -17,13 +17,13 @@ jobs:
           distribution: temurin
           java-version: "17"
       # The ubuntu runner has the Android SDK already (ANDROID_HOME); android-actions/setup-android broke on it.
-      - name: Build SpotiParty
-        working-directory: android/spotiparty
+      - name: Build FeestDisplay
+        working-directory: android/feestdisplay
         run: ./gradlew --no-daemon assembleRelease
       - name: Build Lyrics
         working-directory: android/lyrics
         run: ./gradlew --no-daemon assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: SpotiParty-android-tv
+          name: FeestDisplay-android-tv
           path: android/*/app/build/outputs/apk/release/*.apk
