@@ -124,7 +124,7 @@ DECORS = ("auto", "kerst", "oudnieuw", "koningsdag", "carnaval", "halloween", "v
 
 def holiday(d):
     """The decoration "auto" picks for date d (the Hub's own date), or "" for none: carnival (Saturday to Tuesday
-    before Ash Wednesday), King's Day and the evening before, Halloween (24 to 31 October), Christmas (20 to 27
+    before Ash Wednesday), King's Day and the evening before, Halloween (24 to 31 October), Christmas (19 to 27
     December) and New Year (28 December to 2 January). A birthday is never automatic."""
     y = d.year
     # Easter (Gregorian, anonymous algorithm): carnival is 50 to 47 days before it.
@@ -142,7 +142,7 @@ def holiday(d):
         return "koningsdag"
     if d.month == 10 and d.day >= 24:
         return "halloween"
-    if d.month == 12 and 20 <= d.day <= 27:
+    if d.month == 12 and 19 <= d.day <= 27:
         return "kerst"
     if (d.month == 12 and d.day >= 28) or (d.month == 1 and d.day <= 2):
         return "oudnieuw"

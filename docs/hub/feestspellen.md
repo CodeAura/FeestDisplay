@@ -31,7 +31,7 @@ In het dashboard, onder **Decoratie** (een eigen onderdeel, ook in de kop), kies
   - **carnaval**: van zaterdag tot en met dinsdag voor Aswoensdag;
   - **Koningsdag**: de dag zelf en de avond ervoor;
   - **Halloween**: van 24 tot en met 31 oktober;
-  - **kerst**: van 20 tot en met 27 december;
+  - **kerst**: van 19 tot en met 27 december;
   - **oud & nieuw**: van 28 december tot en met 2 januari.
 - **Kerst**: sneeuw, een snoer met lampjes en een kerstmuts op het logo.
 - **Oud & nieuw**: vuurwerk, gouden lampjes en een feesthoedje op het logo.
