@@ -1,7 +1,12 @@
 {
-  "version": "5.0.2",
+  "version": "5.0.3",
   "title": "Berichten van FeestDisplay",
   "items": [
+    [
+      "list-music",
+      "Hierna blijft heel",
+      "Na een stemronde stond de lijst met wat er hierna komt soms in elkaar gedrukt op het scherm. Dat is opgelost."
+    ],
     [
       "megaphone",
       "Berichten van FeestDisplay",
