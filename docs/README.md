@@ -12,7 +12,7 @@ icon: party-horn
 Alles bestuur je vanuit één plek: de [**FeestDisplay Hub**](hub/hub-dashboard.md).
 
 {% hint style="success" %}
-**Nieuw in 5.0.0: SpotiParty heet nu FeestDisplay**, met een nieuw logo en een eigen site, [feestdisplay.nl](https://feestdisplay.nl). En er is een [DJ Mode](hub/dj-mode.md): de schermen volgen VirtualDJ of rekordbox. Je instellingen blijven bewaard en de apps werken zichzelf bij. Alleen een Windows-app van 3.2.0 of ouder moet je één keer met de hand bijwerken. Alle versies staan bij [Releases](https://github.com/CodeAura/SpotiParty/releases).
+**Nieuw in 5.0.0: SpotiParty heet nu FeestDisplay**, met een nieuw logo en een eigen site, [feestdisplay.nl](https://feestdisplay.nl). En er is een [DJ Mode](hub/dj-mode.md): de schermen volgen VirtualDJ. Je instellingen blijven bewaard en de apps werken zichzelf bij. Alleen een Windows-app van 3.2.0 of ouder moet je één keer met de hand bijwerken. Alle versies staan bij [Releases](https://github.com/CodeAura/SpotiParty/releases).
 {% endhint %}
 
 ![FeestDisplay: de hoes van het nummer, de songtekst en de Jam-QR-code](.gitbook/assets/web-wide.jpg)
@@ -37,7 +37,7 @@ Weet je nog niet welke versie bij je past? Lees eerst [Aan de slag](aan-de-slag/
 
 * [Je eigen Spotify-app maken](aan-de-slag/spotify-app.md): om je Spotify-account aan de Hub te koppelen
 * [Hub en admin-dashboard](hub/hub-dashboard.md)
-* [DJ Mode](hub/dj-mode.md): voor feesten met VirtualDJ of rekordbox
+* [DJ Mode](hub/dj-mode.md): voor feesten met VirtualDJ
 * [Feestspellen](hub/feestspellen.md)
 * [Een Spotify Jam starten](aan-de-slag/spotify-jam.md)
 * [Sneltoetsen en URL-opties](gebruik/sneltoetsen-en-url-opties.md)

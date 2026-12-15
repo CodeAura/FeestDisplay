@@ -1,6 +1,6 @@
-"""FeestDisplay Hub: DJ Mode. What a DJ plays in VirtualDJ or rekordbox, for the screens.
+"""FeestDisplay Hub: DJ Mode. What a DJ plays in VirtualDJ, for the screens.
 
-Both give the Hub a "player" with the same fields as sp_spotify.Spotify.player. The Hub only reads: the DJ has the
+It gives the Hub a "player" with the same fields as sp_spotify.Spotify.player. The Hub only reads: the DJ has the
 music in hand, so nothing here plays, pauses or skips.
 
 VirtualDJ: the Network Control plugin that comes with VirtualDJ (Pro licence) answers over the network:
@@ -8,19 +8,11 @@ VirtualDJ: the Network Control plugin that comes with VirtualDJ (Pro licence) an
 Without the plugin, and with the Hub on the DJ's computer, the Hub reads the last line of VirtualDJ's own tracklist
 (History/tracklist.txt): that comes about 45 seconds into a song ("historyDelay" in VirtualDJ) and has no position.
 
-rekordbox 6 and 7: there is no official way to ask what plays. rekordbox writes a song into its history about a minute
-after it starts, in its own database (master.db, SQLCipher 4). The Hub has to run on the DJ's computer (Windows or
-macOS) and reads a copy in memory; it never writes to the database. The database key is the same for every
-installation and is documented by the pyrekordbox project (https://github.com/dylanljones/pyrekordbox).
-
 Cover, album and year: Apple's public search (itunes.apple.com), by artist and title. Nothing else is sent.
 
-For the DJ page: the key and tempo of every song in the DJ's library (rekordbox's database, or VirtualDJ's database.xml
-when VirtualDJ runs on this computer). See sp_key.py for songs that are not in there.
+For the DJ page: the key and tempo of every song in the DJ's library (VirtualDJ's database.xml, when VirtualDJ runs on
+this computer). See sp_key.py for songs that are not in there.
 """
-import ctypes
-import ctypes.util
-import datetime
 import hashlib
 import json
 import os
@@ -28,9 +20,6 @@ import pathlib
 import platform
 import re
 import socket
-import sqlite3
-import struct
-import tempfile
 import threading
 import time
 import urllib.error
@@ -40,8 +29,8 @@ import xml.etree.ElementTree as ET
 
 import sp_key
 
-SOURCES = ("spotify", "virtualdj", "rekordbox")
-NAMES = {"virtualdj": "VirtualDJ", "rekordbox": "rekordbox"}
+SOURCES = ("spotify", "virtualdj")
+NAMES = {"virtualdj": "VirtualDJ"}
 STALE_S = 20 * 60        # a song from a history (no position) is still "playing" this long after it was written
 TIMEOUT = 3
 
@@ -226,177 +215,6 @@ class VirtualDJ:
         return {"title": title, "artist": artist, "playing": True, "duration": 0, "progress": 0}
 
 
-# ---------- rekordbox ----------
-RB_KEY = b"402fd482c38817c35ffa8ffb8c7d93143b749e7d315df7a81732a1ff43608497"
-PAGE, RESERVE = 4096, 80     # SQLCipher 4: each page ends with a 16-byte IV and a 64-byte HMAC
-
-
-def aes_cbc():
-    """decrypt(key) -> f(iv, data): AES-256-CBC without padding, from the system's own library (Python has no AES)."""
-    if platform.system() == "Darwin":
-        cc = ctypes.CDLL(ctypes.util.find_library("System")).CCCrypt
-        cc.argtypes = [ctypes.c_uint32] * 3 + [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p, ctypes.c_char_p,
-                                               ctypes.c_size_t, ctypes.c_char_p, ctypes.c_size_t,
-                                               ctypes.POINTER(ctypes.c_size_t)]
-
-        def make(key):
-            def run(iv, data):
-                out, n = ctypes.create_string_buffer(len(data)), ctypes.c_size_t()
-                if cc(1, 0, 0, key, 32, iv, data, len(data), out, len(data), ctypes.byref(n)):   # decrypt, AES, CBC
-                    raise DJError("Ontsleutelen van de rekordbox-database mislukte.")
-                return out.raw
-            return run
-        return make
-    if platform.system() == "Windows":
-        b = ctypes.WinDLL("bcrypt")
-        ptr = ctypes.c_void_p
-
-        def check(status):
-            if status:
-                raise DJError("Ontsleutelen van de rekordbox-database mislukte.")
-
-        b.BCryptOpenAlgorithmProvider.argtypes = [ctypes.POINTER(ptr), ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_ulong]
-        b.BCryptSetProperty.argtypes = [ptr, ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_ulong, ctypes.c_ulong]
-        b.BCryptGenerateSymmetricKey.argtypes = [ptr, ctypes.POINTER(ptr), ptr, ctypes.c_ulong, ctypes.c_char_p,
-                                                 ctypes.c_ulong, ctypes.c_ulong]
-        b.BCryptDecrypt.argtypes = [ptr, ctypes.c_char_p, ctypes.c_ulong, ptr, ctypes.c_char_p, ctypes.c_ulong,
-                                    ctypes.c_char_p, ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong), ctypes.c_ulong]
-
-        def make(key):
-            alg, handle = ptr(), ptr()
-            check(b.BCryptOpenAlgorithmProvider(ctypes.byref(alg), "AES", None, 0))
-            mode = "ChainingModeCBC"
-            check(b.BCryptSetProperty(alg, "ChainingMode", mode, (len(mode) + 1) * 2, 0))
-            check(b.BCryptGenerateSymmetricKey(alg, ctypes.byref(handle), None, 0, key, len(key), 0))
-
-            def run(iv, data):
-                out, n = ctypes.create_string_buffer(len(data)), ctypes.c_ulong()
-                vec = ctypes.create_string_buffer(iv, 16)   # changed by the call: a copy
-                check(b.BCryptDecrypt(handle, data, len(data), None, vec, 16, out, len(data), ctypes.byref(n), 0))
-                return out.raw
-            return run
-        return make
-    raise DJError("rekordbox lezen kan alleen op de Windows-pc of Mac waar rekordbox op draait.")
-
-
-class Rekordbox:
-    # shortcut: the whole library is decrypted in memory each time it changes (about 0.1 s per 50 MB). With very big
-    # libraries, keep the decrypted pages and redo only those that came in with the write-ahead log.
-    SQL = ("SELECT c.Title, a.Name, h.created_at, c.Length FROM djmdSongHistory h JOIN djmdContent c ON c.ID = h.ContentID "
-           "LEFT JOIN djmdArtist a ON a.ID = c.ArtistID ORDER BY h.created_at DESC LIMIT 1")
-    LIBRARY = ("SELECT a.Name, c.Title, k.ScaleName, c.BPM / 100.0 FROM djmdContent c "
-               "LEFT JOIN djmdArtist a ON a.ID = c.ArtistID LEFT JOIN djmdKey k ON k.ID = c.KeyID")
-
-    def __init__(self, path=None, key=RB_KEY):
-        self.path, self.key = path, key
-        self.sig, self.last, self.salt, self.decrypt = None, None, b"", None
-        self.lib = None      # the library: sp_key.library(), or None: not read (yet)
-        self.via = "history"
-
-    @staticmethod
-    def find():
-        base = pathlib.Path(os.environ.get("APPDATA", "")) if platform.system() == "Windows" else pathlib.Path.home() / "Library"
-        f = base / "Pioneer" / "rekordbox" / "master.db"
-        return f if f.is_file() else None
-
-    def _page(self, raw, no):
-        start = 16 if no == 1 else 0   # the first page starts with the salt, in the place of SQLite's own header
-        end = PAGE - RESERVE
-        plain = self.decrypt(raw[end:end + 16], raw[start:end])
-        return (b"SQLite format 3\0" if no == 1 else b"") + plain + raw[end:]
-
-    def plain(self, path):
-        """The database, decrypted, with what is still in its write-ahead log."""
-        raw = path.read_bytes()
-        try:
-            wal = path.with_name(path.name + "-wal").read_bytes()
-        except OSError:
-            wal = b""
-        if len(raw) < PAGE:
-            raise DJError("De rekordbox-database is leeg.")
-        if raw[:16] != self.salt:
-            key = hashlib.pbkdf2_hmac("sha512", self.key, raw[:16], 256000, 32)
-            self.decrypt, self.salt = aes_cbc()(key), raw[:16]
-        pages = [self._page(raw[i:i + PAGE], i // PAGE + 1) for i in range(0, len(raw) - PAGE + 1, PAGE)]
-        if pages[0][16:18] != b"\x10\x00" or pages[0][21:24] != b"\x40\x20\x20":   # page size 4096, SQLite's fixed bytes
-            raise DJError("Deze versie van rekordbox kan de Hub niet lezen.")
-        # The log: frames of a 24-byte header and a page. Only whole transactions count (the last frame of each has
-        # the database's size), and only frames of this round (the salts in the log's header).
-        waiting = {}
-        for i in range(32, len(wal) - PAGE - 23, PAGE + 24):
-            no, size = struct.unpack(">II", wal[i:i + 8])
-            if wal[i + 8:i + 16] != wal[16:24] or not no:
-                break
-            waiting[no] = wal[i + 24:i + 24 + PAGE]
-            if size:
-                for n, page in waiting.items():
-                    while len(pages) < n:
-                        pages.append(bytes(PAGE))
-                    pages[n - 1] = self._page(page, n)
-                waiting = {}
-        first = bytearray(pages[0])
-        first[18:20] = b"\x01\x01"                              # no write-ahead log any more: it is all in here
-        first[28:32] = struct.pack(">I", len(pages))
-        first[92:96] = first[24:28]                             # so SQLite believes the size above
-        pages[0] = bytes(first)
-        return b"".join(pages)
-
-    def load(self):
-        pass   # read() keeps the library up to date
-
-    def _rows(self, db):
-        """The last song played; and the library, which the screens can do without."""
-        try:
-            self.lib = sp_key.library(db.execute(self.LIBRARY))
-        except sqlite3.Error:
-            pass
-        return db.execute(self.SQL).fetchone()
-
-    def query(self, data):
-        db = sqlite3.connect(":memory:")
-        try:
-            if hasattr(db, "deserialize"):   # Python 3.11
-                db.deserialize(data)
-                return self._rows(db)
-            with tempfile.TemporaryDirectory() as d:   # older: a copy on disk, gone right after
-                f = pathlib.Path(d) / "h.db"
-                f.write_bytes(data)
-                copy = sqlite3.connect(f)
-                try:
-                    return self._rows(copy)
-                finally:
-                    copy.close()
-        finally:
-            db.close()
-
-    def read(self):
-        path = self.path or self.find()
-        if not path:
-            raise DJError("Geen rekordbox gevonden op deze computer. Zet de Hub aan op de pc of Mac van de DJ.")
-        wal = path.with_name(path.name + "-wal")
-        try:
-            sig = [(f.stat().st_mtime_ns, f.stat().st_size) if f.exists() else 0 for f in (path, wal)]
-            if sig != self.sig:
-                self.last, self.sig = self.query(self.plain(path)), sig
-        except OSError:
-            raise DJError("De Hub mag de rekordbox-database niet lezen.")
-        except sqlite3.Error:
-            if self.last is None:   # rekordbox was just writing: the next try reads it whole
-                raise DJError("De rekordbox-database is nu even niet te lezen. De Hub probeert het opnieuw.")
-        if not self.last or not self.last[0]:
-            return None
-        title, artist, made, _ = self.last
-        try:   # "2026-12-14 20:31:07.123 +00:00"
-            at = datetime.datetime.strptime(str(made)[:19].replace("T", " "), "%Y-%m-%d %H:%M:%S").replace(tzinfo=datetime.timezone.utc)
-        except ValueError:
-            return None
-        if time.time() - at.timestamp() > STALE_S:
-            return None
-        if not artist:
-            artist, title = split_name(title)
-        return {"title": title, "artist": artist, "playing": True, "duration": 0, "progress": 0}
-
-
 # ---------- for the Hub ----------
 class DJ:
     """The DJ's music, with the parts of sp_spotify.Spotify the Hub reads."""
@@ -411,9 +229,10 @@ class DJ:
     def setup(self):
         """After a change of source or address."""
         self.player, self.player_err = None, ""
-        self.kind = self.cfg.get("source", "")
-        self.reader = Rekordbox() if self.kind == "rekordbox" else VirtualDJ(self.cfg.get("vdj_address", ""),
-                                                                           self.cfg.get("vdj_password", ""))
+        if self.cfg.get("source") not in SOURCES:   # rekordbox (5.0 test builds; gone): the dashboard asks again
+            self.cfg["source"] = ""
+        self.kind = self.cfg["source"]
+        self.reader = VirtualDJ(self.cfg.get("vdj_address", ""), self.cfg.get("vdj_password", ""))
 
     @property
     def on(self):

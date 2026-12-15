@@ -299,7 +299,7 @@ const Hub = (() => {
       Decor.set(d && d.decor || "");
       Decor.newyear(d && d.newyear || null);
     }
-    // DJ Mode: the music comes from VirtualDJ or rekordbox on the DJ's computer.
+    // DJ Mode: the music comes from VirtualDJ on the DJ's computer.
     const dj = d && d.dj || null, wasDj = document.body.classList.contains("dj");
     document.body.classList.toggle("dj", !!dj);
     $("djmode").hidden = !dj;

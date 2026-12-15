@@ -13,7 +13,7 @@ FeestDisplay is gemaakt om zo min mogelijk te weten.
 * **Feestspellen:** de namen en scores van _Raad het nummer_ en de Skip-stemmen staan alleen in het geheugen van de Hub, tot je ze wist of de Hub stopt.
 * **Foto's van gasten** staan in de map `fotos` bij de instellingen van de Hub, tot jij ze verwijdert in het fotoalbum (`/album`). Een gast ziet alleen zijn eigen foto's. Het hele album ziet alleen wie de PIN heeft, of iedereen op de gastenpagina zolang jij de slideshow aan hebt staan.
 * **lrclib.net** krijgt alleen de artiest, de titel, het album en de lengte van het nummer, om de songtekst op te zoeken.
-* **DJ Mode:** de Hub leest van VirtualDJ of rekordbox alleen welk nummer speelt. De artiest en titel gaan naar Apple (`itunes.apple.com`) om de hoes, het album en het jaar op te zoeken. Zoekt een gast in DJ Mode een verzoeknummer, dan gaat die zoekopdracht daar ook heen. Voor de toonsoort en het tempo op de DJ-pagina kijkt de Hub eerst in de collectie van de DJ, op de computer zelf. Staat een nummer daar niet in, dan krijgt Deezer (`api.deezer.com`) de artiest en titel, en ReccoBeats (`api.reccobeats.com`) de ISRC-code die Deezer daarbij geeft. Namen van gasten gaan nergens heen.
+* **DJ Mode:** de Hub leest van VirtualDJ alleen welk nummer speelt. De artiest en titel gaan naar Apple (`itunes.apple.com`) om de hoes, het album en het jaar op te zoeken. Zoekt een gast in DJ Mode een verzoeknummer, dan gaat die zoekopdracht daar ook heen. Voor de toonsoort en het tempo op de DJ-pagina kijkt de Hub eerst in de collectie van de DJ, op de computer zelf. Staat een nummer daar niet in, dan krijgt Deezer (`api.deezer.com`) de artiest en titel, en ReccoBeats (`api.reccobeats.com`) de ISRC-code die Deezer daarbij geeft. Namen van gasten gaan nergens heen.
 * **De tv-app** laadt het scherm van je eigen Hub, in je eigen netwerk; de songteksten komen van lrclib.net.
 * **Het PC-scherm** (`:8769`) luistert alleen op `127.0.0.1`. Alleen de Hub (`:8770`) is bereikbaar in je eigen netwerk, en alles wat iets verandert vraagt de PIN.
 * **Updates:** de Windows-app vraagt bij GitHub wat de nieuwste release van FeestDisplay is, en downloadt die daar. Er wordt niets over jou meegestuurd.
@@ -42,4 +42,4 @@ Klik in het Hub-dashboard bij **🎵 Muziek bedienen** op **Spotify ontkoppelen*
 
 Vragen over je privacy? Mail naar [info@feestdisplay.nl](mailto:info@feestdisplay.nl).
 
-FeestDisplay heeft niets te maken met Spotify AB, VirtualDJ of rekordbox. De merknamen zijn van hun eigenaars.
+FeestDisplay heeft niets te maken met Spotify AB of VirtualDJ. De merknamen zijn van hun eigenaars.

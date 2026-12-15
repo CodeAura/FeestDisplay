@@ -20,8 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyinstaller pillow certifi pystray sqlcipher3-wheels
-      - name: Test DJ Mode (VirtualDJ and rekordbox)
+      - run: pip install pyinstaller pillow certifi pystray
+      - name: Test DJ Mode (VirtualDJ and the key lookup)
         run: python tools/test_dj.py
         env:
           PYTHONUTF8: "1"

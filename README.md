@@ -25,7 +25,7 @@ Voor je **Android TV**, je **PC**, een **Raspberry Pi** en je **Home Assistant**
 > **SpotiParty heet nu FeestDisplay.** Dezelfde app, met een nieuwe naam, een nieuw logo en een eigen site:
 > [feestdisplay.nl](https://feestdisplay.nl). Je instellingen blijven bewaard en de apps werken zichzelf bij.
 >
-> **Nieuw in 5.0.0: DJ Mode.** Draait er een DJ, dan volgen de schermen VirtualDJ of rekordbox. Zie
+> **Nieuw in 5.0.0: DJ Mode.** Draait er een DJ, dan volgen de schermen VirtualDJ. Zie
 > [DJ Mode](docs/hub/dj-mode.md) en [Wat is er nieuw](#-wat-is-er-nieuw).
 
 **Home Assistant?** 
@@ -74,7 +74,7 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[5.0.0](../../releases/tag/v5.0.0)** (nieuwste) | **SpotiParty heet nu FeestDisplay**, met een nieuw logo en een eigen site. **DJ Mode:** de schermen volgen VirtualDJ of rekordbox, en de Hub vraagt voor het feest waar de muziek vandaan komt. Verzoeknummers werken ook zonder Spotify, op een eigen **DJ-pagina** met stemmen, berichten en de toonsoort van elk nummer. Zie [DJ Mode](docs/hub/dj-mode.md). |
+| **[5.0.0](../../releases/tag/v5.0.0)** (nieuwste) | **SpotiParty heet nu FeestDisplay**, met een nieuw logo en een eigen site. **DJ Mode:** de schermen volgen VirtualDJ, en de Hub vraagt voor het feest waar de muziek vandaan komt. Verzoeknummers werken ook zonder Spotify, op een eigen **DJ-pagina** met stemmen, berichten en de toonsoort van elk nummer. Zie [DJ Mode](docs/hub/dj-mode.md). |
 | [4.6.0](../../releases/tag/v4.6.0) | De Hub stuurt **events naar Home Assistant** (een nieuw nummer, een melding, de Party Break, bingo, de winnaar) voor je eigen automatiseringen. |
 | [4.5.2](../../releases/tag/v4.5.2) | Als host stuur je zelf een bericht naar de schermen, zonder goedkeuring. Berichten en foto's van de host tonen de naam van de host in plaats van de naam van de Hub. |
 | [4.5.1](../../releases/tag/v4.5.1) | De tijd van de Party Break is een schatting en start nooit vanzelf: jij start hem met Laatste nummer of Nu Party Break. De schuif is terug. De schermen zeggen even "Party Break ingesteld om", en pas in de laatste 15 minuten weer iets. |
@@ -208,7 +208,7 @@ koppel je één keer je Spotify-account en de link van je Jam, en alle schermen 
    [Raspberry Pi](#-raspberry-pi).
 2. **Kies je PIN.** Klik in het FeestDisplay-venster op **Hub instellen**: in het dashboard kies je een PIN en vul je
    hem nog een keer in. Daarna kun je het scherm openen. Daarna open je het dashboard ook op je telefoon, op `http://<adres-van-die-pc>:8770`.
-3. **Kies waar de muziek vandaan komt:** Spotify, VirtualDJ of rekordbox. Voor een DJ lees je verder bij
+3. **Kies waar de muziek vandaan komt:** Spotify of VirtualDJ. Voor een DJ lees je verder bij
    [DJ Mode](docs/hub/dj-mode.md); anders ga je door met stap 4.
 4. **Koppel Spotify** bij **🎵 Muziek bedienen** (zie [Spotify koppelen aan de Hub](#-spotify-koppelen-aan-de-hub)).
 5. **Plak je Jam-link** bij **🎶 Spotify Jam** en kies **Op alle schermen**.
@@ -682,7 +682,7 @@ FeestDisplay begon als add-on voor de [CleanYourTV](https://github.com/Gathin23/
 pakketnamen (`io.github.cleanyourtv.*`) zijn daarom hetzelfde gebleven. Gebruik je die launcher, dan verschijnt
 FeestDisplay daar als kaart, en leveren de songteksten ook *Now playing* in de launcher.
 
-FeestDisplay heeft niets te maken met Spotify AB, VirtualDJ of rekordbox. De merknamen zijn van hun eigenaars.
+FeestDisplay heeft niets te maken met Spotify AB of VirtualDJ. De merknamen zijn van hun eigenaars.
 
 Vragen? Mail naar [info@feestdisplay.nl](mailto:info@feestdisplay.nl).
 

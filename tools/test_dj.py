@@ -1,14 +1,9 @@
-"""Checks DJ Mode (hub/sp_dj.py) without a DJ: a made-up VirtualDJ on a port, and a rekordbox-like database.
+"""Checks DJ Mode (hub/sp_dj.py and sp_key.py) without a DJ: a made-up VirtualDJ on a port, and the key lookup.
 
     python3 tools/test_dj.py
-
-The database check needs SQLCipher to make the encrypted test file (pip install sqlcipher3-wheels) and is skipped
-without it; the AES check always runs on Windows and macOS.
 """
-import datetime
 import http.server
 import pathlib
-import platform
 import sys
 import tempfile
 import threading
@@ -71,58 +66,6 @@ with tempfile.TemporaryDirectory() as d:   # no plugin: VirtualDJ's own tracklis
     v.folders = lambda: [d]
     assert v.tracklist()["title"] == "Zomeravond" and v.tracklist()["artist"] == "De Voorbeelden"
 print("ok  VirtualDJ")
-
-# ---- AES (NIST SP 800-38A, F.2.6)
-if platform.system() in ("Darwin", "Windows"):
-    run = sp_dj.aes_cbc()(bytes.fromhex("603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4"))
-    iv, data = bytes(range(16)), bytes.fromhex("f58c4c04d6e5f1ba779eabfb5f7bfbd69cfc4e967edb808d679f777bc6702c7d")
-    for _ in range(2):   # twice: the call may not change the key or the IV
-        assert run(iv, data).hex() == "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51"
-    print("ok  AES")
-
-# ---- rekordbox
-try:
-    from sqlcipher3 import dbapi2 as cipher
-except ImportError:
-    cipher = None
-    print("--  rekordbox-database overgeslagen (geen sqlcipher3)")
-if cipher and platform.system() in ("Darwin", "Windows"):
-    now = lambda ago: (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=ago)).strftime("%Y-%m-%d %H:%M:%S.000 +00:00")
-    with tempfile.TemporaryDirectory() as d:
-        f = pathlib.Path(d) / "master.db"
-        db = cipher.connect(str(f))
-        db.execute(f"PRAGMA key='{sp_dj.RB_KEY.decode()}'")
-        db.execute("PRAGMA journal_mode=WAL")
-        db.execute("PRAGMA wal_autocheckpoint=0")
-        db.executescript("CREATE TABLE djmdSongHistory (ID, HistoryID, ContentID, TrackNo, created_at);"
-                         "CREATE TABLE djmdContent (ID, Title, ArtistID, Length, KeyID, BPM); CREATE TABLE djmdArtist (ID, Name);"
-                         "CREATE TABLE djmdKey (ID, ScaleName); INSERT INTO djmdKey VALUES ('5', 'F#m');")
-        db.executemany("INSERT INTO djmdContent VALUES (?,?,?,200,?,12400)", [(str(i), f"Nummer {i}", "1", "5" if i == 7 else None) for i in range(5000)])
-        db.execute("INSERT INTO djmdArtist VALUES ('1', 'De Voorbeelden')")
-        db.execute("INSERT INTO djmdSongHistory VALUES ('a','1','7',1,?)", (now(300),))
-        db.commit()
-        db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        r = sp_dj.Rekordbox(f)
-        before = f.read_bytes()
-        assert r.read()["title"] == "Nummer 7"
-        assert sp_key.in_library(r.lib, "De Voorbeelden", "Nummer 7") == ((6, True), 124) and len(r.lib) == 5000
-        db.execute("INSERT INTO djmdSongHistory VALUES ('b','1','4999',2,?)", (now(5),))   # only in the log
-        db.commit()
-        assert (pathlib.Path(d) / "master.db-wal").stat().st_size > 0
-        assert r.read()["title"] == "Nummer 4999", r.last
-        assert f.read_bytes() == before, "de Hub schreef in de database"
-        db.execute("DELETE FROM djmdSongHistory")
-        db.execute("INSERT INTO djmdSongHistory VALUES ('c','1','3',1,?)", (now(3600),))
-        db.commit()
-        assert r.read() is None   # an hour ago: nothing plays
-        wrong = sp_dj.Rekordbox(f, b"x" * 64)
-        try:
-            wrong.read()
-            raise SystemExit("een verkeerde sleutel gaf geen fout")
-        except sp_dj.DJError:
-            pass
-        db.close()
-    print("ok  rekordbox")
 
 # ---- key and tempo (sp_key.py)
 

@@ -9,7 +9,7 @@ De **FeestDisplay Hub** is het hart van FeestDisplay. Hij draait op je pc of Ras
 
 | Functie                          | Wat het doet                                                                                                                  |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **Kies je muziek**               | Spotify, VirtualDJ of rekordbox. Zie [DJ Mode](dj-mode.md).                                                                  |
+| **Kies je muziek**               | Spotify of VirtualDJ. Zie [DJ Mode](dj-mode.md).                                                                  |
 | **Spotify koppelen**             | Eén Spotify-account voor alle schermen. De schermen hebben geen eigen login.                                                  |
 | **Muziek bedienen**              | Vorige, afspelen/pauze, volgende en het volume, op welk apparaat je account ook speelt.                                       |
 | **Jam-link**                     | Eén keer plakken, dezelfde QR-code op alle schermen.                                                                          |

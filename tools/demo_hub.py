@@ -10,7 +10,7 @@ the screen reads them from localStorage "party.lyr.v3.de voorbeelden\\nzomeravon
 
 Scenes: screen, next (the next song, Neonlicht), pause (the music paused), games, notice, quiz, reveal, winner,
 year (Raad het jaar), yearreveal, buzz (Snelle ronde: Daan pressed first), buzzok, dj (DJ Mode with VirtualDJ),
-djhistory (DJ Mode with rekordbox: no position, no cover), djpage (DJ Mode with requests, votes and messages for
+djhistory (DJ Mode from VirtualDJ's tracklist: no position, no cover), djpage (DJ Mode with requests, votes and messages for
 the DJ page /dj#demo), choose (no music source chosen yet).
 """
 import argparse
@@ -156,7 +156,7 @@ def set_scene(hub, scene):
     with hub.lock:
         hub.notice = None
         hub.cfg.update(vote_on=False, msg_on=False, vote_needed=4)
-        kind = {"dj": "virtualdj", "djpage": "virtualdj", "djhistory": "rekordbox", "choose": ""}.get(scene, "spotify")
+        kind = {"dj": "virtualdj", "djpage": "virtualdj", "djhistory": "virtualdj", "choose": ""}.get(scene, "spotify")
         hub.cfg.update(source=kind, dj_name="DJ Sanne")
         hub.dj.setup()
         hub.dj.reader = FakeDeck("history" if scene == "djhistory" else "network")

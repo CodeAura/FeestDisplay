@@ -7,11 +7,11 @@ icon: circle-question
 
 ## Waarom heet SpotiParty nu FeestDisplay?
 
-FeestDisplay werkt niet alleen met Spotify, maar ook met VirtualDJ, rekordbox en elke speler in Home Assistant. Een naam met "Spot" erin paste daar niet meer bij. Het is dezelfde app, en je instellingen blijven bewaard.
+FeestDisplay werkt niet alleen met Spotify, maar ook met VirtualDJ en elke speler in Home Assistant. Een naam met "Spot" erin paste daar niet meer bij. Het is dezelfde app, en je instellingen blijven bewaard.
 
 ## Kan het met een DJ?
 
-Ja, met VirtualDJ of rekordbox. Zie [DJ Mode](../hub/dj-mode.md).
+Ja, met VirtualDJ. Zie [DJ Mode](../hub/dj-mode.md).
 
 ## Heb ik de Hub nodig?
 

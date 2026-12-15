@@ -1,6 +1,6 @@
 """FeestDisplay Hub: the musical key and tempo of a song, for the DJ page.
 
-First the DJ's own library (rekordbox, or VirtualDJ on this computer): what the DJ's software says is what the DJ mixes
+First the DJ's own library (VirtualDJ's, when it runs on this computer): what the DJ's software says is what the DJ mixes
 by. A song that is not in there is looked up online: Deezer knows the recording's ISRC code by artist and title, and
 ReccoBeats the key and tempo that go with that code. Both are open, without an account, and get nothing else. Those keys
 are calculated by a computer, so the DJ page marks them as an estimate.

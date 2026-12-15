@@ -54,7 +54,7 @@ Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten
 
 ## Waar komt de muziek vandaan?
 
-Voor het feest begint vraagt het dashboard welke bron de schermen volgen: **Spotify**, **VirtualDJ** of **rekordbox**. De vraag komt de eerste keer, en opnieuw na **Nieuw feest**. Wisselen kan altijd met **Wijzigen** bij **Muziek bedienen**. Hoe je een DJ koppelt, staat in [DJ Mode](dj-mode.md).
+Voor het feest begint vraagt het dashboard welke bron de schermen volgen: **Spotify** of **VirtualDJ**. De vraag komt de eerste keer, en opnieuw na **Nieuw feest**. Wisselen kan altijd met **Wijzigen** bij **Muziek bedienen**. Hoe je een DJ koppelt, staat in [DJ Mode](dj-mode.md).
 
 ## De eerste keer: uitleg en "Aan de slag"
 

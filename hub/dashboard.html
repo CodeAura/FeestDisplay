@@ -257,13 +257,13 @@
   header .help:hover { background: #ffffff1c; }
   section[id] { scroll-margin-top: 120px; }
 
-  /* Waar komt de muziek vandaan: Spotify, or a DJ with VirtualDJ or rekordbox */
+  /* Waar komt de muziek vandaan: Spotify, or a DJ with VirtualDJ */
   #src { position: fixed; inset: 0; z-index: 21; display: none; place-items: center; padding: 16px; background: #000000b8; }
   #src.open { display: grid; }
   #src .card { width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: #162418;
     border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
   #src h3 { margin: 0 0 4px; font-size: 19px; } #src p { color: #d7e3d8; font-size: 14px; }
-  #src .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 4px; }
+  #src .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 14px 0 4px; }
   #src .opts label { display: grid; justify-items: center; gap: 4px; margin: 0; padding: 16px 8px 14px; border: 1px solid var(--line);
     border-radius: 14px; color: #fff; cursor: pointer; text-align: center; }
   #src .opts input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -866,7 +866,6 @@
     <div class="opts">
       <label><input type="radio" name="src" value="spotify"><i data-icon="music"></i><b>Spotify</b><span>Jouw account of een Jam</span></label>
       <label><input type="radio" name="src" value="virtualdj"><i data-icon="headphones"></i><b>VirtualDJ</b><span>DJ Mode</span></label>
-      <label><input type="radio" name="src" value="rekordbox"><i data-icon="disc-3"></i><b>rekordbox</b><span>DJ Mode</span></label>
     </div>
     <div id="src-vdj" hidden>
       <p>Zet in VirtualDJ de plugin <b>Network Control</b> aan (bij Master Effects, met een Pro-licentie). Vul hier het adres
@@ -876,11 +875,6 @@
         <label style="flex:2">Adres<input id="src-address" autocomplete="off" spellcheck="false" placeholder="192.168.1.20:8080"></label>
         <label style="flex:1">Wachtwoord<input id="src-password" type="password" autocomplete="new-password"></label>
       </div>
-    </div>
-    <div id="src-rb" hidden>
-      <p>De Hub moet op de computer van de DJ draaien (Windows of Mac, rekordbox 6 of 7). Hij leest de geschiedenis van
-        rekordbox en verandert niets. rekordbox zet een nummer daar pas na ongeveer een minuut in, dus het scherm loopt
-        zo veel achter en toont geen songtekst.</p>
     </div>
     <div id="src-name" hidden>
       <label>Naam van de DJ (mag leeg)<input id="src-dj" maxlength="40" autocomplete="off" placeholder="DJ Sanne"></label>
@@ -1465,7 +1459,7 @@ $("m-accts").onclick = async e => {
 };
 $("sp-cancel").onclick = e => { e.preventDefault(); addingAccount = false; renderPlayer(); };
 
-// ---------- Waar komt de muziek vandaan: Spotify, or DJ Mode with VirtualDJ or rekordbox ----------
+// ---------- Waar komt de muziek vandaan: Spotify, or DJ Mode with VirtualDJ ----------
 const djOn = s => !!(s.dj && s.dj.name);
 const playerOf = s => djOn(s) ? s.dj.player : s.spotify && s.spotify.player;
 const Source = (() => {
@@ -1474,7 +1468,6 @@ const Source = (() => {
   function show() {
     const k = pick();
     $("src-vdj").hidden = k !== "virtualdj";
-    $("src-rb").hidden = k !== "rekordbox";
     $("src-name").hidden = k === "spotify" || !k;
   }
   /** then: what to do once it is chosen. Without a choice yet there is nothing to cancel. */
@@ -1527,8 +1520,7 @@ function renderSource() {
   if ($("dj-open").getAttribute("href") !== d.page) { $("dj-open").href = d.page; Qr.paint($("dj-qr"), d.page); }
   $("m-dj-song").textContent = p && p.title ? p.title + (p.artist ? " – " + p.artist : "") : "Er speelt niets";
   $("m-dj-text").textContent = d.error ? "" : d.via === "network" ? "Verbonden met VirtualDJ. De schermen volgen de plaat die op de master staat."
-    : d.via === "tracklist" ? "De Hub leest de tracklist van VirtualDJ op deze computer. Een nieuw nummer komt ongeveer 45 seconden later op het scherm."
-    : "De Hub leest de geschiedenis van rekordbox. Een nieuw nummer komt ongeveer een minuut later op het scherm.";
+    : d.via === "tracklist" ? "De Hub leest de tracklist van VirtualDJ op deze computer. Een nieuw nummer komt ongeveer 45 seconden later op het scherm." : "";
   msg("m-dj-msg", d.error || "", !!d.error);
 }
 
@@ -2191,7 +2183,7 @@ const Tour = (() => {
     { el: "start", title: "Aan de slag", icon: "rocket",
       text: `<p>Wat er nog moet gebeuren voor een werkend feest. Klik op een stap en je gaat meteen naar de goede plek.</p>` },
     { el: "s-music", title: "Muziek bedienen", icon: "music",
-      text: `<p>Kies met <b>Wijzigen</b> waar de muziek vandaan komt: Spotify, of een DJ met VirtualDJ of rekordbox (DJ Mode).</p>
+      text: `<p>Kies met <b>Wijzigen</b> waar de muziek vandaan komt: Spotify, of een DJ met VirtualDJ (DJ Mode).</p>
         <p style="margin-top:8px">Koppel hier je Spotify-account. Daarna zie je wat er speelt en bedien je de muziek: vorige, pauze, volgende en het volume.</p>
         <p style="margin-top:8px">Meerdere accounts? Wissel met de knoppen bovenaan.</p>` },
     { el: "s-jam", title: "Spotify Jam", icon: "users",

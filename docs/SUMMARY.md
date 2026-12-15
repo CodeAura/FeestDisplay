@@ -25,7 +25,7 @@
   * [Extra's en problemen oplossen](home-assistant/extras.md)
 * [FeestDisplay Hub](hub/README.md)
   * [Hub en admin-dashboard](hub/hub-dashboard.md)
-  * [DJ Mode (VirtualDJ en rekordbox)](hub/dj-mode.md)
+  * [DJ Mode (VirtualDJ)](hub/dj-mode.md)
   * [Feestspellen](hub/feestspellen.md)
   * [Hub op een Linux-server](hub/linux-server.md)
   * [Hub op Proxmox](hub/proxmox.md)

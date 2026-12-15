@@ -169,7 +169,7 @@ class Hub:
         self.cfg = self._load()
         # The account's music: the Hub's own Spotify login controls whatever device the account plays on.
         self.spotify = sp_spotify.Spotify(self.cfg, self._save_locked, port)
-        self.dj = sp_dj.DJ(self.cfg)   # DJ Mode: the music comes from VirtualDJ or rekordbox instead
+        self.dj = sp_dj.DJ(self.cfg)   # DJ Mode: the music comes from VirtualDJ instead
         self.admin_seen = 0.0   # the dashboard was open then: keep "now playing" fresh
         # Skip votes and the "Raad het nummer" quiz, played from the guests' phones (/gast).
         self.party = sp_party.Party(self.cfg)
@@ -256,7 +256,7 @@ class Hub:
         """"Waar komt de muziek vandaan?": chosen before the party, changeable any time. Returns what is wrong, or ""."""
         kind = b.get("source")
         if kind not in sp_dj.SOURCES:
-            return "Kies Spotify, VirtualDJ of rekordbox."
+            return "Kies Spotify of VirtualDJ."
         address = sp_dj.vdj_address(b.get("address", ""))
         if str(b.get("address", "")).strip() and not address:
             return "Dat is geen geldig adres. Bijvoorbeeld 192.168.1.20:8080."

@@ -45,7 +45,7 @@ flowchart LR
 ## De volgorde die we aanraden
 
 1. Installeer de Hub: de [Windows-app](../pc/windows.md) of een [Raspberry Pi](../raspberry-pi/README.md).
-2. Kies in het [Hub-dashboard](../hub/hub-dashboard.md) waar de muziek vandaan komt. Heb je een DJ met VirtualDJ of rekordbox, ga dan naar [DJ Mode](../hub/dj-mode.md) en sla stap 3 en 4 over.
+2. Kies in het [Hub-dashboard](../hub/hub-dashboard.md) waar de muziek vandaan komt. Heb je een DJ met VirtualDJ, ga dan naar [DJ Mode](../hub/dj-mode.md) en sla stap 3 en 4 over.
 3. Maak [je eigen Spotify-app](spotify-app.md) en koppel je account in het [Hub-dashboard](../hub/hub-dashboard.md).
 4. [Start een Spotify Jam](spotify-jam.md) en plak de link in het dashboard.
 5. Voeg schermen toe: [Android TV](../android-tv/), [Home Assistant](../home-assistant/) of een tweede pc.
