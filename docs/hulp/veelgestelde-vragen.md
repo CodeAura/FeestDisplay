@@ -38,6 +38,10 @@ Nee. Ze scannen de QR-code met hun camera. Voor de Jam gebruiken ze hun eigen Sp
 | Home Assistant | Via HACS, en daarna **Ctrl+F5**                                                                          |
 | Android TV     | Opnieuw bouwen en installeren, zie [Updaten en verwijderen](../android-tv/updaten-en-verwijderen.md)     |
 
+**Kom je van SpotiParty (4.6 of ouder)?** Die versies werken zichzelf niet meer bij, omdat de repository een nieuwe naam heeft. Download FeestDisplay één keer zelf van [de releasepagina](https://github.com/CodeAura/FeestDisplay/releases/latest) of [feestdisplay.nl](https://feestdisplay.nl) en installeer het. Je instellingen, schermen en foto's blijven bewaard. Daarna gaan updates weer vanzelf.
+
+Moet je ooit opnieuw installeren omdat de updater iets niet zelf kan, dan zeggen de app en het dashboard dat vanaf 5.0.1 met een balk: **Bericht van FeestDisplay**, met een knop naar de download.
+
 ## Is er een Mac-app?
 
 Ja, voor Macs met Apple silicon en met Intel. Zie [macOS](../pc/macos.md).

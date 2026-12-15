@@ -387,6 +387,7 @@
 </header>
 
 <main>
+  <div id="remote-notice"></div>
   <div id="end-due"></div>
   <div class="kpis" id="kpis">
     <div class="kpi now"><img id="k-art" alt="" hidden><div class="t"><span>Nu speelt</span><b id="k-song">…</b><span id="k-artist"></span></div>
@@ -1262,12 +1263,28 @@ function renderUpdate(u) {
   else if (!other || $("up").classList.contains("open")) $("up").classList.add("open");
 }
 
+// A message from the makers (notice.json in the repository), e.g. "download the new version and install it again".
+// "Verbergen" hides this one notice on this device; a new notice shows again.
+function renderNotice(n) {
+  const box = $("remote-notice"), id = n ? n.id : "";
+  let hidden = "";
+  try { hidden = localStorage.getItem("hub.notice-hidden") || ""; } catch {}
+  const key = id && id !== hidden ? id + n.text + n.url : "";
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.innerHTML = key ? `<div class="live"><div><b>Bericht van FeestDisplay</b>${esc(n.text)}</div>` +
+    (n.url ? `<a class="btn go" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.button)}</a>` : "") +
+    `<button id="notice-hide">Verbergen</button></div>` : "";
+  if (key) $("notice-hide").onclick = () => { try { localStorage.setItem("hub.notice-hidden", id); } catch {} renderNotice(n); };
+}
+
 function render() {
   const s = state;
   renderKpis(s);
   renderCharts(s);
   renderDots(s);
   renderUpdate(s.update);
+  renderNotice(s.notice);
   renderLights(s.lights);
   reveal();
   $("hubname").textContent = "· " + s.name;

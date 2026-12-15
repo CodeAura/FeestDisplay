@@ -16,7 +16,7 @@ FeestDisplay is gemaakt om zo min mogelijk te weten.
 * **DJ Mode:** de Hub leest van VirtualDJ alleen welk nummer speelt. De artiest en titel gaan naar Apple (`itunes.apple.com`) om de hoes, het album en het jaar op te zoeken. Zoekt een gast in DJ Mode een verzoeknummer, dan gaat die zoekopdracht daar ook heen. Voor de toonsoort en het tempo op de DJ-pagina kijkt de Hub eerst in de collectie van de DJ, op de computer zelf. Staat een nummer daar niet in, dan krijgt Deezer (`api.deezer.com`) de artiest en titel, en ReccoBeats (`api.reccobeats.com`) de ISRC-code die Deezer daarbij geeft. Namen van gasten gaan nergens heen.
 * **De tv-app** laadt het scherm van je eigen Hub, in je eigen netwerk; de songteksten komen van lrclib.net.
 * **Het PC-scherm** (`:8769`) luistert alleen op `127.0.0.1`. Alleen de Hub (`:8770`) is bereikbaar in je eigen netwerk, en alles wat iets verandert vraagt de PIN.
-* **Updates:** de Windows-app vraagt bij GitHub wat de nieuwste release van FeestDisplay is, en downloadt die daar. Er wordt niets over jou meegestuurd.
+* **Updates:** de apps vragen bij GitHub wat de nieuwste release van FeestDisplay is, en downloaden die daar. De apps en de Hub lezen ook een klein bestand met berichten van de makers (`notice.json` in de repository), bijvoorbeeld "installeer deze versie opnieuw". Er wordt niets over jou meegestuurd.
 * **Home Assistant:** de kaart gebruikt de login van je dashboard. Een langlevend token heb je alleen nodig als je FeestDisplay buiten Home Assistant draait, en dat token staat dan alleen in die browser.
 
 ## Gegevens wissen

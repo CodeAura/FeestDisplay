@@ -71,6 +71,7 @@ import feestdisplay_hub  # noqa: E402
 import sp_tray  # noqa: E402
 import sp_window  # noqa: E402
 import sp_update  # noqa: E402
+import sp_notice  # noqa: E402
 from sp_version import VERSION  # noqa: E402
 
 
@@ -555,6 +556,15 @@ def main():
 
         bar_btn = sp_window.Button(box, "Nu bijwerken", install_now, font(10, "bold"), bg=sp_window.CARD2,
                                    padx=14, pady=6)
+        # A message from the makers (hub/sp_notice.py), e.g. "download the new version and install it again"
+        shown = {}
+
+        def open_notice():
+            if shown.get("url"):
+                open_url(shown["url"])
+
+        bar_link = sp_window.Button(box, "Downloaden", open_notice, font(10, "bold"), bg=sp_window.CARD2,
+                                    padx=14, pady=6)
 
         def check_loop():
             while True:
@@ -564,6 +574,9 @@ def main():
         threading.Thread(target=check_loop, daemon=True, name="updater").start()
 
         def show():
+            note = sp_notice.notice.get(VERSION, "app")
+            if not (note and note["url"]) or upd.progress or upd.ready or installing:
+                bar_link.pack_forget()
             if installing:
                 pass
             elif upd.progress:
@@ -583,6 +596,14 @@ def main():
             elif upd.status:
                 bar_text.config(text=upd.status)
                 bar_btn.pack_forget()
+                bar.pack(pady=(12, 0))
+            elif note:
+                bar_text.config(text=note["text"])
+                bar_btn.pack_forget()
+                bar_prog.pack_forget()
+                if note["url"]:
+                    shown["url"] = note["url"]
+                    bar_link.pack(anchor="w", pady=(10, 0))
                 bar.pack(pady=(12, 0))
             else:
                 bar.pack_forget()

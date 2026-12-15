@@ -115,4 +115,21 @@ flowchart LR
     R --> H[HACS]
 ```
 
+## Een bericht op afstand
+
+Kan de updater iets niet zelf (een nieuwe naam, een nieuwe handtekening, een ander installatieformaat), zet dan een bericht in `notice.json` in de root van de repository, op `main`. De apps (vanaf 5.0.1) lezen het om de 6 uur en tonen het in het venster van FeestDisplay; de Hub toont het in het dashboard.
+
+```json
+{"notices": [{"id": "opnieuw-6.0", "below": "6.0.0", "for": ["app", "hub"],
+  "text": "Download de nieuwe versie en installeer hem één keer opnieuw.",
+  "button": "Downloaden", "url": "https://github.com/CodeAura/FeestDisplay/releases/latest"}]}
+```
+
+* **below:** alleen versies lager dan deze zien het. Zonder `below` ziet iedereen het.
+* **for:** `app` (het venster), `hub` (het dashboard), of allebei.
+* **id:** wie het bericht verbergt, ziet het niet meer; een nieuw `id` komt weer tevoorschijn.
+* **url:** alleen links naar `github.com/CodeAura/`, `feestdisplay.nl` en de handleiding werken; andere links vallen weg.
+
+Haal het bericht weg (`"notices": []`) als het niet meer nodig is. Test eerst met `python3 tools/test_notice.py`.
+
 De Android TV-app zit niet in de release: die bouwt iedereen zelf. Het scherm op de tv komt van de Hub, dus een nieuwe release van de Hub is meteen een update van elke tv. De workflow **Android TV apps** bouwt ze wel als controle; de APK's staan dan onder **Artifacts**. Zie [Stap 2: De apps bouwen](../android-tv/stap-2-bouwen.md).

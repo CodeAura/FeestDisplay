@@ -1,7 +1,12 @@
 {
-  "version": "5.0.0",
-  "title": "SpotiParty heet nu FeestDisplay",
+  "version": "5.0.1",
+  "title": "Berichten van FeestDisplay",
   "items": [
+    [
+      "megaphone",
+      "Berichten van FeestDisplay",
+      "Moet je ooit zelf een nieuwe versie installeren, omdat het bijwerken niet vanzelf kan, dan zie je dat meteen: in het venster van de app en bovenaan het dashboard, met een knop naar de download."
+    ],
     [
       "sparkles",
       "Nieuwe naam, nieuw logo",

@@ -41,6 +41,7 @@ import sp_key  # noqa: E402
 import sp_spotify  # noqa: E402
 import sp_party  # noqa: E402
 import sp_lights  # noqa: E402
+import sp_notice  # noqa: E402
 
 PORT = 8770
 DISCOVERY_PORT = 8771
@@ -1260,6 +1261,7 @@ class Hub:
                                 "pause_last": self.cfg.get("pause_last", "now"),
                                 "pause_in": self.cfg.get("pause_in", 15)}, "end_due": self.end_due(),
                     "photos": len(self.album), "update": self.update_state(),
+                    "notice": sp_notice.notice.get(self.version(), "hub"),
                     "urls": [f"http://{a}:{self.port}/" for a in lan_addresses()]}
 
     def admin(self, action, body):
