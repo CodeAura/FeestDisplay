@@ -14,6 +14,9 @@ macOS) and reads a copy in memory; it never writes to the database. The database
 installation and is documented by the pyrekordbox project (https://github.com/dylanljones/pyrekordbox).
 
 Cover, album and year: Apple's public search (itunes.apple.com), by artist and title. Nothing else is sent.
+
+For the DJ page: the key and tempo of every song in the DJ's library (rekordbox's database, or VirtualDJ's database.xml
+when VirtualDJ runs on this computer). See sp_key.py for songs that are not in there.
 """
 import ctypes
 import ctypes.util
@@ -24,13 +27,18 @@ import os
 import pathlib
 import platform
 import re
+import socket
 import sqlite3
 import struct
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+
+import sp_key
 
 SOURCES = ("spotify", "virtualdj", "rekordbox")
 NAMES = {"virtualdj": "VirtualDJ", "rekordbox": "rekordbox"}
@@ -99,6 +107,7 @@ class VirtualDJ:
     def __init__(self, address="", password=""):
         self.address, self.password = address, password
         self.via = ""
+        self.lib, self.lib_sig, self.lib_at = None, None, 0.0   # the library: sp_key.library(), or None: not on this computer
 
     def ask(self, script):
         req = urllib.request.Request(f"http://{self.address or '127.0.0.1'}/query?script=" + urllib.parse.quote(script))
@@ -128,8 +137,12 @@ class VirtualDJ:
             return None
         if not artist:
             artist, title = split_name(title)
+        try:
+            key, bpm = sp_key.parse(self.ask("deck master get_key")), round(self._num("deck master get_bpm"))
+        except (OSError, ValueError):
+            key, bpm = None, 0
         return {"title": title, "artist": artist, "playing": on, "duration": int(length * 1000),
-                "progress": max(0, int(at))}
+                "progress": max(0, int(at)), "key": key, "bpm": bpm}
 
     def _num(self, script):
         try:
@@ -143,6 +156,56 @@ class VirtualDJ:
         if platform.system() == "Windows":
             return [pathlib.Path(os.environ.get("LOCALAPPDATA", home)) / "VirtualDJ", home / "Documents" / "VirtualDJ"]
         return [home / "Library" / "Application Support" / "VirtualDJ", home / "Documents" / "VirtualDJ"]
+
+    def here(self):
+        """Does VirtualDJ run on this computer? Then its library is here too."""
+        host = self.address.split(":")[0]
+        if not host:
+            return True
+        try:   # nothing is sent: the system only picks the address it would talk from
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+                s.connect((host, 9))
+                return s.getsockname()[0] == s.getpeername()[0]
+        except OSError:
+            return False
+
+    def load(self):
+        """Reads the library again when it changed, at most every 2 minutes and in the background (a big one takes a
+        few seconds). shortcut: only the main database.xml; songs on a USB stick or second disk have their own."""
+        if time.time() - self.lib_at < 120:
+            return
+        self.lib_at = time.time()
+        threading.Thread(target=self._load, daemon=True, name="hub-vdj").start()
+
+    def _load(self):
+        files = [f for d in self.folders() if (f := d / "database.xml").is_file()] if self.here() else []
+        if not files:
+            return
+        f = max(files, key=lambda x: x.stat().st_mtime)
+        try:
+            sig = (str(f), f.stat().st_mtime_ns)
+            if sig != self.lib_sig:
+                self.lib, self.lib_sig = sp_key.library(self.songs(f)), sig
+        except (OSError, ET.ParseError):   # VirtualDJ was just writing: the next time
+            pass
+
+    @staticmethod
+    def songs(path):
+        """(artist, title, key, bpm) of every song in a database.xml. VirtualDJ writes a tempo as seconds per beat."""
+        for _, e in ET.iterparse(path):
+            if e.tag != "Song":
+                continue
+            tags, scan = e.find("Tags"), e.find("Scan")
+            tag, sc = tags.attrib if tags is not None else {}, scan.attrib if scan is not None else {}
+            artist, title = tag.get("Author", ""), tag.get("Title", "")
+            if not title:
+                artist, title = split_name(re.split(r"[\\/]", e.get("FilePath", ""))[-1].rsplit(".", 1)[0])
+            try:
+                bpm = float(sc.get("Bpm") or tag.get("Bpm") or 0)
+            except ValueError:
+                bpm = 0
+            yield artist, title, sc.get("Key") or tag.get("Key"), round(60 / bpm if 0 < bpm < 5 else bpm, 1)
+            e.clear()
 
     def tracklist(self):
         """The last song in VirtualDJ's own tracklist; {} when it is old, None when there is no tracklist here."""
@@ -221,10 +284,13 @@ class Rekordbox:
     # libraries, keep the decrypted pages and redo only those that came in with the write-ahead log.
     SQL = ("SELECT c.Title, a.Name, h.created_at, c.Length FROM djmdSongHistory h JOIN djmdContent c ON c.ID = h.ContentID "
            "LEFT JOIN djmdArtist a ON a.ID = c.ArtistID ORDER BY h.created_at DESC LIMIT 1")
+    LIBRARY = ("SELECT a.Name, c.Title, k.ScaleName, c.BPM / 100.0 FROM djmdContent c "
+               "LEFT JOIN djmdArtist a ON a.ID = c.ArtistID LEFT JOIN djmdKey k ON k.ID = c.KeyID")
 
     def __init__(self, path=None, key=RB_KEY):
         self.path, self.key = path, key
         self.sig, self.last, self.salt, self.decrypt = None, None, b"", None
+        self.lib = None      # the library: sp_key.library(), or None: not read (yet)
         self.via = "history"
 
     @staticmethod
@@ -275,18 +341,29 @@ class Rekordbox:
         pages[0] = bytes(first)
         return b"".join(pages)
 
+    def load(self):
+        pass   # read() keeps the library up to date
+
+    def _rows(self, db):
+        """The last song played; and the library, which the screens can do without."""
+        try:
+            self.lib = sp_key.library(db.execute(self.LIBRARY))
+        except sqlite3.Error:
+            pass
+        return db.execute(self.SQL).fetchone()
+
     def query(self, data):
         db = sqlite3.connect(":memory:")
         try:
             if hasattr(db, "deserialize"):   # Python 3.11
                 db.deserialize(data)
-                return db.execute(self.SQL).fetchone()
+                return self._rows(db)
             with tempfile.TemporaryDirectory() as d:   # older: a copy on disk, gone right after
                 f = pathlib.Path(d) / "h.db"
                 f.write_bytes(data)
                 copy = sqlite3.connect(f)
                 try:
-                    return copy.execute(self.SQL).fetchone()
+                    return self._rows(copy)
                 finally:
                     copy.close()
         finally:
@@ -328,6 +405,7 @@ class DJ:
         self.player, self.player_err = None, ""
         self.known = {}      # song id -> {art, album, year}
         self.retry = {}      # song id -> when to look again (no internet just now)
+        self.online = sp_key.Online()
         self.setup()
 
     def setup(self):
@@ -343,6 +421,7 @@ class DJ:
 
     def refresh(self):
         reader = self.reader
+        reader.load()
         try:
             t0 = time.time()
             song = reader.read()
@@ -373,6 +452,29 @@ class DJ:
                        "art": more.get("art", ""), "device": NAMES.get(self.kind, ""), "volume": None,
                        "progress_at": int(at * 1000), "at": time.time(), "heard": time.time(), "next": "", "upnext": [],
                        "playlist": ""}
+
+    def key(self, artist, title):
+        """For the DJ page: {key, cam, bpm, lib}. lib: True or False: in the DJ's library or not; None: no library here.
+        "wait" while the key is being looked up."""
+        lib = self.reader.lib
+        hit = sp_key.in_library(lib, artist, title) if lib is not None else None
+        out = {"lib": None if lib is None else hit is not None, "bpm": hit[1] if hit else 0}
+        if hit and hit[0]:
+            return {**out, **sp_key.show(hit[0])}
+        found, net = self.online.get(artist, title)
+        if net:
+            out.update(sp_key.show(net[0]), est=True, bpm=out["bpm"] or net[1])
+        return out if found else {**out, "wait": True}
+
+    def now(self):
+        """The song on the decks, with its key: VirtualDJ's own answer first (that knows a shifted key or tempo)."""
+        p = self.player
+        if not p or not p.get("title"):
+            return None
+        out = {k: p.get(k) for k in ("title", "artist", "art", "playing")}
+        out.update(sp_key.show(p["key"]), bpm=p.get("bpm") or 0, lib=True) if p.get("key") else out.update(self.key(p["artist"], p["title"]))
+        out["bpm"] = p.get("bpm") or out["bpm"]
+        return out
 
     def admin(self):
         """For the dashboard; the password stays here."""

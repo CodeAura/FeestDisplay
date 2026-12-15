@@ -10,7 +10,8 @@ the screen reads them from localStorage "party.lyr.v3.de voorbeelden\\nzomeravon
 
 Scenes: screen, next (the next song, Neonlicht), pause (the music paused), games, notice, quiz, reveal, winner,
 year (Raad het jaar), yearreveal, buzz (Snelle ronde: Daan pressed first), buzzok, dj (DJ Mode with VirtualDJ),
-djhistory (DJ Mode with rekordbox: no position, no cover), choose (no music source chosen yet).
+djhistory (DJ Mode with rekordbox: no position, no cover), djpage (DJ Mode with requests, votes and messages for
+the DJ page /dj#demo), choose (no music source chosen yet).
 """
 import argparse
 import math
@@ -125,13 +126,25 @@ class FakeSpotify:
 
 class FakeDeck:
     """A DJ's software playing the next song; from a history nobody knows where it is."""
+    # The DJ's library: key and tempo of a few songs (the rest "comes from the internet", see KEYS).
+    LIB = [("Stadslichten", "Neonlicht", "Am", 124), ("Zandkastelen", "Strandfeest", "C", 122),
+           ("De Voorbeelden", "Dansen tot de zon", "Em", 126), ("Dansvloer", "Confetti", "F", 128)]
+
     def __init__(self, via):
         self.via = via
+        self.lib = H.sp_key.library(self.LIB)
+
+    def load(self):
+        pass
 
     def read(self):
         song = SONG2 if self.via == "network" else {"title": "Strandfeest", "artist": "Zandkastelen", "duration": 0}
         return {"title": song["title"], "artist": song["artist"], "playing": True, "duration": song["duration"],
-                "progress": 28500 if song["duration"] else 0}
+                "progress": 28500 if song["duration"] else 0,
+                "key": H.sp_key.parse("Am") if self.via == "network" else None, "bpm": 124 if self.via == "network" else 0}
+
+
+KEYS = {"Laatste ronde": ("Dm", 125), "Polonaise": ("G", 132), "Zomerregen": ("F#m", 98)}   # "online"
 
 
 def pool_tracks():
@@ -143,10 +156,14 @@ def set_scene(hub, scene):
     with hub.lock:
         hub.notice = None
         hub.cfg.update(vote_on=False, msg_on=False, vote_needed=4)
-        kind = {"dj": "virtualdj", "djhistory": "rekordbox", "choose": ""}.get(scene, "spotify")
+        kind = {"dj": "virtualdj", "djpage": "virtualdj", "djhistory": "rekordbox", "choose": ""}.get(scene, "spotify")
         hub.cfg.update(source=kind, dj_name="DJ Sanne")
         hub.dj.setup()
-        hub.dj.reader = FakeDeck("network" if scene == "dj" else "history")
+        hub.dj.reader = FakeDeck("history" if scene == "djhistory" else "network")
+        H.sp_key.online = lambda artist, title: (H.sp_key.parse(KEYS[title][0]), KEYS[title][1]) if title in KEYS else None
+        hub.dj.online = H.sp_key.Online()
+        hub.cfg["dj_key"] = "demo"
+        p.reqs, p.notes = [], []
         H.sp_dj.details = lambda artist, title: {"art": NEON if title == SONG2["title"] else "", "album": title, "year": SONG2["year"]}
         act = hub.spotify.active()
         hub.jam, hub.jam_acct, hub.jam_note = "https://open.spotify.com/socialsession/5ma7h1pxUeK2VZ5pDlDGqP", act and act["key"], ""
@@ -209,6 +226,23 @@ def set_scene(hub, scene):
             p.buzz["who"] = {"voter": GUESTS[1][0], "name": "Daan"}
             if scene == "buzzok":
                 p.buzz["ok"], p.buzz["who"] = {"name": "Daan", "until": now + 3600}, None
+        elif scene == "djpage":
+            hub.cfg.update(vote_on=True, msg_on=True, req_on=True)
+            hub.dj.refresh()
+            p.song = hub.dj.player["id"]   # the deck's song is on: its skip votes stay
+            g = [v for v, _, _ in GUESTS]
+            for i, (title, artist, ago, votes) in enumerate([("Dansen tot de zon", "De Voorbeelden", 200, g[1:5]),
+                    ("Strandfeest", "Zandkastelen", 520, g[2:4]), ("Laatste ronde", "Het Vreugdeteam", 90, g[3:4]),
+                    ("Polonaise", "De Kroeg", 30, []), ("Zomerregen", "Lente", 15, [])]):
+                p.reqs.append({"id": f"r{i}", "voter": g[i], "name": GUESTS[i][1], "uri": f"itunes:{i}", "title": title,
+                               "artist": artist, "art": "", "at": now - ago, "votes": set(votes) - {g[i]}, "state": "wait"})
+            p.reqs.append({"id": "r9", "voter": g[4], "name": "Ruben", "uri": "itunes:9", "title": "Confetti", "artist": "Dansvloer",
+                           "art": "", "at": now - 900, "votes": set(), "state": "ok"})
+            p.notes = [{"id": "n1", "name": "Noor", "text": "Kun je over tien minuten iets rustigs draaien? Dan komt de taart!", "at": now - 300, "only": True},
+                       {"id": "n2", "name": "Daan", "text": "Wat een feest, DJ!", "at": now - 60, "only": False}]
+            p.voters = set(g[:2])
+            for r in p.reqs:   # look the keys up now, so the first view has them
+                hub.dj.key(r["artist"], r["title"])
         elif scene == "winner":
             p.winner_until = now + 3600
 

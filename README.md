@@ -74,7 +74,7 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[5.0.0](../../releases/tag/v5.0.0)** (nieuwste) | **SpotiParty heet nu FeestDisplay**, met een nieuw logo en een eigen site. **DJ Mode:** de schermen volgen VirtualDJ of rekordbox, en de Hub vraagt voor het feest waar de muziek vandaan komt. Verzoeknummers werken ook zonder Spotify. Zie [DJ Mode](docs/hub/dj-mode.md). |
+| **[5.0.0](../../releases/tag/v5.0.0)** (nieuwste) | **SpotiParty heet nu FeestDisplay**, met een nieuw logo en een eigen site. **DJ Mode:** de schermen volgen VirtualDJ of rekordbox, en de Hub vraagt voor het feest waar de muziek vandaan komt. Verzoeknummers werken ook zonder Spotify, op een eigen **DJ-pagina** met stemmen, berichten en de toonsoort van elk nummer. Zie [DJ Mode](docs/hub/dj-mode.md). |
 | [4.6.0](../../releases/tag/v4.6.0) | De Hub stuurt **events naar Home Assistant** (een nieuw nummer, een melding, de Party Break, bingo, de winnaar) voor je eigen automatiseringen. |
 | [4.5.2](../../releases/tag/v4.5.2) | Als host stuur je zelf een bericht naar de schermen, zonder goedkeuring. Berichten en foto's van de host tonen de naam van de host in plaats van de naam van de Hub. |
 | [4.5.1](../../releases/tag/v4.5.1) | De tijd van de Party Break is een schatting en start nooit vanzelf: jij start hem met Laatste nummer of Nu Party Break. De schuif is terug. De schermen zeggen even "Party Break ingesteld om", en pas in de laatste 15 minuten weer iets. |
@@ -648,7 +648,8 @@ Meer oplossingen in [docs/hulp](docs/hulp/problemen-oplossen.md).
 - **lrclib.net** krijgt alleen de artiest, de titel, het album en de lengte van het nummer, om de songtekst op te
   zoeken.
 - **DJ Mode:** Apple (`itunes.apple.com`) krijgt de artiest en titel van het nummer, en wat gasten als verzoeknummer
-  zoeken, om de hoes en het jaar op te zoeken.
+  zoeken, om de hoes en het jaar op te zoeken. Voor de toonsoort op de DJ-pagina krijgen Deezer de artiest en titel
+  en ReccoBeats de ISRC-code, alleen van nummers die niet in de collectie van de DJ staan.
 - **Updates:** de Windows- en Mac-app vragen bij GitHub op wat de nieuwste release is, en downloaden die daar.
 - **Koppeling intrekken:** ga naar [spotify.com/account/apps](https://www.spotify.com/account/apps/) en kies bij je
   FeestDisplay-app **Toegang verwijderen**, of klik in het dashboard op **Spotify ontkoppelen**.

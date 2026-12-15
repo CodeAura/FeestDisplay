@@ -25,9 +25,11 @@ FeestDisplay/
 │   ├── feestdisplay_hub.py   Server, UDP-discovery op :8771
 │   ├── dashboard.html      Het admin-dashboard
 │   ├── guest.html          De gastenpagina /gast (Jam, Skip, quiz)
+│   ├── dj.html             De DJ-pagina /dj: verzoeken, stemmen en berichten, met toonsoort
 │   ├── sp_spotify.py       Het Spotify-account van de Hub (login, wat speelt, bediening)
 │   ├── sp_party.py         Skip-stemmen, de quiz en de andere spellen
 │   ├── sp_dj.py            DJ Mode: VirtualDJ, rekordbox en het opzoeken van hoezen
+│   ├── sp_key.py           Toonsoort en tempo: de collectie van de DJ, anders Deezer en ReccoBeats
 │   └── sp_lights.py        De feestverlichting via Home Assistant
 ├── linux/            Een scherm op Linux (Fedora, SteamOS): install.sh en screen.sh, zonder sudo
 ├── pi/               Raspberry Pi: install.sh en kiosk.sh

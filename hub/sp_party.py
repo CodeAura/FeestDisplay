@@ -10,6 +10,7 @@
   * Berichten: guests send a short message (and a photo); the host approves it, or not when that is off; the screens
     show it above the lyrics, one every 10 seconds. Photos also go in the evening's photo album (/album).
   * Verzoeknummers: guests search a song and ask for it; the host approves it and the Hub puts it in the queue.
+    In DJ Mode they go to the DJ page (/dj): guests vote for each other's requests there, and can write to the DJ.
   * The evening's scoreboard: the points of every game together, with a winner at the end of the party.
 
 No packages: plain Python, state in memory (scores live until the hub stops or you start a new party).
@@ -28,6 +29,8 @@ MSG_SHOW_S = 10        # a message stays on the screens this long, then the next
 MSG_MAX = 80           # characters
 REQ_EVERY_S = 30       # one song request per phone per this many seconds
 REQ_WAIT_MAX = 3       # ... and at most this many waiting for the host
+WISH_SHOW = 12         # DJ Mode: the requests of everyone a guest sees (and votes for)
+NOTES_MAX = 50         # messages kept for the DJ page
 REQ_KEEP = 200         # requests kept (so guests see what became of theirs)
 MSG_EVERY_S = 30       # one message per phone per this many seconds
 MSG_PENDING_MAX = 30   # waiting for the host; older ones drop off
@@ -123,8 +126,10 @@ class Party:
         self.msg_now = None                  # on the screens now: {id, name, text, until}
         self.msg_last = {}                   # voter -> when they last sent one
         self.guests_seen = {}                # voter -> when their guest page last asked
-        # Verzoeknummers: {id, voter, name, uri, title, artist, at, state: wait / ok / no / err}; the newest last
+        # Verzoeknummers: {id, voter, name, uri, title, artist, art, at, votes{voter}, state}; the newest last.
+        # state: wait, ok, no or err; in DJ Mode also played.
         self.reqs = []
+        self.notes = []                      # guests' messages as the DJ page shows them: {id, name, text, at, only}
         self.req_last = {}                   # voter -> when they last asked for one
         # A playlist for "Stem het volgende nummer" and bingo
         self.pool = []                       # [{id, uri, title, artist}]
@@ -199,6 +204,7 @@ class Party:
         self.winner_until = 0.0
         self.songs, self.artists, self.msg_count = 0, {}, 0
         self.history = []
+        self.notes = []
         if self.bingo:
             self.bingo["winners"] = []
 
@@ -244,13 +250,13 @@ class Party:
         here = sum(1 for t in self.guests_seen.values() if now - t < self.GUEST_ACTIVE_S)
         return max(1, here // 2 + 1)
 
-    def vote(self, voter: str):
-        """Returns (votes, needed, skip_now)."""
+    def vote(self, voter: str, dj: bool = False):
+        """Returns (votes, needed, skip_now). With a DJ nothing is skipped: the DJ page shows the votes."""
         need = self.need()
         if not self.cfg.get("vote_on") or not self.song:
             return len(self.voters), need, False
         self.voters.add(voter)
-        if len(self.voters) >= need:
+        if len(self.voters) >= need and not dj:
             self.voters = set()
             self.song = ""          # the skipped song can't be voted on again; the next one comes in on refresh
             return need, need, True
@@ -386,8 +392,9 @@ class Party:
         if not on:
             self.msgs = []
 
-    def message(self, voter: str, name: str, text: str, photo: str = "") -> dict:
-        """photo: the id of a photo the hub saved for this message ('' for none)."""
+    def message(self, voter: str, name: str, text: str, photo: str = "", only_dj: bool = False) -> dict:
+        """photo: the id of a photo the hub saved for this message ('' for none). only_dj: for the DJ page, not for
+        the screens."""
         if not self.cfg.get("msg_on"):
             return {"ok": False, "msg": "Berichten sturen staat nu uit."}
         name = _clean(name, 24) or self.names.get(voter) or "Gast"
@@ -402,6 +409,10 @@ class Party:
         self.msg_last[voter] = now
         self.msg_count += 1
         m = {"id": secrets.token_hex(4), "voter": voter, "name": name, "text": text, "photo": photo, "at": now}
+        if text:
+            self.notes = (self.notes + [{**{k: m[k] for k in ("id", "name", "text", "at")}, "only": only_dj}])[-NOTES_MAX:]
+        if only_dj:
+            return {"ok": True, "msg": "Verstuurd! De DJ leest het."}
         if self.cfg.get("msg_auto"):
             self.shown.append({k: m[k] for k in ("id", "voter", "name", "text", "photo")})
             wait = len(self.shown) - 1 + (1 if self.msg_now else 0)
@@ -445,14 +456,21 @@ class Party:
         if not on:
             self.reqs = [r for r in self.reqs if r["state"] != "wait"]
 
-    def request(self, voter: str, name: str, track: dict) -> dict:
-        """track: {uri, title, artist} from the Hub's search. The host approves it; then it goes in the queue."""
+    def request(self, voter: str, name: str, track: dict, same=None) -> dict:
+        """track: {uri, title, artist} from the Hub's search. The host approves it; then it goes in the queue.
+        same (DJ Mode): is this the song of that request? Asking for a song someone else asked for is a vote for it."""
         if not self.cfg.get("req_on"):
             return {"ok": False, "msg": "Verzoeknummers staan nu uit."}
         if not str(track.get("uri", "")).startswith(("spotify:track:", "itunes:")):   # itunes: in DJ Mode
             return {"ok": False, "msg": "Kies eerst een nummer."}
+        if same and (r := next((r for r in self.reqs if r["state"] in ("wait", "ok") and same(r)), None)):
+            if r["voter"] == voter:
+                return {"ok": False, "msg": "Dat nummer heb je al aangevraagd."}
+            r["votes"].add(voter)
+            return {"ok": True, "msg": "Iemand vroeg dit al aan: jouw stem telt nu mee."}
+        who = "DJ" if same else "host"
         if sum(1 for r in self.reqs if r["voter"] == voter and r["state"] == "wait") >= REQ_WAIT_MAX:
-            return {"ok": False, "msg": "Je hebt al genoeg verzoeken open staan. Wacht tot de host ze bekijkt."}
+            return {"ok": False, "msg": f"Je hebt al genoeg verzoeken open staan. Wacht tot de {who} ze bekijkt."}
         now = time.time()
         wait = REQ_EVERY_S - (now - self.req_last.get(voter, 0))
         if wait > 0:
@@ -462,9 +480,27 @@ class Party:
         self.req_last[voter] = now
         self.reqs.append({"id": secrets.token_hex(4), "voter": voter, "name": name, "uri": track["uri"],
                           "title": _clean(track.get("title", ""), 80), "artist": _clean(track.get("artist", ""), 80),
-                          "at": now, "state": "wait"})
+                          "art": str(track.get("art", ""))[:300], "at": now, "votes": set(), "state": "wait"})
         self.reqs = self.reqs[-REQ_KEEP:]
-        return {"ok": True, "msg": "Aangevraagd! De host kijkt ernaar."}
+        return {"ok": True, "msg": f"Aangevraagd! De {who} kijkt ernaar."}
+
+    def wish_vote(self, voter: str, req_id: str) -> dict:
+        """DJ Mode: a vote for someone else's request; a second tap takes it back."""
+        r = next((r for r in self.reqs if r["id"] == req_id and r["state"] == "wait"), None)
+        if not self.cfg.get("req_on") or not r or r["voter"] == voter:
+            return {"ok": False, "msg": "Op dat nummer kun je nu niet stemmen."}
+        r["votes"] ^= {voter}
+        return {"ok": True, "msg": f"Gestemd op {r['title']}." if voter in r["votes"] else "Je stem is weg."}
+
+    def wishes(self):
+        """The requests still open, the most wanted first; equal ones in the order they came in."""
+        return sorted((r for r in self.reqs if r["state"] == "wait"), key=lambda r: (-len(r["votes"]), r["at"]))
+
+    def request_played(self, same):
+        """The DJ plays a song someone asked for."""
+        for r in self.reqs:
+            if r["state"] in ("wait", "ok") and same(r):
+                r["state"] = "played"
 
     def request_take(self, req_id: str):
         """The waiting request with this id, or None."""
@@ -653,7 +689,9 @@ class Party:
                "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
                "photos_on": bool(self.cfg.get("photos_on", True)), "msg_queue": self.msg_queue(voter),
                "req_on": bool(self.cfg.get("req_on")),
-               "reqs": [{"title": r["title"], "artist": r["artist"], "state": r["state"]}
+               "wishes": [{"id": r["id"], "title": r["title"], "artist": r["artist"], "votes": len(r["votes"]) + 1,
+                           "mine": voter in r["votes"]} for r in self.wishes() if r["voter"] != voter][:WISH_SHOW],
+               "reqs": [{"title": r["title"], "artist": r["artist"], "state": r["state"], "votes": len(r["votes"]) + 1}
                         for r in self.reqs if r["voter"] == voter][-3:][::-1]}
         y = self.yround
         if self.year_on and y:

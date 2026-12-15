@@ -112,6 +112,8 @@
   .opts button img { flex: none; width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
   .reqs { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; font-size: 14px; }
   .reqs small { color: var(--muted); }
+  .dj-only { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; color: #fff; }
+  .dj-only input { width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var(--accent); }
   .card4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 12px; }
   .card4 div { aspect-ratio: 1; border-radius: 6px; background: #ffffff10; border: 1px solid var(--line); display: grid;
     place-items: center; text-align: center; padding: 4px; font-size: 11px; line-height: 1.2; overflow: hidden;
@@ -266,12 +268,17 @@ function splashIntro(gs, el, logo, hold, done) {
 
   <section id="req" hidden>
     <h2><i data-icon="list-music"></i>Verzoeknummer</h2>
-    <p>Zoek een nummer en vraag het aan. Keurt de host het goed, dan komt het in de wachtrij.</p>
+    <p id="req-how">Zoek een nummer en vraag het aan. Keurt de host het goed, dan komt het in de wachtrij.</p>
     <input id="req-q" maxlength="60" autocomplete="off" enterkeyhint="search" placeholder="Titel of artiest">
     <button class="go" id="req-find">Zoeken</button>
     <div class="opts" id="req-songs"></div>
     <div class="msg" id="req-msg"></div>
     <ul class="reqs" id="req-mine"></ul>
+    <div id="wish" hidden>
+      <p>Anderen vroegen dit aan. Wil jij het ook horen? Tik om te stemmen.</p>
+      <div class="opts" id="wish-list"></div>
+      <div class="msg" id="wish-msg"></div>
+    </div>
   </section>
 
   <section id="bingo" hidden>
@@ -291,6 +298,7 @@ function splashIntro(gs, el, logo, hold, done) {
     </div>
     <textarea id="msg-text" rows="2" maxlength="80" placeholder="Bijv. Gefeliciteerd Sanne!"></textarea>
     <div class="count" id="msg-count">0/80</div>
+    <label class="dj-only" id="msg-dj-row" hidden><input type="checkbox" id="msg-dj"> Alleen naar de DJ</label>
     <div class="photo" id="msg-photo" hidden><canvas id="msg-crop" aria-label="Je foto: sleep om te verschuiven"></canvas><button type="button" id="msg-photo-x" aria-label="Foto weghalen">×</button>
       <button type="button" id="msg-flip"><i data-icon="flip-horizontal-2"></i> Spiegelen</button>
       <label class="zoom">Sleep de foto · zoom <input type="range" id="msg-zoom" min="1" max="3" step="0.01" value="1" aria-label="Inzoomen"></label></div>
@@ -407,18 +415,30 @@ function render() {
   }
 
   $("req").hidden = !s.req_on;
-  const REQ_STATE = { wait: "wacht op de host", busy: "wacht op de host", ok: "in de wachtrij", no: "niet gekozen", err: "lukte niet" };
+  const REQ_STATE = s.dj ? { wait: "wacht op de DJ", ok: "de DJ draait het straks", played: "gedraaid", no: "niet gekozen" }
+    : { wait: "wacht op de host", busy: "wacht op de host", ok: "in de wachtrij", no: "niet gekozen", err: "lukte niet" };
+  $("req-how").textContent = s.dj ? "Zoek een nummer en vraag het aan. Je verzoek gaat naar de DJ."
+    : "Zoek een nummer en vraag het aan. Keurt de host het goed, dan komt het in de wachtrij.";
+  const wishes = s.wishes || [], wkey = JSON.stringify(wishes);
+  $("wish").hidden = !wishes.length;
+  if ($("wish-list").dataset.key !== wkey) {
+    $("wish-list").dataset.key = wkey;
+    $("wish-list").innerHTML = wishes.map(w => `<button data-id="${esc(w.id)}" class="${w.mine ? "mine" : ""}" aria-pressed="${w.mine}"><span class="l">${w.votes}</span>
+      <span class="t">${esc(w.title)}<small>${esc(w.artist)}</small></span></button>`).join("");
+  }
   $("req-mine").innerHTML = (s.reqs || []).map(r => `<li>${esc(r.title)} <small>${esc(r.artist)}</small> · <b>${REQ_STATE[r.state] || ""}</b></li>`).join("");
 
   $("message").hidden = !s.msg_on;
-  $("msg-how").textContent = s.msg_auto ? "Je bericht komt meteen op het scherm, met je foto erbij als je die meestuurt."
+  $("msg-dj-row").hidden = !s.dj;
+  const toDj = onlyDj();
+  $("msg-how").textContent = toDj ? "Alleen de DJ leest het. Het komt niet op het scherm." : s.msg_auto ? "Je bericht komt meteen op het scherm, met je foto erbij als je die meestuurt."
     : "Komt op het scherm zodra de host het goedkeurt. Een foto komt ook in het fotoalbum.";
   // Photos can be switched off in the dashboard: then no picker (and a chosen photo goes), and no link to your photos.
   const photos = s.photos_on !== false;
   $("album-link").hidden = !s.album || !photos || !!s.album_all;   // "alle foto's" below says it all
   $("photos").hidden = !s.album_all;
   if (s.album_all && $("photos-all").getAttribute("href") !== s.album_all) $("photos-all").setAttribute("href", s.album_all);
-  $("msg-pick").hidden = !photos;
+  $("msg-pick").hidden = !photos || toDj;
   if (!photos && shot) setPhoto(null);
   if (s.msg_on) renderQueue(s.msg_queue);
 
@@ -526,7 +546,7 @@ function renderTonight(s) {
   if (s.msg_on) t.push(["message", "message-square-text", "Berichten", (s.msg_auto ? "Meteen op het scherm" : "De host keurt ze goed") + (s.photos_on === false ? " · zonder foto's" : " · met foto"), false]);
   if (s.req_on) {
     const last = (s.reqs || [])[0];
-    t.push(["req", "list-music", "Verzoeknummers", last && last.state === "ok" ? "Jouw nummer staat in de wachtrij" : last && last.state === "wait" ? "De host bekijkt je verzoek" : "Vraag een nummer aan", false]);
+    t.push(["req", "list-music", "Verzoeknummers", last && last.state === "ok" ? (s.dj ? "De DJ draait jouw nummer straks" : "Jouw nummer staat in de wachtrij") : last && last.state === "wait" ? `De ${s.dj ? "DJ" : "host"} bekijkt je verzoek` : "Vraag een nummer aan", false]);
   }
   if (s.jam) t.push(["jam", "users", "Spotify Jam", "Zet je eigen nummers in de wachtrij", false]);
   $("tonight").hidden = !t.length;
@@ -592,6 +612,13 @@ $("buzz-btn").onclick = async () => {
   if (!name) return;
   try { const d = await post("buzz", { name }); msg("buzz-msg", d.msg, !d.ok); refresh(); }
   catch (e) { msg("buzz-msg", e.message, true); }
+};
+function onlyDj() { return !!(state && state.dj && $("msg-dj").checked); }
+$("wish-list").onclick = async e => {
+  const b = e.target.closest("button[data-id]");
+  if (!b) return;
+  try { const d = await post("wish", { id: b.dataset.id }); msg("wish-msg", d.msg, !d.ok); refresh(); }
+  catch (err) { msg("wish-msg", err.message, true); }
 };
 function needName(msgId) {
   const name = $("name").value.trim();
@@ -722,6 +749,7 @@ $("msg-file").onchange = async e => {
     msg("msg-msg", "");
   } catch { setPhoto(null); msg("msg-msg", "Die foto kan deze telefoon niet openen. Probeer een andere.", true); }
 };
+$("msg-dj").onchange = () => { if (onlyDj()) setPhoto(null); if (state) render(); };
 $("msg-btn").onclick = async () => {
   const name = needName("msg-msg");
   if (!name) return;
@@ -729,7 +757,7 @@ $("msg-btn").onclick = async () => {
   btn.disabled = true;
   if (photo) msg("msg-msg", "Versturen...");
   try {
-    const d = await post("message", { name, text: $("msg-text").value, photo });
+    const d = await post("message", { name, text: $("msg-text").value, ...(onlyDj() ? { dj: true } : { photo }) });
     msg("msg-msg", d.msg, !d.ok);
     if (d.ok) {
       $("msg-text").value = ""; $("msg-count").textContent = "0/80"; setPhoto(null); refresh();

@@ -128,6 +128,8 @@ Zet **Gasten mogen een nummer aanvragen** aan (bij **🎉 Spellen**; standaard u
 
 Een gast vraagt hoogstens één nummer per halve minuut aan en heeft er hoogstens drie tegelijk open staan. Het zoeken gaat via de Hub, met jouw Spotify-login: dezelfde zoekopdracht onthoudt de Hub 10 minuten, zodat drukke gasten Spotify niet overbelasten. Er speelt muziek nodig op het account; zonder afspeelapparaat is er geen wachtrij.
 
+Draait er een DJ ([DJ Mode](dj-mode.md)), dan gaan verzoeken naar de **DJ-pagina**. Gasten stemmen daar op elkaars verzoeken, en de DJ ziet bij elk nummer de toonsoort en het tempo.
+
 ## Berichten van gasten
 
 Zet **Gasten mogen een berichtje sturen** aan. Gasten typen op de gastenpagina een kort bericht (tot 80 tekens, één per halve minuut), zoals _Gefeliciteerd Sanne!_. Het komt eerst bij jou in het dashboard: met **Op het scherm** verschijnt het **10 seconden** boven de songtekst, met **Weg** gooi je het weg. Meerdere berichten komen na elkaar, elk 10 seconden.

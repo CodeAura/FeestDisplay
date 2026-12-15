@@ -273,6 +273,13 @@
   #src .opts label:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
   #src .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
   @media (max-width: 480px) { #src .opts { grid-template-columns: 1fr; } }
+  .djpage { display: flex; gap: 16px; align-items: flex-start; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  a.btn { display: inline-block; padding: 9px 15px; border-radius: 7px; background: #26352a; color: #fff; font-size: 14px; text-decoration: none; }
+  a.btn.go { background: var(--accent); color: #000; font-weight: 600; }
+  .djpage canvas { width: 110px; height: 110px; flex: none; }
+  .djpage > div { flex: 1; min-width: 0; }
+  .djpage .msg { overflow-wrap: anywhere; }
+  @media (max-width: 520px) { .djpage { flex-direction: column; } }
   body.djmode .no-dj { display: none !important; }   /* these work through Spotify's queue and buttons */
 
   /* Aan de slag: what still needs doing, with a button to each card */
@@ -422,6 +429,14 @@
       <div class="nowplaying" id="m-dj-song"></div>
       <p id="m-dj-text"></p>
       <div class="msg" id="m-dj-msg"></div>
+      <div class="djpage">
+        <canvas id="dj-qr" width="220" height="220" role="img" aria-label="QR-code naar de DJ-pagina"></canvas>
+        <div><b>Pagina voor de DJ</b>
+          <p>Hier ziet de DJ alle verzoeken, stemmen en berichten van gasten, met de toonsoort en het tempo. De DJ heeft geen PIN
+            nodig: geef deze link alleen aan de DJ.</p>
+          <div class="row"><a class="btn go" id="dj-open" target="_blank" rel="noopener">Openen</a><button id="dj-copy">Link kopiëren</button><button id="dj-renew">Nieuwe link</button></div>
+          <div class="msg" id="dj-page-msg"></div></div>
+      </div>
     </div>
     <div id="m-linked" hidden>
       <div class="accts" id="m-accts" aria-label="Spotify-accounts"></div>
@@ -551,7 +566,7 @@
       <h2><i data-icon="list-music"></i>Verzoeknummers</h2>
       <label class="check"><input type="checkbox" id="rq-on"> Gasten mogen een nummer aanvragen</label>
       <p>Gasten zonder Spotify zoeken op de gastenpagina een nummer en vragen het aan. Keur je het goed, dan zet de Hub het
-        in de wachtrij van het gekoppelde account. In DJ Mode geef je het zelf door aan de DJ.</p>
+        in de wachtrij van het gekoppelde account. In DJ Mode gaan verzoeken naar de DJ-pagina (bij Muziek); hier kun je ook kiezen.</p>
       <div class="msgs" id="rq-list"></div>
       <div class="msg" id="rq-msg"></div>
     </div>
@@ -636,9 +651,10 @@
     <div class="msg" id="n-msg"></div>
   </section>
   <div class="side">
-  <section id="s-skip" class="no-dj">
+  <section id="s-skip">
     <h2><i data-icon="thumbs-down"></i>Skip-stemmen <small id="v-live"></small></h2>
-    <p>Gasten stemmen op hun telefoon om het nummer over te slaan. Zijn er genoeg stemmen, dan slaat de Hub het over.</p>
+    <p>Gasten stemmen op hun telefoon om het nummer over te slaan. Zijn er genoeg stemmen, dan slaat de Hub het over.
+      In DJ Mode slaat de Hub niets over: de DJ ziet de stemmen op de DJ-pagina.</p>
     <label class="check"><input type="checkbox" id="p-vote"> Gasten mogen stemmen om over te slaan</label>
     <label class="check"><input type="checkbox" id="p-auto"> Stemmen nodig automatisch: meer dan de helft van de gasten met de gastenpagina open</label>
     <div class="row" id="p-need-row"><label>Stemmen nodig<input id="p-need" type="number" min="1" max="50" value="3" inputmode="numeric"></label></div>
@@ -1508,12 +1524,24 @@ function renderSource() {
   b.querySelector("span").textContent = on ? (d.dj || "De DJ bedient de muziek") : "Je account, op elk apparaat";
   $("m-dj").hidden = !on;
   if (!on) return;
+  if ($("dj-open").getAttribute("href") !== d.page) { $("dj-open").href = d.page; Qr.paint($("dj-qr"), d.page); }
   $("m-dj-song").textContent = p && p.title ? p.title + (p.artist ? " – " + p.artist : "") : "Er speelt niets";
   $("m-dj-text").textContent = d.error ? "" : d.via === "network" ? "Verbonden met VirtualDJ. De schermen volgen de plaat die op de master staat."
     : d.via === "tracklist" ? "De Hub leest de tracklist van VirtualDJ op deze computer. Een nieuw nummer komt ongeveer 45 seconden later op het scherm."
     : "De Hub leest de geschiedenis van rekordbox. Een nieuw nummer komt ongeveer een minuut later op het scherm.";
   msg("m-dj-msg", d.error || "", !!d.error);
 }
+
+$("dj-copy").onclick = async () => {
+  const link = $("dj-open").href;
+  try { await navigator.clipboard.writeText(link); msg("dj-page-msg", "Gekopieerd."); }
+  catch { msg("dj-page-msg", link); }   // over http (from another device) a browser may not copy: then the link to copy yourself
+};
+$("dj-renew").onclick = async () => {
+  if (!confirm("Een nieuwe link maken? De oude link werkt dan niet meer, ook niet voor een DJ die nu kijkt.")) return;
+  try { await api("dj-link", {}); msg("dj-page-msg", "Dit is de nieuwe link."); refresh(); }
+  catch (err) { msg("dj-page-msg", err.message, true); }
+};
 
 function renderPlayer() {
   const sp = state.spotify || {};
@@ -1658,11 +1686,11 @@ function renderParty() {
     (bg.winners.length ? ` · bingo: ${bg.winners.map(esc).join(", ")}` : "");
 
   $("rq-on").checked = !!pa.req_on;
-  const reqs = pa.reqs || [], rkey = JSON.stringify(reqs.map(r => r.id));
+  const reqs = pa.reqs || [], rkey = JSON.stringify([djOn(state), reqs.map(r => r.id)]);
   if ($("rq-list").dataset.key !== rkey) {
     $("rq-list").dataset.key = rkey;
     $("rq-list").innerHTML = reqs.map(r => `<div class="m"><div><b>${esc(r.title)}</b> <small>${esc(r.artist)}</small><br><small>van ${esc(r.name)}</small></div>
-      <button class="go" data-ok="1" data-id="${esc(r.id)}">In de wachtrij</button><button data-ok="0" data-id="${esc(r.id)}">Nee</button></div>`).join("")
+      <button class="go" data-ok="1" data-id="${esc(r.id)}">${djOn(state) ? "Straks" : "In de wachtrij"}</button><button data-ok="0" data-id="${esc(r.id)}">Nee</button></div>`).join("")
       || (pa.req_on ? "<p>Nog geen verzoeken.</p>" : "");
   }
 
@@ -1778,7 +1806,7 @@ $("rq-list").onclick = async e => {
   const b = e.target.closest("button[data-id]");
   if (!b) return;
   b.disabled = true;
-  try { await api("request", { id: b.dataset.id, ok: b.dataset.ok === "1" }); msg("rq-msg", b.dataset.ok === "1" ? "Staat in de wachtrij." : ""); }
+  try { await api("request", { id: b.dataset.id, ok: b.dataset.ok === "1" }); msg("rq-msg", b.dataset.ok !== "1" ? "" : djOn(state) ? "Staat op de DJ-pagina bij Straks draaien." : "Staat in de wachtrij."); }
   catch (err) { msg("rq-msg", err.message, true); }
   refresh();
 };

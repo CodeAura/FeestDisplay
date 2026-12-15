@@ -37,6 +37,7 @@ import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import sp_dj  # noqa: E402
+import sp_key  # noqa: E402
 import sp_spotify  # noqa: E402
 import sp_party  # noqa: E402
 import sp_lights  # noqa: E402
@@ -190,6 +191,10 @@ class Hub:
         if not self.cfg.get("album_key"):
             self.cfg["album_key"] = secrets.token_urlsafe(12)
             self._save()
+        # The key in the DJ page's link: the DJ sees the guests' requests and answers them, without the Hub's PIN.
+        if not self.cfg.get("dj_key"):
+            self.cfg["dj_key"] = secrets.token_urlsafe(12)
+            self._save()
         # The Jam link: kept in hub.json while it works, and gone when it stops working or another Spotify account
         # plays (a Jam belongs to one account). A link saved before the account was noted belongs to the active one.
         act = self.spotify.active()
@@ -266,7 +271,7 @@ class Hub:
             self._save()
             self.dj.setup()
             self.held = False
-            if self.dj.on:   # these work through Spotify's queue and buttons
+            if self.dj.on:   # these work through Spotify's queue and buttons (skip votes: only when you switch them on again)
                 self.cfg["vote_on"] = False
                 self.party.set_next(False)
                 self._save()
@@ -331,6 +336,8 @@ class Hub:
                 if p and p.get("id"):
                     with self.lock:
                         self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""), p.get("year", 0))
+                        if self.dj.on:
+                            self.party.request_played(self._same(p))
             # "Stem het volgende nummer": the winner goes into the queue shortly before this song ends.
             p = self.src.player
             if p and p.get("id") and p.get("duration"):
@@ -697,6 +704,58 @@ class Hub:
             self.found_uris.update((s["uri"], s) for s in songs)
         return 200, {"ok": True, "songs": songs}
 
+    # ---------- the DJ page (/dj) ----------
+    @staticmethod
+    def _same(song):
+        return lambda r: sp_key.same_song(song.get("artist", ""), song.get("title", ""), r["artist"], r["title"])
+
+    def dj_url(self):
+        # After the #: a browser never sends that part along, so the key stays out of every log.
+        return f"http://{lan_addresses()[0]}:{self.port}/dj#{self.cfg['dj_key']}"
+
+    def dj_ok(self, key):
+        return secrets.compare_digest(str(key).encode(), self.cfg["dj_key"].encode())
+
+    def dj_state(self):
+        """What the guests want, for the DJ: their requests (the most wanted first) with key and tempo, their messages
+        and the skip votes."""
+        self.admin_seen = time.time()   # keep "now playing" fresh, also without a screen
+        with self.lock:
+            p, t = self.party, time.time()
+            out = {"on": self.dj.on, "hub": self.cfg["name"], "host": self.cfg.get("host", ""), "dj": self.cfg.get("dj_name", "")}
+            if not self.dj.on:
+                return out
+            now = self.dj.now()
+
+            def row(r):
+                k = self.dj.key(r["artist"], r["title"])
+                return {**{f: r[f] for f in ("id", "name", "title", "artist", "art")}, "votes": len(r["votes"]) + 1,
+                        "ago": int(t - r["at"]), **k, "fits": sp_key.fits((now or {}).get("cam"), k.get("cam"))}
+            out.update(app=sp_dj.NAMES[self.dj.kind], error=self.dj.player_err, now=now, library=self.dj.reader.lib is not None,
+                       reqs=[row(r) for r in p.wishes()], soon=[row(r) for r in p.reqs if r["state"] == "ok"],
+                       notes=[{**{f: n[f] for f in ("id", "name", "text", "only")}, "ago": int(t - n["at"])} for n in reversed(p.notes)],
+                       req_on=bool(self.cfg.get("req_on")), msg_on=bool(self.cfg.get("msg_on")),
+                       votes=[len(p.voters), p.need()] if self.cfg.get("vote_on") else None, guest=self.guest_url())
+            return out
+
+    def dj_action(self, action, b):
+        with self.lock:
+            if not self.dj.on:
+                return 400, {"error": "DJ Mode staat uit."}
+            if action == "request":   # wait -> ok ("straks") or no; ok -> played, or back to wait
+                r = next((r for r in self.party.reqs if r["id"] == str(b.get("id", "")) and r["state"] in ("wait", "ok")), None)
+                if not r or b.get("state") not in ("ok", "no", "played", "wait"):
+                    return 404, {"error": "Dat verzoek is er niet meer."}
+                r["state"] = b["state"]
+            elif action == "note":
+                self.party.notes = [n for n in self.party.notes if n["id"] != str(b.get("id", ""))]
+            elif action == "open":
+                self.party.set_requests(bool(b.get("on")))
+                self._save()
+            else:
+                return 404, {"error": "onbekend"}
+        return 200, self.dj_state()
+
     def guest_state(self, voter):
         with self.lock:
             self.party.seen(voter)
@@ -706,6 +765,8 @@ class Hub:
             out["song"] = None if not m or hidden else {"title": m["title"], "artist": m["artist"], "id": m.get("id") or ""}
             out["jam"] = self.jam_now()
             out["dj"] = self.dj.on
+            if not self.dj.on:
+                out["wishes"] = []   # voting for each other's requests is for the DJ page
             out["hub"] = self.cfg["name"]
             out["host"] = self.cfg.get("host", "")
             out["album"] = any(a.get("voter") == voter for a in self.album)   # guests see their own photos only
@@ -743,7 +804,9 @@ class Hub:
             return 400, {"error": "voter"}
         if action == "vote":
             with self.lock:
-                n, need, skip = self.party.vote(voter)
+                n, need, skip = self.party.vote(voter, self.dj.on)
+            if self.dj.on:
+                return 200, {"votes": [n, need], "msg": "Gestemd. De DJ ziet het."}
             if skip:
                 try:
                     self.spotify.control("next")
@@ -755,8 +818,10 @@ class Hub:
             with self.lock:
                 return 200, self.party.guess(voter, str(b.get("name", "")), str(b.get("text", ""))[:120])
         if action == "message":
-            photo = ""
-            if b.get("photo"):
+            photo, only_dj = "", bool(b.get("dj"))
+            if only_dj and not self.dj.on:   # meant for the DJ: never onto the screens instead
+                return 200, {"ok": False, "msg": "Er is nu geen DJ om naar te sturen."}
+            if b.get("photo") and not only_dj:
                 with self.lock:
                     if not self.cfg.get("msg_on"):
                         return 200, {"ok": False, "msg": "Berichten sturen staat nu uit."}
@@ -768,7 +833,7 @@ class Hub:
                 if not photo:
                     return 200, {"ok": False, "msg": "Die foto lukte niet. Probeer een andere."}
             with self.lock:
-                out = self.party.message(voter, str(b.get("name", "")), str(b.get("text", ""))[:200], photo)
+                out = self.party.message(voter, str(b.get("name", "")), str(b.get("text", ""))[:200], photo, only_dj)
                 if photo and out.get("ok"):
                     self.album.insert(0, {"id": photo, "voter": voter, "name": self.party.names.get(voter, "Gast"),
                                           "text": sp_party._clean(b.get("text", ""), sp_party.MSG_MAX), "at": int(time.time())})
@@ -790,7 +855,12 @@ class Hub:
                 song = self.found_uris.get(str(b.get("uri", "")))
                 if not song:
                     return 200, {"ok": False, "msg": "Zoek het nummer eerst opnieuw."}
-                return 200, self.party.request(voter, str(b.get("name", "")), song)
+                return 200, self.party.request(voter, str(b.get("name", "")), song, self._same(song) if self.dj.on else None)
+        if action == "wish":
+            with self.lock:
+                if not self.dj.on:
+                    return 200, {"ok": False, "msg": "Stemmen op verzoeken kan alleen met een DJ."}
+                return 200, self.party.wish_vote(voter, str(b.get("id", "")))
         if action == "bingo":
             with self.lock:
                 return 200, self.party.bingo_claim(voter, str(b.get("name", "")))
@@ -919,6 +989,7 @@ class Hub:
             self.lights = sp_lights.Lights(self.cfg, self._save_locked)   # it holds cfg["lights"] itself
             self.jam, self.jam_acct, self.jam_note = self.cfg.get("jam", ""), self.cfg.get("jam_acct"), ""
             self.cfg.setdefault("album_key", secrets.token_urlsafe(12))
+            self.cfg.setdefault("dj_key", secrets.token_urlsafe(12))
             self._save()
             self.photo_dir.mkdir(parents=True, exist_ok=True)
             for pid, data in photos.items():
@@ -1178,7 +1249,8 @@ class Hub:
             spotify = {"linked": sp.linked(), "client": self.cfg.get("sp_client", ""), "redirect": sp.redirect,
                        "relay": sp.RELAY,
                        "player": sp.player, "error": sp.player_err, "accounts": sp.accounts()}
-            return {"now": self.now_ms(), "name": self.cfg["name"], "host": self.cfg.get("host", ""), "spotify": spotify, "dj": self.dj.admin(),
+            return {"now": self.now_ms(), "name": self.cfg["name"], "host": self.cfg.get("host", ""), "spotify": spotify,
+                    "dj": {**self.dj.admin(), "page": self.dj_url()},
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),
                     "party": self.party.admin(), "decor_now": self.decor(), "lights": self.lights.admin(), "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
                     "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"], "screens": screens,
@@ -1203,6 +1275,11 @@ class Hub:
             if action == "source":
                 err = self.set_source(b)
                 return (400, {"error": err}) if err else (200, {"dj": self.dj.admin()})
+            if action == "dj-link":   # a new link: the old one stops working
+                with self.lock:
+                    self.cfg["dj_key"] = secrets.token_urlsafe(12)
+                    self._save()
+                return 200, {"page": self.dj_url()}
             if action == "spotify-login":
                 client = str(b.get("client", "")).strip()
                 if not (len(client) == 32 and all(c in "0123456789abcdefABCDEF" for c in client)):
@@ -1330,7 +1407,7 @@ class Hub:
                 if "lyric_delay" in b:
                     self.cfg["lyric_delay"] = max(0, min(5000, int(b["lyric_delay"])))
                 if "vote_on" in b:
-                    self.cfg["vote_on"] = bool(b["vote_on"]) and not self.dj.on   # skipping is up to the DJ
+                    self.cfg["vote_on"] = bool(b["vote_on"])   # in DJ Mode the DJ page shows the votes
                 if "vote_needed" in b:
                     self.cfg["vote_needed"] = max(0, min(50, int(b["vote_needed"])))   # 0: automatic
                 if b.get("decor") in DECORS:
@@ -1789,6 +1866,15 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 return self._send(200, raw=(self.hub.static_dir / "guest.html").read_bytes(), ctype="text/html; charset=utf-8")
             except OSError:
                 return self._send(404, {"error": "niet gevonden"})
+        if url.path in ("/dj", "/dj/"):
+            try:
+                return self._send(200, raw=(self.hub.static_dir / "dj.html").read_bytes(), ctype="text/html; charset=utf-8")
+            except OSError:
+                return self._send(404, {"error": "niet gevonden"})
+        if url.path == "/api/dj":
+            if not self.hub.dj_ok(self.headers.get("X-FeestDisplay-DJ", "")):
+                return self._send(401, {"error": "Deze link werkt niet meer. Vraag de host om de nieuwe link."})
+            return self._send(200, self.hub.dj_state())
         if url.path.startswith("/foto/") and url.path.endswith(".jpg"):
             pid = url.path[len("/foto/"):-4]
             if self.hub.photo_id_ok(pid):
@@ -1876,6 +1962,14 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 return self._send(413, {"error": "Die foto is te groot."}) if big else self._send(400, {"error": "json"})
             code, obj = self.hub.guest_action(url.path[len("/api/guest/"):], body)
             return self._send(code, obj)
+        if url.path.startswith("/api/dj/"):
+            # The key in a header of our own: another website can't send that, so it can't act for the DJ.
+            if not self.hub.dj_ok(self.headers.get("X-FeestDisplay-DJ", "")):
+                return self._send(401, {"error": "Deze link werkt niet meer. Vraag de host om de nieuwe link."})
+            body = self._body(4096)
+            if body is None:
+                return self._send(400, {"error": "json"})
+            return self._send(*self.hub.dj_action(url.path[len("/api/dj/"):], body))
         if not url.path.startswith("/api/admin/") and url.path != "/api/setup":
             return self._send(404, {"error": "niet gevonden"})
         # Same-origin, or a page on the home network (the Hub card in Home Assistant): a page elsewhere on the web
