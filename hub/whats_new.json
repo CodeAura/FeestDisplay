@@ -1,11 +1,16 @@
 {
-  "version": "5.0.1",
+  "version": "5.0.2",
   "title": "Berichten van FeestDisplay",
   "items": [
     [
       "megaphone",
       "Berichten van FeestDisplay",
       "Moet je ooit zelf een nieuwe versie installeren, omdat het bijwerken niet vanzelf kan, dan zie je dat meteen: in het venster van de app en bovenaan het dashboard, met een knop naar de download."
+    ],
+    [
+      "download",
+      "SpotiParty werkt zichzelf bij",
+      "Wie nog SpotiParty 4.6 heeft, krijgt FeestDisplay nu vanzelf. Servers en Proxmox halen updates voortaan van CodeAura/FeestDisplay."
     ],
     [
       "sparkles",

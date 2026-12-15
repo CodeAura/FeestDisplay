@@ -67,6 +67,10 @@ if [ -n "$ver" ] && cd "$SRC"; then
     chown -R "$owner" .
   fi
 fi
+# The repository moved from CodeAura/SpotiParty to CodeAura/FeestDisplay: point an older git copy at the new name.
+if git -C "$SRC" remote get-url origin 2>/dev/null | grep -q "CodeAura/SpotiParty"; then
+  git -C "$SRC" remote set-url origin https://github.com/CodeAura/FeestDisplay.git
+fi
 night=""
 echo "FeestDisplay-updater: elke nacht rond 04:30, en als het dashboard erom vraagt."
 while true; do

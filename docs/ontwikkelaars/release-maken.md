@@ -15,7 +15,22 @@ Een release op GitHub is voor drie dingen tegelijk de bron:
 | De **auto-updater** (Linux)  | `FeestDisplay-linux-x86_64.AppImage`, met precies die naam |
 | **HACS** (Home Assistant)   | `feestdisplay-card.js` als bijlage           |
 
-Tot en met 4.6.0 heette de app SpotiParty. De updaters van die versies zoeken bestanden met de oude naam. Daarom zet de workflow elk bestand er twee keer bij: `FeestDisplay-*` en `SpotiParty-*` (en `spotiparty-card.js` en `spotiparty-hub.tar.gz`). De repository heette toen ook `CodeAura/SpotiParty`. Sinds die `CodeAura/FeestDisplay` heet (na 5.0.0), werkt de updater van 4.6 en ouder niet meer: die accepteert alleen downloads onder de oude naam. Wie daar nog op zit, downloadt 5.0 één keer zelf. Maak nooit een nieuwe repository `SpotiParty` aan: dan stopt GitHub met doorsturen van de oude naam.
+Tot en met 4.6.0 heette de app SpotiParty. De updaters van die versies zoeken bestanden met de oude naam. Daarom zet de workflow elk bestand er twee keer bij: `FeestDisplay-*` en `SpotiParty-*` (en `spotiparty-card.js` en `spotiparty-hub.tar.gz`). De repository heette toen ook `CodeAura/SpotiParty`. Sinds die `CodeAura/FeestDisplay` heet (na 5.0.0), accepteert de updater van 4.6 en ouder de downloads niet meer: hij wil alleen links onder de oude naam.
+
+### De brugrepo `CodeAura/SpotiParty`
+
+Daarom staat er onder de oude naam een **brugrepo**: een kopie van deze repository (de code en de tags), met dezelfde releases. Via die brug werken 4.6-apps zichzelf bij naar 5.0.2 of nieuwer, en vragen daarna alleen nog `CodeAura/FeestDisplay`. Servers, Docker en Proxmox met het oude git-adres halen hun update ook uit de brug; vanaf 5.0.2 zetten ze hun git-adres zelf om naar `CodeAura/FeestDisplay`. HACS met de oude repository vindt de kaart ook in de brug.
+
+Zolang de brug bestaat, zet je **elke release ook in de brug**:
+
+```bash
+git push https://github.com/CodeAura/SpotiParty.git main --tags
+gh release download v5.0.2 --repo CodeAura/FeestDisplay --dir /tmp/release-v5.0.2
+gh release create v5.0.2 --repo CodeAura/SpotiParty --title "FeestDisplay 5.0.2" \
+  --notes "Verhuisd naar https://github.com/CodeAura/FeestDisplay" /tmp/release-v5.0.2/*
+```
+
+Doordat de naam `SpotiParty` weer een echte repository is, stuurt GitHub die naam niet meer door naar FeestDisplay. Verwijder de brug dus pas als niemand hem meer gebruikt (kijk naar de downloadtellers), en archiveer hem liever dan hem te verwijderen.
 
 ## Stap voor stap
 

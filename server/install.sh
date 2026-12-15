@@ -145,6 +145,10 @@ gitify() {
   g -c advice.detachedHead=false checkout -q -f "v$ver"
   chown -R "$owner" "$SRC"
 }
+# The repository moved from CodeAura/SpotiParty to CodeAura/FeestDisplay: point an older git copy at the new name.
+if git -C "$SRC" remote get-url origin 2>/dev/null | grep -q "CodeAura/SpotiParty"; then
+  git -C "$SRC" remote set-url origin https://github.com/CodeAura/FeestDisplay.git
+fi
 if [ "$AUTOUPDATE" = 1 ]; then
   gitify || echo "→ Kon nog geen git-kopie maken (internet?). Probeer het later opnieuw: sudo $SRC/server/install.sh" >&2
 fi
@@ -178,6 +182,8 @@ status checking "Zoeken naar een nieuwe versie..."
 export HOME="\${HOME:-/root}" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="\$SRC"
 cd "\$SRC"
 owner="\$(stat -c %u:%g "\$SRC")"
+# The repository moved from CodeAura/SpotiParty to CodeAura/FeestDisplay.
+if git remote get-url origin | grep -q "CodeAura/SpotiParty"; then git remote set-url origin https://github.com/CodeAura/FeestDisplay.git; fi
 git fetch -q --tags --force origin
 # sed, not head: head stops reading early, and with pipefail that fails the whole line.
 latest="\$(git tag -l 'v[0-9]*' --sort=-v:refname | sed -n 1p)"
