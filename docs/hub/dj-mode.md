@@ -55,6 +55,8 @@ In het dashboard staat bij **Muziek → Muziek bedienen** de **Pagina voor de DJ
 {% step %}
 ### Zet verzoeken aan
 
+<img src="../images/guest-dj.png" alt="De gastenpagina in DJ Mode: een verzoeknummer aanvragen en stemmen op de verzoeken van anderen" width="300">
+
 De DJ zet rechtsboven **Gasten mogen aanvragen** aan, of jij doet het in het dashboard bij **Verzoeknummers**. Gasten zoeken op de gastenpagina een nummer en vragen het aan.
 {% endstep %}
 {% endstepper %}

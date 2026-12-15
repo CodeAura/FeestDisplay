@@ -152,6 +152,8 @@ De stand staat alleen in het geheugen van de Hub; stopt de Hub, dan is hij weg.
 
 ## De gastenpagina
 
+<img src="../images/guest.png" alt="De gastenpagina op een telefoon: je naam en punten en de spellen van vanavond" width="300">
+
 Gasten doen mee via `http://<adres-van-de-hub>:8770/gast`: de Jam-link en alle spellen die aan staan op één pagina, met bovenaan hun naam en punten. Staat er een spel, verzoeknummers of berichten aan, dan leidt de QR-code op de schermen hierheen in plaats van direct naar de Jam, en zegt de kaart op het scherm wat scannen doet. In het dashboard staat dezelfde QR-code naast **🎉 Feest**.
 
 Bij **Nu speelt** staat **Dit nummer opslaan in Spotify**: dat opent het nummer in Spotify, waar de gast het met het hartje bewaart.

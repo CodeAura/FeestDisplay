@@ -24,18 +24,98 @@ gasten meedoen. Met Spotify, of met een DJ achter VirtualDJ.**
 
 ## ✨ Wat het doet
 
-- **Wat er speelt, groot in beeld.** De hoes, titel en artiest, met de hoes wazig over de hele achtergrond.
-- **Meelopende songtekst** van [lrclib.net](https://lrclib.net): gratis en zonder account.
-- **De komende nummers** uit je Spotify-wachtrij, en een **QR-code** voor je Spotify Jam of de gastenpagina.
-- **Feestspellen op de telefoon van je gasten:** Raad het nummer, Raad het jaar, de Snelle ronde, Muziekbingo,
-  Stem het volgende nummer, Skip-stemmen en verzoeknummers. Alle punten tellen op in één stand van de avond.
-- **Berichten en foto's** van gasten op het scherm, en een fotoalbum als slideshow.
-- **Vanuit één dashboard:** meldingen, een pauze, de Party Break, gasten-wifi, decoratie en de lampen via
-  Home Assistant, op alle schermen tegelijk.
-- **DJ Mode:** draait er een DJ, dan volgen de schermen VirtualDJ. De DJ ziet op een eigen pagina de verzoeken,
-  stemmen en berichten van gasten, met de toonsoort en het tempo van elk nummer.
+FeestDisplay zet het nummer dat speelt groot op elk scherm in huis: de tv, een laptop, een beamer, een Raspberry Pi
+of een tablet met je Home Assistant-dashboard. Gasten doen mee met hun telefoon, zonder app: ze scannen de QR-code op
+het scherm. Jij regelt alles vanuit één dashboard.
 
-<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/dj-page.png" alt="De DJ-pagina: verzoeken met stemmen, toonsoort en BPM, en berichten van gasten" width="860">
+- **Wat er speelt, groot in beeld**, met meelopende songtekst en de komende nummers.
+- **Feestspellen op de telefoon van je gasten**, met één stand voor de hele avond.
+- **Berichten en foto's** van gasten op het scherm, en een fotoalbum als slideshow.
+- **Eén dashboard** voor meldingen, pauzes, decoratie, de gasten-wifi en de lampen, op alle schermen tegelijk.
+- **DJ Mode:** draait er een DJ, dan volgen de schermen VirtualDJ, en de DJ krijgt een eigen pagina met de verzoeken.
+
+### 📺 Het scherm
+
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/web-wide-explained.png" alt="Het feestscherm met vier genummerde delen: 1 wat er speelt, 2 de songtekst, 3 de komende nummers, 4 de QR-code" width="860">
+
+| | |
+|---|---|
+| **1. Wat er speelt** | De hoes, titel, artiest en hoe ver het nummer is. De hoes ligt wazig over de hele achtergrond, en de kleuren passen zich aan elk nummer aan. |
+| **2. Songtekst** | De regel die gezongen wordt staat groot in het midden en loopt in de maat mee. De teksten komen gratis van [lrclib.net](https://lrclib.net). Wil je karaoke, dan licht elk woord op als het gezongen wordt. |
+| **3. Hierna** | De volgende 1, 3 of 5 nummers uit je Spotify-wachtrij. Loopt er een stemming over het volgende nummer, dan staat hier de stemkaart. |
+| **4. QR-code** | Gasten scannen hem met hun camera. Staan de feestspellen aan, dan komen ze op de **gastenpagina**; anders zetten ze nummers in je Spotify Jam. |
+
+Over het scherm verschijnen ook meldingen van jou ("De pizza's zijn er!"), goedgekeurde berichtjes van gasten, een
+aftelklok voor de pauze en de QR-code van je gasten-wifi. Op een smal scherm, zoals een tablet of een kaart in Home
+Assistant, schuift alles onder elkaar:
+
+<p>
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/web-card.png" alt="Het feestscherm op een smal scherm: hoes, titel, songtekst en QR-code onder elkaar" width="300">
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/web-settings.png" alt="De instellingen van een scherm: waar de muziek vandaan komt, de Jam-link en het adres van de Hub" width="300">
+</p>
+
+Op een pc open je de instellingen van een scherm met **S** (rechts hierboven); **F** zet het scherm op volledig
+scherm.
+
+### 🎛️ Het dashboard
+
+Het dashboard is de bediening van de Hub. Je opent het op de pc of op je telefoon, op `http://<adres-van-de-hub>:8770`,
+met je eigen PIN.
+
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/hub-overzicht.png" alt="Het dashboard, pagina Overzicht: wat er speelt, de cijfers van de avond en alle schermen in huis" width="860">
+
+| Pagina | Wat je er doet |
+|---|---|
+| **Overzicht** | Wat er speelt, de avond in cijfers en alle schermen in huis. Geef een scherm een naam, of laat het zijn naam groot tonen om te zien welk scherm welk is. |
+| **Muziek** | Kiezen tussen Spotify en VirtualDJ, Spotify bedienen (tot vijf accounts), de Jam-link, wat de schermen naast het nummer tonen, en de Skip-stemmen. |
+| **Spellen** | De spellen starten en stoppen, de afspeellijst voor de spellen, verzoeknummers aan of uit, en de stand van de avond. |
+| **Gasten** | Berichten en foto's van gasten goedkeuren, het fotoalbum, en een eigen melding op de schermen zetten. |
+| **Sfeer** | Decoratie op de schermen (vanzelf bij carnaval, Koningsdag, Halloween, kerst en oud en nieuw) en de lampen via Home Assistant, die de kleur van de hoes volgen. |
+| **Pauze & afsluiten** | Een korte pauze met aftelklok, de Party Break, en het feest netjes afsluiten met een bedankscherm. |
+| **Hub** | De naam van de Hub en van de host, je PIN, de gasten-wifi, updates en een back-up. |
+
+<p>
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/hub-spellen.png" alt="Het dashboard, pagina Spellen" width="425">
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/hub-gasten.png" alt="Het dashboard, pagina Gasten: berichten, foto's en een melding op het scherm" width="425">
+</p>
+
+### 🎉 Feestspellen en de gastenpagina
+
+Gasten scannen de QR-code en komen op de **gastenpagina** (`/gast`). Ze kiezen een naam en doen daarna mee met wat jij
+aanzet. Alle punten tellen op in één **stand van de avond**, met aan het eind een winnaar op het scherm.
+
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/party-games.png" alt="Links twee schermen: een stemming over het volgende nummer en de winnaar van de avond. Rechts de gastenpagina op een telefoon" width="860">
+
+| Spel | Hoe het werkt |
+|---|---|
+| **Raad het nummer** | Titel, hoes en songtekst blijven 15 seconden verborgen. Gasten raden titel en artiest; hoe sneller, hoe meer punten. |
+| **Raad het jaar** | Gasten raden in welk jaar het nummer uitkwam: 100 punten voor het goede jaar, 10 minder per jaar ernaast. |
+| **Snelle ronde** | Een buzzer op de telefoon: wie het eerst drukt, zegt de titel hardop. |
+| **Stem het volgende nummer** | Drie nummers op het scherm; het nummer met de meeste stemmen komt hierna. |
+| **Muziekbingo** | Elke gast krijgt een eigen kaart met 16 titels. Wat speelt, kleurt groen. Een volle rij, kolom of diagonaal is bingo. |
+| **Skip-stemmen** | Genoeg gasten willen een ander nummer? Dan slaat de Hub het over. |
+| **Verzoeknummers** | Gasten zoeken een nummer en vragen het aan. Met Spotify gaat het in de wachtrij, met een DJ naar de DJ-pagina. |
+| **Berichten en foto's** | Een berichtje of foto op het scherm, eerst door jou goedgekeurd als je dat wilt. |
+
+Meer in [Feestspellen](docs/hub/feestspellen.md).
+
+### 🎧 DJ Mode
+
+Draait er een DJ met VirtualDJ? Kies dan in het dashboard **VirtualDJ** als bron. De schermen tonen de plaat die
+draait, met hoes, titel en de naam van de DJ. FeestDisplay leest alleen mee en bedient niets in VirtualDJ.
+
+<p>
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/dj-mode.png" alt="Het feestscherm in DJ Mode: de hoes, het label DJ Mode en de naam van de DJ" width="425">
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/dj-choose.png" alt="Het dashboard vraagt waar de muziek vandaan komt: Spotify of VirtualDJ" width="425">
+</p>
+
+De DJ krijgt een **eigen pagina** (via een QR-code in het dashboard, zonder PIN). Daar komen alle verzoeken van
+gasten binnen, met hun stemmen, hun berichten en de **toonsoort en het tempo** van elk nummer. Een groen vakje
+betekent dat het nummer goed mengt met wat er nu speelt.
+
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/dj-page.png" alt="De DJ-pagina: verzoeken met stemmen, toonsoort en BPM, de lijst Straks draaien en berichten van gasten" width="860">
+
+Meer in [DJ Mode](docs/hub/dj-mode.md).
 
 ## 🧭 Hoe het in elkaar zit
 

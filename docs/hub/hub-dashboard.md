@@ -38,6 +38,8 @@ Open daarna het dashboard op `http://<adres-van-die-computer>:8770`, ook op je t
 
 ## Hoe het dashboard is ingedeeld
 
+![Het dashboard, pagina Overzicht: wat er speelt, de cijfers van de avond en alle schermen in huis](../images/hub-overzicht.png)
+
 Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een balk met knoppen onder de titel):
 
 | Pagina | Wat erop staat |
@@ -121,6 +123,8 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 
 ## Afsluiten en Party Break
 
+![Het dashboard, pagina Pauze & afsluiten: een korte pauze, afsluiten en de Party Break](../images/hub-pauze.png)
+
 ### Afsluiten
 
 Kies in de kaart **Afsluiten en Party Break** hoe het feest eindigt:
@@ -155,6 +159,8 @@ Daarna tonen de schermen "Party Break" met jouw teksten, "Feest gaat verder om: 
 Het feest gaat **alleen** weer verder als jij op **Feest gaat verder** klikt, ook als de tijd al voorbij is. De muziek speelt dan weer en de lampen krijgen weer de kleur van de albumhoes.
 
 ## Lampen via Home Assistant
+
+![Het dashboard, pagina Sfeer: decoratie en de lampen via Home Assistant](../images/hub-sfeer.png)
 
 Heb je [Home Assistant](https://www.home-assistant.io/)? Dan kan de Hub je lampen meenemen in het feest:
 
