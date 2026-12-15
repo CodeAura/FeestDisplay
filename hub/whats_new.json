@@ -1,7 +1,12 @@
 {
-  "version": "5.0.3",
+  "version": "5.0.4",
   "title": "Berichten van FeestDisplay",
   "items": [
+    [
+      "sparkles",
+      "Kerst vanaf 19 december",
+      "Op Automatisch komt de kerstversiering nu al op 19 december, een dag eerder dan eerst. Op 28 december wordt het oud & nieuw."
+    ],
     [
       "list-music",
       "Hierna blijft heel",
