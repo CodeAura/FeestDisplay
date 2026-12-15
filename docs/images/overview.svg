@@ -1,38 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
-  <rect width="900" height="430" rx="18" fill="#0a110b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect width="900" height="440" rx="18" fill="#0a110b"/>
   <text x="450" y="42" fill="#fff" font-size="22" font-weight="700" text-anchor="middle">Eén Hub, alle schermen</text>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a1cca5"/></marker>
     <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b9bcc6"/></marker>
   </defs>
 
-  <!-- Spotify account -->
-  <rect x="24" y="150" width="190" height="78" rx="12" fill="#142016" stroke="#2f4232"/>
-  <text x="42" y="180" fill="#fff" font-size="15" font-weight="700">🎵  Spotify-account</text>
-  <text x="42" y="202" fill="#b9bcc6" font-size="12.5">Speelt op elk apparaat:</text>
-  <text x="42" y="219" fill="#b9bcc6" font-size="12.5">tv, speaker, telefoon</text>
+  <!-- where the music comes from -->
+  <text x="119" y="86" fill="#a1cca5" font-size="11.5" font-weight="700" text-anchor="middle">WAAR DE MUZIEK VANDAAN KOMT</text>
+  <rect x="24" y="100" width="190" height="78" rx="12" fill="#142016" stroke="#2f4232"/>
+  <text x="42" y="130" fill="#fff" font-size="15" font-weight="700">🎵  Spotify-account</text>
+  <text x="42" y="152" fill="#b9bcc6" font-size="12.5">Speelt op elk apparaat:</text>
+  <text x="42" y="169" fill="#b9bcc6" font-size="12.5">tv, speaker, telefoon</text>
+  <text x="119" y="198" fill="#b9bcc6" font-size="12" text-anchor="middle">of</text>
+  <rect x="24" y="210" width="190" height="78" rx="12" fill="#142016" stroke="#2f4232"/>
+  <text x="42" y="240" fill="#fff" font-size="15" font-weight="700">🎧  VirtualDJ</text>
+  <text x="42" y="262" fill="#b9bcc6" font-size="12.5">DJ Mode: de plaat die</text>
+  <text x="42" y="279" fill="#b9bcc6" font-size="12.5">de DJ nu draait</text>
 
   <!-- the Hub -->
-  <rect x="290" y="96" width="262" height="186" rx="16" fill="#16341f" stroke="#a1cca5" stroke-width="2"/>
-  <text x="421" y="128" fill="#fff" font-size="17" font-weight="700" text-anchor="middle">🎛️  FeestDisplay Hub</text>
-  <text x="421" y="149" fill="#b9bcc6" font-size="12.5" text-anchor="middle">pc, Raspberry Pi of server · poort 8770</text>
+  <rect x="290" y="80" width="262" height="220" rx="16" fill="#16341f" stroke="#a1cca5" stroke-width="2"/>
+  <text x="421" y="112" fill="#fff" font-size="17" font-weight="700" text-anchor="middle">🎛️  FeestDisplay Hub</text>
+  <text x="421" y="133" fill="#b9bcc6" font-size="12.5" text-anchor="middle">pc, Raspberry Pi of server · poort 8770</text>
   <g font-size="13" fill="#fff">
-    <text x="312" y="178">• Spotify, één keer gekoppeld</text>
-    <text x="312" y="199">• Jam-link en komende nummers</text>
-    <text x="312" y="220">• Meldingen en korte pauze</text>
-    <text x="312" y="241">• Gasten-wifi</text>
-    <text x="312" y="262">• Skip-stemmen en Raad het nummer</text>
+    <text x="312" y="162">• Songtekst en komende nummers</text>
+    <text x="312" y="184">• Feestspellen en verzoeknummers</text>
+    <text x="312" y="206">• Berichten en foto's van gasten</text>
+    <text x="312" y="228">• Meldingen, pauze en Party Break</text>
+    <text x="312" y="250">• Decoratie, gasten-wifi en lampen</text>
+    <text x="312" y="272">• Toonsoort en tempo voor de DJ</text>
   </g>
 
-  <!-- dashboard and guests -->
-  <rect x="290" y="322" width="126" height="78" rx="12" fill="#142016" stroke="#2f4232"/>
-  <text x="353" y="350" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">📱 Dashboard</text>
-  <text x="353" y="370" fill="#b9bcc6" font-size="12" text-anchor="middle">jij, met de PIN</text>
-  <text x="353" y="387" fill="#b9bcc6" font-size="12" text-anchor="middle">:8770</text>
-  <rect x="426" y="322" width="126" height="78" rx="12" fill="#142016" stroke="#2f4232"/>
-  <text x="489" y="350" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">🙋 Gasten</text>
-  <text x="489" y="370" fill="#b9bcc6" font-size="12" text-anchor="middle">scannen de QR-code</text>
-  <text x="489" y="387" fill="#b9bcc6" font-size="12" text-anchor="middle">:8770/gast</text>
+  <!-- who uses the Hub from a phone or laptop -->
+  <rect x="224" y="340" width="126" height="78" rx="12" fill="#142016" stroke="#2f4232"/>
+  <text x="287" y="368" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">📱 Dashboard</text>
+  <text x="287" y="388" fill="#b9bcc6" font-size="12" text-anchor="middle">jij, met de PIN</text>
+  <text x="287" y="405" fill="#b9bcc6" font-size="12" text-anchor="middle">:8770</text>
+  <rect x="360" y="340" width="126" height="78" rx="12" fill="#142016" stroke="#2f4232"/>
+  <text x="423" y="368" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">🙋 Gasten</text>
+  <text x="423" y="388" fill="#b9bcc6" font-size="12" text-anchor="middle">scannen de QR-code</text>
+  <text x="423" y="405" fill="#b9bcc6" font-size="12" text-anchor="middle">:8770/gast</text>
+  <rect x="496" y="340" width="126" height="78" rx="12" fill="#142016" stroke="#2f4232"/>
+  <text x="559" y="368" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">🎧 DJ-pagina</text>
+  <text x="559" y="388" fill="#b9bcc6" font-size="12" text-anchor="middle">verzoeken, stemmen</text>
+  <text x="559" y="405" fill="#b9bcc6" font-size="12" text-anchor="middle">:8770/dj</text>
 
   <!-- screens -->
   <g font-size="14.5" fill="#fff" font-weight="700">
@@ -51,20 +62,21 @@
     <text x="658" y="261">scherm en/of Hub</text>
     <text x="658" y="331">met hub: in de kaart</text>
   </g>
-  <text x="758" y="372" fill="#b9bcc6" font-size="12.5" text-anchor="middle">Hoes, songtekst, Jam-QR</text>
-  <text x="758" y="390" fill="#b9bcc6" font-size="12.5" text-anchor="middle">en alles uit de Hub</text>
+  <text x="758" y="380" fill="#b9bcc6" font-size="12.5" text-anchor="middle">Hoes, songtekst, QR-code</text>
+  <text x="758" y="398" fill="#b9bcc6" font-size="12.5" text-anchor="middle">en alles uit de Hub</text>
 
   <!-- arrows -->
   <g stroke="#a1cca5" stroke-width="3" fill="none" marker-end="url(#a)">
-    <path d="M216 189 L286 189"/>
-    <path d="M554 160 C600 160 600 105 636 105"/>
+    <path d="M216 139 C252 139 252 175 286 175"/>
+    <path d="M216 249 C252 249 252 205 286 205"/>
+    <path d="M554 150 C600 150 600 105 636 105"/>
     <path d="M554 175 L636 175"/>
     <path d="M554 205 C596 205 596 245 636 245"/>
     <path d="M554 225 C590 225 590 315 636 315"/>
   </g>
   <g stroke="#b9bcc6" stroke-width="2" fill="none" marker-end="url(#b)" stroke-dasharray="5 4">
-    <path d="M353 320 L353 286"/>
-    <path d="M489 320 L489 286"/>
+    <path d="M300 338 L330 304"/>
+    <path d="M423 338 L423 304"/>
+    <path d="M546 338 L516 304"/>
   </g>
-  <text x="251" y="174" fill="#a1cca5" font-size="11.5" font-weight="700" text-anchor="middle">wat er speelt</text>
 </svg>
