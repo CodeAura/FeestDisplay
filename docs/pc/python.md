@@ -18,13 +18,13 @@ Heb je [Python 3](https://www.python.org/downloads/)? Dan heb je de app niet nod
 {% tabs %}
 {% tab title="Met Git" %}
 ```bash
-git clone https://github.com/CodeAura/SpotiParty.git FeestDisplay
+git clone https://github.com/CodeAura/FeestDisplay.git FeestDisplay
 cd FeestDisplay
 ```
 {% endtab %}
 
 {% tab title="Als ZIP" %}
-Open [github.com/CodeAura/SpotiParty](https://github.com/CodeAura/SpotiParty), klik op **Code → Download ZIP** en pak het bestand uit.
+Open [github.com/CodeAura/FeestDisplay](https://github.com/CodeAura/FeestDisplay), klik op **Code → Download ZIP** en pak het bestand uit.
 {% endtab %}
 {% endtabs %}
 

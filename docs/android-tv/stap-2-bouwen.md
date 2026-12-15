@@ -24,7 +24,7 @@ Het project gebruikt de Gradle-wrapper (Gradle 8.9) en de Android Gradle Plugin 
 {% tabs %}
 {% tab title="macOS en Linux" %}
 ```bash
-git clone https://github.com/CodeAura/SpotiParty.git FeestDisplay
+git clone https://github.com/CodeAura/FeestDisplay.git FeestDisplay
 cd FeestDisplay/android/feestdisplay
 ./gradlew assembleRelease
 cd ../..
@@ -33,7 +33,7 @@ cd ../..
 
 {% tab title="Windows" %}
 ```bat
-git clone https://github.com/CodeAura/SpotiParty.git FeestDisplay
+git clone https://github.com/CodeAura/FeestDisplay.git FeestDisplay
 cd FeestDisplay\android\feestdisplay
 gradlew.bat assembleRelease
 cd ..\..

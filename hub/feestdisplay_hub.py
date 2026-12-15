@@ -1193,7 +1193,7 @@ class Hub:
     # server/install.sh installs the updater (root) and a systemd path unit that starts it when the Hub drops a file
     # in its data folder: the Hub itself runs as a user without rights and can't install anything.
     UPDATE_PATH_UNITS = [pathlib.Path(f"/etc/systemd/system/{n}-update.path") for n in ("feestdisplay", "spotiparty")]
-    RELEASES = "https://api.github.com/repos/CodeAura/SpotiParty/releases/latest"
+    RELEASES = "https://api.github.com/repos/CodeAura/FeestDisplay/releases/latest"
 
     def version(self):
         try:

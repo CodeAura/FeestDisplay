@@ -55,7 +55,7 @@ Zoek hieronder de melding of het probleem dat je ziet.
 | Probleem                                  | Oplossing                                                                                                              |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | De app opent niets                        | Draait FeestDisplay al, of gebruikt een ander programma poort 8769 of 8770? Sluit het andere programma of de oude FeestDisplay. |
-| De app werkt zichzelf niet bij, of start niet meer | Op Windows kan dat pas vanaf 3.2.1, en alleen met de installer. De updater van 2.7.0 t/m 3.2.0 werkte niet, en zolang er een update klaarstond sloot FeestDisplay bij het starten meteen af. Installeer [`SpotiParty-Setup-3.2.1.exe`](https://github.com/CodeAura/SpotiParty/releases/download/v3.2.1/SpotiParty-Setup-3.2.1.exe) één keer met de hand; je instellingen blijven staan. |
+| De app werkt zichzelf niet bij, of start niet meer | Op Windows kan dat pas vanaf 3.2.1, en alleen met de installer. De updater van 2.7.0 t/m 3.2.0 werkte niet, en zolang er een update klaarstond sloot FeestDisplay bij het starten meteen af. Installeer [`SpotiParty-Setup-3.2.1.exe`](https://github.com/CodeAura/FeestDisplay/releases/download/v3.2.1/SpotiParty-Setup-3.2.1.exe) één keer met de hand; je instellingen blijven staan. |
 | Windows: _Windows heeft uw pc beschermd_  | Klik **Meer informatie → Toch uitvoeren**. Zie [Windows](../pc/windows.md).                                            |
 | Mac: _FeestDisplay kan niet worden geopend_ | Ga naar **Systeeminstellingen → Privacy en beveiliging → Open toch**. Zie [macOS](../pc/macos.md).                     |
 | Mijn scherminstellingen zijn weg          | De app en `serve.py` bewaren hun scherminstellingen apart. Zie [Starten met Python](../pc/python.md).                  |
@@ -72,5 +72,5 @@ Zoek hieronder de melding of het probleem dat je ziet.
 | Na een update zie ik nog de oude versie   | Ververs met **Ctrl+Shift+R** (Mac: **Cmd+Shift+R**).                                                                                           |
 
 {% hint style="info" %}
-Staat je probleem er niet tussen? Kijk bij de [veelgestelde vragen](veelgestelde-vragen.md) mail naar [info@feestdisplay.nl](mailto:info@feestdisplay.nl), of meld het als _issue_ op [GitHub](https://github.com/CodeAura/SpotiParty/issues).
+Staat je probleem er niet tussen? Kijk bij de [veelgestelde vragen](veelgestelde-vragen.md) mail naar [info@feestdisplay.nl](mailto:info@feestdisplay.nl), of meld het als _issue_ op [GitHub](https://github.com/CodeAura/FeestDisplay/issues).
 {% endhint %}

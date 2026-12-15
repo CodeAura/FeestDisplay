@@ -36,7 +36,7 @@ Let op: dit is de shell van de **host** zelf, niet van een container of VM.
 ### Plak dit commando
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/CodeAura/SpotiParty/main/server/proxmox.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/server/proxmox.sh)"
 ```
 
 Het script opent eerst een paar vensters, zoals je dat kent van andere Proxmox-scripts:
@@ -54,7 +54,7 @@ Na een overzicht met **Ja** zie je elke stap voorbijkomen met een groen vinkje:
 Dat duurt een paar minuten, vooral het downloaden van de template.
 
 {% hint style="info" %}
-Wil je eerst lezen wat het script doet? Open [`server/proxmox.sh`](https://github.com/CodeAura/SpotiParty/blob/main/server/proxmox.sh) op GitHub. Liever niet via `curl | bash`? Kloon de repository op de host en start `bash server/proxmox.sh`.
+Wil je eerst lezen wat het script doet? Open [`server/proxmox.sh`](https://github.com/CodeAura/FeestDisplay/blob/main/server/proxmox.sh) op GitHub. Liever niet via `curl | bash`? Kloon de repository op de host en start `bash server/proxmox.sh`.
 {% endhint %}
 {% endstep %}
 
@@ -84,7 +84,7 @@ De rondleiding in het dashboard laat zien waar alles staat. Koppel je Spotify-ac
 Zonder opties kiest het script alles zelf. Wil je het anders, download het script dan en geef opties mee:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/CodeAura/SpotiParty/main/server/proxmox.sh
+curl -fsSLO https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/server/proxmox.sh
 bash proxmox.sh --ctid 120 --ip 192.168.1.50/24 --gw 192.168.1.1
 ```
 

@@ -17,11 +17,11 @@ Klik op de knop: je eigen Home Assistant opent, en HACS voegt FeestDisplay toe.
 2. Klik in HACS op **Downloaden**. HACS zet de kaart er vanzelf bij als bron.
 3. Herlaad de browser met **Ctrl+F5** (Mac: **Cmd+Shift+R**).
 
-**Werkt de knop niet?** Ga naar **HACS → ⋮ → Aangepaste repositories**, plak `https://github.com/CodeAura/SpotiParty`, kies type **Dashboard** en klik **Toevoegen**. Zoek daarna **FeestDisplay** en klik **Downloaden**.
+**Werkt de knop niet?** Ga naar **HACS → ⋮ → Aangepaste repositories**, plak `https://github.com/CodeAura/FeestDisplay`, kies type **Dashboard** en klik **Toevoegen**. Zoek daarna **FeestDisplay** en klik **Downloaden**.
 {% endtab %}
 
 {% tab title="Met de hand" %}
-1. Download **`feestdisplay-card.js`** bij de [nieuwste release](https://github.com/CodeAura/SpotiParty/releases/latest).
+1. Download **`feestdisplay-card.js`** bij de [nieuwste release](https://github.com/CodeAura/FeestDisplay/releases/latest).
 2. Zet het in **`/config/www/feestdisplay/`**. Dat kan met de add-on **File editor** (upload-icoon), **Studio Code Server** (slepen) of **Samba share** (netwerkmap `\\homeassistant.local\config`).
 3. Ga naar **Instellingen → Dashboards → ⋮ → Bronnen** en voeg toe:
    * URL: `/local/feestdisplay/feestdisplay-card.js`

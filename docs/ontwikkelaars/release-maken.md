@@ -15,7 +15,7 @@ Een release op GitHub is voor drie dingen tegelijk de bron:
 | De **auto-updater** (Linux)  | `FeestDisplay-linux-x86_64.AppImage`, met precies die naam |
 | **HACS** (Home Assistant)   | `feestdisplay-card.js` als bijlage           |
 
-Tot en met 4.6.0 heette de app SpotiParty. De updaters van die versies zoeken bestanden met de oude naam. Daarom zet de workflow elk bestand er twee keer bij: `FeestDisplay-*` en `SpotiParty-*` (en `spotiparty-card.js` en `spotiparty-hub.tar.gz`). **Haal die oude namen niet weg, en hernoem de repository niet**, zolang er nog mensen op 4.6 of ouder zitten: hun updater accepteert alleen downloads van `CodeAura/SpotiParty`.
+Tot en met 4.6.0 heette de app SpotiParty. De updaters van die versies zoeken bestanden met de oude naam. Daarom zet de workflow elk bestand er twee keer bij: `FeestDisplay-*` en `SpotiParty-*` (en `spotiparty-card.js` en `spotiparty-hub.tar.gz`). De repository heette toen ook `CodeAura/SpotiParty`. Sinds die `CodeAura/FeestDisplay` heet (na 5.0.0), werkt de updater van 4.6 en ouder niet meer: die accepteert alleen downloads onder de oude naam. Wie daar nog op zit, downloadt 5.0 één keer zelf. Maak nooit een nieuwe repository `SpotiParty` aan: dan stopt GitHub met doorsturen van de oude naam.
 
 ## Stap voor stap
 

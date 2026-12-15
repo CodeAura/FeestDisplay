@@ -16,7 +16,7 @@ Op Linux is FeestDisplay dezelfde app als op Windows en Mac: een **feestscherm**
 
 ## Installeren
 
-1. Download `FeestDisplay-linux-x86_64.AppImage` bij de [nieuwste release](https://github.com/CodeAura/SpotiParty/releases/latest).
+1. Download `FeestDisplay-linux-x86_64.AppImage` bij de [nieuwste release](https://github.com/CodeAura/FeestDisplay/releases/latest).
 2. Zet het waar je het wilt houden, bijvoorbeeld in `~/Applications`.
 3. Maak het uitvoerbaar: klik er met rechts op, kies **Eigenschappen** en vink **Uitvoeren als programma** aan (KDE: tabblad **Rechten**, **Is uitvoerbaar**). Of in een terminal:
 

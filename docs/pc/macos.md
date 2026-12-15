@@ -5,7 +5,7 @@ icon: apple
 
 # macOS
 
-De Mac-app staat bij de [nieuwste release](https://github.com/CodeAura/SpotiParty/releases/latest) als `.dmg`. Hij werkt zichzelf bij, net als de Windows-app (zie [Updaten en verwijderen](#updaten-en-verwijderen)).
+De Mac-app staat bij de [nieuwste release](https://github.com/CodeAura/FeestDisplay/releases/latest) als `.dmg`. Hij werkt zichzelf bij, net als de Windows-app (zie [Updaten en verwijderen](#updaten-en-verwijderen)).
 
 {% hint style="info" %}
 Er is nu alleen een versie voor **Apple silicon**. Heb je een Mac met Intel, start FeestDisplay dan [met Python](python.md) of [bouw de app zelf](../ontwikkelaars/desktop-app-bouwen.md) op die Mac.

@@ -62,7 +62,7 @@ if [ -n "$ver" ] && cd "$SRC"; then
     echo "Updates weer via git: $SRC wordt een git-kopie van v$ver"
     owner="$(stat -c %u:%g "$SRC")"
     git init -q
-    git remote get-url origin >/dev/null 2>&1 || git remote add origin https://github.com/CodeAura/SpotiParty.git
+    git remote get-url origin >/dev/null 2>&1 || git remote add origin https://github.com/CodeAura/FeestDisplay.git
     git fetch -q --tags --force origin && git -c advice.detachedHead=false checkout -q -f "v$ver"
     chown -R "$owner" .
   fi

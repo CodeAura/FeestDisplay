@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/CodeAura/SpotiParty/main/brand/png/feestdisplay-banner.png" alt="FeestDisplay" width="480">
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/brand/png/feestdisplay-banner.png" alt="FeestDisplay" width="480">
 
 ### Maak van elk scherm een FeestDisplay
 
@@ -9,9 +9,9 @@ gasten meedoen. Met Spotify, of met een DJ achter VirtualDJ.**
 
 [Website](https://feestdisplay.nl) · [📖 Handleiding](https://spotiparty.gitbook.io/spotiparty/) · [⬇️ Downloaden](../../releases/latest)
 
-[![Nieuwste release](https://img.shields.io/github/v/release/CodeAura/SpotiParty?label=nieuwste%20versie)](../../releases/latest)
+[![Nieuwste release](https://img.shields.io/github/v/release/CodeAura/FeestDisplay?label=nieuwste%20versie)](../../releases/latest)
 
-<img src="https://raw.githubusercontent.com/CodeAura/SpotiParty/main/docs/images/web-wide.png" alt="FeestDisplay: de hoes van het nummer als glas over de wazige achtergrond, de meelopende songtekst, de komende nummers en de QR-code" width="860">
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/web-wide.png" alt="FeestDisplay: de hoes van het nummer als glas over de wazige achtergrond, de meelopende songtekst, de komende nummers en de QR-code" width="860">
 
 </div>
 
@@ -35,11 +35,11 @@ gasten meedoen. Met Spotify, of met een DJ achter VirtualDJ.**
 - **DJ Mode:** draait er een DJ, dan volgen de schermen VirtualDJ. De DJ ziet op een eigen pagina de verzoeken,
   stemmen en berichten van gasten, met de toonsoort en het tempo van elk nummer.
 
-<img src="https://raw.githubusercontent.com/CodeAura/SpotiParty/main/docs/images/dj-page.png" alt="De DJ-pagina: verzoeken met stemmen, toonsoort en BPM, en berichten van gasten" width="860">
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/dj-page.png" alt="De DJ-pagina: verzoeken met stemmen, toonsoort en BPM, en berichten van gasten" width="860">
 
 ## 🧭 Hoe het in elkaar zit
 
-<img src="https://raw.githubusercontent.com/CodeAura/SpotiParty/main/docs/images/overview.svg" alt="De Hub in het midden: hij leest je muziek en stuurt alle schermen aan; jij bedient hem via het dashboard, gasten via de gastenpagina" width="860">
+<img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/overview.svg" alt="De Hub in het midden: hij leest je muziek en stuurt alle schermen aan; jij bedient hem via het dashboard, gasten via de gastenpagina" width="860">
 
 De **Hub** is het hart: een klein programma op je pc, Raspberry Pi of server, met een dashboard op poort **8770**.
 Daar kies je waar de muziek vandaan komt (je Spotify-account of VirtualDJ), en alle schermen in huis volgen dat.
@@ -86,7 +86,7 @@ Zet poort 8770 niet open in je router: de Hub hoort alleen in je eigen netwerk.
 Raspberry Pi (OS 64-bit met desktop): scherm en Hub in één. Zie [Raspberry Pi](docs/raspberry-pi/README.md).
 
 ```bash
-git clone https://github.com/CodeAura/SpotiParty.git FeestDisplay
+git clone https://github.com/CodeAura/FeestDisplay.git FeestDisplay
 cd FeestDisplay
 sudo ./pi/install.sh
 ```
@@ -97,16 +97,16 @@ feestscherm staat dan op `http://<server>:8770/scherm/`. Zie [Hub op een Linux-s
 Proxmox: plak dit in de shell van je Proxmox-host. Zie [Hub op Proxmox](docs/hub/proxmox.md).
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/CodeAura/SpotiParty/main/server/proxmox.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/server/proxmox.sh)"
 ```
 </details>
 
 ### 🏠 Home Assistant
 
-[![Open je Home Assistant en voeg FeestDisplay toe aan HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeAura&repository=SpotiParty&category=plugin)
+[![Open je Home Assistant en voeg FeestDisplay toe aan HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeAura&repository=FeestDisplay&category=plugin)
 
 Een kaart voor je dashboard, als gewone kaart of over het hele scherm. Hij volgt elke `media_player`, of de Hub.
-Werkt de knop niet? Voeg in HACS de aangepaste repository `https://github.com/CodeAura/SpotiParty` toe, type
+Werkt de knop niet? Voeg in HACS de aangepaste repository `https://github.com/CodeAura/FeestDisplay` toe, type
 **Dashboard**. Zie [Home Assistant](docs/home-assistant/README.md).
 
 ## 🆕 Wat is er nieuw

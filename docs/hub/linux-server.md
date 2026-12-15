@@ -29,7 +29,7 @@ Werkt op elke Linux met systemd en Python 3.8 of nieuwer: Debian, Ubuntu, Raspbe
 Python installeert het script zelf als het er nog niet is.
 
 ```bash
-git clone https://github.com/CodeAura/SpotiParty.git FeestDisplay
+git clone https://github.com/CodeAura/FeestDisplay.git FeestDisplay
 cd FeestDisplay
 sudo ./server/install.sh
 ```
@@ -78,7 +78,7 @@ journalctl -u feestdisplay-hub -f
 ## Met Docker
 
 ```bash
-git clone https://github.com/CodeAura/SpotiParty.git FeestDisplay
+git clone https://github.com/CodeAura/FeestDisplay.git FeestDisplay
 cd FeestDisplay/server
 docker compose up -d --build
 docker compose logs hub      # het adres; open het en kies je PIN

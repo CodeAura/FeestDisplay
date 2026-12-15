@@ -12,7 +12,7 @@ sudo ./server/install.sh            # installeren; werkt zich elke nacht bij (--
 **Proxmox VE** (in de shell van de host; maakt een Debian-container met de Hub erin):
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/CodeAura/SpotiParty/main/server/proxmox.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/server/proxmox.sh)"
 ```
 
 **Docker (Linux):**

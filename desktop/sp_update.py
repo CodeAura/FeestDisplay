@@ -4,7 +4,7 @@ Only for an installed copy: on Windows FeestDisplay.exe as the setup installed i
 FeestDisplay.app in a folder this user may write to (Applications), not run from the .dmg or from a quarantine
 copy; on Linux the AppImage file, where this user may replace it. A copy run from source or a loose .exe is never
 touched. The flow:
-  1. At start and every 6 hours: ask GitHub for the latest release of CodeAura/SpotiParty.
+  1. At start and every 6 hours: ask GitHub for the latest release of CodeAura/FeestDisplay.
   2. Newer than this version and it has this platform's file: download it to <data>/update/.
        Windows: FeestDisplay-Setup-<version>.exe
        macOS:   FeestDisplay-macos-<apple-silicon|intel>.dmg (saved as FeestDisplay-<version>-macos-<arch>.dmg)
@@ -16,10 +16,11 @@ touched. The flow:
        bundle id, version), swaps it for the old one and opens it. If any check fails the old app stays.
        Linux: a small script waits for FeestDisplay to quit, puts the new AppImage in the old one's place and starts it.
 
-Until 4.6 the app was called SpotiParty. Its updater only takes files named SpotiParty-* from releases in
-CodeAura/SpotiParty, so .github/workflows/desktop.yml attaches each file under the old name too, and the repository
-keeps that name until those copies have moved on. This updater accepts the repository under both names. On macOS the
-first update from here also renames SpotiParty.app to FeestDisplay.app.
+Until 4.6 the app was called SpotiParty, and so was the repository. Those updaters only take files named SpotiParty-*
+from download links under CodeAura/SpotiParty: since the repository moved to CodeAura/FeestDisplay (after 5.0.0) they
+no longer update, and those copies need one manual download. This updater accepts both names, as GitHub forwards the
+old one. .github/workflows/desktop.yml still attaches each file under the old name too. On macOS the first update from
+here also renames SpotiParty.app to FeestDisplay.app.
 """
 import base64
 import json
@@ -32,8 +33,8 @@ import subprocess
 import sys
 import urllib.request
 
-REPO = "CodeAura/SpotiParty"
-REPOS = (REPO, "CodeAura/FeestDisplay")   # the repository may move to the new name: GitHub forwards the old one
+REPO = "CodeAura/FeestDisplay"
+REPOS = (REPO, "CodeAura/SpotiParty")   # the old name: GitHub forwards it, and older downloads came from there
 API = os.environ.get("FEESTDISPLAY_UPDATE_API", f"https://api.github.com/repos/{REPO}/releases/latest")
 BUNDLE_ID = "io.github.codeaura.spotiparty"   # unchanged: macOS and the old updater know the app by it
 MIN_SIZE = 2_000_000   # a real setup or .dmg is 11-14 MB: anything much smaller is an error page, not an update

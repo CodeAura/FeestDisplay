@@ -140,7 +140,7 @@ gitify() {
   fi
   owner="$(stat -c %u:%g "$SRC")"
   g init -q
-  g remote get-url origin >/dev/null 2>&1 || g remote add origin https://github.com/CodeAura/SpotiParty.git
+  g remote get-url origin >/dev/null 2>&1 || g remote add origin https://github.com/CodeAura/FeestDisplay.git
   g fetch -q --tags --force origin
   g -c advice.detachedHead=false checkout -q -f "v$ver"
   chown -R "$owner" "$SRC"

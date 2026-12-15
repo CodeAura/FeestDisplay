@@ -2,7 +2,7 @@
 # The FeestDisplay Hub on Proxmox VE, in a small Debian container (LXC). Run it in the shell of the Proxmox host
 # (Datacenter → your node → Shell), as root:
 #
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/CodeAura/SpotiParty/main/server/proxmox.sh)"
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/server/proxmox.sh)"
 #
 # Without options it opens a few windows: "Standaard" (DHCP, the next free container number) or "Eigen
 # instellingen" (a fixed IP address, number, name, cores, memory, disk, port, bridge, updates), then a summary.
@@ -27,7 +27,7 @@
 # Every step's output goes to /tmp/feestdisplay-proxmox.log. Remove the container with:  pct stop <ctid> && pct destroy <ctid>
 set -euo pipefail
 
-REPO=https://github.com/CodeAura/SpotiParty.git
+REPO=https://github.com/CodeAura/FeestDisplay.git
 CTID="" HOSTNAME_CT=feestdisplay STORAGE="" BRIDGE=vmbr0 IP=dhcp GW="" VLAN="" MEMORY=512 DISK=4 CORES=1 PORT=8770
 AUTOUPDATE=1
 ASK=1; [ $# -eq 0 ] || ASK=0   # no options: ask (when there is a terminal)
@@ -71,7 +71,7 @@ ${GN}   ____              _   _ ____             _
    ___) | |_) | (_) | |_| |  __/ (_| | |  | |_| |_| |
   |____/| .__/ \\___/ \\__|_|_|   \\__,_|_|   \\__|\\__, |
         |_|                                    |___/${CL}
-  ${BD}Hub voor Proxmox VE${CL}  ${DM}· het feestscherm voor je Spotify · github.com/CodeAura/SpotiParty${CL}
+  ${BD}Hub voor Proxmox VE${CL}  ${DM}· het feestscherm voor je Spotify · github.com/CodeAura/FeestDisplay${CL}
 
 EOF
 }
@@ -247,7 +247,7 @@ NET="name=eth0,bridge=$BRIDGE,ip=$IP"
 step "Container $CTID maken" pct create "$CTID" "$TSTORE:vztmpl/$TEMPLATE" \
   --hostname "$HOSTNAME_CT" --cores "$CORES" --memory "$MEMORY" --swap 256 \
   --rootfs "$STORAGE:$DISK" --net0 "$NET" --unprivileged 1 --features nesting=1 \
-  --onboot 1 --description "FeestDisplay Hub (https://github.com/CodeAura/SpotiParty)"
+  --onboot 1 --description "FeestDisplay Hub (https://github.com/CodeAura/FeestDisplay)"
 step "Container starten" pct start "$CTID"
 # Waiting for the network, in two parts so you see which one takes the time: an address (DHCP), then a name
 # lookup (DNS). Asked every second; a DNS that doesn't answer is replaced after 10 seconds.
@@ -294,7 +294,7 @@ step "De Hub installeren en starten" run "/usr/local/src/FeestDisplay/server/ins
 ADDR="$(pct exec "$CTID" -- hostname -I 2>/dev/null | awk '{print $1}')"
 [ -n "$ADDR" ] || ADDR="<adres-van-container-$CTID>"
 # The real address in the container's notes in Proxmox (Summary).
-pct set "$CTID" --description "FeestDisplay Hub: http://$ADDR:$PORT/ (https://github.com/CodeAura/SpotiParty)" >/dev/null 2>&1 || true
+pct set "$CTID" --description "FeestDisplay Hub: http://$ADDR:$PORT/ (https://github.com/CodeAura/FeestDisplay)" >/dev/null 2>&1 || true
 VERSION="$(pct exec "$CTID" -- git -C /usr/local/src/FeestDisplay describe --tags --always 2>/dev/null || true)"
 
 echo

@@ -8,7 +8,7 @@ icon: wand-magic-sparkles
 ## FeestDisplay bijwerken
 
 * **Via HACS:** HACS meldt een update vanzelf. Klik bij FeestDisplay op **Bijwerken** (of **⋮ → Opnieuw downloaden**) en herlaad de browser met **Ctrl+F5**.
-* **Met de hand:** zet de nieuwe `feestdisplay-card.js` uit de [nieuwste release](https://github.com/CodeAura/SpotiParty/releases/latest) over de oude in `/config/www/feestdisplay/`, en herlaad met **Ctrl+F5**. Browsers bewaren bestanden uit `/local/` soms een tijdje.
+* **Met de hand:** zet de nieuwe `feestdisplay-card.js` uit de [nieuwste release](https://github.com/CodeAura/FeestDisplay/releases/latest) over de oude in `/config/www/feestdisplay/`, en herlaad met **Ctrl+F5**. Browsers bewaren bestanden uit `/local/` soms een tijdje.
 
 ## Spotify, "Hierna" en bediening
 
@@ -67,7 +67,7 @@ netwerk mag de Hub bedienen; een website op internet niet.
 
 | Wat je ziet | Oplossing |
 | --- | --- |
-| HACS: _"The installed content has no feestdisplay-card.js"_ | De release mist het kaartbestand. Download opnieuw zodra de [nieuwste release](https://github.com/CodeAura/SpotiParty/releases/latest) `feestdisplay-card.js` als bijlage heeft. |
+| HACS: _"The installed content has no feestdisplay-card.js"_ | De release mist het kaartbestand. Download opnieuw zodra de [nieuwste release](https://github.com/CodeAura/FeestDisplay/releases/latest) `feestdisplay-card.js` als bijlage heeft. |
 | _"Koppel je Spotify aan de Hub"_ | Koppel Spotify in het Hub-dashboard, bij **🎵 Muziek bedienen**. |
 | Geen Jam-code, meldingen of pauze | Vul `hub:` in de kaart in. Druk in de kaart op **S**: onder **Hub** staat of hij verbonden is. |
 | _"Geen Hub gevonden op …"_ | Staat FeestDisplay aan op de Hub-pc? Klopt het IP-adres in `hub:`? |
