@@ -67,6 +67,7 @@ Zoek hieronder de melding of het probleem dat je ziet.
 | De kaart blijft op _Zet muziek aan_ staan | Geen speler met een titel speelt. Kies een vaste speler met `entity:` in de kaart.                                                             |
 | Geen Jam-code, meldingen of pauze         | Vul `hub:` in de kaart in. Druk in de kaart op **S**: onder Hub staat of hij verbonden is.                                                      |
 | HACS: _no feestdisplay-card.js_             | De release mist het kaartbestand. Werk bij naar de nieuwste versie (2.7.0 heeft het wel).                                                      |
+| HACS ziet geen updates meer, of de kaart is weg na de naamswissel | HACS volgt de oude repository `CodeAura/SpotiParty` nog. Verwijder SpotiParty in HACS en installeer `CodeAura/FeestDisplay`, zie [Bijwerken](../home-assistant/extras.md#feestdisplay-bijwerken). |
 | _Token nodig_                             | De pagina draait niet via `/local/` van je eigen Home Assistant. Vul een access token in via de ⚙, zie [Extra's](../home-assistant/extras.md). |
 | De kaart blijft leeg of geeft 404         | De bestanden staan niet in `/config/www/feestdisplay/`, of de map `www` is nieuw en Home Assistant is nog niet herstart.                         |
 | Na een update zie ik nog de oude versie   | Ververs met **Ctrl+Shift+R** (Mac: **Cmd+Shift+R**).                                                                                           |

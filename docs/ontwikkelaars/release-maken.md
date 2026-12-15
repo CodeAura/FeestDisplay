@@ -19,7 +19,7 @@ Tot en met 4.6.0 heette de app SpotiParty. De updaters van die versies zoeken be
 
 ### De brugrepo `CodeAura/SpotiParty`
 
-Daarom staat er onder de oude naam een **brugrepo**: een kopie van deze repository (de code en de tags), met dezelfde releases. Via die brug werken 4.6-apps zichzelf bij naar 5.0.2 of nieuwer, en vragen daarna alleen nog `CodeAura/FeestDisplay`. Servers, Docker en Proxmox met het oude git-adres halen hun update ook uit de brug; vanaf 5.0.2 zetten ze hun git-adres zelf om naar `CodeAura/FeestDisplay`. HACS met de oude repository vindt de kaart ook in de brug.
+Daarom staat er onder de oude naam een **brugrepo**: een kopie van deze repository (de code en de tags), met dezelfde releases. Via die brug werken 4.6-apps zichzelf bij naar 5.0.2 of nieuwer, en vragen daarna alleen nog `CodeAura/FeestDisplay`. Servers, Docker en Proxmox met het oude git-adres halen hun update ook uit de brug; vanaf 5.0.2 zetten ze hun git-adres zelf om naar `CodeAura/FeestDisplay`. **HACS niet:** HACS houdt een repository bij op zijn GitHub-nummer, en de brug heeft een ander nummer. Wie de kaart als SpotiParty via HACS had, installeert hem één keer opnieuw als `CodeAura/FeestDisplay` (stappen in _Home Assistant → Extra's_).
 
 Zolang de brug bestaat, zet je **elke release ook in de brug**:
 

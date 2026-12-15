@@ -8,6 +8,17 @@ icon: wand-magic-sparkles
 ## FeestDisplay bijwerken
 
 * **Via HACS:** HACS meldt een update vanzelf. Klik bij FeestDisplay op **Bijwerken** (of **⋮ → Opnieuw downloaden**) en herlaad de browser met **Ctrl+F5**.
+{% hint style="warning" %}
+**Kaart via HACS geïnstalleerd als SpotiParty?** HACS houdt een repository bij op zijn GitHub-nummer. De repository heet nu `CodeAura/FeestDisplay`; onder de oude naam staat een aparte kopie, en die herkent HACS niet als dezelfde. Zet het zo één keer om:
+
+1. Open **HACS** (of **Instellingen → Marketplace**), klik bij **SpotiParty** op **⋮ → Verwijderen**. Je dashboards blijven staan.
+2. Open **⋮ → Aangepaste repositories** en haal `CodeAura/SpotiParty` weg als die er nog staat.
+3. Voeg FeestDisplay toe met de knop op [Installeren](bestanden-kopieren.md), of als aangepaste repository `CodeAura/FeestDisplay` met type **Dashboard**, en klik op **Downloaden**.
+4. Herlaad de browser met **Ctrl+F5**.
+
+Je kaarten met `type: custom:spotiparty-card` blijven gewoon werken; je hoeft ze niet aan te passen.
+{% endhint %}
+
 * **Met de hand:** zet de nieuwe `feestdisplay-card.js` uit de [nieuwste release](https://github.com/CodeAura/FeestDisplay/releases/latest) over de oude in `/config/www/feestdisplay/`, en herlaad met **Ctrl+F5**. Browsers bewaren bestanden uit `/local/` soms een tijdje.
 
 ## Spotify, "Hierna" en bediening
