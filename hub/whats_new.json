@@ -1,11 +1,16 @@
 {
-  "version": "5.1.7",
+  "version": "5.1.8",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "headphones",
+          "DJ Mode in Home Assistant",
+          "De Hub-kaart in Home Assistant volgt nu DJ Mode: je ziet de plaat van de DJ, en verzoeken gaan naar de DJ-pagina."
+        ],
         [
           "download",
           "Kaart in Home Assistant",

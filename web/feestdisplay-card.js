@@ -192,22 +192,25 @@ class FeestDisplayHubCard extends HTMLElement {
   }
 
   _panel(s) {
-    const p = (s.spotify && s.spotify.player) || null, pa = s.party || {}, on = (s.screens || []).filter((x) => x.online).length;
+    // DJ Mode: VirtualDJ plays and the DJ controls the music; Spotify's buttons, queue and "Stem het volgende" don't apply.
+    const dj = !!(s.dj && s.dj.name);
+    const p = (dj ? s.dj.player : s.spotify && s.spotify.player) || null, pa = s.party || {}, on = (s.screens || []).filter((x) => x.online).length;
     const b = s.brk, left = b && !b.resumed ? Math.max(0, Math.ceil((b.until - s.now) / 60000)) : 0;
     const toggle = (a, label, isOn) => `<button class="chip ${isOn ? "on" : ""}" data-a="${a}" data-on="${isOn ? 0 : 1}">${label}</button>`;
     return `
       <div class="now">
         ${p && p.title ? `${p.art ? `<img src="${hubEsc(p.art)}" alt="">` : `<div class="art"></div>`}
           <div class="song"><b>${hubEsc(p.title)}</b><small>${hubEsc(p.artist)}${p.playing ? "" : " · gepauzeerd"}</small></div>`
-        : `<div class="song"><b>Er speelt niets</b><small>${s.spotify && s.spotify.linked ? "Zet muziek aan in Spotify" : "Koppel Spotify in het dashboard van de Hub"}</small></div>`}
+        : `<div class="song"><b>Er speelt niets</b><small>${dj ? `DJ Mode met ${hubEsc(s.dj.name)}: wacht op de eerste plaat` : s.spotify && s.spotify.linked ? "Zet muziek aan in Spotify" : "Koppel Spotify in het dashboard van de Hub"}</small></div>`}
       </div>
-      <div class="media">
+      ${dj ? `<p class="sub">DJ Mode met ${hubEsc(s.dj.name)}${s.dj.dj ? ` · ${hubEsc(s.dj.dj)}` : ""}: de DJ bedient de muziek.</p>
+      ${s.dj.error ? `<p class="err">${hubEsc(s.dj.error)}</p>` : ""}` : `<div class="media">
         <button class="icon" data-a="media" data-cmd="volume_down" title="Zachter">${hubIcon("down")}</button>
         <button class="icon" data-a="media" data-cmd="previous" title="Vorige">${hubIcon("prev")}</button>
         <button class="icon big" data-a="media" data-cmd="${p && p.playing ? "pause" : "play"}" title="${p && p.playing ? "Pauze" : "Afspelen"}">${hubIcon(p && p.playing ? "pause" : "play")}</button>
         <button class="icon" data-a="media" data-cmd="next" title="Volgende">${hubIcon("next")}</button>
         <button class="icon" data-a="media" data-cmd="volume_up" title="Harder">${hubIcon("up")}</button>
-      </div>
+      </div>`}
       <p class="sub">${on} ${on === 1 ? "scherm" : "schermen"} online</p>
 
       <h4>Melding op de schermen</h4>
@@ -228,7 +231,7 @@ class FeestDisplayHubCard extends HTMLElement {
       <h4>Feestspellen</h4>
       <div class="chips">
         ${toggle("quiz", "Raad het nummer", pa.quiz_on)}
-        ${toggle("next", "Stem het volgende nummer", pa.next_on)}
+        ${dj ? "" : toggle("next", "Stem het volgende nummer", pa.next_on)}
         ${toggle("bingo", "Muziekbingo", !!pa.bingo)}
         ${toggle("year", "Raad het jaar", pa.year_on)}
         ${toggle("buzz", "Snelle ronde", pa.buzz_on)}
@@ -246,7 +249,7 @@ class FeestDisplayHubCard extends HTMLElement {
       <h4>Verzoeknummers</h4>
       <div class="chips">${toggle("requests", "Gasten mogen aanvragen", pa.req_on)}</div>
       ${(pa.reqs || []).map((r) => `<div class="live"><span><b>${hubEsc(r.title)}</b> <small>${hubEsc(r.artist)} · van ${hubEsc(r.name)}</small></span>
-        <button class="chip" data-a="request" data-id="${hubEsc(r.id)}" data-on="1">In de wachtrij</button><button class="chip" data-a="request" data-id="${hubEsc(r.id)}" data-on="0">Nee</button></div>`).join("")}
+        <button class="chip" data-a="request" data-id="${hubEsc(r.id)}" data-on="1">${dj ? "Straks" : "In de wachtrij"}</button><button class="chip" data-a="request" data-id="${hubEsc(r.id)}" data-on="0">Nee</button></div>`).join("")}
 
       <h4>Foto's en lampen</h4>
       <div class="chips">
@@ -332,7 +335,7 @@ class FeestDisplayHubCard extends HTMLElement {
     if (a === "wod-ok" || a === "wod-skip") return this._do("wod", { ok: a === "wod-ok" }, a === "wod-ok" ? "Gedaan: 25 punten." : "Overgeslagen.");
     if (["quiz", "next", "bingo", "year", "buzz", "nooit", "wod", "rad"].includes(a)) return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
     if (a === "requests") return this._do("requests", { on }, on ? "Gasten kunnen nummers aanvragen." : "Verzoeknummers staan uit.");
-    if (a === "request") return this._do("request", { id: b.dataset.id, ok: on }, on ? "Staat in de wachtrij." : "Afgewezen.");
+    if (a === "request") return this._do("request", { id: b.dataset.id, ok: on }, !on ? "Afgewezen." : this._state && this._state.dj && this._state.dj.name ? "Staat op de DJ-pagina bij Straks draaien." : "Staat in de wachtrij.");
     if (a === "winner") return this._do("winner", { kind: b.dataset.kind }, "Staat 30 seconden op alle schermen.");
     if (a === "slides") return this._do("messages", { album_now: on }, on ? "De slideshow staat op de schermen." : "De slideshow is gestopt.");
     if (a === "lights") return this._do("lights", { on }, on ? "De lampen doen mee." : "De lampen staan weer zoals voor het feest.");
