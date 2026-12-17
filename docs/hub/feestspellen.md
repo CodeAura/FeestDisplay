@@ -7,6 +7,8 @@ icon: party-horn
 
 Sinds versie 2.6.0 kunnen je gasten meedoen vanaf hun eigen telefoon. Je stelt alles in het [Hub-dashboard](hub-dashboard.md) in, bij **🎉 Spellen**, **💬 Berichten & foto's**, **📺 Scherm & songtekst** en **👎 Skip-stemmen**. Het werkt op de Windows-app, de Android TV-app, de Raspberry Pi en de Home Assistant-kaart.
 
+Er loopt **één spel tegelijk**: start je er een, dan stopt de Hub het spel dat nog aanstond, en het dashboard zegt welk. Het gaat om Raad het nummer, Raad het jaar, de snelle ronde, bingo, Ik heb nog nooit…, Waarheid of durven en het Rad van fortuin. Stemmen op het volgende nummer, berichten en verzoeknummers lopen gewoon door.
+
 {% hint style="info" %}
 De feestspellen werken met het Spotify-account dat je aan de Hub hebt gekoppeld. Zie [Je eigen Spotify-app maken](../aan-de-slag/spotify-app.md).
 {% endhint %}
@@ -117,6 +119,8 @@ Zet bij een van beide spellen **Pittig (18+)** aan (het geldt voor allebei). Dan
 Een drankspel voor op het grote scherm. Klik bij **Rad van fortuin** op **Starten**. Gasten die mee willen doen, zetten op de gastenpagina **Ik doe mee** aan: dan staat hun naam op het rad.
 
 Klik op **Draaien**. Op de schermen draaien twee ringen **6 seconden** lang: buiten de namen, binnen de uitkomsten. Ze landen allebei onder het pijltje bovenaan, en dan staat er groot wie wat moet doen, bijvoorbeeld _Lisa: Geef 2 slokken aan wie je wilt_. Dezelfde naam komt nooit twee keer achter elkaar.
+
+Wil je zelf meefeesten in plaats van op het dashboard te zitten? Kies bij **Automatisch draaien** elke 5, 10, 15 of 30 minuten. Het rad draait dan vanzelf, zolang er minstens 2 gasten op staan. Staat er net een ander spel, een melding of de pauze op het scherm, dan wacht het rad tot dat voorbij is. Het dashboard laat zien hoe laat het rad weer draait. Klik je tussendoor zelf op **Draaien**, dan begint het wachten opnieuw.
 
 | Op het rad | Wat het betekent |
 | --- | --- |

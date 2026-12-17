@@ -593,6 +593,12 @@
       op de schermen draaien de namen en de uitkomsten ("Drink 2", "Deel 3 uit", "Iedereen", "Maak een regel") 6 seconden en
       landen onder het pijltje. Een regel die een gast maakt, blijft op de schermen staan (de laatste 3). Alles mag ook met fris.</p>
     <div class="live-box" id="rd-live"></div>
+    <label for="rd-auto">Automatisch draaien</label>
+    <select id="rd-auto">
+      <option value="0">Uit: ik klik zelf op Draaien</option><option value="5">Elke 5 minuten</option>
+      <option value="10">Elke 10 minuten</option><option value="15">Elke 15 minuten</option><option value="30">Elke 30 minuten</option>
+    </select>
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Het rad draait vanzelf als er minstens 2 gasten op staan, en wacht even als er een ander spel, een melding of de pauze op het scherm staat.</p>
     <div class="row"><button class="go" id="rd-toggle">Starten</button><button class="go" id="rd-spin" hidden>Draaien</button></div>
     <div class="msg" id="rd-msg"></div>
     <div class="msgs" id="rd-rules"></div>
@@ -1071,7 +1077,22 @@ let state = null, offset = 0, formsFilled = false;
 function msg(id, text, err) { const el = $(id); el.textContent = text || ""; el.classList.toggle("err", !!err); }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// One game at a time: the Hub stops the game that was on when another starts. The game's own message says which.
+const GAMES = { quiz: ["q-msg", "Raad het nummer", "quiz_on"], year: ["yr-msg", "Raad het jaar", "year_on"],
+  buzz: ["bz-msg", "De snelle ronde", "buzz_on"], nooit: ["no-msg", "Ik heb nog nooit…", "nooit_on"],
+  wod: ["wd-msg", "Waarheid of durven", "wod_on"], rad: ["rd-msg", "Het Rad van fortuin", "rad_on"], bingo: ["bg-msg", "Bingo", "bingo"] };
 async function api(path, body) {
+  const pa = (state && state.party) || {};
+  const stopped = GAMES[path] && body && body.on === true && !pa[GAMES[path][2]]
+    ? Object.keys(GAMES).filter(g => g !== path && pa[GAMES[g][2]]).map(g => GAMES[g][1]) : [];
+  const data = await apiCall(path, body);
+  if (stopped.length) setTimeout(() => {   // after the caller's own message
+    const el = $(GAMES[path][0]);
+    el.textContent = (el.textContent ? el.textContent + " " : "") + stopped.join(" en ") + " is gestopt: er loopt één spel tegelijk.";
+  }, 0);
+  return data;
+}
+async function apiCall(path, body) {
   const r = await fetch("/api/admin/" + path, {
     method: body === undefined ? "GET" : "POST",
     headers: { "X-SpotiParty-Pin": pin, "Content-Type": "application/json" },
@@ -1797,7 +1818,9 @@ function renderParty() {
   $("rd-spin").hidden = !pa.rad_on;
   $("rd-spin").disabled = !!(pa.rad && pa.rad.spinning);
   $("rd-live").innerHTML = !pa.rad_on ? "" : `${pa.rad_players || 0} ${pa.rad_players === 1 ? "gast staat" : "gasten staan"} op het rad.` +
-    (!pa.rad ? "" : pa.rad.spinning ? " Het rad draait…" : ` <b>${esc(pa.rad.name)}</b>: ${esc(pa.rad.what)}`);
+    (!pa.rad ? "" : pa.rad.spinning ? " Het rad draait…" : ` <b>${esc(pa.rad.name)}</b>: ${esc(pa.rad.what)}`) +
+    (pa.rad_next ? ` Volgende keer draaien: om ${new Date(pa.rad_next).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}.` : "");
+  if (document.activeElement !== $("rd-auto")) $("rd-auto").value = String(pa.rad_auto || 0);
   const radRules = pa.rad_on ? pa.rad_rules || [] : [], radKey = JSON.stringify(radRules);
   if ($("rd-rules").dataset.key !== radKey) {
     $("rd-rules").dataset.key = radKey;
@@ -2176,6 +2199,15 @@ $("rd-toggle").onclick = async () => {
 };
 $("rd-spin").onclick = async () => {
   try { await api("rad", {}); msg("rd-msg", "Het rad draait op de schermen."); refresh(); }
+  catch (e) { msg("rd-msg", e.message, true); }
+};
+$("rd-auto").onchange = async () => {
+  const mins = +$("rd-auto").value;
+  try {
+    await api("rad", { auto: mins });
+    msg("rd-msg", mins ? `Het rad draait vanaf nu elke ${mins} minuten vanzelf.` : "Automatisch draaien staat uit.");
+    refresh();
+  }
   catch (e) { msg("rd-msg", e.message, true); }
 };
 $("rd-rules").onclick = async e => {

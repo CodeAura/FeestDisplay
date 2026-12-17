@@ -658,17 +658,27 @@ const Hub = (() => {
    *  just started (then nothing is "new"), and never over "Hub niet verbonden". */
   const GUEST_NAMES = { jam: "de Spotify Jam", skip: "Overslaan", quiz: "Raad het nummer", msg: "Berichten sturen",
     photos: "Foto's sturen", next: "Stem het volgende nummer", bingo: "Muziekbingo", req: "Verzoeknummers",
-    year: "Raad het jaar", buzz: "Snelle ronde" };
+    year: "Raad het jaar", buzz: "Snelle ronde", nooit: "Ik heb nog nooit…", wod: "Waarheid of durven",
+    rad: "Rad van fortuin" };
   let guestHasSeen = null, newTimer = 0;
   function newOnGuestPage(has) {
     if (!has) return;
     let fresh = guestHasSeen ? Object.keys(GUEST_NAMES).filter(k => has[k] && !guestHasSeen[k]) : [];
     if (fresh.includes("msg")) fresh = fresh.filter(k => k !== "photos");   // messages on: photos come with them
+    // And what stopped: a game that made way for another, or the host switching something off.
+    let gone = guestHasSeen ? Object.keys(GUEST_NAMES).filter(k => !has[k] && guestHasSeen[k]) : [];
+    if (gone.includes("msg")) gone = gone.filter(k => k !== "photos");
     guestHasSeen = has;
-    if (!fresh.length || !$("hubdown").hidden) return;
-    const pill = $("newpill"), names = fresh.map(k => GUEST_NAMES[k]);
-    pill.querySelector(".t").textContent = "Nieuw op de gastenpagina: " +
-      (names.length > 1 ? names.slice(0, -1).join(", ") + " en " + names[names.length - 1] : names[0]);
+    if ((!fresh.length && !gone.length) || !$("hubdown").hidden) return;
+    const list = keys => { const n = keys.map(k => GUEST_NAMES[k]); return n.length > 1 ? n.slice(0, -1).join(", ") + " en " + n[n.length - 1] : n[0]; };
+    const pill = $("newpill");
+    pill.querySelector(".t").textContent = fresh.length
+      ? "Nieuw op de gastenpagina: " + list(fresh) + (gone.length ? ". Gestopt: " + list(gone) : "")
+      : "Niet meer op de gastenpagina: " + list(gone);
+    pill.querySelector("small").hidden = !fresh.length;   // "Scan de QR-code" only for something to join
+    pill.classList.toggle("gone", !fresh.length);
+    const ic = pill.querySelector("svg, i");   // Icon.fill() turned the <i> into an <svg>
+    if (ic) ic.outerHTML = Icon.svg(fresh.length ? "sparkles" : "x", (ic.getAttribute("class") || "").replace(/^ic\s*/, ""));
     pill.hidden = false;
     if (Motion) Motion.fromTo(pill, { y: "-8cqh", opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "back.out(1.6)" });
     clearTimeout(newTimer);

@@ -384,6 +384,7 @@ class Party:
         self.rad_in = set()                  # voters who signed up
         self.rad = None                      # {id, voter, name, names[], pick, oi, at, land, rule (made or not)}
         self.rad_rules = []                  # [{id, name, text}], the newest last
+        self.rad_next = 0.0                  # "Automatisch draaien": the next spin is due then (0: not planned yet)
         # The evening in numbers, for the thank-you screen and the big pause: songs played, by artist, messages sent.
         self.songs, self.artists, self.msg_count = 0, {}, 0
         self.history = []                    # [minute, guests here, songs played] for the dashboard's charts
@@ -506,7 +507,20 @@ class Party:
         return len(self.voters), need, False
 
     # ---------- quiz ----------
+    # One game at a time: starting one stops whichever was on. ("Stem het volgende nummer" is not a game here.)
+    GAMES = ("quiz", "year", "buzz", "nooit", "wod", "rad", "bingo")
+
+    def games_on(self):
+        return [g for g in self.GAMES if (self.bingo is not None if g == "bingo" else getattr(self, g + "_on"))]
+
+    def _solo(self, keep: str):
+        for g in self.games_on():
+            if g != keep:
+                getattr(self, "set_" + g)(False)
+
     def set_quiz(self, on: bool):
+        if on and not self.quiz_on:
+            self._solo("quiz")
         self.quiz_on = on
         if on:   # the vote shows songs that are about to play: no guessing then
             self.next_on, self.next = False, None
@@ -545,6 +559,8 @@ class Party:
     def set_year(self, on: bool, title: str = "", year: int = 0):
         """On or off; with the song playing: a round on it (the dashboard switching it on, or a new song)."""
         now = time.time()
+        if on and not self.year_on:
+            self._solo("year")
         self.year_on = bool(on)
         self.yround = {"id": secrets.token_hex(4), "year": int(year or 0), "until": now + YEAR_GUESS_S,
                        "reveal_until": now + YEAR_GUESS_S + YEAR_REVEAL_S, "guesses": {}, "done": False} \
@@ -583,6 +599,8 @@ class Party:
     def set_buzz(self, on: bool, title: str = ""):
         """On or off; with the song playing: a round on it (the dashboard switching it on, or a new song)."""
         now = time.time()
+        if on and not self.buzz_on:
+            self._solo("buzz")
         self.buzz_on = bool(on)
         self.buzz = {"id": secrets.token_hex(4), "title": title, "open_at": now + BUZZ_AFTER_S,
                      "close_at": now + BUZZ_AFTER_S + BUZZ_OPEN_S, "who": None, "out": set(), "ok": None} \
@@ -632,6 +650,8 @@ class Party:
     # ---------- "Ik heb nog nooit…" ----------
     def set_nooit(self, on: bool):
         """On (the first question right away) or off."""
+        if on and not self.nooit_on:
+            self._solo("nooit")
         self.nooit_on = bool(on)
         self.nooit = None
         if on:
@@ -673,8 +693,38 @@ class Party:
 
     # ---------- Rad van fortuin ----------
     def set_rad(self, on: bool):
+        if on and not self.rad_on:
+            self._solo("rad")
         self.rad_on = bool(on)
         self.rad = None
+        self.rad_next = 0.0
+
+    RAD_AUTO_MINS = (0, 5, 10, 15, 30)   # "Automatisch draaien": off, or every so many minutes
+
+    def set_rad_auto(self, mins) -> None:
+        mins = int(mins or 0)
+        self.cfg["rad_auto"] = mins if mins in self.RAD_AUTO_MINS else 0
+        self.rad_next = 0.0   # the first spin a full interval from now
+
+    def _screen_busy(self, now) -> bool:
+        """Something else fills the screen now: a quiz round, another game, a bingo or the winner."""
+        s = self.screen(int(now * 1000)) or {}
+        return any(k in s for k in ("quiz", "year", "buzz", "nooit", "wod", "rad", "winner")) or \
+            bool((s.get("bingo") or {}).get("show"))
+
+    def rad_auto(self, busy=False) -> bool:
+        """Every second: spin by itself when it's time, at least two guests are on the wheel and the screen is free
+        (busy: the Hub's own notice, break or end). True when it spun."""
+        mins = int(self.cfg.get("rad_auto", 0) or 0)
+        if not (self.rad_on and mins):
+            return False
+        now = time.time()
+        if not self.rad_next:
+            self.rad_next = now + mins * 60
+            return False
+        if now < self.rad_next or busy or len(self.rad_players(now)) < 2 or self._screen_busy(now):
+            return False   # waits: it spins as soon as all is well
+        return self.rad_spin() == ""
 
     def rad_join(self, voter: str, name: str, join: bool) -> dict:
         if not self.rad_on:
@@ -709,6 +759,8 @@ class Party:
         self.rad = {"id": secrets.token_hex(4), "voter": voter, "name": self.names.get(voter, "Gast"),
                     "names": [self.names.get(v, "Gast") for v in names], "pick": names.index(voter),
                     "oi": random.randrange(len(RAD_OUTCOMES)), "at": now, "land": now + RAD_SPIN_S, "rule": False}
+        mins = int(self.cfg.get("rad_auto", 0) or 0)
+        self.rad_next = now + mins * 60 if mins else 0.0   # a spin by hand also starts the wait anew
         return ""
 
     def _rad_rule_turn(self, voter, now):
@@ -735,6 +787,8 @@ class Party:
 
     # ---------- "Waarheid of durven" ----------
     def set_wod(self, on: bool):
+        if on and not self.wod_on:
+            self._solo("wod")
         self.wod_on = bool(on)
         self.wod = None
 
@@ -1037,6 +1091,7 @@ class Party:
             need = BINGO_SIZE * BINGO_SIZE
             if len(self.pool) < need:
                 return f"Kies eerst een afspeellijst met minstens {need} nummers (nu {len(self.pool)})."
+            self._solo("bingo")
             self.bingo = {"id": secrets.token_hex(4), "played": set(), "played_titles": set(), "cards": {},
                           "winners": [], "show": None}
             if self.song:
@@ -1240,6 +1295,8 @@ class Party:
                 "spicy": bool(self.cfg.get("spicy")),
                 "wod_own": self.cfg.get("wod_own", []),
                 "rad_on": self.rad_on, "rad_players": len(self.rad_players()),
+                "rad_auto": int(self.cfg.get("rad_auto", 0) or 0),
+                "rad_next": int(self.rad_next * 1000) if self.rad_on and self.cfg.get("rad_auto") and self.rad_next else 0,
                 "rad": {"name": self.rad["name"], "what": RAD_OUTCOMES[self.rad["oi"]][1],
                         "spinning": time.time() < self.rad["land"]} if self.rad_on and self.rad else None,
                 "rad_rules": self.rad_rules,

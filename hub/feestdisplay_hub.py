@@ -358,6 +358,11 @@ class Hub:
             self._ha_events()
             with self.lock:
                 self.party.sample()
+                # Rad van fortuin, "Automatisch draaien": not over a notice, a break or the end.
+                n = self.notice
+                busy = bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
+                    bool(self.brk and not self.brk.get("resumed")) or bool(self.end)
+                self.party.rad_auto(busy)
             time.sleep(1)
 
     def _queue(self, track):
@@ -1522,6 +1527,9 @@ class Hub:
             if action == "rad":     # Rad van fortuin: on/off, del (a rule's id, "" for all), or spin
                 if "on" in b:
                     self.party.set_rad(bool(b.get("on")))
+                elif "auto" in b:
+                    self.party.set_rad_auto(b.get("auto"))
+                    self._save()
                 elif "del" in b:
                     self.party.rad_rule_del(str(b.get("del", "")))
                 elif err := self.party.rad_spin():

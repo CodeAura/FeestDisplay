@@ -1,25 +1,25 @@
 {
-  "version": "5.1.4",
-  "title": "QR-codes die niet in de weg zitten",
-  "lead": "Tijdens spellen en meldingen gaan de QR-codes opzij, en de code draagt nu het logo.",
+  "version": "5.1.5",
+  "title": "Meer feest, minder dashboard",
+  "lead": "Het rad draait vanzelf, er loopt één spel tegelijk en het scherm zegt wat er stopt.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
         [
-          "qr-code",
-          "Opzij bij spellen",
-          "Tijdens een spel blijft alleen een klein codeje in de hoek, zodat gasten nog mee kunnen doen. Bij meldingen zijn de QR-codes weg."
+          "party-popper",
+          "Rad draait vanzelf",
+          "Kies bij het Rad van fortuin elke 5, 10, 15 of 30 minuten. Het rad wacht als er al iets anders op het scherm staat."
         ],
         [
-          "disc-3",
-          "In de kleur van de hoes",
-          "De rand om de QR-code kleurt mee met de albumhoes, net als de rest van het scherm."
+          "grid-3x3",
+          "Eén spel tegelijk",
+          "Start je een spel, dan stopt het spel dat nog aanstond. Het dashboard zegt welk."
         ],
         [
-          "scan-line",
-          "Met het logo",
-          "Het FeestDisplay-logo staat in het midden van de QR-code, en die scant net zo goed."
+          "sparkles",
+          "Ook wat stopt",
+          "Bovenaan het scherm staat nu ook wat niet meer op de gastenpagina staat."
         ]
       ]
     },
@@ -34,5 +34,9 @@
         ]
       ]
     }
-  ]
+  ],
+  "link": {
+    "label": "Naar Spellen",
+    "page": "spellen"
+  }
 }

@@ -134,6 +134,10 @@
   #newpill .dot { width: .6em; height: .6em; border-radius: 50%; background: var(--accent); flex: none; }
   #newpill .ic { color: var(--accent); }
   #newpill small { display: block; font-weight: 500; font-size: .7em; opacity: .9; }
+  #newpill small[hidden] { display: none; }
+  /* Only something that stopped: quieter, no accent fill. */
+  #newpill.gone { background: rgb(10 20 12 / .72); border-color: #ffffff26; }
+  #newpill.gone .dot { background: #ffffff80; }
 
   /* "Raad het nummer": the song stays hidden while guests guess, then the answer and the top 5. */
   body.quiz #song, body.quiz #lyrics, body.quiz .backdrop, body.reveal #lyrics { visibility: hidden; }
