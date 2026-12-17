@@ -44,7 +44,11 @@ Altijd drie getallen, zoals `2.7.1`. De auto-updater vergelijkt het met de versi
 {% step %}
 ### Schrijf wat er nieuw is
 
-Zet het nieuwe versienummer en twee of drie korte punten in `hub/whats_new.json`. Het Hub-dashboard toont dat één keer na de update ("Wat is er nieuw"), behalve bij wie het heeft uitgezet of het dashboard voor het eerst gebruikt.
+Zet het nieuwe versienummer, een titel en de punten in `hub/whats_new.json`. Het Hub-dashboard toont dat één keer na de update ("Wat is er nieuw"), behalve bij wie het heeft uitgezet of het dashboard voor het eerst gebruikt.
+
+* `title` en `lead`: de kop en één zin eronder.
+* `sections`: blokken met elk een `kind`. `tiles` zet de grote dingen als tegels naast elkaar, `list` de rest als rijen, `todo` wat de host zelf moet doen, met het groene streepje. Elk punt is `[icoon, titel, tekst]`, met een icoon uit `web/icons.js`.
+* `link` (mag weg): een knop naar een pagina van het dashboard, zoals `{"label": "Naar Spellen", "page": "spellen"}`.
 {% endstep %}
 
 {% step %}

@@ -50,7 +50,7 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 | **Gasten** | Berichten & foto's, verzoeknummers en Melding op het scherm |
 | **Sfeer** | Decoratie, Lampen en Gasten-wifi |
 | **Pauze & afsluiten** | Korte pauze, Afsluiten en de Party Break |
-| **Hub** | De naam van de hub, de naam van de host (gasten zien "Feest bij" met die naam), PIN, updates en de back-up |
+| **Hub** | De naam van de hub, de naam van de host (gasten zien "Feest bij" met die naam), PIN, updates, of de schermen na een update de nieuwe spellen één keer laten zien, en de back-up |
 
 Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten. De grafieken vullen zich vanzelf, elke minuut een punt (tot 12 uur terug); **Nieuw feest** begint ze opnieuw.
 

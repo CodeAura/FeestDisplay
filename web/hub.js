@@ -6,6 +6,7 @@ const Hub = (() => {
   const POLL_MS = 2000;
   const VERSION = "web-3";
   let timer = 0, offset = 0, last = null, fails = 0, status = "", res = "";
+  let reveal = null;   // the Hub's "show what is new" switch, once it has answered
   const done = new Set();   // command ids already run, so a repeated answer never pauses or skips twice
 
   function screenId() {
@@ -399,6 +400,7 @@ const Hub = (() => {
   }
 
   function apply(d) {
+    if (d) reveal = d.reveal !== false;   // an older Hub doesn't say: then it may
     applyMusic(d && d.music);
     if (typeof Decor !== "undefined") {   // Christmas, New Year and more, and the countdown to midnight (decor.js)
       Decor.set(d && d.decor || "");
@@ -733,5 +735,7 @@ const Hub = (() => {
 
   setInterval(tick, 500);
   start();
-  return { fillSettings };
+  /** Whether the Hub lets the screens show "Nieuw in FeestDisplay": true or false, null before the Hub has answered. */
+  const revealOn = () => reveal;
+  return { fillSettings, revealOn };
 })();

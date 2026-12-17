@@ -868,7 +868,7 @@ function jamText() {
   return [icon, title, text];
 }
 function showJam() {
-  const jam = hubGuest || hubJam || (document.body.classList.contains("dj") ? "" : store.get("jam"));
+  const jam = hubGuest || hubJam;   // the Jam is set in the dashboard; the screen no longer keeps one of its own
   const box = $("jam");
   box.hidden = !jam || params.get("jam") === "0";
   const [icon, title, text] = jamText();
@@ -940,7 +940,6 @@ function openSettings(open) {
   msg("sp-msg", !Spotify.linked() ? "" : Spotify.canControl() ? "Spotify is gekoppeld."
     : "Spotify is gekoppeld, maar nog zonder bediening. Log opnieuw in, dan kan het dashboard de muziek pauzeren en overslaan.",
     Spotify.linked() && !Spotify.canControl());
-  $("jam-link").value = store.get("jam");
   $("opt-lyrics").checked = store.get("lyrics", "on") === "on";
   if (typeof Hub !== "undefined") Hub.fillSettings();
 }
@@ -976,19 +975,6 @@ $("sp-unlink").onclick = () => {
   Spotify.unlink();
   msg("sp-msg", "Ontkoppeld. Deze browser vergeet je Spotify-login.");
   startSource();
-};
-$("jam-save").onclick = () => {
-  const v = $("jam-link").value.trim();
-  if (!isSpotifyLink(v)) return msg("jam-msg", "Dat is geen Spotify-link. Kopieer de uitnodiging van je Jam (https://spotify.link/…).", true);
-  store.set("jam", v);
-  showJam();
-  msg("jam-msg", "Staat op het scherm. Je vrienden kunnen nu scannen.");
-};
-$("jam-clear").onclick = () => {
-  store.del("jam");
-  $("jam-link").value = "";
-  showJam();
-  msg("jam-msg", "Jam-code weggehaald.");
 };
 $("opt-lyrics").onchange = e => {
   store.set("lyrics", e.target.checked ? "on" : "off");
@@ -1031,8 +1017,9 @@ addEventListener("storage", e => {
     const [m] = e.newValue.split("|");
     msg("sp-msg", m === "ok" ? "Gekoppeld" : m, m !== "ok");
     if (m === "ok") startSource();
-  } else if (e.key === "party.jam") showJam();
+  }
 });
+store.del("jam");   // a Jam link this screen kept itself (before 5.1.1); the Jam now comes from the dashboard only
 
 /** The intro with GSAP: the logo spins in, the S and the dot pop up, the name rises letter by letter from behind a
  *  mask, then everything lifts away. Without GSAP the CSS animations play instead. */

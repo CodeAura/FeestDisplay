@@ -18,6 +18,7 @@ import argparse
 import base64
 import datetime
 import functools
+import html
 import http.server
 import ipaddress
 import json
@@ -1173,6 +1174,7 @@ class Hub:
                        party=self.party.screen(self.now_ms()),
                        album=self.slideshow(),
                        decor=self.decor(),
+                       reveal=bool(self.cfg.get("reveal_on", True)),   # "Nieuw in FeestDisplay" once after an update
                        newyear=self.newyear(),   # the countdown to midnight on New Year's Eve
                        # With skip votes or the quiz on, the screens' QR code leads to the guest page (Jam there too).
                        guest=self.guest_url() if self.guest_page_on() else "",
@@ -1427,6 +1429,8 @@ class Hub:
                     self.cfg["upnext"] = max(0, min(3, int(b["upnext"])))
                 if "lyrics_on" in b:
                     self.cfg["lyrics_on"] = bool(b["lyrics_on"])
+                if "reveal_on" in b:
+                    self.cfg["reveal_on"] = bool(b["reveal_on"])
                 if "karaoke" in b:
                     self.cfg["karaoke"] = bool(b["karaoke"])
                 if "lyric_delay" in b:
@@ -1976,9 +1980,14 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 text, ok = "Spotify is gekoppeld aan de FeestDisplay Hub. Je kunt dit venster sluiten.", True
             except sp_spotify.SpotifyError as e:
                 text, ok = str(e), False
-            page = (f"<!doctype html><meta charset=utf-8><title>FeestDisplay Hub</title><body style='font:18px system-ui;"
-                    f"background:#0a110b;color:#fff;display:grid;place-items:center;height:90vh;text-align:center'>"
-                    f"<div><div style='font-size:60px'>{'✅' if ok else '⚠️'}</div><p>{text}</p></div>"
+            # A line icon in FeestDisplay's colours (circle-check or triangle-alert from Lucide), no emoji.
+            icon = ('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>' if ok else
+                    '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>')
+            page = (f"<!doctype html><meta charset=utf-8><title>FeestDisplay Hub</title><body style='margin:0;font:17px/1.5 system-ui;"
+                    f"background:#0a110b;color:#fff;display:grid;place-items:center;height:100vh;text-align:center;color-scheme:dark'>"
+                    f"<div style='max-width:420px;padding:24px'><svg width='48' height='48' viewBox='0 0 24 24' fill='none' "
+                    f"stroke='{'#a1cca5' if ok else '#ff7b72'}' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>{icon}</svg>"
+                    f"<p style='margin:16px 0 0'>{html.escape(text)}</p></div>"
                     + ("<script>setTimeout(()=>window.close(),1500)</script>" if ok else ""))
             return self._send(200, raw=page.encode(), ctype="text/html; charset=utf-8")
         if url.path == "/api/ping":

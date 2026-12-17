@@ -7,6 +7,30 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23709775'/%3E%3Cstop offset='.5' stop-color='%23415D43'/%3E%3Cstop offset='1' stop-color='%23111D13'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='256' height='256' rx='48' fill='url(%23g)'/%3E%3Cg transform='translate(128 128) scale(0.9) translate(-131 -128)'%3E%3Cpath fill='%23FFFFFF' d='M144 21A21 21 0 0 1 144 63A23 23 0 0 0 121 86V99H142A21 21 0 0 1 142 141H121V170A65 65 0 0 1 56 235A21 21 0 0 1 56 193A23 23 0 0 0 79 170V141H62A21 21 0 0 1 62 99H79V86A65 65 0 0 1 144 21Z'/%3E%3Cpath class='px' fill='%23A1CCA5' d='M184 45A24 24 0 1 1 232 45A24 24 0 1 1 184 45Z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root { --accent: #a1cca5; --bg: #0a110b; --card: #111a12; --line: #ffffff17; --muted: #9fb0a0; --err: #ff7b72; }
+  /* brand-controls: checkboxes, radio buttons, selects, sliders, focus and selection in FeestDisplay's colours, not the browser's. */
+  :root { color-scheme: dark; accent-color: var(--accent); caret-color: var(--accent); }
+  ::selection { background: color-mix(in srgb, var(--accent) 45%, transparent); color: #fff; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input[type="checkbox"], input[type="radio"] { -webkit-appearance: none; appearance: none; display: inline-block; flex: none;
+    width: 18px; height: 18px; margin: 0; padding: 0; border: 1.5px solid #ffffff59; border-radius: 6px; background: transparent center / 14px no-repeat;
+    vertical-align: middle; cursor: pointer; transition: background-color .15s, border-color .15s; }
+  input[type="radio"] { border-radius: 50%; }
+  input[type="checkbox"]:hover, input[type="radio"]:hover { border-color: var(--accent); }
+  input[type="checkbox"]:checked { border-color: var(--accent); background-color: var(--accent); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230a110b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  input[type="radio"]:checked { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 4px, transparent 4.5px); }
+  input[type="checkbox"]:disabled, input[type="radio"]:disabled { opacity: .4; cursor: default; }
+  select:not([multiple]) { -webkit-appearance: none; appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23a1cca5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; cursor: pointer; }
+  option { background: #111a12; color: #fff; }
+  input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 40%, transparent) transparent; }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 40%, transparent); border: 4px solid transparent;
+    border-radius: 12px; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--accent) 65%, transparent); }
+  ::-webkit-scrollbar-thumb:active { background-color: var(--accent); }
+  /* /brand-controls */
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: #fff; font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
   header { display: flex; align-items: center; gap: 12px; padding: 12px max(16px, calc((100% - 1440px) / 2 + 16px)); border-bottom: 1px solid var(--line);
@@ -224,10 +248,7 @@
     border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
   .pick[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
   .pick .find { margin: 0 8px 6px; width: calc(100% - 16px); padding: 8px 12px; font-size: 14px; }
-  .pick .list { max-height: 260px; overflow-y: auto; border-top: 1px solid var(--line); padding: 4px;
-    scrollbar-width: thin; scrollbar-color: #ffffff55 transparent; }
-  .pick .list::-webkit-scrollbar { width: 8px; }
-  .pick .list::-webkit-scrollbar-thumb { background: #ffffff55; border-radius: 8px; }
+  .pick .list { max-height: 260px; overflow-y: auto; border-top: 1px solid var(--line); padding: 4px; }
   .pick .list label { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px; border-radius: 8px; color: #fff;
     font-size: 14px; cursor: pointer; }
   .pick .list label:hover { background: #ffffff0d; }
@@ -345,16 +366,36 @@
   #up #up-later { margin-left: auto; }
   #news { position: fixed; inset: 0; z-index: 21; display: none; place-items: center; padding: 16px; background: #000000b8; }
   #news.open { display: grid; }
-  #news .card { width: min(440px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: #162418;
-    border: 1px solid #a1cca555; border-radius: 18px; padding: 20px; box-shadow: 0 20px 60px #000c; }
-  #news h3 { margin: 0 0 12px; font-size: 19px; display: flex; gap: 8px; align-items: center; }
-  #news .item { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
-  #news .item .ic { width: 32px; height: 32px; padding: 8px; border-radius: 50%; background: #a1cca51f; flex: none; }
-  #news .item b { display: block; font-size: 15px; }
-  #news .item span { color: #d7e3d8; font-size: 14px; }
-  #news .foot { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-  #news .foot label { margin: 0 auto 0 0; display: flex; gap: 8px; align-items: center; color: var(--muted); }
-  #news .foot input { width: auto; }
+  #news .card { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(640px, 100%); max-height: calc(100vh - 32px);
+    background: #131f15; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 24px 64px #000a; overflow: hidden;
+    animation: news-in .35s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes news-in { from { opacity: 0; transform: translateY(12px); } }
+  #news .head { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center; padding: 24px 24px 20px; }
+  #news .head svg { grid-row: span 3; width: 56px; height: 56px; }
+  #news .head small { color: var(--accent); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  #news h3 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; }
+  #news .lead { margin: 0; color: #d7e3d8; font-size: 14px; }
+  #news .body { overflow: auto; padding: 0 24px 8px; overscroll-behavior: contain; }
+  #news .sec { margin-bottom: 20px; }
+  #news .sec > h4 { margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 500; }
+  #news .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+  #news .tile { display: grid; align-content: start; gap: 4px; padding: 16px; border-radius: 12px; background: #ffffff0a; border: 1px solid var(--line); }
+  #news .tile .ic { width: 20px; height: 20px; margin-bottom: 8px; color: var(--accent); }
+  #news .tile b, #news .row b { font-size: 15px; font-weight: 600; }
+  #news .tile span, #news .row span { color: #d7e3d8; font-size: 14px; line-height: 1.45; }
+  #news .row { display: grid; grid-template-columns: 20px 1fr; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  #news .row .ic { align-self: start; width: 18px; height: 18px; margin-top: 2px; color: var(--muted); grid-row: span 2; }
+  #news .todo .row { padding: 12px 16px; border: 0; border-radius: 12px; background: #ffffff0a; box-shadow: inset 3px 0 0 var(--accent); }
+  #news .todo .row + .row { margin-top: 8px; }
+  #news .todo .row .ic { color: var(--accent); }
+  #news .foot { display: flex; align-items: center; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  #news .foot label { margin: 0 auto 0 0; display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 14px; }
+  @media (max-width: 520px) {
+    #news .head { padding: 20px 20px 16px; } #news .body { padding: 0 20px 8px; } #news .foot { padding: 12px 20px 16px; }
+    #news .head svg { width: 44px; height: 44px; }
+    #news .foot label { flex-basis: 100%; } #news .foot button { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { #news .card { animation: none; } }
   /* The intro, like on the screens and the guest page: once per visit, and again with Decoratie > Voorbeeld. */
   #splash { position: fixed; inset: 0; z-index: 8990; display: grid; place-items: center; text-align: center;
     background: radial-gradient(60% 60% at 50% 42%, #18241a 0%, var(--bg) 100%);
@@ -839,6 +880,8 @@
     <div class="row"><button id="h-save">Opslaan</button><button id="h-logout">Uitloggen</button></div>
     <div class="msg" id="h-msg"></div>
     <label class="check"><input type="checkbox" id="h-news"> Laat na een update zien wat er nieuw is</label>
+    <label class="check"><input type="checkbox" id="h-reveal"> Na een update de nieuwe spellen één keer op de schermen laten zien</label>
+    <div class="msg" id="h-reveal-msg"></div>
     <div class="row" id="up-line" hidden><span id="up-cur" style="color:var(--muted)"></span><button id="up-check">Controleren op updates</button></div>
     <div class="msg" id="up-check-msg"></div>
     <label>Back-up</label>
@@ -928,11 +971,12 @@
 </div>
 <div id="news" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="news-title">
   <div class="card">
-    <h3 id="news-title"></h3>
-    <div id="news-items"></div>
+    <div class="head" id="news-head"></div>
+    <div class="body" id="news-items"></div>
     <div class="foot">
       <label><input type="checkbox" id="news-show" checked> Laat dit zien na een update</label>
-      <button class="go" id="news-ok">Top</button>
+      <button type="button" id="news-ok">Sluiten</button>
+      <button type="button" class="go" id="news-go" hidden></button>
     </div>
   </div>
 </div>
@@ -1370,6 +1414,7 @@ function render() {
     $("p-decor").value = pa.decor || "auto";
     $("p-lyric").value = String(pa.lyric_delay ?? 0);
     $("p-lyrics").checked = pa.lyrics_on !== false;
+    $("h-reveal").checked = pa.reveal_on !== false;
     $("p-karaoke").checked = !!pa.karaoke;
     $("p-vote").checked = !!pa.vote_on;
     $("p-auto").checked = pa.vote_needed === 0;
@@ -2026,6 +2071,12 @@ $("d-preview").onclick = () => {
   if (!theme) { msg("d-msg", v === "off" ? "Kies eerst een decoratie." : "Vandaag is er geen feestdag. Kies een decoratie om die te bekijken.", true); return; }
   Splash.play(theme);
 };
+$("h-reveal").onchange = async e => {   // for every screen, so it lives in the Hub, and saves straight away
+  try {
+    await api("party", { reveal_on: e.target.checked });
+    msg("h-reveal-msg", e.target.checked ? "De schermen laten na een update de nieuwe spellen zien." : "De schermen slaan dat over.");
+  } catch (err) { e.target.checked = !e.target.checked; msg("h-reveal-msg", err.message, true); }
+};
 $("p-save").onclick = async () => {
   try {
     await api("party", { upnext: +$("p-upnext").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked, karaoke: $("p-karaoke").checked });
@@ -2313,12 +2364,28 @@ const News = (() => {
     const n = await load();
     if (!n || store.get("news") === n.version) return;
     if (off()) { store.set("news", n.version); return; }
-    $("news-title").innerHTML = Icon.svg("sparkles") + esc(n.title || "Nieuw in FeestDisplay " + n.version);
-    $("news-items").innerHTML = (n.items || []).map(([icon, title, text]) =>
-      `<div class="item">${Icon.svg(icon)}<div><b>${esc(title)}</b><span>${esc(text)}</span></div></div>`).join("");
+    // The logo without its tile, the version, a title and one line; then the sections: big things as tiles, the rest
+    // as rows, and what the host has to do themself with the green stripe.
+    const logo = document.querySelector("svg.mark")?.cloneNode(true);
+    if (logo) { logo.removeAttribute("class"); logo.querySelectorAll("defs, rect").forEach(e => e.remove()); }
+    const mark = logo ? logo.outerHTML : "";
+    $("news-head").innerHTML = `${mark}<small>Nieuw in ${esc(n.version)}</small><h3 id="news-title">${esc(n.title || "Wat is er nieuw")}</h3>` +
+      (n.lead ? `<p class="lead">${esc(n.lead)}</p>` : "");
+    const one = (cls, [icon, title, text]) => cls === "tile"
+      ? `<div class="tile">${Icon.svg(icon)}<b>${esc(title)}</b><span>${esc(text)}</span></div>`
+      : `<div class="row">${Icon.svg(icon)}<b>${esc(title)}</b><span>${esc(text)}</span></div>`;
+    const sections = n.sections || [{ kind: "list", items: n.items || [] }];
+    $("news-items").innerHTML = sections.map(sec => `<div class="sec ${sec.kind === "todo" ? "todo" : ""}">` +
+      (sec.title ? `<h4>${esc(sec.title)}</h4>` : "") +
+      (sec.kind === "tiles" ? `<div class="tiles">${sec.items.map(i => one("tile", i)).join("")}</div>` : sec.items.map(i => one("row", i)).join("")) +
+      "</div>").join("");
+    const go = $("news-go");
+    go.hidden = !n.link;
+    if (n.link) { go.textContent = n.link.label; go.onclick = () => { close(); location.hash = n.link.page; }; }
     $("news-show").checked = true;
     $("news").classList.add("open");
-    $("news-ok").focus();
+    $("news-items").scrollTop = 0;
+    (n.link ? go : $("news-ok")).focus({ preventScroll: true });
   }
   function close() {
     store.set("news", news.version);

@@ -151,8 +151,16 @@ const Reveal = (() => {
     if (ask === "0" || (ask !== "1" && (store.get("reveal_seen") === ID || params.get("splash") === "0"))) return;
     if (typeof HA !== "undefined" && HA.embedded() && ask !== "1") return;   // a small card on a dashboard: not there
     if (!gs) return;   // reduced motion: the dashboard's "Wat is er nieuw" tells it too
-    store.set("reveal_seen", ID);
-    play(gs);
+    // The host can switch it off in the dashboard (Scherm & songtekst). Wait a moment for the Hub's first answer;
+    // a screen without a Hub plays it. Switched off, it stays unseen: switched on again, it plays at the next start.
+    const hub = typeof Hub !== "undefined" && Hub.revealOn, until = Date.now() + 3000;
+    (function check() {
+      const on = ask === "1" ? true : hub ? Hub.revealOn() : true;
+      if (on === null && Date.now() < until) return setTimeout(check, 200);
+      if (on === false) return;
+      store.set("reveal_seen", ID);
+      play(gs);
+    })();
   }
   return { maybe, ID };
 })();

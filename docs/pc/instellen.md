@@ -35,12 +35,11 @@ Bij **🎉 Feest** kies je hoeveel komende nummers de schermen tonen, en zet je 
 
 ## Het instellingenscherm op het scherm zelf
 
-Druk op **S**, of beweeg de muis en klik op het tandwiel **⚙**. Daar stel je in:
+Druk op **S**, of beweeg de muis en klik op het tandwiel **⚙**. Daar stel je in (de Jam-link zet je in het dashboard, niet hier):
 
 | Instelling           | Wat het doet                                                                                                                       |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | **Wat speelt er?**   | _Spotify via de Hub_ (je account, op elk apparaat) of een _Home Assistant media player_.                                           |
-| **Spotify Jam**      | Een Jam-link alleen voor dit scherm. Met een Hub hoef je dit niet te gebruiken: de link uit het dashboard gaat naar alle schermen. |
 | **FeestDisplay Hub**   | Het adres van de Hub. Leeg laten als de Hub op deze pc draait. Hier geef je het scherm ook een naam voor het dashboard.            |
 | **Weergave**         | Songteksten aan of uit.                                                                                                            |
 
