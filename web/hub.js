@@ -87,7 +87,7 @@ const Hub = (() => {
     if (done.size > 200) done.clear();
   }
 
-  const NOTICE = { info: ["megaphone", "Mededeling"], party: ["party-popper", "Feest!"], alert: ["triangle-alert", "Belangrijk"] };
+  const NOTICE = { info: ["megaphone", "Mededeling"], party: ["party-popper", "Feest"], alert: ["triangle-alert", "Belangrijk"] };
 
   /** The song of the account the music comes from, as the Hub reports it: it goes before this screen's own source. */
   function applyMusic(m) {
@@ -178,6 +178,12 @@ const Hub = (() => {
       `${b.played} ${b.played === 1 ? "nummer" : "nummers"} · ${b.players} ${b.players === 1 ? "speler" : "spelers"}` +
       (b.winners ? ` · ${b.winners}× bingo` : "");
     // Raad het jaar: while guests guess, a pill like bingo's (the song stays in view: the year is the question).
+    const rl = p && p.rules, rc = $("rules");
+    rc.hidden = !(rl && rl.length);
+    if (!rc.hidden) {
+      const t = rl.map(r => r.text).join(" · ");
+      if (rc.querySelector(".stat").textContent !== t) rc.querySelector(".stat").textContent = t;
+    }
     const y = p && p.year, yc = $("yeargame");
     yc.hidden = !(y && y.phase === "guess");
     if (!yc.hidden) yc.querySelector(".stat").textContent = y.n ? `${y.n} ${y.n === 1 ? "gast raadt" : "gasten raden"}` : "raad op je telefoon";
@@ -190,6 +196,9 @@ const Hub = (() => {
     if (p.quiz) return p.quiz;
     if (p.year && p.year.phase === "reveal") return { ...p.year, phase: "year", top: p.year.best };   // 8 s, then the buzzer
     if (p.buzz) return { ...p.buzz, phase: "buzz-" + p.buzz.phase, id: p.buzz.id + p.buzz.name };
+    if (p.rad) return { ...p.rad, phase: "rad-" + p.rad.phase };
+    if (p.wod) return { ...p.wod, phase: "wod-" + p.wod.phase };
+    if (p.nooit) return { ...p.nooit, phase: "nooit-" + p.nooit.phase };
     if (p.bingo && p.bingo.show) return { phase: "bingo", id: "b" + p.bingo.show.name + p.bingo.show.rank, ...p.bingo.show };
     if (p.winner) return { phase: "winner", id: "w" + p.winner.until + (p.winner.kind || ""), ...p.winner };
     return null;
@@ -225,7 +234,7 @@ const Hub = (() => {
       card.append(e);
     };
     if (q.phase === "guess") {
-      add("q", "Raad het nummer!", "mic-vocal");
+      add("q", "Raad het nummer", "mic-vocal");
       add("clock", "");
       add("sub", "Scan de QR-code en raad op je telefoon", "scan-line");
       add("sub right", "");
@@ -234,8 +243,57 @@ const Hub = (() => {
       add("q", "Snelle ronde", "rocket");
       if (q.phase === "buzz-wait") { add("clock", ""); add("sub", "Luister goed: zo mag je drukken", "timer"); }
       else if (q.phase === "buzz-open") { add("big", "Buzz!"); add("sub", "Weet je de titel? Druk op je telefoon", "scan-line"); }
-      else if (q.phase === "buzz-who") { add("big", q.name); add("sub", "was het snelst: zeg de titel hardop!", "mic-vocal"); }
+      else if (q.phase === "buzz-who") { add("big", q.name); add("sub", "was het snelst: zeg de titel hardop", "mic-vocal"); }
       else { add("big", q.name); add("sub", `had het goed: ${q.title} · +${q.pts} punten`, "circle-check"); }
+    } else if (q.phase.startsWith("rad-")) {
+      // Rad van fortuin: the names on the outer ring, the outcomes inside; both land under the pointer at the top.
+      add("q", "Rad van fortuin", "party-popper");
+      const spin = q.phase === "rad-spin", w = wheel(q, spin);
+      card.append(w);
+      if (spin) {
+        add("sub", "Wie is de klos?", "timer");
+        const left = Math.max(300, q.land - (Date.now() + offset));
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          for (const g of w.querySelectorAll("g[data-to]")) {
+            g.style.transition = `transform ${left}ms cubic-bezier(.15, .7, .1, 1)`;
+            g.style.transform = `rotate(${g.dataset.to}deg)`;
+          }
+        }));
+      } else {
+        add("big", q.name);
+        add("sub", q.what, "sparkles");
+        add("sub fris", "Alles mag ook met fris");
+        if (Motion) Motion.from(card.querySelector(".big"), { scale: .4, opacity: 0, duration: .7, ease: "back.out(2)" });
+      }
+    } else if (q.phase.startsWith("nooit-")) {
+      // Ik heb nog nooit…: the question with a clock, then how many did it (never who, unless they said so).
+      add("q", "Ik heb nog nooit…", "hand");
+      add("qtext", q.q);
+      if (q.phase === "nooit-ask") {
+        add("clock", "");
+        add("sub", "Wel gedaan of nog nooit? Antwoord op je telefoon", "scan-line");
+        add("sub right", "");
+      } else if (q.pct === null || q.pct === undefined) {
+        add("sub", q.n ? `Te weinig antwoorden (${q.n}) om te laten zien` : "Niemand heeft geantwoord", "users");
+      } else {
+        add("big", "");
+        const big = card.lastElementChild;
+        countTo(big, Motion ? 0 : null, q.pct, n => `${n}%`);
+        add("sub", `heeft het wel gedaan · ${q.did} van de ${q.n}`, "users");
+        const bar = document.createElement("div");
+        bar.className = "pctbar";
+        bar.innerHTML = "<i></i>";
+        card.append(bar);
+        requestAnimationFrame(() => { bar.firstChild.style.width = q.pct + "%"; });
+        if (q.names && q.names.length) add("sub names", q.names.join(" · "), "hand");
+      }
+    } else if (q.phase.startsWith("wod-")) {
+      // Waarheid of durven: who is up, then the question or the dare, then done or skipped.
+      add("q", q.phase === "wod-truth" ? "Waarheid" : q.phase === "wod-dare" ? "Durven" : "Waarheid of durven", "flame");
+      add("big", q.name);
+      if (q.phase === "wod-choose") { add("sub", "Waarheid of durven? Kies op je telefoon", "smartphone"); add("clock", ""); }
+      else if (q.phase === "wod-done") add("sub", q.ok ? "heeft het gedaan, +25 punten" : "slaat deze over", q.ok ? "circle-check" : "skip-forward");
+      else add("qtext", q.text);
     } else if (q.phase === "bingo") {
       add("q", q.rank === 1 ? "Bingo!" : `Bingo nummer ${q.rank}`, "grid-3x3");
       add("big", q.name);
@@ -277,11 +335,58 @@ const Hub = (() => {
     }
     tickQuiz();
   }
+  /** The wheel as SVG: rings of segments; spin: from 0 (the card turns them), else already landed. */
+  function wheel(q, spin) {
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "-112 -112 224 224");
+    svg.setAttribute("class", "wheel" + (spin ? "" : " landed"));
+    const pt = (r, a) => [+(r * Math.sin(a * Math.PI / 180)).toFixed(2), +(-r * Math.cos(a * Math.PI / 180)).toFixed(2)];
+    const seed = parseInt(String(q.id).slice(0, 6), 16) || 0;   // the same on every screen
+    function ring(labels, target, ro, ri, cls, turns, max) {
+      const n = labels.length, step = 360 / n, g = document.createElementNS(NS, "g");
+      labels.forEach((label, i) => {
+        const a0 = i * step, a1 = a0 + step, am = a0 + step / 2, big = step > 180 ? 1 : 0;
+        const [x0, y0] = pt(ro, a0), [x1, y1] = pt(ro, a1), [x2, y2] = pt(ri, a1), [x3, y3] = pt(ri, a0);
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("d", `M${x0} ${y0}A${ro} ${ro} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 ${big} 0 ${x3} ${y3}Z`);
+        path.setAttribute("class", `${cls} s${i % 2}`);
+        const t = document.createElementNS(NS, "text");
+        t.setAttribute("transform", `rotate(${am}) translate(0 ${-(ro + ri) / 2}) rotate(-90)`);
+        t.textContent = label.length > max ? label.slice(0, max - 1) + "…" : label;
+        g.append(path, t);
+      });
+      const to = -(target + .5) * step + turns * 360;
+      g.dataset.to = to;
+      g.style.transform = `rotate(${spin ? 0 : to}deg)`;
+      return g;
+    }
+    // Few names: the ring repeats them, so the wheel looks full; the one picked lands in one of its copies.
+    const n = q.names.length, reps = Math.max(1, Math.ceil(8 / n)), names = [];
+    for (let r = 0; r < reps; r++) names.push(...q.names);
+    const outer = ring(names, q.pick + n * (seed % reps), 104, 62, "nm", 5, 10);
+    const inner = ring(q.outcomes, q.oi, 59, 24, "oc", -4, 10);
+    const hub = document.createElementNS(NS, "circle");
+    hub.setAttribute("r", "21"); hub.setAttribute("class", "hub");
+    const pin = document.createElementNS(NS, "path");
+    pin.setAttribute("d", "M-9 -112L9 -112L0 -92Z"); pin.setAttribute("class", "pin");
+    svg.append(outer, inner, hub, pin);
+    return svg;
+  }
+
   function tickQuiz() {
     const z = party && party.buzz;
     if (z && z.phase === "wait") {
       const c = $("quiz").querySelector(".clock");
       if (c) c.textContent = String(Math.max(0, Math.ceil((z.open_at - (Date.now() + offset)) / 1000)));
+    }
+    const t = party && (party.wod && party.wod.phase === "choose" ? party.wod : party.nooit && party.nooit.phase === "ask" ? party.nooit : null);
+    if (t && !(party.quiz || party.buzz)) {   // the clock of Ik heb nog nooit or Waarheid of durven, when it is on the screen
+      const card = $("quiz").querySelector(".card"), c = card.querySelector(".clock"), r = card.querySelector(".right");
+      if (c) c.textContent = String(Math.max(0, Math.ceil((t.until - (Date.now() + offset)) / 1000)));
+      if (r && t.n !== undefined) {
+        const s = t.n ? `${t.n} ${t.n === 1 ? "gast heeft" : "gasten hebben"} geantwoord` : "";
+        if (r.dataset.t !== s) { r.dataset.t = s; r.innerHTML = s ? Icon.svg("circle-check") : ""; r.append(s); }
+      }
     }
     const q = party && party.quiz;
     if (!q || q.phase !== "guess") return;
@@ -355,7 +460,7 @@ const Hub = (() => {
   }
 
   /** Afsluiten and the big pause, from the Hub: a pill while the last song plays (or the guests vote for it), then
-   *  the whole screen: "Bedankt voor een geweldige avond!" or "Feest gepauzeerd", with the evening in numbers. */
+   *  the whole screen: "Bedankt voor een geweldige avond" or "Feest gepauzeerd", with the evening in numbers. */
   let endKey = "";
   function applyEnd(e) {
     const box = $("ending"), pill = $("lastpill");
@@ -383,7 +488,7 @@ const Hub = (() => {
     endKey = key;
     const pause = e.kind === "pause", card = box.querySelector(".card");
     card.querySelector(".kind > :first-child").outerHTML = Icon.svg(pause ? "coffee" : "party-popper");
-    card.querySelector(".kind span").textContent = pause ? "Party Break" : "Bedankt voor een geweldige avond!";
+    card.querySelector(".kind span").textContent = pause ? "Party Break" : "Bedankt voor een geweldige avond";
     card.querySelector(".title").textContent = pause ? e.title : "We gaan langzaam afronden.";
     card.querySelector(".text").textContent = pause ? e.text || "" : e.host ? `Bedankt namens ${e.host}` : "";
     card.querySelector(".resume").textContent = pause && e.resume ? `Feest gaat verder om: ${e.resume}` : "";
@@ -583,7 +688,7 @@ const Hub = (() => {
     }
     if (!sb.hidden) {
       const left = b.until - (Date.now() + offset);
-      sb.querySelector("span").textContent = left > 0 ? `${b.title} · ${mmss(left)}` : "We gaan weer verder!";
+      sb.querySelector("span").textContent = left > 0 ? `${b.title} · ${mmss(left)}` : "We gaan weer verder";
     }
     if (!b) { el.hidden = true; return; }
     const left = b.until - (Date.now() + offset), total = b.minutes * 60000;
@@ -594,7 +699,7 @@ const Hub = (() => {
       t.dataset.state = state;
       t.innerHTML = Icon.svg(left > 0 ? "coffee" : "party-popper") + "<span></span>";
     }
-    t.querySelector("span").textContent = left > 0 ? b.title : "We gaan weer verder!";
+    t.querySelector("span").textContent = left > 0 ? b.title : "We gaan weer verder";
     el.querySelector(".clock").textContent = left > 0 ? mmss(left) : "0:00";
     el.querySelector(".sub").textContent = left > 0 ? "De muziek gaat zo weer verder" : "";
     el.querySelector(".ring > div").style.width = `${Math.max(0, Math.min(100, left / total * 100))}%`;

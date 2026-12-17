@@ -19,6 +19,7 @@ FeestDisplay/
 │   ├── icons.js      Iconen (Lucide, ISC-licentie), ook voor het dashboard en de gastenpagina
 │   ├── gsap.min.js   GSAP en Flip.min.js: animaties op het scherm en de gastenpagina
 │   ├── decor.js      Decoratie (kerst, oud & nieuw, Koningsdag, ...) op het scherm en de gastenpagina (keuze in het dashboard)
+│   ├── reveal.js     "Nieuw in FeestDisplay": één keer per versie na het opstartscherm, met de nieuwe spellen groot in beeld
 │   ├── serve.py      Kleine server op 127.0.0.1:8769
 │   └── start.cmd     Dubbelklik-starter voor Windows
 ├── hub/              De FeestDisplay Hub: admin-dashboard op :8770

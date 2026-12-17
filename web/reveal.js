@@ -1,0 +1,158 @@
+// "Nieuw in FeestDisplay": once per version, right after the startup screen, the screen shows the new games. The logo
+// lands with a shockwave, the version rolls over, then every game gets the whole screen with a small live demo: the
+// wheel spins, the percentage counts up, the cards turn over. About 17 seconds and nobody stands at the screen to skip
+// it, so short. ?reveal=1 always plays it, ?reveal=0 never (and not in the Home Assistant card).
+"use strict";
+const Reveal = (() => {
+  const ID = "5.1.0";   // a new id plays it once more on every screen
+  const VERSION = ["5.0", "5.1"];
+  const ITEMS = [
+    ["wheel", "Rad van fortuin", "Wie meedoet staat op het rad. Het rad kiest wie er drinkt, uitdeelt of een regel maakt."],
+    ["nooit", "Ik heb nog nooit…", "Gasten tikken het aan op hun telefoon. Het scherm laat zien hoeveel procent het wél deed."],
+    ["wod", "Waarheid of durven", "Het scherm kiest wie aan de beurt is. Met een vraag of opdracht, ook van de host zelf."],
+  ];
+  const SHOW = 3.8;   // seconds per game
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const arc = (r0, r1, a0, a1) => {   // a ring segment, angles in degrees from the top, clockwise
+    const p = (r, a) => { const t = (a - 90) * Math.PI / 180; return `${(r * Math.cos(t)).toFixed(2)} ${(r * Math.sin(t)).toFixed(2)}`; };
+    const big = a1 - a0 > 180 ? 1 : 0;
+    return `M${p(r1, a0)}A${r1} ${r1} 0 ${big} 1 ${p(r1, a1)}L${p(r0, a1)}A${r0} ${r0} 0 ${big} 0 ${p(r0, a0)}Z`;
+  };
+  const words = text => esc(text).split(" ").map(w => `<span class="w"><span>${w}</span></span>`).join(" ");
+
+  // ---------- the live demos, each a small scene with its own timeline ----------
+  const DEMOS = {
+    wheel(gs) {
+      const names = ["Lisa", "Daan", "Sanne", "Tom", "Noor", "Mila", "Ruben", "Sem"], step = 360 / names.length;
+      const segs = names.map((n, i) => {
+        const mid = i * step + step / 2;
+        return `<path d="${arc(18, 100, i * step, (i + 1) * step)}" fill="color-mix(in srgb, var(--accent) ${i % 2 ? 22 : 48}%, #0f1810)"/>` +
+          `<text transform="rotate(${mid}) translate(0 -64) rotate(90)" text-anchor="middle" dominant-baseline="middle">${n}</text>`;
+      }).join("");
+      const box = el("div", "demo wheel", `<svg viewBox="-104 -112 208 216"><g class="spin">${segs}</g>` +
+        `<circle r="18" fill="var(--bg)"/><circle r="7" fill="var(--accent)"/><path class="pin" d="M-9 -112h18l-9 16z" fill="#fff"/></svg>` +
+        `<div class="out"><b>Sanne</b><span>Drink 2</span></div>`);
+      const pick = 2, turn = 3 * 360 + (360 - (pick * step + step / 2));
+      const tl = gs.timeline()
+        .from(box.querySelector("svg"), { scale: .6, rotation: -40, opacity: 0, duration: .8, ease: "back.out(1.4)" })
+        .to(box.querySelector(".spin"), { rotation: turn, svgOrigin: "0 0", duration: 2.2, ease: "power4.out" }, .15)
+        .from(box.querySelector(".out"), { y: 20, opacity: 0, duration: .4, ease: "back.out(2)" }, 2.2);
+      return [box, tl];
+    },
+    nooit(gs) {
+      const box = el("div", "demo nooit", `<div class="q">Ik heb nog nooit <b>karaoke gezongen</b></div>` +
+        `<div class="pct"><span>0</span>%</div><div class="bar"><i></i></div><div class="sub">11 van de 15 gasten wel</div>`);
+      const n = { v: 0 }, out = box.querySelector(".pct span");
+      const tl = gs.timeline()
+        .from(box.querySelector(".q"), { y: 24, opacity: 0, duration: .6, ease: "power3.out" })
+        .from(box.querySelector(".pct"), { scale: .5, opacity: 0, duration: .5, ease: "back.out(1.8)" }, .2)
+        .to(n, { v: 73, duration: 1.6, ease: "power2.out", onUpdate: () => { out.textContent = Math.round(n.v); } }, .35)
+        .fromTo(box.querySelector(".bar i"), { scaleX: 0 }, { scaleX: .73, transformOrigin: "0 50%", duration: 1.6, ease: "power2.out" }, .35)
+        .from(box.querySelector(".sub"), { opacity: 0, duration: .4 }, 1.8);
+      return [box, tl];
+    },
+    wod(gs) {
+      const box = el("div", "demo wod", `<div class="cards"><div class="c t"><small>Waarheid</small><b>Wie is je crush?</b></div>` +
+        `<div class="c d"><small>Durven</small><b>Doe je beste dansje, 20 seconden</b></div></div><div class="who">Daan is aan de beurt</div>`);
+      const [t, d] = box.querySelectorAll(".c");
+      const tl = gs.timeline()
+        .from(box.querySelector(".who"), { y: -16, opacity: 0, duration: .5, ease: "power3.out" })
+        .from([t, d], { rotationY: 180, y: 40, opacity: 0, duration: .8, ease: "back.out(1.3)", stagger: .15 }, .15)
+        .to(t, { scale: .86, opacity: .35, duration: .5, ease: "power2.inOut" }, 1.6)
+        .to(d, { scale: 1.08, duration: .5, ease: "back.out(2)" }, 1.6)
+        .add(() => d.classList.add("on"), 1.7);
+      return [box, tl];
+    },
+  };
+
+  // ---------- the whole show ----------
+  function play(gs) {
+    const root = el("div", "", "");
+    root.id = "reveal";
+    const logo = document.querySelector("#idlemark svg, #splash .logo");
+    root.innerHTML = `<div class="spot"></div><div class="wave"></div><div class="wave"></div>` +
+      `<div class="mark"></div><div class="intro"><div class="eyebrow">Nieuw in FeestDisplay</div>` +
+      `<div class="ver"><span class="old">${VERSION[0]}</span><span class="new">${VERSION[1]}</span></div></div>` +
+      `<div class="stage"><div class="slot"></div><div class="txt"><div class="num"></div><h2></h2><p></p></div></div>` +
+      `<div class="outro"><b>Veel plezier vanavond</b><span>Scan de QR-code op het scherm en doe mee</span></div>` +
+      `<div class="prog">${ITEMS.map(() => "<i><b></b></i>").join("")}</div>`;
+    if (logo) {   // the logo without its tile: the white f and the green dot, straight on the dark screen
+      const copy = logo.cloneNode(true);
+      copy.removeAttribute("class");
+      copy.querySelectorAll("defs, rect").forEach(e => e.remove());
+      root.querySelector(".mark").append(copy);
+    }
+    document.body.append(root);
+    const $ = s => root.querySelector(s), mark = $(".mark"), svg = mark.querySelector("svg");
+    const slot = $(".slot"), num = $(".num"), h2 = $("h2"), p = $(".txt p");
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      gs.to(root, { opacity: 0, duration: .7, ease: "power1.out", onComplete: () => { tl.kill(); root.remove(); } });
+    };
+
+    const tl = gs.timeline({ onComplete: end });
+    // The logo lands: it drops in big, the dot snaps on, two shockwaves run over the screen.
+    tl.from($(".spot"), { opacity: 0, scale: .4, duration: 1.2, ease: "power2.out" }, 0)
+      .from(mark, { scale: 3.2, opacity: 0, rotation: -18, duration: .7, ease: "power4.in" }, .1)
+      .from(root.querySelectorAll(".wave"), { scale: .2, opacity: 1, duration: 1.2, ease: "power2.out", stagger: .15 }, .8)
+      .to(root.querySelectorAll(".wave"), { opacity: 0, duration: .9, ease: "power1.in", stagger: .15 }, 1)
+      .fromTo(mark, { y: 0 }, { y: "1.4cqh", duration: .1, yoyo: true, repeat: 1, ease: "power1.out" }, .8);
+    if (svg && svg.querySelector(".px")) tl.from(svg.querySelector(".px"), { scale: 0, transformOrigin: "50% 50%", duration: .7, ease: "elastic.out(1, .35)" }, .9);
+    // The version rolls over: 5.0 slides up and away, 5.1 comes up from below.
+    tl.from($(".eyebrow"), { y: "3cqh", opacity: 0, duration: .5, ease: "power3.out" }, 1.2)
+      .from($(".ver"), { y: "4cqh", opacity: 0, duration: .5, ease: "power3.out" }, 1.25)
+      .to($(".ver .old"), { yPercent: -110, duration: .45, ease: "power3.in" }, 1.8)
+      .from($(".ver .new"), { yPercent: 110, duration: .6, ease: "back.out(1.6)" }, 2.1)
+      // The logo goes to the corner, the intro leaves: the stage is free for the new things.
+      .to($(".intro"), { y: "-6cqh", opacity: 0, duration: .5, ease: "power2.in" }, 3)
+      .to(mark, { left: "6cqw", top: "7cqh", width: "8cqh", duration: .8, ease: "power3.inOut" }, 3.05)
+      .to($(".spot"), { opacity: .45, duration: .8 }, 3.05)
+      .to($(".prog"), { opacity: 1, duration: .5 }, 3.4);
+
+    let at = 3.6;
+    ITEMS.forEach(([demo, title, line], i) => {
+      const bar = root.querySelectorAll(".prog b")[i];
+      tl.add(() => {
+        const [box, dtl] = DEMOS[demo](gs);
+        slot.replaceChildren(box);
+        num.textContent = `${String(i + 1).padStart(2, "0")} / ${String(ITEMS.length).padStart(2, "0")}`;
+        h2.innerHTML = words(title);
+        p.textContent = line;
+        gs.timeline()
+          .fromTo(num, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: .5, ease: "power3.out" })
+          .fromTo(h2.querySelectorAll(".w > span"), { yPercent: 110, rotation: 4 }, { yPercent: 0, rotation: 0, duration: .8, ease: "power4.out", stagger: .07 }, .05)
+          .fromTo(p, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .7, ease: "power3.out" }, .35)
+          .add(dtl, .1);
+      }, at)
+        .fromTo(bar, { scaleX: 0 }, { scaleX: 1, transformOrigin: "0 50%", duration: SHOW, ease: "none" }, at)
+        .to([slot, $(".txt")], { opacity: 0, y: "-4cqh", duration: .45, ease: "power2.in" }, at + SHOW - .45)
+        .set([slot, $(".txt")], { opacity: 1, y: 0 }, at + SHOW);
+      at += SHOW;
+    });
+
+    // The end: the logo comes back to the middle, one line, and the party screen appears.
+    tl.add(() => slot.replaceChildren(), at)
+      .to([$(".prog"), $(".stage")], { opacity: 0, duration: .4 }, at)
+      .to(mark, { left: "50%", top: "40%", width: "22cqh", duration: .8, ease: "power3.inOut" }, at)
+      .to($(".spot"), { opacity: 1, duration: .8 }, at)
+      .from($(".outro b"), { y: "4cqh", opacity: 0, duration: .6, ease: "power3.out" }, at + .5)
+      .from($(".outro span"), { opacity: 0, duration: .5 }, at + .8)
+      .to({}, { duration: 1.6 }, at + 1);
+
+    if (+params.get("reveal_at")) tl.seek(+params.get("reveal_at"));   // for testing: start somewhere in the middle
+  }
+
+  /** After the startup screen: plays it when this screen hasn't seen this version yet. */
+  function maybe(gs) {
+    const ask = params.get("reveal");
+    if (ask === "0" || (ask !== "1" && (store.get("reveal_seen") === ID || params.get("splash") === "0"))) return;
+    if (typeof HA !== "undefined" && HA.embedded() && ask !== "1") return;   // a small card on a dashboard: not there
+    if (!gs) return;   // reduced motion: the dashboard's "Wat is er nieuw" tells it too
+    store.set("reveal_seen", ID);
+    play(gs);
+  }
+  return { maybe, ID };
+})();

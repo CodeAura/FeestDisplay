@@ -1,46 +1,46 @@
 {
-  "version": "5.0.4",
-  "title": "Berichten van FeestDisplay",
+  "version": "5.1.0",
+  "title": "Nieuwe feestspellen",
   "items": [
     [
-      "sparkles",
-      "Kerst vanaf 19 december",
-      "Op Automatisch komt de kerstversiering nu al op 19 december, een dag eerder dan eerst. Op 28 december wordt het oud & nieuw."
+      "party-popper",
+      "Rad van fortuin",
+      "Gasten zetten Ik doe mee aan en staan op het rad. Het rad kiest wie drinkt, uitdeelt of een regel maakt. Regels blijven klein op het scherm staan."
     ],
     [
-      "list-music",
-      "Hierna blijft heel",
-      "Na een stemronde stond de lijst met wat er hierna komt soms in elkaar gedrukt op het scherm. Dat is opgelost."
+      "hand",
+      "Ik heb nog nooit…",
+      "Een vraag op het scherm, gasten tikken Wel gedaan of Nog nooit. Het scherm toont hoeveel procent het deed. Namen alleen als een gast dat zelf wil."
     ],
     [
-      "megaphone",
-      "Berichten van FeestDisplay",
-      "Moet je ooit zelf een nieuwe versie installeren, omdat het bijwerken niet vanzelf kan, dan zie je dat meteen: in het venster van de app en bovenaan het dashboard, met een knop naar de download."
+      "vote",
+      "Waarheid of durven",
+      "Het scherm kiest wie aan de beurt is. Die kiest op de telefoon een vraag of een opdracht. Met Gedaan krijgt die punten in de stand."
     ],
     [
-      "download",
-      "SpotiParty werkt zichzelf bij",
-      "Wie nog SpotiParty 4.6 heeft, krijgt FeestDisplay nu vanzelf. Servers en Proxmox halen updates voortaan van CodeAura/FeestDisplay."
+      "flame",
+      "Pittig (18+)",
+      "Een schakelaar voor ondeugende vragen en opdrachten bij Ik heb nog nooit… en Waarheid of durven. Uit op het familiefeest, aan bij vrienden."
     ],
     [
-      "sparkles",
-      "Nieuwe naam, nieuw logo",
-      "SpotiParty heet voortaan FeestDisplay, met een eigen site: feestdisplay.nl. Je instellingen, schermen en foto's blijven zoals ze waren."
+      "message-square-text",
+      "Eigen vragen",
+      "Voeg onder Spellen je eigen vragen en opdrachten toe voor Waarheid of durven. Die komen eerst aan de beurt en blijven bewaard."
     ],
     [
       "headphones",
-      "DJ Mode",
-      "Draait er een DJ? Koppel VirtualDJ en de schermen volgen de plaat, met hoes en het label DJ Mode."
+      "Toonsoorten in kleur",
+      "Op de DJ-pagina heeft elke toonsoort de kleur van het Camelot-wiel. Een witte rand betekent: mengt goed met wat er nu speelt."
     ],
     [
-      "music",
-      "Kies waar de muziek vandaan komt",
-      "De Hub vraagt het voor het feest begint: Spotify of VirtualDJ. Wisselen kan altijd, onder Muziek."
+      "smartphone",
+      "Gastenpagina zonder haperen",
+      "Gasten kregen soms Even rustig aan bij veel tikken. De limiet telt nu per telefoon en is ruimer, en een tabblad op de achtergrond vraagt niets meer op."
     ],
     [
-      "list-music",
-      "Een eigen pagina voor de DJ",
-      "Alle verzoeken, stemmen en berichten van gasten op één pagina, met de toonsoort en het tempo van elk nummer. Gasten stemmen op elkaars verzoeken."
+      "tv",
+      "Rustiger beeld",
+      "Minder knipperen en gloed op het scherm, het dashboard en de gastenpagina. Wat nu loopt, herken je aan het groene streepje links."
     ],
     [
       "settings",

@@ -94,6 +94,58 @@ Heeft niemand het nummer binnen **30 seconden** nadat de buzzer openging geraden
 **Wie zette dit op?** (raden wie een nummer in de Jam heeft gezet) zit er niet in: Spotify vertelt apps niet wie een nummer aan een Jam heeft toegevoegd.
 {% endhint %}
 
+## ✋ Ik heb nog nooit…
+
+Klik bij **Ik heb nog nooit…** op **Starten**: de eerste vraag staat meteen op de schermen, bijvoorbeeld _Ik heb nog nooit karaoke gezongen_. Gasten tikken op de gastenpagina **Wel gedaan** of **Nog nooit** en kunnen dat **20 seconden** lang nog veranderen. Daarna staat **15 seconden** op de schermen hoeveel procent het wel deed.
+
+Met **Volgende vraag** kies je de volgende. Laat je het vak erboven leeg, dan neemt de Hub een vraag uit zijn eigen lijst. Typ je zelf iets, dan komt jouw vraag op de schermen. _Ik heb nog nooit_ hoef je er niet voor te zetten.
+
+Zo blijft het een spel en geen verhoor:
+
+- Namen komen **alleen** op het scherm bij gasten die **Mijn naam mag op het scherm** aanzetten, en alleen als ze het wel deden. Hun telefoon onthoudt die keuze.
+- Bij minder dan **3 antwoorden** komt er geen percentage: met twee antwoorden weet iedereen wie wat zei.
+- Dit spel geeft geen punten.
+
+### Pittig (18+)
+
+Zet bij een van beide spellen **Pittig (18+)** aan (het geldt voor allebei). Dan zitten er ook ondeugende vragen en opdrachten tussen, zoals _Ik heb nog nooit naakt gezwommen_ of _Bel je crush en vraag hoe het gaat_. De gewone blijven er ook in. Opdrachten waar iemand anders bij betrokken is, gelden alleen als die ja zegt. De Hub onthoudt de keuze; zet hem uit op een feest met kinderen of familie.
+
+## 🎡 Rad van fortuin
+
+Een drankspel voor op het grote scherm. Klik bij **Rad van fortuin** op **Starten**. Gasten die mee willen doen, zetten op de gastenpagina **Ik doe mee** aan: dan staat hun naam op het rad.
+
+Klik op **Draaien**. Op de schermen draaien twee ringen **6 seconden** lang: buiten de namen, binnen de uitkomsten. Ze landen allebei onder het pijltje bovenaan, en dan staat er groot wie wat moet doen, bijvoorbeeld _Lisa: Geef 2 slokken aan wie je wilt_. Dezelfde naam komt nooit twee keer achter elkaar.
+
+| Op het rad | Wat het betekent |
+| --- | --- |
+| Drink 2, Drink 3 | Zoveel slokken nemen |
+| Deel 2 uit, Deel 3 uit | Zoveel slokken weggeven |
+| Iedereen | Iedereen drinkt |
+| Regel | Een regel maken: wie hem breekt, drinkt |
+| Maatje | Een drinkmaatje kiezen: drink jij, dan drinkt die ook |
+| Waterval | Jij begint, de rest volgt en stopt pas als de persoon voor hen stopt |
+| Proost | Samen drinken met je buren |
+| Links | De persoon links van je drinkt |
+| Adje | Je glas leeg, of een glas fris |
+| Veilig | Deze ronde niets |
+
+Landt het rad op **Regel**, dan krijgt die gast op de telefoon een vak om de regel te typen, zoals _Niemand mag zijn eigen naam zeggen_. De laatste **3** regels staan klein op de schermen, onder Hierna. Haal een regel weg met **Weg** in het dashboard.
+
+Alles mag ook met fris: dat staat er op het scherm ook bij.
+
+## 🔥 Waarheid of durven
+
+Klik bij **Waarheid of durven** op **Starten**. Gasten die mee willen doen, zetten op de gastenpagina **Ik doe mee** aan. Alleen zij kunnen gekozen worden, en ze kunnen het vinkje altijd weer uitzetten.
+
+1. Klik op **Volgende speler**. De Hub kiest iemand die meedoet en de gastenpagina nu open heeft. Wie het minst aan de beurt was, gaat eerst, en niemand is twee keer achter elkaar.
+2. De naam staat groot op de schermen. Die gast kiest binnen **30 seconden** op de telefoon **Waarheid** of **Durven**.
+3. De vraag of opdracht staat op de schermen en op de telefoon. Eén keer **wisselen** mag.
+4. Jij klikt op **Gedaan** (**25 punten**) of **Overgeslagen**.
+
+**Eigen vragen en opdrachten** typ je onder het spel in het dashboard: kies **Waarheid** of **Durven**, typ je vraag of opdracht en klik op **Toevoegen**. Jouw eigen komen eerst aan de beurt, daarna die van de Hub. Ze blijven bewaard, ook voor een volgend feest, tot je ze met **Weg** weghaalt.
+
+Kiest de gast niet op tijd, of klik je na **2 minuten** nog niets, dan verdwijnt de beurt van de schermen. De gewone vragen en opdrachten zijn geschikt voor een gemengd gezelschap: niets met drank, niets wat pijn doet of iets kapotmaakt. Wil je het spannender, zet dan [Pittig (18+)](#pittig-18) aan.
+
 ## Afspeellijst voor de spellen
 
 **Stem het volgende nummer** en **Muziekbingo** kiezen hun nummers uit één afspeellijst. Kies hem bij **Afspeellijst voor de spellen**: klik **Ophalen** en kies een van je eigen afspeellijsten, of plak een link (`https://open.spotify.com/playlist/...`), en klik **Deze afspeellijst gebruiken**.
@@ -146,7 +198,7 @@ Gasten kunnen een **foto** meesturen, tenzij je **Gasten mogen een foto meesture
 
 ## Stand van de avond
 
-Alle punten van **Raad het nummer**, **Raad het jaar**, de **Snelle ronde**, **Muziekbingo** en **Stem het volgende nummer** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Halverwege laat **Tussenstand tonen** de stand tot nu toe 30 seconden op alle schermen zien. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
+Alle punten van **Raad het nummer**, **Raad het jaar**, de **Snelle ronde**, **Muziekbingo**, **Stem het volgende nummer** en **Waarheid of durven** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Halverwege laat **Tussenstand tonen** de stand tot nu toe 30 seconden op alle schermen zien. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
 
 De stand staat alleen in het geheugen van de Hub; stopt de Hub, dan is hij weg.
 

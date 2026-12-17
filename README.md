@@ -93,6 +93,9 @@ aanzet. Alle punten tellen op in één **stand van de avond**, met aan het eind 
 | **Snelle ronde** | Een buzzer op de telefoon: wie het eerst drukt, zegt de titel hardop. |
 | **Stem het volgende nummer** | Drie nummers op het scherm; het nummer met de meeste stemmen komt hierna. |
 | **Muziekbingo** | Elke gast krijgt een eigen kaart met 16 titels. Wat speelt, kleurt groen. Een volle rij, kolom of diagonaal is bingo. |
+| **Ik heb nog nooit…** | Een vraag op het scherm; gasten tikken Wel gedaan of Nog nooit. Het scherm toont het percentage, en namen alleen van wie dat zelf wil. |
+| **Rad van fortuin** | Een drankspel: de namen van wie meedoet en uitkomsten als "Drink 2" en "Maak een regel" draaien op het scherm. Regels van gasten blijven in beeld. |
+| **Waarheid of durven** | Gasten die meedoen worden om de beurt gekozen, kiezen waarheid of durven op hun telefoon, en de vraag of opdracht staat op het scherm. |
 | **Skip-stemmen** | Genoeg gasten willen een ander nummer? Dan slaat de Hub het over. |
 | **Verzoeknummers** | Gasten zoeken een nummer en vragen het aan. Met Spotify gaat het in de wachtrij, met een DJ naar de DJ-pagina. |
 | **Berichten en foto's** | Een berichtje of foto op het scherm, eerst door jou goedgekeurd als je dat wilt. |
@@ -110,8 +113,8 @@ draait, met hoes, titel en de naam van de DJ. FeestDisplay leest alleen mee en b
 </p>
 
 De DJ krijgt een **eigen pagina** (via een QR-code in het dashboard, zonder PIN). Daar komen alle verzoeken van
-gasten binnen, met hun stemmen, hun berichten en de **toonsoort en het tempo** van elk nummer. Een groen vakje
-betekent dat het nummer goed mengt met wat er nu speelt.
+gasten binnen, met hun stemmen, hun berichten en de **toonsoort en het tempo** van elk nummer. Elk vakje heeft de
+kleur van het Camelot-wiel; een witte rand betekent dat het nummer goed mengt met wat er nu speelt.
 
 <img src="https://raw.githubusercontent.com/CodeAura/FeestDisplay/main/docs/images/dj-page.png" alt="De DJ-pagina: verzoeken met stemmen, toonsoort en BPM, de lijst Straks draaien en berichten van gasten" width="860">
 

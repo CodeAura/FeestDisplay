@@ -232,6 +232,13 @@ class FeestDisplayHubCard extends HTMLElement {
         ${toggle("bingo", "Muziekbingo", !!pa.bingo)}
         ${toggle("year", "Raad het jaar", pa.year_on)}
         ${toggle("buzz", "Snelle ronde", pa.buzz_on)}
+        ${toggle("nooit", "Ik heb nog nooit", pa.nooit_on)}
+        ${pa.nooit_on ? `<button class="chip" data-a="nooit-ask">Volgende vraag</button>` : ""}
+        ${toggle("rad", "Rad van fortuin", pa.rad_on)}
+        ${pa.rad_on ? `<button class="chip" data-a="rad-spin">Draaien</button>` : ""}
+        ${toggle("wod", "Waarheid of durven", pa.wod_on)}
+        ${pa.wod_on ? `<button class="chip" data-a="wod-pick">Volgende speler</button>` : ""}
+        ${pa.wod && pa.wod.live && pa.wod.choice ? `<button class="chip" data-a="wod-ok">Gedaan</button><button class="chip" data-a="wod-skip">Overgeslagen</button>` : ""}
         <button class="chip" data-a="winner" data-kind="stand">Tussenstand</button>
         <button class="chip" data-a="winner" data-kind="winner">Winnaar tonen</button>
       </div>
@@ -319,7 +326,11 @@ class FeestDisplayHubCard extends HTMLElement {
     }
     if (a === "end-now") return this._do("end-now", {}, "Het bedankscherm staat op de schermen.");
     if (a === "end-clear") return this._do("end-clear", {}, b.dataset.done);
-    if (["quiz", "next", "bingo", "year", "buzz"].includes(a)) return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
+    if (a === "nooit-ask") return this._do("nooit", {}, "De vraag staat op de schermen.");
+    if (a === "rad-spin") return this._do("rad", {}, "Het rad draait op de schermen.");
+    if (a === "wod-pick") return this._do("wod", {}, "De volgende speler is gekozen.");
+    if (a === "wod-ok" || a === "wod-skip") return this._do("wod", { ok: a === "wod-ok" }, a === "wod-ok" ? "Gedaan: 25 punten." : "Overgeslagen.");
+    if (["quiz", "next", "bingo", "year", "buzz", "nooit", "wod", "rad"].includes(a)) return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
     if (a === "requests") return this._do("requests", { on }, on ? "Gasten kunnen nummers aanvragen." : "Verzoeknummers staan uit.");
     if (a === "request") return this._do("request", { id: b.dataset.id, ok: on }, on ? "Staat in de wachtrij." : "Afgewezen.");
     if (a === "winner") return this._do("winner", { kind: b.dataset.kind }, "Staat 30 seconden op alle schermen.");

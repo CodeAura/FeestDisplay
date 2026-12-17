@@ -9,7 +9,7 @@
   :root { --accent: #a1cca5; --bg: #0a110b; --card: #142016; --line: #ffffff1f; --muted: #b4c4b5; }
   * { box-sizing: border-box; }
   body { margin: 0; color: #fff; font: 16px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; padding: 18px 16px 40px;
-    background: radial-gradient(120% 40% at 50% -10%, #2a4130 0%, transparent 70%), var(--bg); min-height: 100vh; }
+    background: var(--bg); min-height: 100vh; }
   main { max-width: 1100px; margin: 0 auto; }
   .logo { height: 34px; width: auto; display: block; }
   h1 { font-size: 26px; margin: 18px 0 2px; }
@@ -22,16 +22,16 @@
   figcaption b { display: block; }
   figcaption span { color: var(--muted); overflow-wrap: anywhere; }
   .del { position: absolute; top: 8px; right: 8px; border: 0; border-radius: 99px; padding: 6px 12px; font: inherit;
-    font-size: 13px; font-weight: 700; background: #000b; color: #fff; cursor: pointer; }
+    font-size: 13px; font-weight: 600; background: #000b; color: #fff; cursor: pointer; }
   .empty { color: var(--muted); padding: 30px 0; }
   .back { color: var(--accent); }
-  .dl { display: inline-block; margin: 0 0 18px; padding: 11px 20px; border-radius: 99px; background: var(--accent);
-    color: #0a110b; font-weight: 800; text-decoration: none; }
+  .dl { display: inline-block; margin: 0 0 18px; padding: 12px 20px; border-radius: 99px; background: var(--accent);
+    color: #0a110b; font-weight: 600; text-decoration: none; }
   .dl[hidden] { display: none; }
   #days { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-  #days button { border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; font: inherit; font-size: 14px;
+  #days button { border: 1px solid var(--line); border-radius: 99px; padding: 8px 16px; font: inherit; font-size: 14px;
     background: var(--card); color: #fff; cursor: pointer; }
-  #days button.on { background: var(--accent); color: #0a110b; font-weight: 700; border-color: transparent; }
+  #days button.on { background: var(--accent); color: #0a110b; font-weight: 600; border-color: transparent; }
 </style>
 </head>
 <body>

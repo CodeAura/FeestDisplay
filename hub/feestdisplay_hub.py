@@ -178,7 +178,7 @@ class Hub:
         self.party.album_days = self.album_days         # and which days, for the slideshow's day
         # The party lights, through Home Assistant (optional).
         self.lights = sp_lights.Lights(self.cfg, self._save_locked)
-        self.guest_hits = {}    # ip -> [count, window start]: a phone can't flood the hub
+        self.guest_hits = {}    # ("ip", ip) or ("v", voter) -> [count, window start]: a phone can't flood the hub
         self.found = {}         # search text -> (when, songs): the same search doesn't ask Spotify again for 10 minutes
         self.found_uris = {}    # uri -> song, from those searches: a guest can only ask for a song the Hub found
         self.searched_at = 0    # when a search last went to Spotify
@@ -644,7 +644,7 @@ class Hub:
         """Is there anything for guests to do? Then the screens' QR code leads to the guest page."""
         p = self.party
         return bool(self.cfg.get("vote_on") or p.quiz_on or self.cfg.get("msg_on") or p.next_on or p.bingo
-                    or self.cfg.get("req_on") or p.year_on or p.buzz_on)
+                    or self.cfg.get("req_on") or p.year_on or p.buzz_on or p.nooit_on or p.wod_on or p.rad_on)
 
     def music(self):
         """The song for the screens (the account's, or the DJ's), or None (nothing playing, or not fresh)."""
@@ -670,14 +670,23 @@ class Hub:
     def guest_url(self):
         return f"http://{lan_addresses()[0]}:{self.port}/gast"
 
-    def guest_ok(self, ip):
-        """At most 40 guest requests a minute per phone."""
+    GUEST_PER_PHONE = 90     # guest requests a minute per phone: the page asks every 2 s (30), the rest is for tapping
+    GUEST_PER_IP = 1500      # ... and from one address: many phones can share one (a guest router, Docker Desktop)
+
+    def guest_ok(self, ip, voter=None):
+        """A phone can't flood the hub. voter None: the address only (before the body is read); else that phone,
+        by its id (or its address, without one)."""
+        ok_id = isinstance(voter, str) and 8 <= len(voter) <= 40 and all(c.isalnum() or c in "-_" for c in voter)
+        key, cap = (("ip", ip), self.GUEST_PER_IP) if voter is None else (("v", voter if ok_id else ip), self.GUEST_PER_PHONE)
+        now = time.time()
         with self.lock:
-            n, start = self.guest_hits.get(ip, [0, time.time()])
-            if time.time() - start > 60:
-                n, start = 0, time.time()
-            self.guest_hits[ip] = [n + 1, start]
-            return n < 40
+            if len(self.guest_hits) > 5000:   # forget the windows that are over
+                self.guest_hits = {k: v for k, v in self.guest_hits.items() if now - v[1] <= 60}
+            n, start = self.guest_hits.get(key, [0, now])
+            if now - start > 60:
+                n, start = 0, now
+            self.guest_hits[key] = [n + 1, start]
+            return n < cap
 
     def search(self, text):
         """Songs for a guest's search, for verzoeknummers. With the Hub's own Spotify login; the same search is
@@ -813,7 +822,7 @@ class Hub:
                     self.spotify.control("next")
                 except sp_spotify.SpotifyError as e:
                     return 200, {"votes": [n, need], "msg": "Genoeg stemmen, maar overslaan lukte niet: " + str(e)}
-                return 200, {"votes": [n, need], "msg": "Genoeg stemmen: het nummer wordt overgeslagen!"}
+                return 200, {"votes": [n, need], "msg": "Genoeg stemmen: het nummer wordt overgeslagen."}
             return 200, {"votes": [n, need], "msg": f"Gestemd. {n} van {need} stemmen."}
         if action == "guess":
             with self.lock:
@@ -871,6 +880,19 @@ class Hub:
         if action == "buzz":
             with self.lock:
                 return 200, self.party.buzzer(voter, str(b.get("name", "")))
+        if action == "nooit":   # "Ik heb nog nooit…": did (wel gedaan) and named (my name may show)
+            with self.lock:
+                return 200, self.party.nooit_answer(voter, str(b.get("name", "")), b.get("did") is True, b.get("named") is True)
+        if action == "rad":     # Rad van fortuin: join (sign up or out), or rule (the rule they make)
+            with self.lock:
+                if "join" in b:
+                    return 200, self.party.rad_join(voter, str(b.get("name", "")), b.get("join") is True)
+                return 200, self.party.rad_rule(voter, str(b.get("rule", "")))
+        if action == "wod":     # "Waarheid of durven": join (sign up or out), or choice (truth, dare or swap)
+            with self.lock:
+                if "join" in b:
+                    return 200, self.party.wod_join(voter, str(b.get("name", "")), b.get("join") is True)
+                return 200, self.party.wod_choose(voter, str(b.get("choice", "")))
         return 404, {"error": "onbekend"}
 
     # ---------- the photo album ----------
@@ -1160,7 +1182,8 @@ class Hub:
                                   "photos": bool(self.cfg.get("msg_on") and self.cfg.get("photos_on", True)),
                                   "next": bool(self.party.next_on), "bingo": bool(self.party.bingo),
                                   "req": bool(self.cfg.get("req_on")),
-                                  "year": self.party.year_on, "buzz": self.party.buzz_on})
+                                  "year": self.party.year_on, "buzz": self.party.buzz_on,
+                                  "nooit": self.party.nooit_on, "wod": self.party.wod_on, "rad": self.party.rad_on})
             e = self.end
             warm = bool(e and e["phase"] in ("on", "thanks") and not e.get("done"))
             self.lights.tick(q.get("c", "")[:6].lower(), self._dim(), self._moment(out["newyear"]), warm)
@@ -1429,6 +1452,41 @@ class Hub:
                     self.party.set_year(bool(b.get("on")), p.get("title", ""), p.get("year", 0))
                 else:
                     self.party.set_buzz(bool(b.get("on")), p.get("title", ""))
+                return 200, self.party.admin()
+            if action == "rad":     # Rad van fortuin: on/off, del (a rule's id, "" for all), or spin
+                if "on" in b:
+                    self.party.set_rad(bool(b.get("on")))
+                elif "del" in b:
+                    self.party.rad_rule_del(str(b.get("del", "")))
+                elif err := self.party.rad_spin():
+                    return 400, {"error": err}
+                return 200, self.party.admin()
+            if action == "wod-own":   # the host's own question or dare for "Waarheid of durven": add, or del (its id)
+                if "del" in b:
+                    if not self.party.wod_own_del(str(b.get("del", ""))):
+                        return 404, {"error": "Die staat er niet meer in."}
+                elif err := self.party.wod_own_add(str(b.get("kind", "")), str(b.get("text", ""))):
+                    return 400, {"error": err}
+                self._save()
+                return 200, self.party.admin()
+            if action == "spicy":   # "Pittig (18+)": the spicy questions and dares come along
+                self.cfg["spicy"] = bool(b.get("on"))
+                self._save()
+                return 200, self.party.admin()
+            if action == "nooit":   # "Ik heb nog nooit…": on/off; with on, ask (a question: the host's own or the list's)
+                if "on" in b:
+                    self.party.set_nooit(bool(b.get("on")))
+                elif err := self.party.nooit_ask(str(b.get("text", ""))):
+                    return 400, {"error": err}
+                return 200, self.party.admin()
+            if action == "wod":     # "Waarheid of durven": on/off, pick (the next player), or verdict (done or skipped)
+                if "on" in b:
+                    self.party.set_wod(bool(b.get("on")))
+                elif "ok" in b:
+                    if not self.party.wod_verdict(bool(b.get("ok"))):
+                        return 404, {"error": "Er is nu niemand bezig met een opdracht."}
+                elif err := self.party.wod_pick():
+                    return 400, {"error": err}
                 return 200, self.party.admin()
             if action == "buzz-verdict":
                 if not self.party.buzz_verdict(bool(b.get("ok"))):
@@ -1767,7 +1825,8 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
     SCREEN_FILES = {"index.html": "text/html; charset=utf-8", "party.js": "text/javascript; charset=utf-8",
                     "hub.js": "text/javascript; charset=utf-8", "qr.js": "text/javascript; charset=utf-8",
                     "icons.js": "text/javascript; charset=utf-8", "gsap.min.js": "text/javascript; charset=utf-8",
-                    "Flip.min.js": "text/javascript; charset=utf-8", "decor.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
+                    "Flip.min.js": "text/javascript; charset=utf-8", "decor.js": "text/javascript; charset=utf-8",
+                    "reveal.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
 
     def __init__(self, hub, *a, **kw):
         self.hub = hub
@@ -1892,7 +1951,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             except OSError:
                 return self._send(404, {"error": "niet gevonden"})
         if url.path in ("/api/album", "/api/album.zip"):
-            if not self.hub.guest_ok(self.client_address[0]):
+            if not (self.hub.guest_ok(self.client_address[0]) and self.hub.guest_ok(self.client_address[0], q.get("voter", ""))):
                 return self._send(429, {"error": "Even rustig aan."})
             pin = self.headers.get("X-SpotiParty-Pin", "")
             admin = bool(pin) and self.hub.pin_ok(pin, self.client_address[0])
@@ -1907,7 +1966,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 return self._send(200, {"hub": self.hub.cfg["name"], "host": self.hub.cfg.get("host", ""), "album": photos, "all": everything,
                                         "k": self.hub.cfg["album_key"] if everything else ""})
         if url.path == "/api/guest":
-            if not self.hub.guest_ok(self.client_address[0]):
+            if not (self.hub.guest_ok(self.client_address[0]) and self.hub.guest_ok(self.client_address[0], q.get("voter", ""))):
                 return self._send(429, {"error": "Even rustig aan."})
             return self._send(200, self.hub.guest_state(q.get("voter", "")))
         if url.path == "/spotify/callback":
@@ -1962,6 +2021,8 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             if body is None:
                 big = self.headers.get("Content-Length", "0").isdigit() and int(self.headers["Content-Length"]) > cap
                 return self._send(413, {"error": "Die foto is te groot."}) if big else self._send(400, {"error": "json"})
+            if not self.hub.guest_ok(self.client_address[0], str(body.get("voter", "")) if isinstance(body, dict) else ""):
+                return self._send(429, {"error": "Even rustig aan."})
             code, obj = self.hub.guest_action(url.path[len("/api/guest/"):], body)
             return self._send(code, obj)
         if url.path.startswith("/api/dj/"):

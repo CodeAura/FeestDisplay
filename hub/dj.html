@@ -18,14 +18,14 @@
   header span { color: var(--muted); font-size: 14px; }
   #open { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; padding: 10px 0; }
   #open input { width: 20px; height: 20px; accent-color: var(--accent); }
-  button { font: inherit; font-weight: 650; color: #fff; background: #26352a; border: 0; border-radius: 9px; padding: 11px 16px;
+  button { font: inherit; font-weight: 600; color: #fff; background: #26352a; border: 0; border-radius: 8px; padding: 12px 16px;
     min-height: 44px; cursor: pointer; }
   button:hover { background: #314436; }
   button:disabled { opacity: .5; }
   button.go { background: var(--accent); color: #0a110b; }
   button.go:hover { background: #b5dab8; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  h2 { font-size: 17px; font-weight: 650; margin: 0; }
+  h2 { font-size: 17px; font-weight: 600; margin: 0; }
   h2 small { color: var(--muted); font-weight: 400; font-size: 14px; margin-left: 4px; }
   section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
   .head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; }
@@ -36,17 +36,20 @@
   #now .t small { color: var(--muted); font-size: 13px; }
   #now .t b { display: block; font-size: 23px; line-height: 1.2; letter-spacing: -.01em; }
   #now .t span { color: var(--muted); }
-  .key { flex: none; width: 74px; text-align: center; border-radius: 9px; background: #ffffff0f; padding: 7px 4px; line-height: 1.15; }
+  .key { flex: none; width: 72px; text-align: center; border-radius: 8px; background: #ffffff0f; padding: 8px 4px; line-height: 1.15; }
   .key b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
   .key small { color: var(--muted); font-size: 13px; }
-  .key.fits { background: var(--accent); color: #0a110b; }
-  .key.fits small { color: #1f3323; }
-  .bpm { flex: none; width: 52px; text-align: center; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 650; line-height: 1.15; }
+  /* Every key in its colour from the Camelot wheel: neighbours on the wheel look alike, so a mix that fits shows at a glance.
+     B (major) is the strong outer ring, A (minor) the lighter inner one. */
+  .key.cam { background: var(--kc); color: #0a110b; }
+  .key.cam small { color: rgb(10 17 11 / .7); }
+  .key.fits { outline: 2px solid #fff; outline-offset: 2px; }
+  .bpm { flex: none; width: 52px; text-align: center; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; line-height: 1.15; }
   .bpm small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 16px; align-items: start; }
   .side { display: grid; gap: 16px; }
-  .sort { margin-left: auto; display: flex; background: #ffffff0d; border-radius: 9px; padding: 3px; }
-  .sort button { background: none; min-height: 38px; padding: 6px 12px; font-size: 14px; font-weight: 500; color: var(--muted); border-radius: 7px; }
+  .sort { margin-left: auto; display: flex; background: #ffffff0d; border-radius: 10px; padding: 4px; }
+  .sort button { background: none; min-height: 36px; padding: 8px 12px; font-size: 14px; font-weight: 500; color: var(--muted); border-radius: 6px; }
   .sort button[aria-pressed=true] { background: #ffffff1f; color: #fff; }
   .r { display: grid; grid-template-columns: 54px 74px 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px;
     border-top: 1px solid var(--line); }
@@ -69,7 +72,7 @@
   #skip p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
   #skip b { color: #fff; font-size: 20px; font-variant-numeric: tabular-nums; }
   #legend { color: var(--muted); font-size: 13px; margin: 12px 2px 0; max-width: 75ch; }
-  #note { margin: 0 0 16px; padding: 12px 16px; border-radius: 9px; background: #3a2a16; color: #ffdca8; }
+  #note { margin: 0 0 16px; padding: 12px 16px; border-radius: 8px; background: #3a2a16; color: #ffdca8; }
   @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } }
   @media (max-width: 680px) {
     body { padding-left: 12px; padding-right: 12px; }
@@ -133,8 +136,13 @@ addEventListener("hashchange", () => { readKey(); refresh(); });
 const seen = new Set();      // requests that were here before: a new one gets a line on its left for a while
 let first = true;
 const ago = s => s < 60 ? "net" : s < 3600 ? `${Math.floor(s / 60)} min geleden` : `${Math.floor(s / 3600)} uur geleden`;
-const keyBox = r => `<div class="key${r.fits ? " fits" : ""}"${r.fits ? ' title="Past bij wat er nu speelt"' : ""}>` + (r.cam
-  ? `<b>${r.est ? "≈" : ""}${esc(r.cam)}</b><small>${esc(r.key)}</small>` : `<b>${r.wait ? "…" : "–"}</b><small>${r.wait ? "zoeken" : "onbekend"}</small>`) + "</div>";
+// The Camelot wheel's colours, 1 to 12: [B (outer ring), A (inner ring)].
+const CAM = ["#01edca #56f1da", "#3cee81 #7df2aa", "#86f24f #aef589", "#dfca73 #e8daa1", "#ffa07c #fdbfa7", "#ff8894 #fdafb7",
+  "#ff81b4 #fdaacc", "#ee82d9 #f2abe4", "#ce8fff #ddb4fd", "#9fb6ff #becdfd", "#56d9f9 #8ee4f9", "#00ebeb #55f0f0"].map(c => c.split(" "));
+const camColour = cam => { const m = /^(\d{1,2})([AB])$/.exec(cam || ""); return m && CAM[m[1] - 1] ? CAM[m[1] - 1][m[2] === "B" ? 0 : 1] : ""; };
+const keyBox = r => { const c = camColour(r.cam);
+  return `<div class="key${c ? " cam" : ""}${r.fits ? " fits" : ""}"${c ? ` style="--kc:${c}"` : ""}${r.fits ? ' title="Past bij wat er nu speelt"' : ""}>` + (r.cam
+  ? `<b>${r.est ? "≈" : ""}${esc(r.cam)}</b><small>${esc(r.key)}</small>` : `<b>${r.wait ? "…" : "–"}</b><small>${r.wait ? "zoeken" : "onbekend"}</small>`) + "</div>"; };
 const bpmBox = r => `<div class="bpm">${r.bpm || "–"}<small>BPM</small></div>`;
 
 /** Only touches the page when something changed, so a button never moves away under a finger for nothing. */
@@ -167,7 +175,7 @@ function render() {
       <div class="act"><button class="go" data-id="${esc(r.id)}" data-to="ok">Straks</button><button data-id="${esc(r.id)}" data-to="no">Nee</button></div></div>`).join("")
     || `<p class="empty">${s.req_on ? "Nog geen verzoeken. Gasten vragen ze aan op hun telefoon, via de QR-code op het scherm." : "Verzoeken staan uit. Zet rechtsboven Gasten mogen aanvragen aan."}</p>`);
   const all = [...s.reqs, ...s.soon, ...(n ? [n] : [])];
-  $("legend").textContent = "Groen: mengt goed met wat er nu speelt (dezelfde toonsoort, een stap ernaast of de parallelle toonsoort)."
+  $("legend").textContent = "Kleuren uit het Camelot-wiel: buren lijken op elkaar. Witte rand: mengt goed met wat er nu speelt (dezelfde toonsoort, een stap ernaast of de parallelle toonsoort)."
     + (all.some(r => r.est) ? " ≈ is een schatting van internet: controleer die op je gehoor." : "");
 
   $("soon-box").hidden = !s.soon.length;

@@ -849,16 +849,21 @@ function jamText() {
   if (has.req) what.push("een nummer aan te vragen");
   if (has.year) what.push("het jaar te raden");
   if (has.buzz) what.push("op de buzzer te drukken");
+  if (has.nooit) what.push("Ik heb nog nooit te spelen");
+  if (has.wod) what.push("waarheid of durven te spelen");
+  if (has.rad) what.push("op het Rad van fortuin te gaan");
   if (has.msg) what.push("een berichtje te sturen");
   if (has.jam) what.push("de Jam te joinen");
   if (!what.length) return ["users", "Doe mee", "Scan met je camera."];
   const text = "Scan om " + (what.length === 1 ? what[0]
     : what.length === 2 ? what.join(" en om ") : what.slice(0, -1).join(", ") + " en om " + what[what.length - 1]) + ".";
-  if (what.length > 1) return ["party-popper", "Doe mee!", text];
+  if (what.length > 1) return ["party-popper", "Doe mee", text];
   const [icon, title] = has.skip ? ["thumbs-down", "Stem mee"] : has.quiz ? ["mic-vocal", "Raad mee"]
     : has.next ? ["vote", "Kies het volgende nummer"] : has.bingo ? ["grid-3x3", "Speel muziekbingo"]
     : has.req ? ["list-music", "Vraag een nummer aan"]
     : has.year ? ["hourglass", "Raad het jaar"] : has.buzz ? ["rocket", "Snelle ronde"]
+    : has.nooit ? ["hand", "Ik heb nog nooit…"] : has.wod ? ["flame", "Waarheid of durven"]
+    : has.rad ? ["party-popper", "Rad van fortuin"]
     : has.msg ? ["message-square-text", "Stuur een bericht"] : ["users", "Doe mee met de Jam"];
   return [icon, title, text];
 }
@@ -977,7 +982,7 @@ $("jam-save").onclick = () => {
   if (!isSpotifyLink(v)) return msg("jam-msg", "Dat is geen Spotify-link. Kopieer de uitnodiging van je Jam (https://spotify.link/…).", true);
   store.set("jam", v);
   showJam();
-  msg("jam-msg", "Staat op het scherm! Je vrienden kunnen nu scannen.");
+  msg("jam-msg", "Staat op het scherm. Je vrienden kunnen nu scannen.");
 };
 $("jam-clear").onclick = () => {
   store.del("jam");
@@ -1024,7 +1029,7 @@ addEventListener("mousemove", () => {
 addEventListener("storage", e => {
   if (e.key === "party.sp_result" && e.newValue) {
     const [m] = e.newValue.split("|");
-    msg("sp-msg", m === "ok" ? "Gekoppeld!" : m, m !== "ok");
+    msg("sp-msg", m === "ok" ? "Gekoppeld" : m, m !== "ok");
     if (m === "ok") startSource();
   } else if (e.key === "party.jam") showJam();
 });
@@ -1071,13 +1076,16 @@ setInterval(idleMotion, 500);
   // The startup screen stays about 2.5 seconds (the screen connects meanwhile), then fades away.
   const splash = $("splash");
   if (params.get("splash") === "0") splash.remove();
-  else if (Motion) splashIntro(Motion, splash, splash.querySelector(".logo"), 2.1, () => splash.remove());
+  else if (Motion) splashIntro(Motion, splash, splash.querySelector(".logo"), 2.1, () => {
+    splash.remove();
+    if (typeof Reveal !== "undefined") Reveal.maybe(Motion);   // "Nieuw in FeestDisplay", once per version
+  });
   else setTimeout(() => { splash.classList.add("gone"); setTimeout(() => splash.remove(), 1000); }, 2500);
   Icon.fill(document.body);
   const login = await Spotify.finishLogin();
   if (login === true) return;   // the login window closes itself
   showJam();
   startSource();
-  if (typeof login === "string") { openSettings(true); msg("sp-msg", login === "ok" ? "Gekoppeld!" : login, login !== "ok"); }
+  if (typeof login === "string") { openSettings(true); msg("sp-msg", login === "ok" ? "Gekoppeld" : login, login !== "ok"); }
   // (No Spotify login on the screen any more: it is done once, in the Hub's dashboard.)
 })();

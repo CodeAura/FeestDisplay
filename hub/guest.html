@@ -8,53 +8,53 @@
 <style>
   :root { --accent: #a1cca5; --bg: #0a110b; --card: #111a12; --line: #ffffff17; --muted: #9fb0a0; --err: #ff7b72; }
   * { box-sizing: border-box; }
-  body { margin: 0; color: #fff; font: 16px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; padding: 18px 16px 40px;
+  body { margin: 0; color: #fff; font: 16px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; padding: 16px 16px 40px;
     background: var(--bg); min-height: 100vh; }
   main { max-width: 480px; margin: 0 auto; display: grid; gap: 12px; }
-  header { padding: 4px 2px 6px; }
+  header { padding: 4px 0 8px; }
   .logo { height: 28px; width: auto; display: block; }
   .ic { width: 1.1em; height: 1.1em; flex: none; vertical-align: -0.18em; color: var(--accent, #a1cca5); }
   h2 { display: flex; align-items: center; gap: 8px; }
   button .ic { color: inherit; }
 
   .hub { color: var(--muted); font-size: 14px; margin-top: 6px; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
   section[hidden], [hidden] { display: none !important; }
-  h2 { font-size: 17px; font-weight: 650; letter-spacing: -.01em; margin: 0 0 6px; }
+  h2 { font-size: 17px; font-weight: 600; margin: 0 0 6px; }
   h2 > .ic, h2 > i[data-icon] { display: none; }
   .eyebrow { font-size: 13px; font-weight: 500; color: var(--muted);
     display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
   .eyebrow .ic { display: none; }
   /* Welkom (no name yet) and Jij (with a name) */
   #me.welcome { border-color: #a1cca540; }
-  #me .hello { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 4px; color: #fff; }
+  #me .hello { font-size: 24px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 4px; color: #fff; }
   #me .can { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
-  #me .can span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 5px 10px;
+  #me .can span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 12px;
     border-radius: 99px; background: #ffffff0f; border: 1px solid var(--line); }
   #me .can .ic { width: 14px; height: 14px; }
   /* Vanavond aan: everything the host switched on, as chips that take you there (no icons). */
-  .chips { display: grid; gap: 1px; margin: 10px -18px -16px; background: var(--line); border-top: 1px solid var(--line);
+  .chips { display: grid; gap: 1px; margin: 12px -20px -16px; background: var(--line); border-top: 1px solid var(--line);
     border-radius: 0 0 12px 12px; overflow: hidden; }
-  .chip { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 18px;
+  .chip { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 20px;
     border-radius: 0; background: var(--card); font-size: 15px; font-weight: 600; color: #fff; text-align: left; }
   .chip small { font-size: 13px; font-weight: 400; color: var(--muted); text-align: right; }
   .chip.live { box-shadow: inset 3px 0 0 var(--accent); }
   .chip.live small { color: var(--accent); }
   .who { display: flex; align-items: center; gap: 12px; }
-  .who .av { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #111d13; font-weight: 700;
+  .who .av { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #111d13; font-weight: 600;
     font-size: 19px; display: grid; place-items: center; flex: none; }
-  .who .nm { font-size: 18px; font-weight: 700; }
+  .who .nm { font-size: 18px; font-weight: 600; }
   .who .edit { margin-left: auto; width: auto; padding: 8px 12px; font-size: 14px; font-weight: 600; background: #ffffff10; }
   .note { text-align: center; font-size: 12px; color: #6f8a72; margin-top: 4px; }
   p { color: var(--muted); margin: 6px 0; font-size: 14px; }
-  .song { font-size: 21px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+  .song { font-size: 21px; font-weight: 600; line-height: 1.25; }
   .song small { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
-  button, .btn { display: block; width: 100%; padding: 13px; border-radius: 9px; border: 0; font: inherit; font-weight: 600;
+  button, .btn { display: block; width: 100%; padding: 12px; border-radius: 8px; border: 0; font: inherit; font-weight: 600;
     font-size: 16px; cursor: pointer; text-align: center; text-decoration: none; color: #fff; background: #26352a; }
   .go { background: var(--accent); color: #000; }
   .skip { background: #a8392f; }
   button:disabled { opacity: .5; cursor: default; }
-  input { width: 100%; padding: 13px 14px; border-radius: 9px; border: 1px solid #fff3; background: var(--bg); color: #fff;
+  input { width: 100%; padding: 12px 16px; border-radius: 8px; border: 1px solid #fff3; background: var(--bg); color: #fff;
     font: inherit; font-size: 17px; margin: 6px 0 10px; }
   label { font-size: 13px; color: var(--muted); }
   .msg { min-height: 1.3em; margin-top: 8px; font-size: 15px; color: var(--accent); }
@@ -64,35 +64,35 @@
   .photo canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; touch-action: none; cursor: grab; }
   .photo .zoom { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--muted); }
   .photo .zoom input { flex: 1; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
-  .photo button { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; padding: 0; border-radius: 50%;
+  .photo button { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; padding: 0; border-radius: 50%;
     background: #000b; color: #fff; font-size: 22px; line-height: 1; }
   /* A selfie comes out the other way round than the phone showed it: the guest turns it back. */
-  .photo #msg-flip { right: auto; left: 8px; width: auto; padding: 0 12px; border-radius: 99px; font-size: 14px; font-weight: 700;
+  .photo #msg-flip { right: auto; left: 8px; width: auto; padding: 0 12px; border-radius: 99px; font-size: 14px; font-weight: 600;
     display: inline-flex; align-items: center; gap: 6px; }
   .photo #msg-flip svg { width: 16px; height: 16px; }
   /* The message queue: where your message is, and the others as dots (yours lit). */
-  .queue { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; padding: 12px 14px; border-radius: 9px; background: #ffffff0a; }
+  .queue { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; padding: 12px 14px; border-radius: 8px; background: #ffffff0a; }
   .queue[hidden] { display: none; }
-  .queue .pos { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
-    font-size: 24px; font-weight: 700; background: var(--accent); color: #000; font-variant-numeric: tabular-nums; }
+  .queue .pos { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 24px; font-weight: 600; background: var(--accent); color: #000; font-variant-numeric: tabular-nums; }
   .queue .pos.idle { background: #ffffff1a; color: #fff; }
   .queue .t { min-width: 0; }
   .queue .t b { display: block; font-size: 16px; }
   .queue .t span { font-size: 13px; color: var(--muted); }
-  .dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
   .dots i { width: 10px; height: 10px; border-radius: 50%; background: #ffffff33; }
   .dots i.now { background: #fff; }
   .dots i.me { background: var(--accent); }
-  .album-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--accent); font-weight: 700; }
+  .album-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--accent); font-weight: 600; }
   .bar { height: 4px; border-radius: 2px; background: #fff2; overflow: hidden; margin: 10px 0 4px; }
   .bar div { height: 100%; background: #ff7b72; width: 0; transition: width .3s; }
-  .clock { font-size: 34px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+  .clock { font-size: 34px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
   ol { margin: 6px 0 0; padding-left: 22px; }
-  ol li { padding: 7px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  ol li { padding: 8px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
   ol li:last-child { border-bottom: 0; }
   ol li b { float: right; font-weight: 600; }
   .me { color: var(--accent); }
-  textarea { width: 100%; padding: 13px 14px; border-radius: 9px; border: 1px solid #fff3; background: var(--bg); color: #fff;
+  textarea { width: 100%; padding: 12px 16px; border-radius: 8px; border: 1px solid #fff3; background: var(--bg); color: #fff;
     font: inherit; font-size: 17px; margin: 6px 0 4px; resize: none; }
   .count { text-align: right; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
   .score { display: flex; align-items: baseline; gap: 8px; font-size: 15px; color: var(--muted); }
@@ -102,7 +102,7 @@
   .opts button { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; text-align: left;
     font-weight: 600; font-size: 15px; padding: 12px 14px; isolation: isolate; }
   .opts button .fill { position: absolute; inset: 0 auto 0 0; background: #a1cca533; z-index: -1; transition: width .4s; }
-  .opts button .l { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  .opts button .l { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
     background: #ffffff1f; font-size: 13px; }
   .opts button .t { flex: 1; min-width: 0; }
   .opts button .t small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
@@ -118,24 +118,33 @@
   .card4 div { aspect-ratio: 1; border-radius: 6px; background: #ffffff10; border: 1px solid var(--line); display: grid;
     place-items: center; text-align: center; padding: 4px; font-size: 11px; line-height: 1.2; overflow: hidden;
     overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
-  .card4 div.on { background: var(--accent); color: #000; font-weight: 700; border-color: transparent; }
+  .card4 div.on { background: var(--accent); color: #000; font-weight: 600; border-color: transparent; }
   .bingo-btn { background: #709775; color: #000; }
   /* Snelle ronde: one big round buzzer */
-  .buzz-btn { display: block; width: 190px; height: 190px; margin: 8px auto; border-radius: 50%; font-size: 26px; font-weight: 800;
+  .buzz-btn { display: block; width: 192px; height: 192px; margin: 8px auto; border-radius: 50%; font-size: 26px; font-weight: 600;
     background: #a8392f; color: #fff; box-shadow: 0 8px 0 #6b211b; }
   .buzz-btn:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 2px 0 #6b211b; }
   .buzz-btn:disabled { background: #3a3f3b; box-shadow: 0 8px 0 #222; }
+  /* Ik heb nog nooit… and Waarheid of durven: two big choices side by side */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 4px; }
+  .two button { padding: 16px 8px; }
+  .two button.mine { outline: 2px solid var(--accent); background: #a1cca533; }
+  .qtext { font-size: 19px; font-weight: 600; color: #fff; line-height: 1.3; margin: 6px 0; }
+  .qtext small { display: block; font-size: 13px; font-weight: 500; color: var(--accent); margin-bottom: 2px; }
+  .pct { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+  .pct b { font-size: 30px; }
+  .pct + .bar div { background: var(--accent); }
   /* The intro after scanning the QR code: logo, name and maker, once per visit (a reload skips it). */
   #splash { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; text-align: center;
-    background: radial-gradient(60% 60% at 50% 42%, #2a4130 0%, #111d13 55%, var(--bg) 100%);
+    background: radial-gradient(60% 60% at 50% 42%, #18241a 0%, var(--bg) 100%);
     transition: opacity .7s ease, visibility 0s .7s; }
   #splash.gone { opacity: 0; visibility: hidden; }
   #splash.g * { animation: none !important; }   /* GSAP plays the intro */
   #splash.g .name { overflow: hidden; padding: 0 .05em .08em; }
   #splash .in { display: grid; justify-items: center; gap: 14px; }
-  #splash .mark { width: 34vmin; max-width: 180px; height: auto; filter: drop-shadow(0 20px 40px rgb(161 204 165 / .3));
+  #splash .mark { width: 34vmin; max-width: 180px; height: auto;
     animation: splash-pop 1s cubic-bezier(.2, 1.3, .4, 1) both; }
-  #splash .name { font-size: clamp(34px, 11vmin, 64px); font-weight: 800; letter-spacing: -.03em; line-height: 1;
+  #splash .name { font-size: clamp(34px, 11vmin, 64px); font-weight: 600; letter-spacing: -.02em; line-height: 1;
     animation: splash-rise .9s .25s cubic-bezier(.2, .9, .25, 1) both; }
   #splash .by { font-size: 15px; color: #fffa; letter-spacing: .04em; animation: splash-rise .9s .45s cubic-bezier(.2, .9, .25, 1) both; }
   @keyframes splash-pop { from { opacity: 0; transform: scale(.7) rotate(-6deg); } }
@@ -194,7 +203,7 @@ function splashIntro(gs, el, logo, hold, done) {
 
   <section id="me" class="welcome">
     <div id="me-hello">
-      <p class="hello">Welkom op het feest!</p>
+      <p class="hello">Welkom op het feest</p>
       <p id="me-intro">Hier doe je mee met de muziek op het scherm.</p>
     </div>
     <div class="who" id="me-who" hidden>
@@ -257,6 +266,35 @@ function splashIntro(gs, el, logo, hold, done) {
     <p id="buzz-text"></p>
     <button class="buzz-btn" id="buzz-btn">Buzz!</button>
     <div class="msg" id="buzz-msg"></div>
+  </section>
+
+  <section id="nooit" hidden>
+    <h2><i data-icon="hand"></i>Ik heb nog nooit…</h2>
+    <div id="nooit-round"></div>
+    <div class="two"><button id="nooit-yes">Wel gedaan</button><button id="nooit-no">Nog nooit</button></div>
+    <label class="dj-only"><input type="checkbox" id="nooit-named"> Mijn naam mag op het scherm als ik het wel deed</label>
+    <div class="msg" id="nooit-msg"></div>
+  </section>
+
+  <section id="rad" hidden>
+    <h2><i data-icon="party-popper"></i>Rad van fortuin</h2>
+    <label class="dj-only"><input type="checkbox" id="rad-join"> Ik doe mee: zet mij op het rad</label>
+    <div id="rad-round"></div>
+    <div id="rad-rule-box" hidden>
+      <input id="rad-rule" maxlength="60" autocomplete="off" placeholder="Bijv. Niemand mag zijn eigen naam zeggen">
+      <button class="go" id="rad-rule-btn">Regel op het scherm</button>
+    </div>
+    <ul class="reqs" id="rad-rules"></ul>
+    <div class="msg" id="rad-msg"></div>
+  </section>
+
+  <section id="wod" hidden>
+    <h2><i data-icon="flame"></i>Waarheid of durven</h2>
+    <label class="dj-only"><input type="checkbox" id="wod-join"> Ik doe mee: de Hub mag mij kiezen</label>
+    <div id="wod-round"></div>
+    <div class="two" id="wod-pick" hidden><button class="go" data-c="truth">Waarheid</button><button class="skip" data-c="dare">Durven</button></div>
+    <button id="wod-swap" hidden>Andere (één keer)</button>
+    <div class="msg" id="wod-msg"></div>
   </section>
 
   <section id="next" hidden>
@@ -335,7 +373,8 @@ if (!/^[A-Za-z0-9_-]{8,40}$/.test(voter)) {
   store("voter", voter);
 }
 $("name").value = store("name");
-let state = null, roundId = "", yearId = "", buzzId = "";
+let state = null, roundId = "", yearId = "", buzzId = "", nooitId = "", wodId = "", radId = "";
+$("nooit-named").checked = store("nooit_named") === "1";
 
 function msg(id, text, err) { const el = $(id); el.textContent = text || ""; el.classList.toggle("err", !!err); }
 
@@ -352,8 +391,8 @@ function render() {
   if (typeof Decor !== "undefined") Decor.set(s.decor || "");   // Christmas, New Year (decor.js)
   $("hub").textContent = s.host || s.hub ? "Feest bij " + (s.host || s.hub) : "";
   $("song").innerHTML = s.song ? `${esc(s.song.title)}<small>${esc(s.song.artist)}</small>`
-    : s.quiz_on && s.round && s.round.open ? "Geheim: raad het nummer!"
-    : s.buzz && !s.buzz.done ? "Geheim: snelle ronde!" : "Er speelt nu niets";
+    : s.quiz_on && s.round && s.round.open ? "Geheim: raad het nummer"
+    : s.buzz && !s.buzz.done ? "Geheim: snelle ronde" : "Er speelt nu niets";
   // Opens the song in Spotify (the app on a phone), where the guest saves it with the heart.
   const tid = s.song && /^[\w-]+$/.test(s.song.id || "") ? s.song.id : "";
   $("song-save").hidden = !tid;
@@ -373,7 +412,7 @@ function render() {
 
   renderMe(s);
   $("myscore").innerHTML = s.score ? `<b>${s.score}</b> punten · plek ${s.rank}` : "Nog geen punten";
-  $("board").hidden = !(s.quiz_on || s.next || s.bingo || s.year_on || s.buzz_on) && !s.top.length;
+  $("board").hidden = !(s.quiz_on || s.next || s.bingo || s.year_on || s.buzz_on || s.wod_on) && !s.top.length;
   const myName = $("name").value.trim();
   $("top").innerHTML = s.top.length ? s.top.map(([n, p]) =>
     `<li class="${n === myName ? "me" : ""}">${esc(n)} <b>${p}</b></li>`).join("") : "<p>Nog geen punten.</p>";
@@ -383,7 +422,7 @@ function render() {
   if (n) {
     const total = n.options.reduce((a, o) => a + o.votes, 0), done = (n.queued !== null && n.queued !== undefined) || n.closed;
     $("next-text").textContent = n.queued !== null && n.queued !== undefined
-      ? "Gekozen! Dit nummer komt hierna. Bij het volgende nummer stem je weer."
+      ? "Gekozen. Dit nummer komt hierna. Bij het volgende nummer stem je weer."
       : n.closed ? "Er werd niet gestemd voor dit nummer. Bij het volgende nummer kun je weer stemmen."
       : `Welk nummer komt hierna? Nog ${n.left} ${n.left === 1 ? "seconde" : "seconden"} om te stemmen; het nummer met de meeste stemmen gaat in de wachtrij.`;
     const nkey = JSON.stringify({ ...n, left: 0 });   // the countdown alone is no reason to redraw the buttons
@@ -411,7 +450,7 @@ function render() {
     lines.push([...Array(size)].map((_, j) => j * size + j), [...Array(size)].map((_, j) => j * size + size - 1 - j));
     const full = lines.some(l => l.every(c => on[c]));
     $("bingo-btn").disabled = b.won || !full;
-    $("bingo-btn").textContent = b.won ? "Je hebt bingo!" : full ? "Bingo!" : "Nog geen volle rij";
+    $("bingo-btn").textContent = b.won ? "Je hebt bingo" : full ? "Bingo!" : "Nog geen volle rij";
   }
 
   $("req").hidden = !s.req_on;
@@ -447,8 +486,8 @@ function render() {
     const r = s.round;
     if (r && r.id !== roundId) { roundId = r.id; $("answer").value = ""; msg("quiz-msg", ""); }
     $("quiz-round").innerHTML = !r ? "<p>Wacht op het volgende nummer.</p>"
-      : r.done ? "<p>" + Icon.svg("circle-check") + " Goed geraden! Wacht op het volgende nummer.</p>"
-      : r.open ? `<div class="clock">0:${String(r.left).padStart(2, "0")}</div><p style="text-align:center">Raad het nummer dat nu speelt!</p>`
+      : r.done ? "<p>" + Icon.svg("circle-check") + " Goed geraden. Wacht op het volgende nummer.</p>"
+      : r.open ? `<div class="clock">0:${String(r.left).padStart(2, "0")}</div><p style="text-align:center">Raad het nummer dat nu speelt</p>`
       : "<p>De tijd is om. Het antwoord staat op het scherm.</p>";
     const can = !!(r && r.open && !r.done && r.tries < 3);
     $("guess-btn").disabled = !can;
@@ -462,17 +501,65 @@ function render() {
     $("year-round").innerHTML = !y ? "<p>Wacht op het volgende nummer.</p>"
       : y.open ? `<div class="clock">0:${String(y.left).padStart(2, "0")}</div>` +
         (y.mine ? `<p style="text-align:center">Jij zegt <b>${y.mine}</b>.</p>` : "")
-      : `<p>Het was <b>${y.year}</b>.` + (y.mine ? ` Jij zei ${y.mine}: ${y.mine === y.year ? "precies goed!" : Math.abs(y.mine - y.year) + " jaar ernaast."}` : "") + "</p>";
+      : `<p>Het was <b>${y.year}</b>.` + (y.mine ? ` Jij zei ${y.mine}: ${y.mine === y.year ? "precies goed." : Math.abs(y.mine - y.year) + " jaar ernaast."}` : "") + "</p>";
     $("year-btn").disabled = $("year-in").disabled = !(y && y.open);
+  }
+
+  $("nooit").hidden = !s.nooit_on;
+  if (s.nooit_on) {
+    const r = s.nooit;
+    if (r && r.id !== nooitId) { nooitId = r.id; msg("nooit-msg", ""); }
+    let h = !r ? "<p>Wacht op de eerste vraag.</p>" : `<div class="qtext"><small>Ik heb nog nooit…</small>${esc(r.q)}</div>`;
+    if (r && r.open) h += `<p>Nog ${r.left} ${r.left === 1 ? "seconde" : "seconden"} om te antwoorden.</p>`;
+    else if (r && r.result) {
+      const x = r.result;
+      h += x.pct === null ? `<p>Te weinig antwoorden (${x.n}) om te laten zien. Wacht op de volgende vraag.</p>`
+        : `<div class="pct"><b>${x.pct}%</b><span>heeft het wel gedaan (${x.did} van ${x.n})</span></div><div class="bar"><div style="width:${x.pct}%"></div></div>`;
+    }
+    $("nooit-round").innerHTML = h;
+    const open = !!(r && r.open);
+    $("nooit-yes").disabled = $("nooit-no").disabled = !open;
+    $("nooit-yes").classList.toggle("mine", !!r && r.mine === true);
+    $("nooit-no").classList.toggle("mine", !!r && r.mine === false);
+  }
+
+  $("rad").hidden = !s.rad_on;
+  if (s.rad_on) {
+    const d = s.rad;
+    $("rad-join").checked = !!s.rad_in;
+    if (d && d.id !== radId) { radId = d.id; msg("rad-msg", ""); }
+    $("rad-round").innerHTML = !s.rad_in ? "<p>Zet het vinkje aan om op het rad te komen. Alles mag ook met fris.</p>"
+      : !d ? "<p>Je staat op het rad. Wacht tot de host draait.</p>"
+      : d.spinning ? "<p>Het rad draait, kijk op het scherm</p>"
+      : d.me ? `<div class="qtext"><small>Jij bent de klos</small>${esc(d.what)}</div>`
+      : `<p><b>${esc(d.name)}</b>: ${esc(d.what)}</p>`;
+    $("rad-rule-box").hidden = !(d && d.rule);
+    $("rad-rules").innerHTML = (s.rules || []).map(r => `<li>${esc(r.text)} <small>regel van ${esc(r.name)}</small></li>`).join("");
+  }
+
+  $("wod").hidden = !s.wod_on;
+  if (s.wod_on) {
+    const w = s.wod;
+    $("wod-join").checked = !!s.wod_in;
+    if (w && w.id !== wodId) { wodId = w.id; msg("wod-msg", ""); }
+    const kind = w && w.choice === "truth" ? "Waarheid" : "Durven";
+    $("wod-round").innerHTML = !s.wod_in && !(w && w.live) ? "<p>Zet het vinkje aan om mee te doen. De host kiest steeds iemand, en jij kiest waarheid of durven.</p>"
+      : !w ? "<p>Wacht tot de host de eerste speler kiest.</p>"
+      : w.done !== null ? `<p>${w.me ? "Jij" : esc(w.name)}: ${w.done ? "gedaan, goed zo." : "overgeslagen."} Wacht op de volgende speler.</p>`
+      : !w.live ? "<p>Wacht op de volgende speler.</p>"
+      : !w.choice ? (w.me ? `<div class="qtext">Jij bent aan de beurt</div><p>Kies binnen ${w.left} seconden.</p>` : `<p><b>${esc(w.name)}</b> kiest nu waarheid of durven.</p>`)
+      : `<div class="qtext"><small>${kind}${w.me ? "" : " voor " + esc(w.name)}</small>${esc(w.text)}</div>` + (w.me ? "<p>De host zegt of het gelukt is.</p>" : "");
+    $("wod-pick").hidden = !(w && w.me && w.live && !w.choice);
+    $("wod-swap").hidden = !(w && w.me && w.live && w.choice && !w.swapped);
   }
 
   $("buzz").hidden = !s.buzz_on;
   if (s.buzz_on) {
     const z = s.buzz;
     if (z && z.id !== buzzId) { buzzId = z.id; msg("buzz-msg", ""); }
-    $("buzz-text").textContent = !z || z.done ? "Wacht op het volgende nummer." : z.me ? "Jij was de eerste! Zeg de titel hardop."
+    $("buzz-text").textContent = !z || z.done ? "Wacht op het volgende nummer." : z.me ? "Jij was de eerste. Zeg de titel hardop."
       : z.who ? `${z.who} drukte als eerste.` : z.out ? "Fout geraden. Bij het volgende nummer mag je weer."
-      : z.wait ? `Over ${z.wait} seconden mag je drukken.` : "Weet je de titel? Druk op de buzzer!";
+      : z.wait ? `Over ${z.wait} seconden mag je drukken.` : "Weet je de titel? Druk op de buzzer.";
     $("buzz-btn").disabled = !z || z.done || !!z.who || z.out || z.wait > 0;
   }
 }
@@ -492,7 +579,7 @@ function renderQueue(q) {
   const posEl = $("q-pos");
   posEl.classList.toggle("idle", wait);
   const title = $("q-title"), sub = $("q-sub");
-  if (pos === 0) { title.textContent = "Jouw bericht staat nu op het scherm!"; sub.textContent = "Kijk maar."; }
+  if (pos === 0) { title.textContent = "Jouw bericht staat nu op het scherm."; sub.textContent = "Kijk maar."; }
   else if (!wait) {
     title.textContent = `Je bent nummer ${pos} in de wachtrij`;
     sub.textContent = `Over ongeveer ${pos * 10} seconden op het scherm.`;
@@ -501,7 +588,7 @@ function renderQueue(q) {
     sub.textContent = q.total ? `Er ${q.total === 1 ? "staat" : "staan"} ${q.total} in de wachtrij.` : "Daarna komt het op het scherm.";
   } else {
     title.textContent = `${q.total} ${q.total === 1 ? "bericht" : "berichten"} in de wachtrij`;
-    sub.textContent = "Stuur er ook een!";
+    sub.textContent = "Stuur er ook een";
   }
   // The dots: the one on the screen now (white), then the waiting ones; yours in the accent colour.
   const dots = [];
@@ -536,13 +623,18 @@ function renderMe(s) {
 let tileKeys = "";
 function renderTonight(s) {
   const r = s.round, n = s.next, t = [];
-  if (s.quiz_on) t.push(["quiz", "mic-vocal", "Raad het nummer", r && r.open && !r.done ? `Ronde loopt · nog ${r.left} s` : r && r.done ? "Goed geraden!" : "Wacht op het volgende nummer", !!(r && r.open && !r.done)]);
+  if (s.quiz_on) t.push(["quiz", "mic-vocal", "Raad het nummer", r && r.open && !r.done ? `Ronde loopt · nog ${r.left} s` : r && r.done ? "Goed geraden" : "Wacht op het volgende nummer", !!(r && r.open && !r.done)]);
   if (n) t.push(["next", "vote", "Stem het volgende nummer", n.queued !== null && n.queued !== undefined ? "Gekozen: komt hierna" : n.mine !== null && n.mine !== undefined ? `Gestemd · nog ${n.left} s` : `Stem nu · nog ${n.left} s`, !n.closed && (n.mine === null || n.mine === undefined) && (n.queued === null || n.queued === undefined)]);
   const y = s.year, z = s.buzz;
   if (s.year_on) t.push(["year", "hourglass", "Raad het jaar", y && y.open ? `Ronde loopt · nog ${y.left} s` : "Wacht op het volgende nummer", !!(y && y.open && !y.mine)]);
-  if (s.buzz_on) t.push(["buzz", "rocket", "Snelle ronde", z && !z.done && !z.who && !z.out && !z.wait ? "Druk nu op de buzzer!" : z && z.who ? z.who + " drukte" : "Wacht op het volgende nummer", !!(z && !z.done && !z.who && !z.out && !z.wait)]);
+  if (s.buzz_on) t.push(["buzz", "rocket", "Snelle ronde", z && !z.done && !z.who && !z.out && !z.wait ? "Druk nu op de buzzer" : z && z.who ? z.who + " drukte" : "Wacht op het volgende nummer", !!(z && !z.done && !z.who && !z.out && !z.wait)]);
+  const r2 = s.nooit, w = s.wod;
+  if (s.nooit_on) t.push(["nooit", "hand", "Ik heb nog nooit…", r2 && r2.open ? (r2.mine === undefined || r2.mine === null ? `Antwoord nu · nog ${r2.left} s` : "Geantwoord") : "Wacht op de volgende vraag", !!(r2 && r2.open && (r2.mine === undefined || r2.mine === null))]);
+  const d = s.rad;
+  if (s.rad_on) t.push(["rad", "party-popper", "Rad van fortuin", d && d.rule ? "Maak nu je regel" : d && d.me && !d.spinning ? d.what : s.rad_in ? "Je staat op het rad" : "Doe mee als je durft", !!(d && d.rule)]);
+  if (s.wod_on) t.push(["wod", "flame", "Waarheid of durven", w && w.me && w.live ? "Jij bent aan de beurt" : s.wod_in ? "Je doet mee" : "Doe mee als je durft", !!(w && w.me && w.live && !w.choice)]);
   if (s.vote_on) t.push(["vote", "skip-forward", "Overslaan", s.voted ? "Je hebt gestemd" : `${s.votes[0]} van ${s.votes[1]} stemmen`, false]);
-  if (s.bingo) t.push(["bingo", "grid-3x3", "Muziekbingo", s.bingo.won ? "Je hebt bingo!" : "Je kaart staat klaar", false]);
+  if (s.bingo) t.push(["bingo", "grid-3x3", "Muziekbingo", s.bingo.won ? "Je hebt bingo" : "Je kaart staat klaar", false]);
   if (s.msg_on) t.push(["message", "message-square-text", "Berichten", (s.msg_auto ? "Meteen op het scherm" : "De host keurt ze goed") + (s.photos_on === false ? " · zonder foto's" : " · met foto"), false]);
   if (s.req_on) {
     const last = (s.reqs || [])[0];
@@ -613,6 +705,48 @@ $("buzz-btn").onclick = async () => {
   try { const d = await post("buzz", { name }); msg("buzz-msg", d.msg, !d.ok); refresh(); }
   catch (e) { msg("buzz-msg", e.message, true); }
 };
+for (const did of [true, false]) {
+  $(did ? "nooit-yes" : "nooit-no").onclick = async () => {
+    const name = needName("nooit-msg");
+    if (!name) return;
+    try { const d = await post("nooit", { name, did, named: $("nooit-named").checked }); msg("nooit-msg", d.msg, !d.ok); refresh(); }
+    catch (e) { msg("nooit-msg", e.message, true); }
+  };
+}
+$("nooit-named").onchange = async () => {
+  store("nooit_named", $("nooit-named").checked ? "1" : "0");
+  const r = state && state.nooit;   // already said "Wel gedaan": the choice counts for this question too
+  if (r && r.open && r.mine === true) {
+    try { const d = await post("nooit", { name: $("name").value.trim(), did: true, named: $("nooit-named").checked }); msg("nooit-msg", d.msg, !d.ok); refresh(); }
+    catch (e) { msg("nooit-msg", e.message, true); }
+  }
+};
+$("rad-join").onchange = async () => {
+  const join = $("rad-join").checked, name = join ? needName("rad-msg") : $("name").value.trim();
+  if (join && !name) { $("rad-join").checked = false; return; }
+  try { const d = await post("rad", { name, join }); msg("rad-msg", d.msg, !d.ok); refresh(); }
+  catch (e) { msg("rad-msg", e.message, true); }
+};
+async function radRule() {
+  const rule = $("rad-rule").value.trim();
+  if (!rule) return;
+  try { const d = await post("rad", { rule }); msg("rad-msg", d.msg, !d.ok); if (d.ok) $("rad-rule").value = ""; refresh(); }
+  catch (e) { msg("rad-msg", e.message, true); }
+}
+$("rad-rule-btn").onclick = radRule;
+$("rad-rule").addEventListener("keydown", e => { if (e.key === "Enter") radRule(); });
+$("wod-join").onchange = async () => {
+  const join = $("wod-join").checked, name = join ? needName("wod-msg") : $("name").value.trim();
+  if (join && !name) { $("wod-join").checked = false; return; }
+  try { const d = await post("wod", { name, join }); msg("wod-msg", d.msg, !d.ok); refresh(); }
+  catch (e) { msg("wod-msg", e.message, true); }
+};
+async function wodChoose(choice) {
+  try { const d = await post("wod", { choice }); msg("wod-msg", d.msg, !d.ok); refresh(); }
+  catch (e) { msg("wod-msg", e.message, true); }
+}
+$("wod-pick").onclick = e => { const b = e.target.closest("button[data-c]"); if (b) wodChoose(b.dataset.c); };
+$("wod-swap").onclick = () => wodChoose("swap");
 function onlyDj() { return !!(state && state.dj && $("msg-dj").checked); }
 $("wish-list").onclick = async e => {
   const b = e.target.closest("button[data-id]");
@@ -777,7 +911,9 @@ if (motion) {
   }).observe(document.querySelector("main"), { attributes: true, attributeFilter: ["hidden"], subtree: true });
 }
 refresh();
-setInterval(refresh, 2000);
+// Every 2 s while the page is in view; a tab in the background asks nothing (it would use up the phone's share).
+setInterval(() => { if (!document.hidden) refresh(); }, 2000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 </script>
 <script src="/decor.js"></script>
 </body>

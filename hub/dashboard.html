@@ -9,9 +9,9 @@
   :root { --accent: #a1cca5; --bg: #0a110b; --card: #111a12; --line: #ffffff17; --muted: #9fb0a0; --err: #ff7b72; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: #fff; font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
-  header { display: flex; align-items: center; gap: 12px; padding: 14px max(16px, calc((100% - 1440px) / 2 + 16px)); border-bottom: 1px solid var(--line);
+  header { display: flex; align-items: center; gap: 12px; padding: 12px max(16px, calc((100% - 1440px) / 2 + 16px)); border-bottom: 1px solid var(--line);
     position: sticky; top: 0; background: #0a110bee; backdrop-filter: blur(8px); z-index: 2; }
-  header h1 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; margin: 0; flex: 1; display: flex; align-items: baseline; gap: 10px; }
+  header h1 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; margin: 0; flex: 1; display: flex; align-items: baseline; gap: 10px; }
   header h1 #hubname { font-size: 14px; letter-spacing: 0; }
   .ic { width: 1.1em; height: 1.1em; flex: none; vertical-align: -0.18em; color: var(--accent, #a1cca5); }
   .player .ic, button .ic { color: inherit; }
@@ -23,18 +23,18 @@
 
   /* The sidebar: the logo and one button per page. On a phone a bar of buttons under the header. */
   #side { position: fixed; inset: 0 auto 0 0; width: 236px; z-index: 3; display: flex; flex-direction: column; gap: 4px;
-    padding: 18px 14px; border-right: 1px solid var(--line);
+    padding: 16px 12px; border-right: 1px solid var(--line);
     background: #0c140d; }
   #side .logo { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; color: #fff; text-decoration: none; }
   #side .logo svg { width: 32px; height: 32px; flex: none; }
-  #side .logo b { display: block; font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
+  #side .logo b { display: block; font-size: 16px; font-weight: 600; line-height: 1.1; }
   #side .logo small { display: block; font-size: 12px; color: var(--muted); }
-  #side button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 8px 10px; border-radius: 6px;
-    background: none; color: var(--muted); font-size: 14.5px; text-align: left; position: relative; }
-  #side button .ic { width: 17px; height: 17px; color: inherit; opacity: .8; }
+  #side button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px; border-radius: 8px;
+    background: none; color: var(--muted); font-size: 14px; text-align: left; position: relative; }
+  #side button .ic { width: 16px; height: 16px; color: inherit; opacity: .8; }
   #side button:hover { background: #ffffff08; color: #fff; }
   #side button.on { background: #ffffff0b; color: #fff; font-weight: 600; }
-  #side button.on::before { content: ""; position: absolute; left: -14px; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0;
+  #side button.on::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0;
     background: var(--accent); }
   #side button.on .ic { color: var(--accent); opacity: 1; }
   #side button .dot { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -50,7 +50,7 @@
       padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--line); background: #0a110bee; backdrop-filter: blur(8px); }
     #side::-webkit-scrollbar { display: none; }
     #side .logo, #side .foot { display: none; }
-    #side button { width: auto; flex: none; padding: 7px 10px; font-size: 13.5px; gap: 7px; }
+    #side button { width: auto; flex: none; padding: 8px 12px; font-size: 13px; gap: 8px; }
     #side button.on::before { left: 10px; right: 10px; top: auto; bottom: -8px; width: auto; height: 2px; border-radius: 2px 2px 0 0; }
     #side button .dot { margin-left: 2px; }
     header .mark { display: block; width: 26px; height: 26px; align-self: center; }
@@ -61,19 +61,19 @@
   /* Overzicht: quick buttons to every page, and the evening in charts. */
   #p-quick { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin-bottom: 16px;
     background: var(--line); padding: 0; overflow: hidden; }
-  #p-quick button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1px 12px; padding: 13px 16px;
+  #p-quick button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 12px 16px;
     border-radius: 0; background: var(--card); text-align: left; transition: background .15s; }
   #p-quick button:hover { background: #18241a; }
-  #p-quick b { font-size: 14.5px; font-weight: 600; }
-  #p-quick span { grid-column: 1; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #p-quick b { font-size: 14px; font-weight: 600; }
+  #p-quick span { grid-column: 1; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #p-quick .ic { grid-column: 2; grid-row: 1 / 3; width: 16px; height: 16px; color: var(--muted); transition: transform .15s, color .15s; }
   #p-quick button:hover .ic { color: var(--accent); transform: translateX(3px); }
   #p-charts { margin-bottom: 16px; }
   .charts { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); background: var(--line);
-    margin: 4px -18px -16px; border-top: 1px solid var(--line); }
+    margin: 4px -20px -16px; border-top: 1px solid var(--line); }
   .chart { padding: 16px 18px 18px; background: var(--card); min-width: 0; }
-  .chart h3 { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--muted); }
-  .chart .big { font-size: 28px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; margin: 4px 0 10px; }
+  .chart h3 { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .chart .big { font-size: 28px; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; font-variant-numeric: tabular-nums; margin: 4px 0 10px; }
   .chart .big small { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-left: 8px; }
   .chart > svg { display: block; width: 100%; height: 110px; overflow: visible; }
   .chart .line { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
@@ -82,10 +82,10 @@
   .chart.first .area { opacity: 0; animation: fade .9s .9s forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes fade { to { opacity: 1; } }
-  .chart .ax { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .chart .ax { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 8px; }
   .chart .none { font-size: 13px; color: var(--muted); padding: 30px 0; text-align: center; }
-  .bars { display: grid; gap: 9px; margin-top: 6px; }
-  .bars .b { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; font-size: 13.5px; }
+  .bars { display: grid; gap: 8px; margin-top: 6px; }
+  .bars .b { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; font-size: 13px; }
   .bars .b span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bars .b em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
   .bars .b i { grid-column: 1 / -1; display: block; height: 4px; border-radius: 2px; background: #ffffff0d; overflow: hidden; }
@@ -122,29 +122,29 @@
   .kpi.now .mini button { width: 38px; height: 38px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #ffffff10; }
   .kpi.now .mini button:hover { background: #ffffff1c; }
   .kpi.now .mini button.big { background: var(--accent); color: #000; }
-  .kpi.now .mini .ic { width: 17px; height: 17px; }
+  .kpi.now .mini .ic { width: 16px; height: 16px; }
   @media (min-width: 760px) { .kpis { grid-template-columns: 2.4fr repeat(4, minmax(0, 1fr)); } }
   .kpi.now b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kpi.now span { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .kpi .n { font-size: 26px; font-weight: 650; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .kpi .n { font-size: 26px; font-weight: 600; letter-spacing: -.01em; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .kpi.now .t > span:first-child, .kpi .l { font-size: 12px; color: var(--muted); }
-  .kpi .l { margin-top: 3px; }
+  .kpi .l { margin-top: 4px; }
   .kpi .l .ic { display: none; }
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth iframe { pointer-events: none; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
-  h2 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; min-width: 0; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
   h2 > .ic, h2 > i[data-icon] { display: none; }
   h2 small { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: auto; }
   p { color: var(--muted); margin: 6px 0; font-size: 14px; }
   label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
-  input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 7px; border: 1px solid #fff3;
+  input, select, textarea { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #fff3;
     background: var(--bg); color: #fff; font: inherit; }
   textarea { resize: vertical; min-height: 70px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
   .row > * { flex: 1 1 auto; }
   .row > label { flex: 1 1 140px; margin: 0; }
-  button { padding: 9px 15px; border-radius: 7px; border: 0; background: #26352a; color: #fff; font: inherit;
+  button { padding: 8px 16px; border-radius: 8px; border: 0; background: #26352a; color: #fff; font: inherit;
     font-size: 14px; cursor: pointer; flex: 0 0 auto !important; }
   button.go { background: var(--accent); color: #000; font-weight: 600; }
   button.bad { background: #5a2a2a; }
@@ -160,19 +160,21 @@
   .msg { font-size: 13px; min-height: 1.2em; margin-top: 6px; color: var(--accent); }
   /* Account switcher: one pill per linked Spotify account; the active one is outlined. */
   .accts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .accts button.acct { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 999px;
+  .accts button.acct { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px;
     background: #ffffff0d; border: 1px solid var(--line); font-size: 14px; }
   .accts button.acct.on { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); font-weight: 600; }
   .accts .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; flex: none;
-    background: #2f4232; font-weight: 700; font-size: 13px; }
+    background: #2f4232; font-weight: 600; font-size: 13px; }
   .accts .av img { width: 100%; height: 100%; object-fit: cover; }
   /* "Speelt nu" next to the account that plays (its own class: .live is the bordered box of a running game) */
   .accts .playing { display: inline-flex; align-items: center; color: var(--accent); line-height: 0; }
   .accts .playing .ic { width: 16px; height: 16px; vertical-align: 0; }
-  .accts button.add { padding: 5px 14px; color: var(--muted); background: none; border-style: dashed; }
+  .accts button.add { padding: 4px 16px; color: var(--muted); background: none; border-style: dashed; }
   /* Party games */
-  .gm { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-  .live-box { font-size: 14px; color: var(--muted); margin: 6px 0; }
+  .gm { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .live-box { font-size: 14px; color: var(--muted); margin: 8px 0; }
+  /* Something runs right now: the green line on the left, as on the guest page. Only for what is live. */
+  .live-box:not(:empty) { padding: 4px 0 4px 12px; box-shadow: inset 3px 0 0 var(--accent); }
   .live-box b { color: #fff; }
   .msgs { display: grid; gap: 8px; margin-top: 8px; }
   .msgs .m { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #ffffff0a;
@@ -182,10 +184,10 @@
   .msgs .m button { flex: none; padding: 6px 10px; font-size: 13px; }
   .msgs .m .thumb { flex: none; width: 44px; height: 44px; object-fit: cover; border-radius: 8px; display: block; }
   table.board { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
-  table.board td, table.board th { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--line); }
+  table.board td, table.board th { padding: 4px; text-align: right; border-bottom: 1px solid var(--line); }
   table.board td:first-child, table.board th:first-child { text-align: left; }
   table.board th { color: var(--muted); font-weight: 500; font-size: 12px; }
-  table.board td.tot { font-weight: 700; }
+  table.board td.tot { font-weight: 600; }
   .msg.err { color: var(--err); }
   .check { display: flex; gap: 10px; align-items: center; color: #fff; font-size: 14px; margin-top: 10px; }
   .check input { width: 20px; height: 20px; flex: none; }
@@ -201,13 +203,13 @@
   .screen .row button { padding: 6px 10px; font-size: 13px; }
   .empty { color: var(--muted); font-size: 14px; }
 
-  .live { border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+  .live { border: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--accent); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px;
     display: flex; gap: 10px; align-items: center; }
   .live div { flex: 1; min-width: 0; }
   .live b { display: block; }
   .live.wrap { flex-wrap: wrap; }
   .live.wrap > div { flex-basis: 100%; }   /* many buttons: the text on top, the buttons below */
-  .clock { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .clock { font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .targets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
   .targets label { display: flex; gap: 6px; align-items: center; margin: 0; padding: 4px 10px; border: 1px solid var(--line);
     border-radius: 99px; color: #fff; font-size: 13px; cursor: pointer; }
@@ -221,7 +223,7 @@
   .pick summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 2px 0;
     border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
   .pick[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
-  .pick .find { margin: 0 8px 6px; width: calc(100% - 16px); padding: 7px 10px; font-size: 14px; }
+  .pick .find { margin: 0 8px 6px; width: calc(100% - 16px); padding: 8px 12px; font-size: 14px; }
   .pick .list { max-height: 260px; overflow-y: auto; border-top: 1px solid var(--line); padding: 4px;
     scrollbar-width: thin; scrollbar-color: #ffffff55 transparent; }
   .pick .list::-webkit-scrollbar { width: 8px; }
@@ -241,7 +243,7 @@
   #login { position: fixed; inset: 0; background: var(--bg); display: none; align-items: center; justify-content: center;
     padding: 16px; z-index: 5; }
   #login.open { display: flex; }
-  #login form { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; width: 100%; max-width: 360px; }
+  #login form { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; width: 100%; max-width: 360px; }
   #login input { font-size: 24px; letter-spacing: .3em; text-align: center; }
   .player { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 14px 0 6px; }
   .player button { width: 56px; height: 56px; border-radius: 50%; font-size: 22px; padding: 0; }
@@ -252,7 +254,7 @@
   #guest-qr { width: 140px; height: 140px; background: #fff; border-radius: 10px; padding: 6px; display: block; }
   #q-top li { padding: 2px 0; } #q-top li b { float: right; }
   /* Header: the page's title, and Uitleg (the tour) */
-  header .help { flex: 0 0 auto !important; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+  header .help { flex: 0 0 auto !important; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
     border-radius: 99px; background: #ffffff10; font-size: 13px; }
   header .help:hover { background: #ffffff1c; }
   section[id] { scroll-margin-top: 120px; }
@@ -264,7 +266,7 @@
     border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
   #src h3 { margin: 0 0 4px; font-size: 19px; } #src p { color: #d7e3d8; font-size: 14px; }
   #src .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 14px 0 4px; }
-  #src .opts label { display: grid; justify-items: center; gap: 4px; margin: 0; padding: 16px 8px 14px; border: 1px solid var(--line);
+  #src .opts label { display: grid; justify-items: center; gap: 4px; margin: 0; padding: 16px 8px; border: 1px solid var(--line);
     border-radius: 14px; color: #fff; cursor: pointer; text-align: center; }
   #src .opts input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   #src .opts .ic { width: 28px; height: 28px; color: var(--accent); }
@@ -273,8 +275,8 @@
   #src .opts label:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
   #src .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
   @media (max-width: 480px) { #src .opts { grid-template-columns: 1fr; } }
-  .djpage { display: flex; gap: 16px; align-items: flex-start; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
-  a.btn { display: inline-block; padding: 9px 15px; border-radius: 7px; background: #26352a; color: #fff; font-size: 14px; text-decoration: none; }
+  .djpage { display: flex; gap: 16px; align-items: flex-start; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  a.btn { display: inline-block; padding: 8px 16px; border-radius: 8px; background: #26352a; color: #fff; font-size: 14px; text-decoration: none; }
   a.btn.go { background: var(--accent); color: #000; font-weight: 600; }
   .djpage canvas { width: 110px; height: 110px; flex: none; }
   .djpage > div { flex: 1; min-width: 0; }
@@ -283,7 +285,7 @@
   body.djmode .no-dj { display: none !important; }   /* these work through Spotify's queue and buttons */
 
   /* Aan de slag: what still needs doing, with a button to each card */
-  #start { background: linear-gradient(135deg, #a1cca51f, transparent 60%), var(--card); }
+  #start { background: var(--card); }
   #start .steps { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 10px; }
   #start .step { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 12px;
     border: 1px solid var(--line); background: #0000001a; }
@@ -303,19 +305,19 @@
   #tour { position: fixed; inset: 0; z-index: 20; display: none; }
   #tour.open { display: block; }
   #tour .hole { position: absolute; border-radius: 18px; box-shadow: 0 0 0 9999px #000000b8, 0 0 0 3px var(--accent);
-    transition: all .35s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+    transition: top .35s cubic-bezier(.2, .8, .2, 1), left .35s cubic-bezier(.2, .8, .2, 1), width .35s cubic-bezier(.2, .8, .2, 1), height .35s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
   #tour.center .hole { box-shadow: 0 0 0 9999px #000000b8; }   /* no card to show: just the dark backdrop */
   #tour .tip { position: absolute; width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; background: #162418; border: 1px solid #a1cca555;
     border-radius: 16px; padding: 18px 18px 14px; box-shadow: 0 20px 60px #000c; transition: top .35s, left .35s; }
   #tour .tip h3 { margin: 0 0 6px; font-size: 18px; display: flex; gap: 8px; align-items: center; }
   #tour .tip p { color: #d7e3d8; font-size: 14px; margin: 0; }
   #tour .tip ul { margin: 8px 0 0; padding-left: 18px; color: #d7e3d8; font-size: 14px; }
-  #tour .tip li { margin: 3px 0; }
+  #tour .tip li { margin: 4px 0; }
   /* The dots on a line of their own, the buttons below them: with 11 steps one row was wider than the card. */
   #tour .foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  #tour .dots { display: flex; gap: 5px; flex: 1 0 100%; margin-bottom: 4px; }
+  #tour .dots { display: flex; gap: 4px; flex: 1 0 100%; margin-bottom: 4px; }
   #tour .skip { margin-right: auto; }
-  #tour .dots i { width: 7px; height: 7px; border-radius: 50%; background: #ffffff30; }
+  #tour .dots i { width: 8px; height: 8px; border-radius: 50%; background: #ffffff30; }
   #tour .dots i.on { background: var(--accent); width: 18px; border-radius: 99px; }
   #tour .skip { background: none; color: var(--muted); padding: 8px 4px; text-decoration: underline; }
   #tour .skip:hover { color: #fff; }
@@ -326,9 +328,7 @@
     #hubname { display: none; }
   }
   /* No Jam link: the card pulses until there is one (a Jam belongs to one party and one account) */
-  #s-jam.missing { border-color: var(--accent); animation: jam-pulse 1.6s ease-in-out infinite; }
-  @keyframes jam-pulse { 50% { box-shadow: 0 0 0 6px #a1cca540, 0 0 28px #a1cca533; } }
-  @media (prefers-reduced-motion: reduce) { #s-jam.missing { animation: none; box-shadow: 0 0 0 3px #a1cca566; } }
+  #s-jam.missing { border-color: var(--accent); }
   .jam-alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px;
     background: #a1cca51f; color: #e3f1e4; font-size: 14px; }
   .jam-alert .ic { flex: none; margin-top: 2px; }
@@ -349,7 +349,7 @@
     border: 1px solid #a1cca555; border-radius: 18px; padding: 20px; box-shadow: 0 20px 60px #000c; }
   #news h3 { margin: 0 0 12px; font-size: 19px; display: flex; gap: 8px; align-items: center; }
   #news .item { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
-  #news .item .ic { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: #a1cca51f; flex: none; }
+  #news .item .ic { width: 32px; height: 32px; padding: 8px; border-radius: 50%; background: #a1cca51f; flex: none; }
   #news .item b { display: block; font-size: 15px; }
   #news .item span { color: #d7e3d8; font-size: 14px; }
   #news .foot { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
@@ -357,15 +357,15 @@
   #news .foot input { width: auto; }
   /* The intro, like on the screens and the guest page: once per visit, and again with Decoratie > Voorbeeld. */
   #splash { position: fixed; inset: 0; z-index: 8990; display: grid; place-items: center; text-align: center;
-    background: radial-gradient(60% 60% at 50% 42%, #2a4130 0%, #111d13 55%, var(--bg) 100%);
+    background: radial-gradient(60% 60% at 50% 42%, #18241a 0%, var(--bg) 100%);
     transition: opacity .7s ease, visibility 0s .7s; cursor: pointer; }
   #splash.gone { opacity: 0; visibility: hidden; }
   #splash.g * { animation: none !important; }   /* GSAP plays the intro */
   #splash.g .name { overflow: hidden; padding: 0 .05em .08em; }
   #splash .in { display: grid; justify-items: center; gap: 14px; }
-  #splash .mark { width: 34vmin; max-width: 180px; height: auto; filter: drop-shadow(0 20px 40px rgb(161 204 165 / .3));
+  #splash .mark { width: 34vmin; max-width: 180px; height: auto;
     animation: splash-pop 1s cubic-bezier(.2, 1.3, .4, 1) both; }
-  #splash .name { font-size: clamp(34px, 11vmin, 64px); font-weight: 800; letter-spacing: -.03em; line-height: 1; color: #fff;
+  #splash .name { font-size: clamp(34px, 11vmin, 64px); font-weight: 600; letter-spacing: -.02em; line-height: 1; color: #fff;
     animation: splash-rise .9s .25s cubic-bezier(.2, .9, .25, 1) both; }
   #splash .by { font-size: 15px; color: #fffa; letter-spacing: .04em; animation: splash-rise .9s .45s cubic-bezier(.2, .9, .25, 1) both; }
   @keyframes splash-pop { from { opacity: 0; transform: scale(.7) rotate(-6deg); } }
@@ -532,6 +532,48 @@
     <div class="row"><button class="go" id="bz-toggle">Starten</button>
       <button class="go" id="bz-ok" hidden>Goed</button><button class="bad" id="bz-no" hidden>Fout</button></div>
     <div class="msg" id="bz-msg"></div>
+    </div>
+
+    <div class="gm">
+    <h2><i data-icon="hand"></i>Ik heb nog nooit…</h2>
+    <p>Er komt een vraag op de schermen, zoals "Ik heb nog nooit karaoke gezongen". Gasten tikken op hun telefoon
+      Wel gedaan of Nog nooit en hebben daar 20 seconden voor. Daarna staat op de schermen hoeveel procent het wel deed.
+      Namen komen er alleen op als een gast dat zelf aanzet; bij minder dan 3 antwoorden komt er geen percentage. Geen punten.</p>
+    <div class="live-box" id="no-live"></div>
+    <label class="check"><input type="checkbox" class="spicy"> Pittig (18+): ook ondeugende vragen en opdrachten</label>
+    <input id="no-text" maxlength="120" autocomplete="off" placeholder="Eigen vraag (leeg: een vraag uit de lijst). Bijv. op een festival gekampeerd">
+    <div class="row"><button class="go" id="no-toggle">Starten</button><button id="no-ask" hidden>Volgende vraag</button></div>
+    <div class="msg" id="no-msg"></div>
+    </div>
+
+    <div class="gm">
+    <h2><i data-icon="party-popper"></i>Rad van fortuin</h2>
+    <p>Een drankspel. Gasten zetten op hun telefoon Ik doe mee aan en komen met hun naam op het rad. Klik op Draaien:
+      op de schermen draaien de namen en de uitkomsten ("Drink 2", "Deel 3 uit", "Iedereen", "Maak een regel") 6 seconden en
+      landen onder het pijltje. Een regel die een gast maakt, blijft op de schermen staan (de laatste 3). Alles mag ook met fris.</p>
+    <div class="live-box" id="rd-live"></div>
+    <div class="row"><button class="go" id="rd-toggle">Starten</button><button class="go" id="rd-spin" hidden>Draaien</button></div>
+    <div class="msg" id="rd-msg"></div>
+    <div class="msgs" id="rd-rules"></div>
+    </div>
+
+    <div class="gm">
+    <h2><i data-icon="flame"></i>Waarheid of durven</h2>
+    <p>Gasten zetten op hun telefoon Ik doe mee aan; alleen zij kunnen gekozen worden. Met Volgende speler kiest de Hub
+      iemand die er nu is, wie het minst aan de beurt was eerst. Die kiest binnen 30 seconden waarheid of durven, en de vraag
+      of opdracht staat op de schermen. Eén keer wisselen mag. Jij zegt hier of het gedaan is (25 punten) of overgeslagen.</p>
+    <label class="check"><input type="checkbox" class="spicy"> Pittig (18+): ook ondeugende vragen en opdrachten</label>
+    <div class="live-box" id="wd-live"></div>
+    <div class="row"><button class="go" id="wd-toggle">Starten</button><button id="wd-pick" hidden>Volgende speler</button>
+      <button class="go" id="wd-ok" hidden>Gedaan</button><button class="bad" id="wd-no" hidden>Overgeslagen</button></div>
+    <div class="msg" id="wd-msg"></div>
+    <h3 style="margin:16px 0 4px;font-size:15px">Eigen vragen en opdrachten</h3>
+    <p>Die komen eerst aan de beurt, daarna de vragen van de Hub. De Hub onthoudt ze, ook voor een volgend feest.</p>
+    <div class="row"><select id="wd-kind" style="flex:0 0 auto"><option value="truth">Waarheid</option><option value="dare">Durven</option></select>
+      <input id="wd-own" maxlength="140" autocomplete="off" style="flex:1 1 240px;margin:0" placeholder="Bijv. Wie hier zou jij het eerst bellen bij een ramp?">
+      <button id="wd-add" style="flex:0 0 auto">Toevoegen</button></div>
+    <div class="msg" id="wd-own-msg"></div>
+    <div class="msgs" id="wd-list"></div>
     </div>
 
     <div class="gm">
@@ -890,7 +932,7 @@
     <div id="news-items"></div>
     <div class="foot">
       <label><input type="checkbox" id="news-show" checked> Laat dit zien na een update</label>
-      <button class="go" id="news-ok">Top!</button>
+      <button class="go" id="news-ok">Top</button>
     </div>
   </div>
 </div>
@@ -1606,7 +1648,7 @@ $("sp-login").onclick = async () => {
   } catch (e) { msg("sp-msg", e.message, true); }
 };
 $("sp-finish").onclick = async () => {
-  try { await api("spotify-code", { url: $("sp-url").value }); msg("sp-msg", "Gekoppeld!"); refresh(); }
+  try { await api("spotify-code", { url: $("sp-url").value }); msg("sp-msg", "Gekoppeld"); refresh(); }
   catch (e) { msg("sp-msg", e.message, true); }
 };
 $("sp-unlink").onclick = async e => {
@@ -1663,7 +1705,7 @@ function renderParty() {
     $("guest-link").href = state.guest;
     $("guest-link").textContent = state.guest;
   }
-  $("p-live").textContent = [pa.quiz_on ? "quiz" : "", pa.year_on ? "jaar" : "", pa.buzz_on ? "snelle ronde" : "", pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : ""]
+  $("p-live").textContent = [pa.quiz_on ? "quiz" : "", pa.year_on ? "jaar" : "", pa.buzz_on ? "snelle ronde" : "", pa.nooit_on ? "nog nooit" : "", pa.rad_on ? "rad" : "", pa.wod_on ? "waarheid of durven" : "", pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : ""]
     .filter(Boolean).join(" · ");
   $("v-live").textContent = pa.vote_on ? `${pa.votes || 0}/${pa.vote_need ?? pa.vote_needed} stemmen` : "";
   $("d-live").textContent = DECOR_NAMES[state.decor_now] ? "nu: " + DECOR_NAMES[state.decor_now] : "";
@@ -1678,6 +1720,43 @@ function renderParty() {
     : bz.ok ? "Goed geraden. Bij het volgende nummer weer." : !bz.live ? "Niemand had hem. Bij het volgende nummer weer."
     : bz.open ? "De buzzer staat open." : "De buzzer gaat zo open.";
   $("bz-ok").hidden = $("bz-no").hidden = !(bz && bz.who);
+
+  document.querySelectorAll(".spicy").forEach(c => { if (document.activeElement !== c) c.checked = !!pa.spicy; });
+  $("rd-toggle").textContent = pa.rad_on ? "Stoppen" : "Starten";
+  $("rd-toggle").className = pa.rad_on ? "bad" : "go";
+  $("rd-spin").hidden = !pa.rad_on;
+  $("rd-spin").disabled = !!(pa.rad && pa.rad.spinning);
+  $("rd-live").innerHTML = !pa.rad_on ? "" : `${pa.rad_players || 0} ${pa.rad_players === 1 ? "gast staat" : "gasten staan"} op het rad.` +
+    (!pa.rad ? "" : pa.rad.spinning ? " Het rad draait…" : ` <b>${esc(pa.rad.name)}</b>: ${esc(pa.rad.what)}`);
+  const radRules = pa.rad_on ? pa.rad_rules || [] : [], radKey = JSON.stringify(radRules);
+  if ($("rd-rules").dataset.key !== radKey) {
+    $("rd-rules").dataset.key = radKey;
+    $("rd-rules").innerHTML = radRules.map(r => `<div class="m"><div><small>Regel van ${esc(r.name)}</small><br>${esc(r.text)}</div>
+      <button data-del="${esc(r.id)}">Weg</button></div>`).join("");
+  }
+  $("no-toggle").textContent = pa.nooit_on ? "Stoppen" : "Starten";
+  $("no-toggle").className = pa.nooit_on ? "bad" : "go";
+  $("no-ask").hidden = !pa.nooit_on;
+  const no = pa.nooit, nr = no && no.result;
+  $("no-live").innerHTML = !no ? "" : `Ik heb nog nooit <b>${esc(no.q)}</b><br>` + (no.open ? `${no.n} ${no.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
+    : nr.pct === null ? `Te weinig antwoorden (${nr.n}) voor een percentage.` : `<b>${nr.pct}%</b> deed het wel (${nr.did} van ${nr.n}).`);
+
+  $("wd-toggle").textContent = pa.wod_on ? "Stoppen" : "Starten";
+  $("wd-toggle").className = pa.wod_on ? "bad" : "go";
+  $("wd-pick").hidden = !pa.wod_on;
+  const wd = pa.wod;
+  $("wd-live").innerHTML = !pa.wod_on ? "" : `${pa.wod_players || 0} ${pa.wod_players === 1 ? "gast doet" : "gasten doen"} mee.` + (!wd ? ""
+    : wd.done !== null ? ` <b>${esc(wd.name)}</b>: ${wd.done ? "gedaan" : "overgeslagen"}.`
+    : !wd.live ? ` <b>${esc(wd.name)}</b> koos niet op tijd.`
+    : !wd.choice ? ` <b>${esc(wd.name)}</b> kiest nu waarheid of durven.`
+    : `<br><b>${esc(wd.name)}</b> · ${wd.choice === "truth" ? "Waarheid" : "Durven"}: ${esc(wd.text)}`);
+  $("wd-ok").hidden = $("wd-no").hidden = !(wd && wd.live && wd.choice);
+  const own = pa.wod_own || [], okey = JSON.stringify(own);
+  if ($("wd-list").dataset.key !== okey) {
+    $("wd-list").dataset.key = okey;
+    $("wd-list").innerHTML = own.map(o => `<div class="m"><div><small>${o.kind === "truth" ? "Waarheid" : "Durven"}</small><br>${esc(o.text)}</div>
+      <button data-del="${esc(o.id)}">Weg</button></div>`).join("");
+  }
 
   const pool = pa.pool || {};
   $("pl-now").textContent = pool.size ? `${pool.name} · ${pool.size} nummers` : "";
@@ -1734,8 +1813,8 @@ function renderParty() {
   }
 
   const sc = pa.scores || [];
-  $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>Totaal</th></tr>` +
-    sc.map(s => `<tr><td>${esc(s.name)}</td><td>${s.quiz}</td><td>${s.year || 0}</td><td>${s.buzz || 0}</td><td>${s.bingo}</td><td>${s.next}</td><td class="tot">${s.pts}</td></tr>`).join("") + "</table>"
+  $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>Durf</th><th>Totaal</th></tr>` +
+    sc.map(s => `<tr><td>${esc(s.name)}</td><td>${s.quiz}</td><td>${s.year || 0}</td><td>${s.buzz || 0}</td><td>${s.bingo}</td><td>${s.next}</td><td>${s.wod || 0}</td><td class="tot">${s.pts}</td></tr>`).join("") + "</table>"
     : "<p>Nog geen punten.</p>";
   $("sc-show").textContent = pa.winner_showing && pa.winner_kind !== "stand" ? "Staat op het scherm" : "Winnaar tonen";
   $("sc-stand").textContent = pa.winner_showing && pa.winner_kind === "stand" ? "Staat op het scherm" : "Tussenstand tonen";
@@ -1979,9 +2058,76 @@ for (const [btn, action, box, name] of [["yr-toggle", "year", "yr-msg", "year_on
     } catch (e) { msg(box, e.message, true); }
   };
 }
+document.querySelectorAll(".spicy").forEach(c => c.onchange = async () => {
+  const box = c.closest(".gm").querySelector(".msg");
+  try {
+    await api("spicy", { on: c.checked });
+    msg(box.id, c.checked ? "Pittig staat aan: vanaf de volgende vraag of beurt kunnen er ondeugende tussen zitten." : "Pittig staat uit.");
+    refresh();
+  } catch (e) { msg(box.id, e.message, true); }
+});
+$("rd-toggle").onclick = async () => {
+  const on = !(state.party && state.party.rad_on);
+  try { await api("rad", { on }); msg("rd-msg", on ? "Gasten kunnen nu op het rad. Klik daarna op Draaien." : "Gestopt."); refresh(); }
+  catch (e) { msg("rd-msg", e.message, true); }
+};
+$("rd-spin").onclick = async () => {
+  try { await api("rad", {}); msg("rd-msg", "Het rad draait op de schermen."); refresh(); }
+  catch (e) { msg("rd-msg", e.message, true); }
+};
+$("rd-rules").onclick = async e => {
+  const b = e.target.closest("button[data-del]");
+  if (!b) return;
+  try { await api("rad", { del: b.dataset.del }); msg("rd-msg", "De regel is van de schermen."); refresh(); }
+  catch (err) { msg("rd-msg", err.message, true); }
+};
+async function addOwn() {
+  const text = $("wd-own").value.trim();
+  if (!text) { $("wd-own").focus(); return; }
+  try {
+    await api("wod-own", { kind: $("wd-kind").value, text });
+    $("wd-own").value = "";
+    msg("wd-own-msg", "Toegevoegd.");
+    refresh();
+  } catch (e) { msg("wd-own-msg", e.message, true); }
+}
+$("wd-add").onclick = addOwn;
+$("wd-own").addEventListener("keydown", e => { if (e.key === "Enter") addOwn(); });
+$("wd-list").onclick = async e => {
+  const b = e.target.closest("button[data-del]");
+  if (!b) return;
+  try { await api("wod-own", { del: b.dataset.del }); msg("wd-own-msg", "Weggehaald."); refresh(); }
+  catch (err) { msg("wd-own-msg", err.message, true); }
+};
+$("no-toggle").onclick = async () => {
+  const on = !(state.party && state.party.nooit_on);
+  try { await api("nooit", { on }); msg("no-msg", on ? "De eerste vraag staat op de schermen." : "Gestopt."); refresh(); }
+  catch (e) { msg("no-msg", e.message, true); }
+};
+$("no-ask").onclick = async () => {
+  const text = $("no-text").value.trim();
+  try { await api("nooit", { text }); $("no-text").value = ""; msg("no-msg", "De vraag staat op de schermen."); refresh(); }
+  catch (e) { msg("no-msg", e.message, true); }
+};
+$("no-text").addEventListener("keydown", e => { if (e.key === "Enter" && !$("no-ask").hidden) $("no-ask").click(); });
+$("wd-toggle").onclick = async () => {
+  const on = !(state.party && state.party.wod_on);
+  try { await api("wod", { on }); msg("wd-msg", on ? "Gasten kunnen zich nu aanmelden. Kies daarna Volgende speler." : "Gestopt."); refresh(); }
+  catch (e) { msg("wd-msg", e.message, true); }
+};
+$("wd-pick").onclick = async () => {
+  try { await api("wod", {}); msg("wd-msg", ""); refresh(); }
+  catch (e) { msg("wd-msg", e.message, true); }
+};
+for (const ok of [true, false]) {
+  $(ok ? "wd-ok" : "wd-no").onclick = async () => {
+    try { await api("wod", { ok }); msg("wd-msg", ok ? "Gedaan, 25 punten erbij." : "Overgeslagen."); refresh(); }
+    catch (e) { msg("wd-msg", e.message, true); }
+  };
+}
 for (const ok of [true, false]) {
   $(ok ? "bz-ok" : "bz-no").onclick = async () => {
-    try { await api("buzz-verdict", { ok }); msg("bz-msg", ok ? "Goed! 50 punten erbij." : "Fout: de anderen mogen weer drukken."); refresh(); }
+    try { await api("buzz-verdict", { ok }); msg("bz-msg", ok ? "Goed, 50 punten erbij." : "Fout: de anderen mogen weer drukken."); refresh(); }
     catch (e) { msg("bz-msg", e.message, true); }
   };
 }
@@ -2135,7 +2281,7 @@ function renderStart() {
       text: "Open FeestDisplay op je tv, pc of Raspberry Pi: hij meldt zich vanzelf.", go: "s-screens", btn: "Naar Schermen" },
     !djOn(s) && { done: !!s.jam, title: "Zet je Spotify Jam klaar", text: "Plak de Jam-link: alle schermen tonen dan de QR-code.",
       go: "s-jam", btn: "Naar Jam" },
-    { done: !!(pa.vote_on || pa.quiz_on || pa.msg_on || pa.next_on || pa.bingo || pa.year_on || pa.buzz_on),
+    { done: !!(pa.vote_on || pa.quiz_on || pa.msg_on || pa.next_on || pa.bingo || pa.year_on || pa.buzz_on || pa.nooit_on || pa.wod_on || pa.rad_on),
       title: "Laat je gasten meedoen", text: "Zet een spel of berichten aan: gasten doen mee met hun telefoon.",
       go: "s-party", btn: "Naar Spellen" },
   ].filter(Boolean);
@@ -2232,7 +2378,7 @@ const Tour = (() => {
       text: `<p>Vul je wifi in en zet <b>QR-code op de schermen tonen</b> aan: gasten verbinden dan met één scan. Gebruik liefst een apart gastennetwerk.</p>` },
     { el: "s-hub", title: "De Hub", icon: "settings",
       text: `<p>Het adres van dit dashboard: open het ook op je telefoon met dezelfde PIN. Hier verander je de naam van de Hub en de PIN.</p>` },
-    { el: "tour-open", title: "Klaar!", icon: "circle-check",
+    { el: "tour-open", title: "Klaar", icon: "circle-check",
       text: `<p>Dat was alles. Wil je de uitleg later nog eens zien? Klik dan op <b>Uitleg</b>.</p>` },
   ];
   let i = 0, list = [];

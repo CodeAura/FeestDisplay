@@ -71,7 +71,7 @@ De DJ zet rechtsboven **Gasten mogen aanvragen** aan, of jij doet het in het das
 
 ### Toonsoort en tempo
 
-Bij elk verzoek staat de toonsoort als Camelot-code en als naam (bijvoorbeeld **8A** en **Am**), en het tempo in BPM. Groen betekent: mengt goed met wat er nu speelt. Dat is dezelfde toonsoort, een stap ernaast op het Camelot-wiel, of de parallelle toonsoort (8A en 8B).
+Bij elk verzoek staat de toonsoort als Camelot-code en als naam (bijvoorbeeld **8A** en **Am**), en het tempo in BPM. Elk vakje heeft de kleur van zijn plek op het Camelot-wiel, dus toonsoorten die naast elkaar liggen lijken op elkaar. Een witte rand betekent: mengt goed met wat er nu speelt. Dat is dezelfde toonsoort, een stap ernaast op het Camelot-wiel, of de parallelle toonsoort (8A en 8B).
 
 * Eerst kijkt de Hub in de collectie van de DJ: de database van VirtualDJ, als die op dezelfde computer draait. Daar staan de toonsoort en het tempo die de DJ-software zelf heeft berekend. Staat een nummer er niet in, dan staat er **niet in je collectie**.
 * Staat het nummer niet in de collectie, dan zoekt de Hub het op internet op, bij Deezer en ReccoBeats. Die toonsoort is een berekening en staat met **≈** ervoor: controleer hem op je gehoor.

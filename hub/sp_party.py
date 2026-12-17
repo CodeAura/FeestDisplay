@@ -7,6 +7,12 @@
   * "Snelle ronde": 10 seconds into a song the guests get a buzzer; the first says the title out loud and the host
     says right (points) or wrong (the buzzer opens again for the others).
   * Muziekbingo: every guest gets a 4x4 card of titles from a playlist; played songs are marked; a full line wins.
+  * "Ik heb nog nooit…": the host asks a question; guests tap "Wel gedaan" or "Nog nooit"; the screens show how many
+    did it. A name only shows when that guest says so.
+  * Rad van fortuin: guests who signed up are names on a wheel, with a ring of outcomes inside ("Drink 2", "Deel 3 uit",
+    "Maak een regel"); the host spins, the screens show both rings landing. A rule the guest makes stays on the screens.
+  * "Waarheid of durven": guests who signed up for it are picked at random; they choose truth or dare on their phone
+    and the screens show the question or the dare. The host says done (points) or skipped.
   * Berichten: guests send a short message (and a photo); the host approves it, or not when that is off; the screens
     show it above the lyrics, one every 10 seconds. Photos also go in the evening's photo album (/album).
   * Verzoeknummers: guests search a song and ask for it; the host approves it and the Hub puts it in the queue.
@@ -55,6 +61,225 @@ BINGO_SHOW_S = 12      # "BINGO! <name>" on the screens
 
 WINNER_SHOW_S = 30     # "Winnaar van de avond" on the screens
 
+NOOIT_ANSWER_S = 20    # "Ik heb nog nooit…": answering this long after the host asks
+NOOIT_SHOW_S = 15      # then the percentage on the screens, this long
+NOOIT_MIN = 3          # fewer answers than this: no percentage (it would say who did what)
+NOOIT_MAX = 120        # characters in a question the host types
+
+WOD_CHOOSE_S = 30      # "Waarheid of durven": the guest picked has this long to choose
+WOD_DO_S = 120         # then the question or dare stays this long, unless the host says done or skipped
+WOD_POINTS = 25        # the host says it was done
+WOD_SHOW_S = 6         # "Gedaan!" on the screens
+WOD_OWN_MAX = 100      # the host's own questions and dares, kept with the Hub's settings
+WOD_OWN_LEN = 140      # characters in one
+
+RAD_SPIN_S = 6         # Rad van fortuin: the wheel turns this long
+RAD_SHOW_S = 14        # then who and what, this long
+RAD_NAMES = 16         # at most this many names on the wheel (the one picked always among them)
+RAD_RULES = 3          # rules on the screens; a new one pushes the oldest off
+RAD_RULE_LEN = 60      # characters in a rule
+# The inner ring: (on the wheel, what it means). Everything may be with fris instead.
+RAD_OUTCOMES = [
+    ("Drink 2", "Neem 2 slokken"),
+    ("Deel 2 uit", "Geef 2 slokken aan wie je wilt"),
+    ("Iedereen", "Iedereen drinkt"),
+    ("Regel", "Maak een regel: wie hem breekt, drinkt"),
+    ("Drink 3", "Neem 3 slokken"),
+    ("Maatje", "Kies een drinkmaatje: drink jij, dan drinkt die ook"),
+    ("Veilig", "Veilig, deze ronde niets"),
+    ("Deel 3 uit", "Verdeel 3 slokken over de anderen"),
+    ("Waterval", "Waterval: jij begint, de rest volgt en stopt pas als de persoon voor hen stopt"),
+    ("Proost", "Proost met je buren: jullie drinken samen"),
+    ("Links", "De persoon links van je drinkt"),
+    ("Adje", "Adje, of een glas fris"),
+]
+
+# "Ik heb nog nooit…": the screens put "Ik heb nog nooit" in front.
+NOOIT_QUESTIONS = [
+    "een heel nummer verkeerd meegezongen zonder het door te hebben",
+    "karaoke gezongen",
+    "op een tafel gedanst",
+    "een concert van voor tot achter gefilmd",
+    "een nummer zo vaak gedraaid dat ik het zat werd",
+    "een feest verlaten zonder gedag te zeggen",
+    "me verkleed voor een themafeest",
+    "een liefdesbrief geschreven",
+    "per ongeluk een bericht naar de verkeerde persoon gestuurd",
+    "een vliegtuig gemist",
+    "in slaap gevallen op een feest",
+    "gelogen over mijn leeftijd",
+    "een tatoeage overwogen",
+    "een dansje uit een filmpje nagedaan",
+    "gezongen onder de douche tot de buren klaagden",
+    "een verjaardag van een goede vriend vergeten",
+    "op de eerste rij gestaan bij een concert",
+    "iets gekocht om het daarna stiekem terug te brengen",
+    "een nummer geschreven",
+    "met iemand gezoend op oudejaarsavond",
+    "aan de verkeerde kant van de weg gereden",
+    "een hele nacht doorgehaald",
+    "een selfie gemaakt met iemand bekends",
+    "een cadeau doorgegeven dat ik zelf had gekregen",
+    "een spelletje verloren en dat niet toegegeven",
+    "ruzie gehad over welke muziek er op moest",
+    "op een festival gekampeerd",
+    "een gerecht laten aanbranden waar gasten bij waren",
+    "mijn eigen verjaardag vergeten",
+    "gedaan alsof ik een nummer kende",
+    "naar een feest gegaan waar ik niemand kende",
+    "een instrument leren spelen en het weer opgegeven",
+    "iemand op het werk per ongeluk 'mam' of 'pap' genoemd",
+    "een stoel kapot gezeten",
+    "een sms of appje gestuurd waar ik meteen spijt van had",
+    "stiekem de muziek op een feest veranderd",
+    "een hele dag in mijn pyjama doorgebracht",
+    "een dansles gevolgd",
+    "een nummer opgezet om iemand te versieren",
+    "een hele film gekeken die ik al eens had gezien zonder het door te hebben",
+]
+
+WOD_TRUTHS = [
+    "Welk nummer zet je op als niemand meeluistert?",
+    "Wat is het gênantste nummer in je afspeellijsten?",
+    "Wie op dit feest ken je het langst?",
+    "Wat is het domste dat je ooit hebt gekocht?",
+    "Wat was je eerste concert?",
+    "Wat is je grootste guilty pleasure?",
+    "Wie was je eerste grote liefde?",
+    "Welke app op je telefoon zou je niet aan je ouders laten zien?",
+    "Wat is het laatste waar je om gelogen hebt?",
+    "Wat is je slechtste gewoonte?",
+    "Wat zou je doen met een miljoen euro?",
+    "Welk talent zou je meteen willen hebben?",
+    "Wat is het raarste dat je ooit hebt gegeten?",
+    "Bij welke film heb je gehuild?",
+    "Welke bekende Nederlander zou je wel eens willen ontmoeten?",
+    "Wat is je gênantste moment op een feest?",
+    "Wat is het beste cadeau dat je ooit kreeg?",
+    "Welk nummer zou je op je eigen bruiloft draaien?",
+    "Wat is iets wat bijna niemand hier van je weet?",
+    "Wat was je bijnaam vroeger?",
+    "Wat is het spannendste dat je ooit hebt gedaan?",
+    "Wie hier zou het beste kunnen overleven op een onbewoond eiland?",
+    "Wat is het langst dat je ooit niet hebt gedoucht?",
+    "Waar heb je het laatst spijt van gehad?",
+    "Welke droom wil je nog waarmaken?",
+    "Wat zou je veranderen als je één dag iemand anders hier mocht zijn?",
+    "Wat is het beste advies dat je ooit hebt gekregen?",
+    "Welk nummer maakt je altijd blij?",
+    "Wat is je vreemdste angst?",
+    "Wie hier zou jij bellen als je om drie uur 's nachts hulp nodig had?",
+]
+
+WOD_DARES = [
+    "Dans 30 seconden alsof niemand kijkt.",
+    "Zing het refrein van het nummer dat nu speelt.",
+    "Doe een bekende Nederlander na tot iemand raadt wie het is.",
+    "Laat de laatste foto op je telefoon zien.",
+    "Praat de komende drie minuten met een accent naar keuze.",
+    "Geef iemand hier een oprecht compliment.",
+    "Doe 10 squats.",
+    "Spreek een voicememo in voor de host met een lofzang op dit feest.",
+    "Laat iemand anders een nieuwe naam voor jou kiezen voor de rest van het spel.",
+    "Doe je beste robotdans.",
+    "Vertel een mop. Lacht er niemand, dan nog één.",
+    "Doe een catwalk door de kamer.",
+    "Neurie een nummer: de anderen raden welk het is.",
+    "Doe een minuut lang alles in slow motion.",
+    "Laat iemand anders je volgende emoji-reactie in een groepsapp kiezen.",
+    "Maak een groepsselfie met minstens vier mensen.",
+    "Speel luchtgitaar bij het volgende refrein.",
+    "Doe een dier na: de anderen raden welk.",
+    "Houd een korte speech voor de host.",
+    "Leer iemand hier een dansje.",
+    "Balanceer een minuut op één been.",
+    "Vertel je beste feestverhaal in één minuut.",
+    "Doe de moonwalk.",
+    "Zeg het alfabet achterstevoren, zo ver als je komt.",
+    "Imiteer iemand hier: de anderen raden wie.",
+    "Maak een toast op de persoon links van je.",
+    "Zing 'Lang zal ze leven' voor iemand die niet jarig is.",
+    "Doe een minuut alsof je presentator bent van dit feest.",
+    "Laat de anderen het volgende nummer voor je kiezen, en dans erop.",
+    "Stuur de host een bericht op de gastenpagina met een gedichtje.",
+]
+
+# "Pittig (18+)": with it on, these come along with the lists above. Anything with someone else in it: only if they
+# say yes.
+NOOIT_SPICY = [
+    "iemand gezoend van wie ik de naam niet wist",
+    "naakt gezwommen",
+    "een sexy foto gestuurd",
+    "een sexy foto naar de verkeerde persoon gestuurd",
+    "geflirt om een gratis drankje",
+    "een one-night-stand gehad",
+    "gezoend met iemand van hetzelfde geslacht",
+    "het gedaan op een plek waar we betrapt hadden kunnen worden",
+    "om drie uur 's nachts mijn ex een appje gestuurd",
+    "gezoend met de ex van een vriend of vriendin",
+    "een zuigzoen moeten verbergen",
+    "in een vreemd bed wakker geworden zonder te weten hoe ik er kwam",
+    "met meer dan één persoon gezoend op één avond",
+    "een walk of shame gedaan",
+    "gelogen over met hoeveel mensen ik heb gezoend",
+    "per ongeluk een oude foto van mijn crush geliket",
+    "het gedaan in een auto",
+    "handboeien gebruikt, en niet bij de politie",
+    "gefantaseerd over iemand die hier nu is",
+    "een nepnaam gegeven aan iemand die me probeerde te versieren",
+    "op de eerste date al gezoend",
+    "een striptease gegeven",
+    "iemand gezoend en er de volgende ochtend spijt van gehad",
+    "iets ondeugends opgezocht op de computer van iemand anders",
+    "verliefd geweest op een leraar",
+]
+
+WOD_TRUTHS_SPICY = [
+    "Wie vind je hier het knapst?",
+    "Wat is de gekste plek waar je ooit hebt gezoend?",
+    "Wanneer heb je voor het laatst gezoend, en met wie?",
+    "Wat is je grootste turn-on?",
+    "Wat is je grootste turn-off?",
+    "Wie is je huidige crush?",
+    "Heb je ooit een crush gehad op iemand hier?",
+    "Wat is het ondeugendste bericht dat je ooit hebt gestuurd?",
+    "Wat was je slechtste date ooit?",
+    "Met welke bekende Nederlander zou je wel een nachtje willen?",
+    "Wat is je beste versiertruc?",
+    "Wat is het gênantste dat je ooit in bed is overkomen?",
+    "Wie hier is volgens jou de beste zoener?",
+    "Welke datingapps staan er op je telefoon?",
+    "Als je één persoon hier op date mocht nemen, wie dan?",
+    "Wat is je wildste fantasie die je hardop durft te zeggen?",
+    "Wat is het langst dat je zonder kus bent geweest?",
+    "Heb je ooit iemand gedumpt via een appje?",
+    "Wat is het eerste dat je opvalt aan iemand die je leuk vindt?",
+    "Met wie hier zou je het liefst vast komen te zitten in een lift?",
+]
+
+WOD_DARES_SPICY = [
+    "Bel je crush en vraag hoe het gaat. Op de speaker.",
+    "Laat de groep een appje voor je crush schrijven, en verstuur het.",
+    "Stuur je ex een appje: 'Ik moest net aan je denken.'",
+    "Bel een willekeurig nummer uit je contacten en zeg 'ik mis je'.",
+    "Doe een sexy dansje op het nummer dat nu speelt.",
+    "Geef iemand een zoen op de wang. Alleen als die ja zegt.",
+    "Fluister iets ondeugends in het oor van iemand die ja zegt.",
+    "Laat je laatste vijf zoekopdrachten zien.",
+    "Laat de laatste vijf foto's in je camerarol zien.",
+    "Kijk de host 10 seconden lang zo verleidelijk mogelijk aan.",
+    "Geef een lapdance van 15 seconden aan iemand die ja zegt.",
+    "Doe een striptease van één kledingstuk. Een sok telt ook.",
+    "Like een oude foto van je crush op Instagram.",
+    "Lees het laatste appje aan je crush of partner hardop voor.",
+    "Versier iemand hier met je slechtste openingszin.",
+    "Speel een minuut een eerste date met de persoon links van je.",
+    "Laat iemand anders een bericht sturen naar de derde chat in je WhatsApp.",
+    "Doe je beste ondeugende stem en lees de songtekst van nu voor.",
+    "Zet je crush 10 minuten in je status, met een hartje.",
+    "Laat de groep je meest gênante app op je telefoon zoeken.",
+]
+
 
 def _norm(s: str) -> str:
     """'Blinding Lights (Remix) - Radio Edit feat. X' -> 'blindinglights'."""
@@ -101,6 +326,8 @@ class Party:
         cfg.setdefault("msg_auto", False)    # ... straight onto the screens, without the host approving them
         cfg.setdefault("photos_on", True)    # ... with a photo
         cfg.setdefault("req_on", False)      # guests may ask for a song (verzoeknummers); the host approves each
+        cfg.setdefault("wod_own", [])        # the host's own: [{id, kind "truth" or "dare", text}]
+        cfg.setdefault("spicy", False)       # "Pittig (18+)": the spicy questions and dares come along
         cfg.setdefault("album_show", "off")  # the photo album as a slideshow on the screens: off, or pause (during a pause)
         if cfg["album_show"] not in ("off", "pause"):
             cfg["album_show"] = "pause"       # "Altijd" is gone: only during a pause, or by hand from the dashboard
@@ -141,6 +368,22 @@ class Party:
         # Muziekbingo
         self.bingo = None                    # {id, played{id}, played_titles{norm}, cards{voter: [pool index]},
         #                                       winners[{voter, name}], show {name, rank, until}}
+        # "Ik heb nog nooit…"
+        self.nooit_on = False
+        self.nooit = None                    # {id, q, until, reveal_until, answers{voter: True/False}, named{voter}}
+        self.nooit_used = []                 # questions from the list asked lately, so they don't come back soon
+        # "Waarheid of durven"
+        self.wod_on = False
+        self.wod_in = set()                  # voters who signed up: only they can be picked
+        self.wod = None                      # {id, voter, name, choice "", "truth" or "dare", text, until, swapped,
+        #                                       done {ok, until} or None}
+        self.wod_turns = {}                  # voter -> how often picked tonight (who had fewest turns goes first)
+        self.wod_used = {"truth": [], "dare": []}
+        # Rad van fortuin
+        self.rad_on = False
+        self.rad_in = set()                  # voters who signed up
+        self.rad = None                      # {id, voter, name, names[], pick, oi, at, land, rule (made or not)}
+        self.rad_rules = []                  # [{id, name, text}], the newest last
         # The evening in numbers, for the thank-you screen and the big pause: songs played, by artist, messages sent.
         self.songs, self.artists, self.msg_count = 0, {}, 0
         self.history = []                    # [minute, guests here, songs played] for the dashboard's charts
@@ -175,7 +418,7 @@ class Party:
 
     # ---------- the evening's scoreboard ----------
     def add_points(self, voter: str, name: str, pts: int, game: str):
-        s = self.scores.setdefault(voter, {"name": name or "Gast", "pts": 0, "quiz": 0, "bingo": 0, "next": 0, "year": 0, "buzz": 0})
+        s = self.scores.setdefault(voter, {"name": name or "Gast", "pts": 0, "quiz": 0, "bingo": 0, "next": 0, "year": 0, "buzz": 0, "wod": 0})
         if name:
             s["name"] = name
         s["pts"] += pts
@@ -278,7 +521,7 @@ class Party:
             return {"ok": False, "msg": "Er loopt nu geen ronde. Wacht op het volgende nummer."}
         g = r["guesses"].setdefault(voter, {"tries": 0, "pts": 0, "part": ""})
         if g["part"] == "title":
-            return {"ok": True, "msg": "Je had hem al goed!", "pts": g["pts"]}
+            return {"ok": True, "msg": "Je had hem al goed.", "pts": g["pts"]}
         if g["tries"] >= MAX_TRIES:
             return {"ok": False, "msg": "Je hebt al 3 keer geraden voor dit nummer."}
         g["tries"] += 1
@@ -291,12 +534,12 @@ class Party:
         if not part:
             left = MAX_TRIES - g["tries"]
             return {"ok": False, "msg": f"Helaas, niet goed. Nog {left} {'poging' if left == 1 else 'pogingen'}." if left
-                    else "Helaas! Het antwoord komt zo op het scherm."}
+                    else "Helaas. Het antwoord komt zo op het scherm."}
         gained = max(0, pts - g["pts"]) if part == "title" else pts
         g["part"], g["pts"] = part, pts if part == "title" else g["pts"] + pts
         total = self.add_points(voter, name, gained, "quiz")
         return {"ok": True, "pts": total,
-                "msg": f"Goed! +{gained} punten" + ("" if part == "title" else " voor de artiest. Weet je de titel ook?")}
+                "msg": f"Goed, +{gained} punten" + ("" if part == "title" else " voor de artiest. Weet je de titel ook?")}
 
     # ---------- "Raad het jaar" ----------
     def set_year(self, on: bool, title: str = "", year: int = 0):
@@ -365,12 +608,12 @@ class Party:
         if voter in z["out"]:
             return {"ok": False, "msg": "Jij had het al fout bij dit nummer. Bij het volgende mag je weer."}
         if z["who"]:
-            return {"ok": False, "msg": ("Jij was de eerste! Zeg de titel hardop." if z["who"]["voter"] == voter
+            return {"ok": False, "msg": ("Jij was de eerste. Zeg de titel hardop." if z["who"]["voter"] == voter
                                          else z["who"]["name"] + " was je voor.")}
         name = _clean(name, 24) or self.names.get(voter) or "Gast"
         self.names[voter] = name
         z["who"] = {"voter": voter, "name": name}
-        return {"ok": True, "msg": "Jij was de eerste! Zeg de titel hardop."}
+        return {"ok": True, "msg": "Jij was de eerste. Zeg de titel hardop."}
 
     def buzz_verdict(self, ok: bool) -> bool:
         """The host: right (points, done for this song) or wrong (the buzzer opens again for the others)."""
@@ -385,6 +628,211 @@ class Party:
             z["out"].add(w["voter"])
         z["who"] = None
         return True
+
+    # ---------- "Ik heb nog nooit…" ----------
+    def set_nooit(self, on: bool):
+        """On (the first question right away) or off."""
+        self.nooit_on = bool(on)
+        self.nooit = None
+        if on:
+            self.nooit_ask()
+
+    def nooit_ask(self, text: str = "") -> str:
+        """A new question: the host's own words, or one from the list. '' when done, else why not."""
+        if not self.nooit_on:
+            return "Zet Ik heb nog nooit eerst aan."
+        q = _clean(text, NOOIT_MAX)
+        q = re.sub(r"^\s*ik\s+heb\s+(nog\s+)?nooit\s*[.…]*\s*", "", q, flags=re.I)   # the screens say that part
+        if not q:
+            pool = NOOIT_QUESTIONS + (NOOIT_SPICY if self.cfg.get("spicy") else [])
+            q = random.choice([x for x in pool if x not in self.nooit_used] or pool)
+            self.nooit_used = (self.nooit_used + [q])[-(len(pool) - 5):]
+        now = time.time()
+        self.nooit = {"id": secrets.token_hex(4), "q": q, "until": now + NOOIT_ANSWER_S,
+                      "reveal_until": now + NOOIT_ANSWER_S + NOOIT_SHOW_S, "answers": {}, "named": set()}
+        return ""
+
+    def nooit_answer(self, voter: str, name: str, did, named) -> dict:
+        r = self.nooit
+        if not self.nooit_on or not r or time.time() >= r["until"]:
+            return {"ok": False, "msg": "Er is nu geen vraag. Wacht op de volgende."}
+        self.names[voter] = _clean(name, 24) or self.names.get(voter) or "Gast"
+        r["answers"][voter] = bool(did)
+        r["named"].discard(voter)
+        if did and named:
+            r["named"].add(voter)
+        return {"ok": True, "msg": ("Wel gedaan" + (", met je naam op het scherm" if voter in r["named"] else ", zonder je naam")
+                                    if did else "Nog nooit") + ". Je kunt het veranderen tot de tijd om is."}
+
+    def _nooit_result(self):
+        """{n, did, pct, names}; pct None with too few answers (it would give away who did what)."""
+        r = self.nooit
+        n, did = len(r["answers"]), sum(1 for v in r["answers"].values() if v)
+        return {"n": n, "did": did, "pct": round(did * 100 / n) if n >= NOOIT_MIN else None,
+                "names": sorted(self.names.get(v, "Gast") for v in r["named"] if r["answers"].get(v))[:12]}
+
+    # ---------- Rad van fortuin ----------
+    def set_rad(self, on: bool):
+        self.rad_on = bool(on)
+        self.rad = None
+
+    def rad_join(self, voter: str, name: str, join: bool) -> dict:
+        if not self.rad_on:
+            return {"ok": False, "msg": "Het Rad van fortuin staat nu uit."}
+        if join:
+            self.names[voter] = _clean(name, 24) or self.names.get(voter) or "Gast"
+            self.rad_in.add(voter)
+            return {"ok": True, "msg": "Je staat op het rad. Succes."}
+        self.rad_in.discard(voter)
+        return {"ok": True, "msg": "Je staat niet meer op het rad."}
+
+    def rad_players(self, now=None):
+        now = now or time.time()
+        return [v for v in self.rad_in if now - self.guests_seen.get(v, 0) < self.GUEST_ACTIVE_S]
+
+    def rad_spin(self) -> str:
+        """The host spins: a name (not the same one twice in a row) and an outcome. '' when done, else why not."""
+        if not self.rad_on:
+            return "Zet het Rad van fortuin eerst aan."
+        now = time.time()
+        if self.rad and now < self.rad["land"]:
+            return "Het rad draait nog."
+        here = self.rad_players(now)
+        if not here:
+            return "Er staat nog niemand op het rad. Gasten zetten Ik doe mee aan op hun telefoon."
+        last = self.rad["voter"] if self.rad else ""
+        voter = random.choice([v for v in here if v != last] or here)
+        others = [v for v in here if v != voter]
+        random.shuffle(others)
+        names = others[:RAD_NAMES - 1] + [voter]
+        random.shuffle(names)
+        self.rad = {"id": secrets.token_hex(4), "voter": voter, "name": self.names.get(voter, "Gast"),
+                    "names": [self.names.get(v, "Gast") for v in names], "pick": names.index(voter),
+                    "oi": random.randrange(len(RAD_OUTCOMES)), "at": now, "land": now + RAD_SPIN_S, "rule": False}
+        return ""
+
+    def _rad_rule_turn(self, voter, now):
+        r = self.rad
+        return bool(r and r["voter"] == voter and now >= r["land"] and RAD_OUTCOMES[r["oi"]][0] == "Regel"
+                    and not r["rule"])
+
+    def rad_rule(self, voter: str, text: str) -> dict:
+        """The guest who landed on "Regel" makes one; it stays on the screens."""
+        if not self.rad_on or not self._rad_rule_turn(voter, time.time()):
+            return {"ok": False, "msg": "Je mag nu geen regel maken."}
+        text = _clean(text, RAD_RULE_LEN)
+        if len(text) < 3:
+            return {"ok": False, "msg": "Typ eerst je regel."}
+        self.rad["rule"] = True
+        self.rad_rules = (self.rad_rules + [{"id": secrets.token_hex(4), "name": self.rad["name"], "text": text}])[-RAD_RULES:]
+        return {"ok": True, "msg": "Je regel staat op het scherm. Wie hem breekt, drinkt."}
+
+    def rad_rule_del(self, rule_id: str = "") -> bool:
+        """The host takes a rule off the screens ('' for all of them)."""
+        n = len(self.rad_rules)
+        self.rad_rules = [r for r in self.rad_rules if rule_id and r["id"] != rule_id]
+        return len(self.rad_rules) != n
+
+    # ---------- "Waarheid of durven" ----------
+    def set_wod(self, on: bool):
+        self.wod_on = bool(on)
+        self.wod = None
+
+    def wod_join(self, voter: str, name: str, join: bool) -> dict:
+        """A guest signs up (or out): only those who signed up can be picked."""
+        if not self.wod_on:
+            return {"ok": False, "msg": "Waarheid of durven staat nu uit."}
+        if join:
+            self.names[voter] = _clean(name, 24) or self.names.get(voter) or "Gast"
+            self.wod_in.add(voter)
+            return {"ok": True, "msg": "Je doet mee. Wie aan de beurt is, kiest de Hub."}
+        self.wod_in.discard(voter)
+        if self.wod and self.wod["voter"] == voter and not self.wod["choice"]:
+            self.wod = None   # picked, but not anymore
+        return {"ok": True, "msg": "Je doet niet meer mee."}
+
+    def wod_pick(self) -> str:
+        """The host: the next player, at random among the guests who signed up and are here, those with the fewest
+        turns tonight first, and not the same one twice in a row. '' when done, else why not."""
+        if not self.wod_on:
+            return "Zet Waarheid of durven eerst aan."
+        now = time.time()
+        here = [v for v in self.wod_in if now - self.guests_seen.get(v, 0) < self.GUEST_ACTIVE_S]
+        last = self.wod["voter"] if self.wod else ""
+        if len(here) > 1:
+            here = [v for v in here if v != last]
+        if not here:
+            return "Er doet nog niemand mee. Gasten zetten Ik doe mee aan op hun telefoon."
+        least = min(self.wod_turns.get(v, 0) for v in here)
+        voter = random.choice([v for v in here if self.wod_turns.get(v, 0) == least])
+        self.wod_turns[voter] = self.wod_turns.get(voter, 0) + 1
+        self.wod = {"id": secrets.token_hex(4), "voter": voter, "name": self.names.get(voter, "Gast"), "choice": "",
+                    "text": "", "until": now + WOD_CHOOSE_S, "swapped": False, "done": None}
+        return ""
+
+    def _wod_card(self, kind):
+        """A question or dare: the host's own first (until each had its turn), then the lists."""
+        own = [o["text"] for o in self.cfg.get("wod_own", []) if o["kind"] == kind]
+        pool = WOD_TRUTHS if kind == "truth" else WOD_DARES
+        if self.cfg.get("spicy"):
+            pool = pool + (WOD_TRUTHS_SPICY if kind == "truth" else WOD_DARES_SPICY)
+        pool = own + [x for x in pool if x not in own]
+        used = self.wod_used[kind]
+        fresh_own = [x for x in own if x not in used]
+        text = random.choice(fresh_own or [x for x in pool if x not in used] or pool)
+        self.wod_used[kind] = (used + [text])[-max(1, len(pool) - 5):]
+        return text
+
+    def wod_own_add(self, kind: str, text: str) -> str:
+        """The host's own question (truth) or dare. '' when done, else why not."""
+        text = _clean(text, WOD_OWN_LEN)
+        own = self.cfg.setdefault("wod_own", [])
+        if kind not in ("truth", "dare"):
+            return "Kies Waarheid of Durven."
+        if len(text) < 3:
+            return "Typ eerst een vraag of opdracht."
+        if any(o["text"].lower() == text.lower() for o in own):
+            return "Die staat er al in."
+        if len(own) >= WOD_OWN_MAX:
+            return f"Er staan er al {WOD_OWN_MAX}. Haal er eerst een paar weg."
+        own.append({"id": secrets.token_hex(4), "kind": kind, "text": text})
+        return ""
+
+    def wod_own_del(self, own_id: str) -> bool:
+        own = self.cfg.get("wod_own", [])
+        keep = [o for o in own if o["id"] != own_id]
+        self.cfg["wod_own"] = keep
+        return len(keep) != len(own)
+
+    def wod_choose(self, voter: str, choice: str) -> dict:
+        """The guest picked: truth or dare, or "swap" for another one (once)."""
+        w, now = self.wod, time.time()
+        if not self.wod_live(now) or w["voter"] != voter:
+            return {"ok": False, "msg": "Je bent nu niet aan de beurt."}
+        if choice == "swap":
+            if not w["choice"] or w["swapped"]:
+                return {"ok": False, "msg": "Je kunt maar één keer wisselen."}
+            w["swapped"], w["text"] = True, self._wod_card(w["choice"])
+            return {"ok": True, "msg": "Gewisseld. Deze moet je doen."}
+        if choice not in ("truth", "dare") or w["choice"]:
+            return {"ok": False, "msg": "Je hebt al gekozen."}
+        w.update(choice=choice, text=self._wod_card(choice), until=now + WOD_DO_S)
+        return {"ok": True, "msg": "Kijk op het scherm."}
+
+    def wod_verdict(self, ok: bool) -> bool:
+        """The host: done (points) or skipped."""
+        w = self.wod
+        if not self.wod_live() or not w["choice"]:
+            return False
+        if ok:
+            self.add_points(w["voter"], w["name"], WOD_POINTS, "wod")
+        w["done"] = {"ok": bool(ok), "until": time.time() + WOD_SHOW_S}
+        return True
+
+    def wod_live(self, now=None) -> bool:
+        """A turn is going on: choosing, or doing it, within its time."""
+        w, now = self.wod, now or time.time()
+        return bool(self.wod_on and w and not w["done"] and now < w["until"])
 
     # ---------- messages ----------
     def set_messages(self, on: bool):
@@ -412,15 +860,15 @@ class Party:
         if text:
             self.notes = (self.notes + [{**{k: m[k] for k in ("id", "name", "text", "at")}, "only": only_dj}])[-NOTES_MAX:]
         if only_dj:
-            return {"ok": True, "msg": "Verstuurd! De DJ leest het."}
+            return {"ok": True, "msg": "Verstuurd. De DJ leest het."}
         if self.cfg.get("msg_auto"):
             self.shown.append({k: m[k] for k in ("id", "voter", "name", "text", "photo")})
             wait = len(self.shown) - 1 + (1 if self.msg_now else 0)
-            return {"ok": True, "msg": "Verstuurd! " + ("Het staat zo op het scherm." if not wait
+            return {"ok": True, "msg": "Verstuurd. " + ("Het staat zo op het scherm." if not wait
                                                        else f"Er {'is' if wait == 1 else 'zijn'} nog {wait} voor je: over ongeveer {wait * MSG_SHOW_S} seconden staat het op het scherm.")}
         self.msgs.append(m)
         self.msgs = self.msgs[-MSG_PENDING_MAX:]
-        return {"ok": True, "msg": "Verstuurd! Het komt op het scherm zodra de host het goedkeurt."}
+        return {"ok": True, "msg": "Verstuurd. Het komt op het scherm zodra de host het goedkeurt."}
 
     def approve(self, msg_id: str, ok: bool) -> bool:
         m = next((m for m in self.msgs if m["id"] == msg_id), None)
@@ -482,7 +930,7 @@ class Party:
                           "title": _clean(track.get("title", ""), 80), "artist": _clean(track.get("artist", ""), 80),
                           "art": str(track.get("art", ""))[:300], "at": now, "votes": set(), "state": "wait"})
         self.reqs = self.reqs[-REQ_KEEP:]
-        return {"ok": True, "msg": f"Aangevraagd! De {who} kijkt ernaar."}
+        return {"ok": True, "msg": f"Aangevraagd. De {who} kijkt ernaar."}
 
     def wish_vote(self, voter: str, req_id: str) -> dict:
         """DJ Mode: a vote for someone else's request; a second tap takes it back."""
@@ -612,7 +1060,7 @@ class Party:
         if not b:
             return {"ok": False, "msg": "Er loopt nu geen bingo."}
         if any(w["voter"] == voter for w in b["winners"]):
-            return {"ok": True, "msg": "Je had al bingo!"}
+            return {"ok": True, "msg": "Je had al bingo."}
         card = self._card(voter)
         marked = [self._played(t) for t in card]
         if not any(all(marked[c] for c in line) for line in _lines(BINGO_SIZE)):
@@ -624,7 +1072,7 @@ class Party:
         b["winners"].append({"voter": voter, "name": name})
         b["show"] = {"name": name, "rank": rank, "until": time.time() + BINGO_SHOW_S}
         total = self.add_points(voter, name, pts, "bingo")
-        return {"ok": True, "msg": f"BINGO! Je bent nummer {rank}: +{pts} punten.", "pts": total}
+        return {"ok": True, "msg": f"Bingo! Je bent nummer {rank}: +{pts} punten.", "pts": total}
 
     # ---------- what screens, phones and the dashboard see ----------
     def screen(self, now_ms: int):
@@ -673,6 +1121,27 @@ class Party:
             if b["show"] and now < b["show"]["until"]:
                 out["bingo"]["show"] = {"name": b["show"]["name"], "rank": b["show"]["rank"],
                                         "until": int(b["show"]["until"] * 1000)}
+        d = self.rad
+        if self.rad_on and d and now < d["land"] + RAD_SHOW_S:
+            out["rad"] = {"id": d["id"], "phase": "spin" if now < d["land"] else "result", "names": d["names"],
+                          "pick": d["pick"], "outcomes": [o[0] for o in RAD_OUTCOMES], "oi": d["oi"],
+                          "name": d["name"], "what": RAD_OUTCOMES[d["oi"]][1], "land": int(d["land"] * 1000)}
+        if self.rad_on and self.rad_rules:
+            out["rules"] = [{"name": r["name"], "text": r["text"]} for r in self.rad_rules]
+        r = self.nooit
+        if self.nooit_on and r:
+            if now < r["until"]:
+                out["nooit"] = {"id": r["id"], "phase": "ask", "q": r["q"], "until": int(r["until"] * 1000),
+                                "n": len(r["answers"])}
+            elif now < r["reveal_until"]:
+                out["nooit"] = {"id": r["id"], "phase": "result", "q": r["q"], **self._nooit_result()}
+        w = self.wod
+        if self.wod_on and w:
+            if w["done"] and now < w["done"]["until"]:
+                out["wod"] = {"id": w["id"], "phase": "done", "ok": w["done"]["ok"], "name": w["name"], "choice": w["choice"]}
+            elif self.wod_live(now):
+                out["wod"] = {"id": w["id"] + ("s" if w["swapped"] else ""), "phase": w["choice"] or "choose",
+                              "name": w["name"], "text": w["text"], "until": int(w["until"] * 1000)}
         if now < self.winner_until and self.scores:
             out["winner"] = {"until": int(self.winner_until * 1000), "top": self.top(), "kind": self.winner_kind}
         return out or None
@@ -704,6 +1173,25 @@ class Party:
                            "who": z["who"]["name"] if z["who"] else "", "me": bool(z["who"] and z["who"]["voter"] == voter),
                            "out": voter in z["out"]}
         out["year_on"], out["buzz_on"] = self.year_on, self.buzz_on
+        out["nooit_on"], out["wod_on"], out["rad_on"] = self.nooit_on, self.wod_on, self.rad_on
+        if self.rad_on:
+            d = self.rad
+            out["rad_in"] = voter in self.rad_in
+            out["rad"] = {"id": d["id"], "name": d["name"], "me": d["voter"] == voter, "spinning": now < d["land"],
+                          "what": RAD_OUTCOMES[d["oi"]][1], "rule": self._rad_rule_turn(voter, now)} if d else None
+            out["rules"] = [{"name": r["name"], "text": r["text"]} for r in self.rad_rules]
+        r = self.nooit
+        if self.nooit_on and r:
+            out["nooit"] = {"id": r["id"], "q": r["q"], "open": now < r["until"], "left": max(0, int(r["until"] - now + 0.99)),
+                            "mine": r["answers"].get(voter), "named": voter in r["named"],
+                            "result": None if now < r["until"] else self._nooit_result()}
+        if self.wod_on:
+            w = self.wod
+            out["wod_in"] = voter in self.wod_in
+            out["wod"] = {"id": w["id"], "name": w["name"], "me": w["voter"] == voter, "choice": w["choice"],
+                          "text": w["text"], "swapped": w["swapped"], "live": self.wod_live(now),
+                          "left": max(0, int(w["until"] - now + 0.99)),
+                          "done": w["done"]["ok"] if w["done"] else None} if w else None
         n = self.next
         if self.next_on and n:
             out["next"] = {"id": n["id"], "queued": n["queued"], "closed": bool(n.get("closed")), "mine": n["votes"].get(voter),
@@ -731,7 +1219,8 @@ class Party:
                          "open": time.time() >= self.buzz["open_at"], "live": self.buzz_live()}
                 if self.buzz_on and self.buzz else None,
                 "scores": [{"name": s["name"], "pts": s["pts"], "quiz": s.get("quiz", 0), "bingo": s.get("bingo", 0),
-                            "next": s.get("next", 0), "year": s.get("year", 0), "buzz": s.get("buzz", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
+                            "next": s.get("next", 0), "year": s.get("year", 0), "buzz": s.get("buzz", 0),
+                            "wod": s.get("wod", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
                 "winner_showing": time.time() < self.winner_until, "winner_kind": self.winner_kind,
                 "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
                 "photos_on": bool(self.cfg.get("photos_on", True)), "album_show": self.cfg.get("album_show", "off"),
@@ -745,6 +1234,21 @@ class Party:
                 "reqs": [{"id": r["id"], "name": r["name"], "title": r["title"], "artist": r["artist"],
                           "ago": int(time.time() - r["at"])} for r in self.reqs if r["state"] == "wait"],
                 "pool": {"name": self.pool_name, "size": len(self.pool)},
+                "spicy": bool(self.cfg.get("spicy")),
+                "wod_own": self.cfg.get("wod_own", []),
+                "rad_on": self.rad_on, "rad_players": len(self.rad_players()),
+                "rad": {"name": self.rad["name"], "what": RAD_OUTCOMES[self.rad["oi"]][1],
+                        "spinning": time.time() < self.rad["land"]} if self.rad_on and self.rad else None,
+                "rad_rules": self.rad_rules,
+                "nooit_on": self.nooit_on,
+                "nooit": {"q": self.nooit["q"], "open": time.time() < self.nooit["until"], "n": len(self.nooit["answers"]),
+                          **({} if time.time() < self.nooit["until"] else {"result": self._nooit_result()})}
+                if self.nooit_on and self.nooit else None,
+                "wod_on": self.wod_on,
+                "wod_players": sum(1 for v in self.wod_in if time.time() - self.guests_seen.get(v, 0) < self.GUEST_ACTIVE_S),
+                "wod": {"name": self.wod["name"], "choice": self.wod["choice"], "text": self.wod["text"],
+                        "live": self.wod_live(), "done": self.wod["done"]["ok"] if self.wod["done"] else None}
+                if self.wod_on and self.wod else None,
                 "next_on": self.next_on,
                 "next": {"options": [t["title"] for t in self.next["options"]], "votes": self._counts(),
                          "queued": self.next["queued"]} if self.next_on and self.next else None,
