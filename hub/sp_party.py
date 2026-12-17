@@ -1208,7 +1208,10 @@ class Party:
     def admin(self) -> dict:
         b = self.bingo
         return {"upnext": self.cfg.get("upnext", 3), "lyric_delay": self.cfg.get("lyric_delay", 0), "decor": self.cfg.get("decor", "auto"),
-                "lyrics_on": self.cfg.get("lyrics_on", True), "reveal_on": self.cfg.get("reveal_on", True), "clean": bool(self.cfg.get("clean")), "karaoke": bool(self.cfg.get("karaoke")), "vote_on": bool(self.cfg.get("vote_on")),
+                "lyrics_on": self.cfg.get("lyrics_on", True), "reveal_on": self.cfg.get("reveal_on", True), "clean": bool(self.cfg.get("clean")),
+                "sound_on": self.cfg.get("sound_on", True), "sound_vol": self.cfg.get("sound_vol", 50),
+                "sound_screen": self.cfg.get("sound_screen", ""), "duck_on": self.cfg.get("duck_on", True),
+                "tap_on": self.cfg.get("tap_on", True), "karaoke": bool(self.cfg.get("karaoke")), "vote_on": bool(self.cfg.get("vote_on")),
                 "vote_needed": self.cfg.get("vote_needed", 3), "vote_need": self.need(), "votes": len(self.voters),
                 "guests_here": sum(1 for t in self.guests_seen.values() if time.time() - t < self.GUEST_ACTIVE_S),
                 "quiz_on": self.quiz_on, "top": self.top(20),

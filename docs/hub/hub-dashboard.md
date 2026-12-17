@@ -48,7 +48,7 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 | **Muziek** | Muziek bedienen, Spotify Jam, Scherm & songtekst en Skip-stemmen |
 | **Spellen** | Alle feestspellen en de stand van de avond |
 | **Gasten** | Berichten & foto's, verzoeknummers en Melding op het scherm |
-| **Sfeer** | Decoratie, Lampen en Gasten-wifi |
+| **Sfeer** | Decoratie, Geluid, Lampen en Gasten-wifi |
 | **Pauze & afsluiten** | Korte pauze, Afsluiten en de Party Break |
 | **Hub** | De naam van de hub, de naam van de host (gasten zien "Feest bij" met die naam), PIN, updates, of de schermen na een update de nieuwe spellen één keer laten zien, en de back-up |
 
@@ -114,6 +114,7 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 * **📺 Scherm & songtekst**: hoeveel komende nummers de schermen tonen, songteksten aan of uit, en **Songtekst later tonen**.
 * **👎 Skip-stemmen**: gasten stemmen om het nummer over te slaan; kies hoeveel stemmen er nodig zijn of laat het automatisch.
 * **✨ Decoratie**: feestversiering op de schermen en de gastenpagina, vanzelf op de feestdagen of zelf gekozen. Met **Voorbeeld** zie je in het dashboard hoe het eruitziet. Zie [Decoratie](feestspellen.md).
+* **Geluid**: korte geluidjes op het scherm bij een melding, bingo, de winnaar van de avond, het Rad van fortuin, de snelle ronde en het aftellen naar middernacht. Je kiest het volume en welk scherm het geluid speelt (met meerdere schermen in huis is één scherm het rustigst). Met **Muziek even zachter** zet de Hub Spotify een paar seconden zachter zodat iedereen het hoort; bij een melding op **Belangrijk** gaat de muziek 5 seconden bijna stil. Gasten krijgen een tikje en, op Android, een korte trilling als ze iets aantikken. Met **Geluid testen** hoor je meteen hoe hard het is. De FeestDisplay-app op de computer en de Android TV-app spelen het geluid meteen. Een scherm in een gewone browser of in de kaart in Home Assistant speelt pas geluid na één klik of toets op dat scherm; tot dan staat daar even "Klik of druk op een toets voor geluid".
 * **💡 Lampen** (met Home Assistant): je lampen doen mee met het feest. Zie [Lampen via Home Assistant](#lampen-via-home-assistant).
 * **💬 Melding**: kies een stijl (gewoon, feest, belangrijk), hoe lang hij blijft staan en op welke schermen.
 * **⏸️ Korte pauze**: kies het aantal minuten en eventueel een eigen tekst. Met **+5 min** verleng je, met **Stoppen** haal je de klok weg. Staat **Muziek pauzeren, en na afloop weer aanzetten** aan (standaard), dan doet de Hub dat via je Spotify-account.

@@ -762,6 +762,21 @@
     <div class="row"><button class="go" id="d-save">Opslaan</button><button id="d-preview">Voorbeeld</button></div>
     <div class="msg" id="d-msg"></div>
   </section>
+  <section id="s-sound">
+    <h2><i data-icon="volume-2"></i>Geluid</h2>
+    <p>Korte geluidjes bij de momenten die iedereen moet meekrijgen. De muziek blijft uit je speaker komen.</p>
+    <label class="check"><input type="checkbox" id="snd-on"> Geluid op het scherm: een belletje bij meldingen, bingo, de winnaar, het rad, de snelle ronde en middernacht</label>
+    <label for="snd-vol">Volume <b id="snd-vol-v"></b></label>
+    <input id="snd-vol" type="range" min="5" max="100" step="5" value="50" style="padding:0;border:0;background:none">
+    <label for="snd-screen">Welk scherm speelt het geluid?</label>
+    <select id="snd-screen"><option value="">Alle schermen</option></select>
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Met meerdere schermen in huis kies je er één, anders hoor je het uit elke kamer net niet tegelijk.
+      De app en de Android TV-app spelen het meteen; een scherm in een gewone browser pas na één klik of toets op dat scherm.</p>
+    <label class="check"><input type="checkbox" id="snd-duck"> Muziek even zachter bij meldingen en grote momenten. Bij Belangrijk 5 seconden bijna stil.</label>
+    <label class="check"><input type="checkbox" id="snd-tap"> Een tikje en een korte trilling op de telefoon van gasten als ze iets aantikken</label>
+    <div class="row"><button class="go" id="snd-save">Opslaan</button><button id="snd-test">Geluid testen</button></div>
+    <div class="msg" id="snd-msg"></div>
+  </section>
   <section id="s-lights">
     <h2><i data-icon="lightbulb"></i>Lampen <small id="l-live"></small></h2>
     <p>Met Home Assistant krijgen je lampen de kleur van de albumhoes. Ze dimmen bij pauze en knipperen bij bingo, de winnaar, middernacht en meldingen.</p>
@@ -1225,7 +1240,7 @@ const PAGES = [
     els: ["s-party"] },
   { id: "gasten", title: "Gasten", icon: "message-square-text", text: "Berichten, foto's, verzoeknummers en meldingen",
     els: ["s-msgs", "s-notice"] },
-  { id: "sfeer", title: "Sfeer", icon: "lightbulb", text: "Versiering, je lampen en de gasten-wifi", els: ["s-decor", "s-lights", "s-wifi"] },
+  { id: "sfeer", title: "Sfeer", icon: "lightbulb", text: "Versiering, je lampen en de gasten-wifi", els: ["s-decor", "s-sound", "s-lights", "s-wifi"] },
   { id: "pauze", title: "Pauze & afsluiten", icon: "coffee", text: "Een korte pauze, de Party Break en het bedankscherm",
     els: ["s-break", "s-end"] },
   { id: "hub", title: "Hub", icon: "settings", text: "Naam, host, PIN, updates en de back-up", els: ["s-hub"] },
@@ -1407,6 +1422,7 @@ function render() {
   renderPlayer();
   renderParty();
   renderJam(s);
+  fillSoundScreens();
 
   if (!formsFilled) {
     formsFilled = true;
@@ -1417,6 +1433,13 @@ function render() {
     $("p-lyrics").checked = pa.lyrics_on !== false;
     $("h-reveal").checked = pa.reveal_on !== false;
     $("p-clean").checked = !!pa.clean;
+    $("snd-on").checked = pa.sound_on !== false;
+    $("snd-vol").value = String(pa.sound_vol ?? 50);
+    $("snd-vol-v").textContent = $("snd-vol").value + "%";
+    $("snd-screen").dataset.want = pa.sound_screen || "";
+    $("snd-duck").checked = pa.duck_on !== false;
+    $("snd-tap").checked = pa.tap_on !== false;
+    fillSoundScreens();
     $("p-karaoke").checked = !!pa.karaoke;
     $("p-vote").checked = !!pa.vote_on;
     $("p-auto").checked = pa.vote_needed === 0;
@@ -2060,6 +2083,32 @@ $("sc-show").onclick = async () => {
 };
 const DECOR_NAMES = { kerst: "kerst", oudnieuw: "oud & nieuw", koningsdag: "Koningsdag", carnaval: "carnaval",
   halloween: "Halloween", verjaardag: "verjaardag" };
+// Geluid: the screens' sounds, which screen plays them, the music softer for a moment, the guests' tap.
+function fillSoundScreens() {
+  const sel = $("snd-screen"), want = sel.dataset.want ?? sel.value;
+  const screens = (state.screens || []).map(x => [x.id, x.name]);
+  if (want && !screens.some(([id]) => id === want)) screens.push([want, "Scherm dat nu uit staat"]);
+  const html = `<option value="">Alle schermen</option>` + screens.map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join("");
+  if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
+  sel.value = want;
+  delete sel.dataset.want;
+}
+$("snd-vol").oninput = () => { $("snd-vol-v").textContent = $("snd-vol").value + "%"; };
+$("snd-save").onclick = async () => {
+  try {
+    await api("party", { sound_on: $("snd-on").checked, sound_vol: +$("snd-vol").value, sound_screen: $("snd-screen").value,
+                         duck_on: $("snd-duck").checked, tap_on: $("snd-tap").checked });
+    msg("snd-msg", "Opgeslagen. De schermen volgen binnen een paar seconden.");
+    refresh();
+  } catch (e) { msg("snd-msg", e.message, true); }
+};
+$("snd-test").onclick = async () => {
+  try {
+    await api("sound-test", {});
+    msg("snd-msg", $("snd-on").checked ? "Het scherm speelt nu een belletje. Hoor je niets? Klik één keer op het scherm."
+                                       : "Zet eerst Geluid op het scherm aan en klik op Opslaan.");
+  } catch (e) { msg("snd-msg", e.message, true); }
+};
 $("d-save").onclick = async () => {
   try {
     await api("party", { decor: $("p-decor").value });
@@ -2437,6 +2486,9 @@ const Tour = (() => {
     { el: "s-decor", title: "Decoratie", icon: "sparkles",
       text: `<p>Feestversiering op de schermen en de gastenpagina: kerst, oud &amp; nieuw (met het aftellen naar middernacht), Koningsdag, carnaval, Halloween of een verjaardag.</p>
         <p style="margin-top:8px">Op <b>Automatisch</b> komt de versiering vanzelf op de feestdagen. Met <b>Voorbeeld</b> zie je hier hoe het eruitziet.</p>` },
+    { el: "s-sound", title: "Geluid", icon: "volume-2",
+      text: `<p>Korte geluidjes op het scherm: een belletje bij een melding, een loopje bij bingo, een fanfare voor de winnaar, het tikkende rad en het aftellen naar middernacht.</p>
+        <p style="margin-top:8px">Met <b>Muziek even zachter</b> zet de Hub Spotify een paar seconden zachter zodat iedereen het hoort; bij een melding op <b>Belangrijk</b> 5 seconden bijna stil. Dat werkt als de Hub de muziek bedient, niet in DJ Mode.</p>` },
     { el: "s-lights", title: "Lampen", icon: "lightbulb",
       text: `<p>Heb je Home Assistant? Dan doen je lampen mee: ze krijgen de kleur van de albumhoes, dimmen bij een pauze en knipperen bij bingo, de winnaar, middernacht en meldingen.</p>
         <p style="margin-top:8px">Met <b>Uit</b> staan ze weer precies zoals voor het feest.</p>` },

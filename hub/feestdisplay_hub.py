@@ -211,6 +211,9 @@ class Hub:
         self.held = False       # the last song Spotify reported was paused (it may report none after a while)
         self._latest_tag, self._latest_at = "", 0.0   # the newest release on GitHub (servers: "Nu bijwerken")
         self.ident = {}         # screen id -> until (ms)
+        # The music a little softer for a moment (a notice, a bingo, the winner, midnight): see _duck().
+        self.duck_lock, self.duck_key, self.duck_gen, self.duck_orig = threading.Lock(), "", 0, None
+        self.sound_test = None  # "Geluid testen" in the dashboard: {id, at}, the screens ring once
         self.queue = {}         # screen id -> [{id, cmd, at}]: media commands waiting for that screen's next poll
         self.fails = {}         # ip -> [count, blocked_until]
         self.lockouts = {}      # ip -> how often it was locked out: each time twice as long
@@ -786,6 +789,7 @@ class Hub:
                 self.cfg.get("photos_on", True) and self.album
             out["album_all"] = f"/album?k={self.cfg['album_key']}" if show else ""
             out["decor"] = self.decor()
+            out["tap"] = bool(self.cfg.get("tap_on", True))   # a soft tap and a buzz under the finger
             return out
 
     def decor(self):
@@ -1175,6 +1179,10 @@ class Hub:
                        album=self.slideshow(),
                        decor=self.decor(),
                        reveal=bool(self.cfg.get("reveal_on", True)),
+                       # Sounds: on or off, how loud, and whether this screen plays them (one screen, or all).
+                       sound={"on": bool(self.cfg.get("sound_on", True)), "vol": int(self.cfg.get("sound_vol", 50)),
+                              "here": self.cfg.get("sound_screen", "") in ("", sid),
+                              "test": self.sound_test["id"] if self.sound_test and time.time() - self.sound_test["at"] < 15 else ""},
                        clean=bool(self.cfg.get("clean")),   # only the music: no QR codes on the screens   # "Nieuw in FeestDisplay" once after an update
                        newyear=self.newyear(),   # the countdown to midnight on New Year's Eve
                        # With skip votes or the quiz on, the screens' QR code leads to the guest page (Jam there too).
@@ -1189,7 +1197,9 @@ class Hub:
                                   "nooit": self.party.nooit_on, "wod": self.party.wod_on, "rad": self.party.rad_on})
             e = self.end
             warm = bool(e and e["phase"] in ("on", "thanks") and not e.get("done"))
-            self.lights.tick(q.get("c", "")[:6].lower(), self._dim(), self._moment(out["newyear"]), warm)
+            moment = self._moment(out["newyear"])
+            self.lights.tick(q.get("c", "")[:6].lower(), self._dim(), moment, warm)
+            self._duck_for(moment)
             for k in ("notice", "brk"):
                 if out[k]:
                     out[k] = {x: y for x, y in out[k].items() if x not in ("targets", "paused", "resumed", "music")}
@@ -1200,6 +1210,48 @@ class Hub:
         m = self.music()
         playing = m.get("playing") if m else any(s["playing"] for s in self._screens_with_music())
         return not playing or bool(self.brk and not self.brk.get("resumed"))
+
+    # How much softer and for how long, per moment: "Belangrijk" almost silent for 5 seconds, the rest about half.
+    DUCKS = (("notice-alert", 0.08, 5.0), ("notice", 0.4, 3.0), ("bingo", 0.35, 3.5), ("winner", 0.35, 4.0),
+             ("ny", 0.35, 5.0))
+
+    def _duck_for(self, moment):
+        """Under the lock, on every screen's poll: a new moment turns the music down for its sound (once)."""
+        if not moment or moment == self.duck_key:
+            return
+        self.duck_key = moment
+        if not self.cfg.get("duck_on", True) or not self.acct():
+            return
+        m = self.music()
+        if not (m and m.get("playing")):
+            return
+        level, hold = next(((lv, h) for k, lv, h in self.DUCKS if moment.startswith(k)), (0.4, 3.0))
+        self._duck(level, hold)
+
+    def _duck(self, level, hold):
+        """The account's volume down to level (of what it was) for hold seconds, then back. A second moment while it is
+        down keeps the volume from before the first, so the music never comes back softer than it was."""
+        sp = self.spotify
+        with self.duck_lock:
+            if self.duck_orig is None:
+                vol = (sp.player or {}).get("volume")
+                if not vol:
+                    return   # unknown, or a device that doesn't let its volume be set
+                self.duck_orig = vol
+            self.duck_gen += 1
+            gen, orig = self.duck_gen, self.duck_orig
+
+        def run():
+            sp.set_volume(max(1, round(orig * level)))
+            time.sleep(hold)
+            with self.duck_lock:
+                if gen != self.duck_gen:
+                    return   # a newer moment brings it back later
+                self.duck_orig = None
+            sp.set_volume(round(orig * (1 + level) / 2))   # back in two steps: up, not a jump
+            time.sleep(0.4)
+            sp.set_volume(orig)
+        threading.Thread(target=run, daemon=True, name="hub-duck").start()
 
     def _moment(self, ny):
         """A moment for the lights to flash: a bingo, the winner of the evening, midnight, a new notice. "" otherwise."""
@@ -1432,6 +1484,13 @@ class Hub:
                     self.cfg["lyrics_on"] = bool(b["lyrics_on"])
                 if "clean" in b:
                     self.cfg["clean"] = bool(b["clean"])
+                for k in ("sound_on", "duck_on", "tap_on"):
+                    if k in b:
+                        self.cfg[k] = bool(b[k])
+                if "sound_vol" in b:
+                    self.cfg["sound_vol"] = max(0, min(100, int(b["sound_vol"])))
+                if "sound_screen" in b:
+                    self.cfg["sound_screen"] = str(b["sound_screen"] or "")[:64]
                 if "reveal_on" in b:
                     self.cfg["reveal_on"] = bool(b["reveal_on"])
                 if "karaoke" in b:
@@ -1594,6 +1653,9 @@ class Hub:
                 style = b.get("style") if b.get("style") in ("info", "party", "alert") else "info"
                 self.notice = {"id": secrets.token_hex(4), "text": text, "style": style, "secs": secs,
                                "until": self.now_ms() + secs * 1000 if secs else 0, "targets": targets, "at": time.time()}
+                return 200, {}
+            if action == "sound-test":
+                self.sound_test = {"id": secrets.token_hex(4), "at": time.time()}
                 return 200, {}
             if action == "notice-clear":
                 self.notice = None
@@ -1827,13 +1889,14 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
               "/icons.js": ("icons.js", "text/javascript; charset=utf-8"),
               "/gsap.js": ("gsap.min.js", "text/javascript; charset=utf-8"),   # animations: guest page, dashboard
               "/lenis.js": ("lenis.min.js", "text/javascript; charset=utf-8"),   # the dashboard's smooth scrolling
+              "/sound.js": ("sound.js", "text/javascript; charset=utf-8"),   # the guest page's tap under a finger
               "/decor.js": ("decor.js", "text/javascript; charset=utf-8"),   # seasonal decoration: Christmas, New Year, King's Day and more
               "/whats_new.json": ("whats_new.json", "application/json; charset=utf-8")}   # the dashboard's "Wat is er nieuw"
     SCREEN_FILES = {"index.html": "text/html; charset=utf-8", "party.js": "text/javascript; charset=utf-8",
                     "hub.js": "text/javascript; charset=utf-8", "qr.js": "text/javascript; charset=utf-8",
                     "icons.js": "text/javascript; charset=utf-8", "gsap.min.js": "text/javascript; charset=utf-8",
                     "Flip.min.js": "text/javascript; charset=utf-8", "decor.js": "text/javascript; charset=utf-8",
-                    "reveal.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
+                    "reveal.js": "text/javascript; charset=utf-8", "sound.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
 
     def __init__(self, hub, *a, **kw):
         self.hub = hub
@@ -2015,7 +2078,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                               headers={"Content-Disposition": f'attachment; filename="FeestDisplay-back-up-{day}.zip"'})
         if url.path in self.STATIC:
             name, ctype = self.STATIC[url.path]
-            path = (self.hub.web_dir if name in ("qr.js", "icons.js", "gsap.min.js", "lenis.min.js", "decor.js") else self.hub.static_dir) / name
+            path = (self.hub.web_dir if name in ("qr.js", "icons.js", "gsap.min.js", "lenis.min.js", "decor.js", "sound.js") else self.hub.static_dir) / name
             try:
                 return self._send(200, raw=path.read_bytes(), ctype=ctype, cache=name in self.LIBS)
             except OSError:

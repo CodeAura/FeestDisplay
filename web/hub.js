@@ -113,6 +113,9 @@ const Hub = (() => {
 
   /** Skip votes and the quiz, as the Hub reports them. */
   let party = null, quizKey = "";
+  // Sounds only for what happens while the screen is on: not for a bingo or a notice already there when it opens.
+  let heard = false, soundTest = null;
+  const sound = name => { if (heard && typeof Sound !== "undefined") Sound.play(name); };
   /** A guest's message in the pill above the lyrics; the vote card under the song; bingo in a pill under Hierna. */
   let shoutId = "";
   function applyGames(p) {
@@ -226,6 +229,9 @@ const Hub = (() => {
     const key = q.id + q.phase;
     if (key === quizKey) return;
     quizKey = key;
+    if (q.phase === "bingo") sound("bingo");
+    else if (q.phase === "winner") sound(q.kind === "stand" ? "ding" : "fanfare");
+    else if (q.phase === "buzz-who") sound("buzz");
     const card = box.querySelector(".card");
     card.replaceChildren();
     const add = (cls, text, icon) => {
@@ -255,6 +261,7 @@ const Hub = (() => {
       if (spin) {
         add("sub", "Wie is de klos?", "timer");
         const left = Math.max(300, q.land - (Date.now() + offset));
+        if (heard && typeof Sound !== "undefined") Sound.spin(left);   // ticks that slow down with it, then the stop
         requestAnimationFrame(() => requestAnimationFrame(() => {
           for (const g of w.querySelectorAll("g[data-to]")) {
             g.style.transition = `transform ${left}ms cubic-bezier(.15, .7, .1, 1)`;
@@ -403,6 +410,13 @@ const Hub = (() => {
   function apply(d) {
     if (d) reveal = d.reveal !== false;   // an older Hub doesn't say: then it may
     if (d) document.body.classList.toggle("clean", !!d.clean);   // "Alleen de muziek": no QR codes
+    // Sound: when the Hub has it on and this is the screen that plays it ("Alleen de muziek" keeps it quiet too).
+    if (d && typeof Sound !== "undefined")
+      Sound.configure({ on: !!(d.sound && d.sound.on && d.sound.here && !d.clean), vol: d.sound ? d.sound.vol : 50 });
+    if (d && d.sound && d.sound.test && d.sound.test !== soundTest) {   // "Geluid testen" in the dashboard
+      if (soundTest !== null) sound("ding");
+      soundTest = d.sound.test;
+    } else if (d && d.sound && !d.sound.test) soundTest = "";
     applyMusic(d && d.music);
     if (typeof Decor !== "undefined") {   // Christmas, New Year and more, and the countdown to midnight (decor.js)
       Decor.set(d && d.decor || "");
@@ -436,6 +450,7 @@ const Hub = (() => {
     const box = $("notice");
     if (!n) box.hidden = true;
     else if (box.dataset.id !== n.id || box.hidden) {
+      if (box.dataset.id !== n.id) sound(n.style === "alert" ? "alert" : "ding");
       box.dataset.id = n.id;
       const style = NOTICE[n.style] ? n.style : "info";
       box.className = style + " coverbg";
@@ -460,6 +475,7 @@ const Hub = (() => {
     const id = $("ident");
     id.hidden = !(last && last.ident);
     if (!id.hidden) id.textContent = last.name;
+    if (d) heard = true;
     tick();
   }
 

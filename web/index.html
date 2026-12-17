@@ -255,6 +255,11 @@
   #wifi:has(code.pass[hidden]) code.ssid::after { content: none; }
 
   /* From the FeestDisplay Hub: a notice and the break fill the screen over the blurred cover. */
+  /* sound.js: a browser that blocks sound until a click says so here, for 10 seconds. */
+  #soundhint { position: fixed; left: 50%; top: 3cqh; transform: translateX(-50%); z-index: 9; pointer-events: none;
+    padding: 1cqh 2.4cqh; border-radius: 1.6cqh; background: rgb(10 17 11 / .82); border: 1px solid #a1cca540;
+    color: #ffffffe0; font: 500 clamp(12px, 2cqh, 22px)/1.3 inherit; transition: opacity .3s ease; }
+  #soundhint[hidden] { display: block; opacity: 0; }
   #notice { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center;
     padding: 6cqh 6cqw; animation: fade .4s ease-out; }
   #notice[hidden] { display: none; }
@@ -819,6 +824,7 @@
 <script src="icons.js"></script>
 <script src="qr.js"></script>
 <script src="party.js"></script>
+<script src="sound.js"></script>
 <script src="hub.js"></script>
 <script src="decor.js"></script>
 <script src="reveal.js"></script>

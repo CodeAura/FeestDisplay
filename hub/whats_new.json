@@ -1,29 +1,29 @@
 {
-  "version": "5.1.2",
-  "title": "Rustiger scherm, duidelijkere QR-codes",
-  "lead": "Zet alles behalve de muziek van het scherm, en gasten zien beter waar ze kunnen scannen.",
+  "version": "5.1.3",
+  "title": "Geluid bij de grote momenten",
+  "lead": "Een belletje bij meldingen, een fanfare voor de winnaar en de muziek even zachter zodat iedereen het hoort.",
   "link": {
-    "label": "Naar Muziek",
-    "page": "muziek"
+    "label": "Naar Sfeer",
+    "page": "sfeer"
   },
   "sections": [
     {
       "kind": "tiles",
       "items": [
         [
+          "volume-2",
+          "Geluid op het scherm",
+          "Een belletje bij meldingen, een loopje bij bingo, een fanfare voor de winnaar, het tikkende rad en het aftellen naar middernacht. Aan te zetten bij Sfeer → Geluid."
+        ],
+        [
           "music",
-          "Alleen de muziek",
-          "Eén vinkje bij Scherm & songtekst: geen QR-codes, berichten of spelletjes in beeld, alleen het nummer, de songtekst en Hierna."
+          "Muziek even zachter",
+          "Bij een melding en de grote momenten gaat Spotify een paar seconden zachter. Bij Belangrijk 5 seconden bijna stil."
         ],
         [
-          "qr-code",
-          "Duidelijkere QR-kaart",
-          "Groter, met een groen label \"Scan met je camera\" en een korte tekst die je vanaf de bank leest."
-        ],
-        [
-          "wifi",
-          "Geen wifi?",
-          "De gasten-wifi staat nu als smalle balk rechtsboven, met de netwerknaam en het wachtwoord erbij."
+          "smartphone",
+          "Tikje voor gasten",
+          "Een zacht tikje bij elke knop op de gastenpagina, en op Android een korte trilling."
         ]
       ]
     },

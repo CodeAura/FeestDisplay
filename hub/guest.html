@@ -385,6 +385,7 @@ function splashIntro(gs, el, logo, hold, done) {
 </main>
 
 <script src="/icons.js"></script>
+<script src="/sound.js"></script>
 <script>
 Icon.fill(document.body);
 "use strict";
@@ -402,7 +403,10 @@ $("nooit-named").checked = store("nooit_named") === "1";
 
 function msg(id, text, err) { const el = $(id); el.textContent = text || ""; el.classList.toggle("err", !!err); }
 
+// A soft tap and a short buzz under the finger for every press (not while searching): the host can turn it off.
+if (typeof Sound !== "undefined") Sound.configure({ on: true, vol: 60 });
 async function post(path, body) {
+  if (path !== "search" && typeof Sound !== "undefined") Sound.tap();
   const r = await fetch("/api/guest/" + path, { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ voter, ...body }) });
   const d = await r.json().catch(() => ({}));
@@ -413,6 +417,7 @@ async function post(path, body) {
 function render() {
   const s = state;
   if (typeof Decor !== "undefined") Decor.set(s.decor || "");   // Christmas, New Year (decor.js)
+  if (typeof Sound !== "undefined") Sound.configure({ on: s.tap !== false, vol: 60 });
   $("hub").textContent = s.host || s.hub ? "Feest bij " + (s.host || s.hub) : "";
   $("song").innerHTML = s.song ? `${esc(s.song.title)}<small>${esc(s.song.artist)}</small>`
     : s.quiz_on && s.round && s.round.open ? "Geheim: raad het nummer"

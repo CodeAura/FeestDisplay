@@ -295,13 +295,16 @@ const Decor = (() => {
     const secs = Math.ceil(left / 1000), show = left > 0 ? String(secs) : "happy";
     if (show === nyShown) return;
     nyShown = show;
+    const ring = name => { if (typeof Hub !== "undefined" && typeof Sound !== "undefined") Sound.play(name); };   // screens only
     if (left > 0) {
+      if (secs <= 10) ring("count");
       nyEl.className = "";
       nyEl.innerHTML = `<small>Nog even tot ${ny.year}</small><b class="tick${secs <= 10 ? " last" : ""}">${secs}</b>`;
     } else {
       nyEl.className = "happy";
       nyEl.innerHTML = `<b>Gelukkig nieuwjaar!</b><span>${ny.year}</span>`;
       rush = performance.now() + 25000;   // fireworks, one after the other
+      ring("fanfare");
     }
   }
 

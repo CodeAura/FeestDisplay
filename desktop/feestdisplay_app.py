@@ -205,8 +205,10 @@ def open_window():
         # The screen must keep talking to the Hub (and run its play/pause commands) when it is behind another
         # window or minimised: without these flags Edge and Chrome slow its timers to once a minute.
         # --start-fullscreen: the party screen fills the monitor straight away (F11 / Esc leaves it).
+        # --autoplay-policy: the screen's sounds (a notice, a bingo) play without a click on the screen first.
         subprocess.Popen([*browser, f"--app={SCREEN_URL}", f"--user-data-dir={profile}", "--window-size=1280,760",
                           "--start-fullscreen", "--no-first-run", "--no-default-browser-check",
+                          "--autoplay-policy=no-user-gesture-required",
                           "--disable-background-timer-throttling", "--disable-renderer-backgrounding",
                           "--disable-backgrounding-occluded-windows"], creationflags=flags, env=child_env())
     elif LINUX and firefox_kiosk():
