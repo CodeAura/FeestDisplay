@@ -171,6 +171,7 @@ class FeestDisplayHubCard extends HTMLElement {
       this.attachShadow({ mode: "open" });
       this.shadowRoot.addEventListener("click", (e) => this._click(e));
       this.shadowRoot.addEventListener("submit", (e) => { e.preventDefault(); this._submit(e.target); });
+      this.shadowRoot.addEventListener("change", (e) => this._change(e.target));
     }
     const active = this.shadowRoot.activeElement;
     if (!force && active && active.matches("input, select")) return;   // don't redraw under someone's typing (the poll)
@@ -192,22 +193,25 @@ class FeestDisplayHubCard extends HTMLElement {
   }
 
   _panel(s) {
-    const p = (s.spotify && s.spotify.player) || null, pa = s.party || {}, on = (s.screens || []).filter((x) => x.online).length;
+    // DJ Mode: VirtualDJ plays and the DJ controls the music; Spotify's buttons, queue and "Stem het volgende" don't apply.
+    const dj = !!(s.dj && s.dj.name);
+    const p = (dj ? s.dj.player : s.spotify && s.spotify.player) || null, pa = s.party || {}, on = (s.screens || []).filter((x) => x.online).length;
     const b = s.brk, left = b && !b.resumed ? Math.max(0, Math.ceil((b.until - s.now) / 60000)) : 0;
     const toggle = (a, label, isOn) => `<button class="chip ${isOn ? "on" : ""}" data-a="${a}" data-on="${isOn ? 0 : 1}">${label}</button>`;
     return `
       <div class="now">
         ${p && p.title ? `${p.art ? `<img src="${hubEsc(p.art)}" alt="">` : `<div class="art"></div>`}
           <div class="song"><b>${hubEsc(p.title)}</b><small>${hubEsc(p.artist)}${p.playing ? "" : " · gepauzeerd"}</small></div>`
-        : `<div class="song"><b>Er speelt niets</b><small>${s.spotify && s.spotify.linked ? "Zet muziek aan in Spotify" : "Koppel Spotify in het dashboard van de Hub"}</small></div>`}
+        : `<div class="song"><b>Er speelt niets</b><small>${dj ? `DJ Mode met ${hubEsc(s.dj.name)}: wacht op de eerste plaat` : s.spotify && s.spotify.linked ? "Zet muziek aan in Spotify" : "Koppel Spotify in het dashboard van de Hub"}</small></div>`}
       </div>
-      <div class="media">
+      ${dj ? `<p class="st">DJ Mode met ${hubEsc(s.dj.name)}${s.dj.dj ? ` · ${hubEsc(s.dj.dj)}` : ""}: de DJ bedient de muziek.</p>
+      ${s.dj.error ? `<p class="err">${hubEsc(s.dj.error)}</p>` : ""}` : `<div class="media">
         <button class="icon" data-a="media" data-cmd="volume_down" title="Zachter">${hubIcon("down")}</button>
         <button class="icon" data-a="media" data-cmd="previous" title="Vorige">${hubIcon("prev")}</button>
         <button class="icon big" data-a="media" data-cmd="${p && p.playing ? "pause" : "play"}" title="${p && p.playing ? "Pauze" : "Afspelen"}">${hubIcon(p && p.playing ? "pause" : "play")}</button>
         <button class="icon" data-a="media" data-cmd="next" title="Volgende">${hubIcon("next")}</button>
         <button class="icon" data-a="media" data-cmd="volume_up" title="Harder">${hubIcon("up")}</button>
-      </div>
+      </div>`}
       <p class="sub">${on} ${on === 1 ? "scherm" : "schermen"} online</p>
 
       <h4>Melding op de schermen</h4>
@@ -228,25 +232,49 @@ class FeestDisplayHubCard extends HTMLElement {
       <h4>Feestspellen</h4>
       <div class="chips">
         ${toggle("quiz", "Raad het nummer", pa.quiz_on)}
-        ${toggle("next", "Stem het volgende nummer", pa.next_on)}
+        ${dj ? "" : toggle("next", "Stem het volgende nummer", pa.next_on)}
         ${toggle("bingo", "Muziekbingo", !!pa.bingo)}
         ${toggle("year", "Raad het jaar", pa.year_on)}
         ${toggle("buzz", "Snelle ronde", pa.buzz_on)}
         ${toggle("nooit", "Ik heb nog nooit", pa.nooit_on)}
-        ${pa.nooit_on ? `<button class="chip" data-a="nooit-ask">Volgende vraag</button>` : ""}
         ${toggle("rad", "Rad van fortuin", pa.rad_on)}
         ${pa.rad_on ? `<button class="chip" data-a="rad-spin">Draaien</button>` : ""}
         ${toggle("wod", "Waarheid of durven", pa.wod_on)}
         ${pa.wod_on ? `<button class="chip" data-a="wod-pick">Volgende speler</button>` : ""}
         ${pa.wod && pa.wod.live && pa.wod.choice ? `<button class="chip" data-a="wod-ok">Gedaan</button><button class="chip" data-a="wod-skip">Overgeslagen</button>` : ""}
+        ${toggle("spicy", "Pittig (18+)", pa.spicy)}
+      </div>
+      ${this._games(pa)}
+      <div class="chips" style="margin-top:8px">
         <button class="chip" data-a="winner" data-kind="stand">Tussenstand</button>
         <button class="chip" data-a="winner" data-kind="winner">Winnaar tonen</button>
+        <button class="chip" data-a="new-party">Nieuw feest</button>
       </div>
 
       <h4>Verzoeknummers</h4>
       <div class="chips">${toggle("requests", "Gasten mogen aanvragen", pa.req_on)}</div>
       ${(pa.reqs || []).map((r) => `<div class="live"><span><b>${hubEsc(r.title)}</b> <small>${hubEsc(r.artist)} · van ${hubEsc(r.name)}</small></span>
-        <button class="chip" data-a="request" data-id="${hubEsc(r.id)}" data-on="1">In de wachtrij</button><button class="chip" data-a="request" data-id="${hubEsc(r.id)}" data-on="0">Nee</button></div>`).join("")}
+        <button class="chip" data-a="request" data-id="${hubEsc(r.id)}" data-on="1">${dj ? "Straks" : "In de wachtrij"}</button><button class="chip" data-a="request" data-id="${hubEsc(r.id)}" data-on="0">Nee</button></div>`).join("")}
+
+      <h4>Berichten van gasten</h4>
+      <div class="chips">
+        ${toggle("msg-on", "Gasten mogen berichten sturen", pa.msg_on)}
+        ${pa.msg_on ? toggle("msg-auto", "Zonder goedkeuren", pa.msg_auto) : ""}
+      </div>
+      ${pa.msg_on && pa.msg_queue ? `<p class="st">${pa.msg_queue} ${pa.msg_queue === 1 ? "bericht" : "berichten"} in de wachtrij voor het scherm</p>` : ""}
+      ${(pa.msgs || []).map((m) => `<div class="live"><span>${m.photo ? `<img class="thumb" src="${hubEsc(this._hub)}/foto/${hubEsc(m.photo)}.jpg" alt="">` : ""}<b>${hubEsc(m.name)}</b>: ${hubEsc(m.text)}</span>
+        <button class="chip" data-a="message" data-id="${hubEsc(m.id)}" data-on="1">Op het scherm</button><button class="chip" data-a="message" data-id="${hubEsc(m.id)}" data-on="0">Weg</button></div>`).join("")}
+      <form class="row" data-f="host-msg">
+        <input name="text" maxlength="140" placeholder="Zelf een bericht op het scherm zetten" aria-label="Bericht">
+        <button type="submit">Sturen</button>
+      </form>
+
+      <h4>Op de schermen</h4>
+      <div class="chips">
+        ${toggle("lyrics", "Songtekst", s.party.lyrics_on !== false)}
+        ${toggle("karaoke", "Karaoke", s.party.karaoke)}
+        ${toggle("clean", "Alleen de muziek", s.party.clean)}
+      </div>
 
       <h4>Foto's en lampen</h4>
       <div class="chips">
@@ -258,11 +286,56 @@ class FeestDisplayHubCard extends HTMLElement {
       <a class="dash" href="${hubEsc(this._hub)}/" target="_blank" rel="noopener">Open het hele dashboard</a>`;
   }
 
+  /** What the game that is on is doing now, its "Automatisch" choice, and the buttons it needs (as in the dashboard). */
+  _games(pa) {
+    const at = (ms, what) => ms ? ` ${what}: om ${new Date(ms).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}.` : "";
+    const auto = (game, label) => `<label class="row auto">Automatisch <select data-auto="${game}" aria-label="Automatisch">${[0, 2, 5, 10, 15, 30]
+      .map((m) => `<option value="${m}" ${(+pa[game + "_auto"] || 0) === m ? "selected" : ""}>${m ? `Elke ${m} minuten` : `Uit: ik klik zelf op ${label}`}</option>`).join("")}</select></label>`;
+    const out = [];
+    const bz = pa.buzz;
+    if (bz && bz.who) out.push(`<div class="live"><span><b>${hubEsc(bz.who)}</b> drukte als eerste. Is de titel goed?</span>
+      <button class="chip" data-a="buzz-ok" data-on="1">Goed</button><button class="chip" data-a="buzz-ok" data-on="0">Fout</button></div>`);
+    if (pa.nooit_on) {
+      const no = pa.nooit, nr = no && no.result;
+      out.push(`<p class="st">${no ? `Ik heb nog nooit <b>${hubEsc(no.q)}</b>. ` + (no.open ? `${no.n} ${no.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
+        : nr.pct === null ? `Te weinig antwoorden (${nr.n}) voor een percentage.` : `<b>${nr.pct}%</b> deed het wel (${nr.did} van ${nr.n}).`) : ""}${at(pa.nooit_next, "Volgende vraag")}</p>
+      <form class="row" data-f="nooit"><input name="text" maxlength="120" placeholder="Eigen vraag (leeg: uit de lijst)" aria-label="Eigen vraag"><button type="submit">Volgende vraag</button></form>
+      ${auto("nooit", "Volgende vraag")}`);
+    }
+    if (pa.wod_on) {
+      const wd = pa.wod;
+      out.push(`<p class="st">${pa.wod_players || 0} ${pa.wod_players === 1 ? "gast doet" : "gasten doen"} mee.` + (!wd ? ""
+        : wd.done !== null ? ` <b>${hubEsc(wd.name)}</b>: ${wd.done ? "gedaan" : "overgeslagen"}.`
+        : !wd.live ? ` <b>${hubEsc(wd.name)}</b> koos niet op tijd.`
+        : !wd.choice ? ` <b>${hubEsc(wd.name)}</b> kiest nu waarheid of durven.`
+        : ` <b>${hubEsc(wd.name)}</b> · ${wd.choice === "truth" ? "Waarheid" : "Durven"}: ${hubEsc(wd.text)}`) + `${at(pa.wod_next, "Volgende speler")}</p>
+      ${auto("wod", "Volgende speler")}`);
+    }
+    if (pa.rad_on) {
+      out.push(`<p class="st">${pa.rad_players || 0} ${pa.rad_players === 1 ? "gast staat" : "gasten staan"} op het rad.` +
+        (!pa.rad ? "" : pa.rad.spinning ? " Het rad draait…" : ` <b>${hubEsc(pa.rad.name)}</b>: ${hubEsc(pa.rad.what)}`) + `${at(pa.rad_next, "Volgende keer draaien")}</p>
+      ${auto("rad", "Draaien")}`);
+    }
+    return out.join("");
+  }
+
+  _change(el) {
+    const game = el.dataset && el.dataset.auto;
+    if (!game) return;
+    const mins = +el.value;
+    this._do(game, { auto: mins }, mins ? `Vanaf nu elke ${mins} minuten vanzelf.` : "Automatisch staat uit.");
+  }
+
   /** Afsluiten (a thank-you screen after the last song) and the big pause ("Feest gepauzeerd", only resumed by hand). */
   _end(s) {
     const e = s.end;
     if (e) {
       const live = (text, buttons) => `<div class="live">${text} ${buttons}</div>`;
+      const pnow = `<button class="chip" data-a="end-now">Nu Party Break</button>`, stop = `<button class="chip" data-a="end-clear" data-done="De Party Break is gestopt.">Stoppen</button>`;
+      if (e.kind === "pause" && e.phase === "soon") return live(`Party Break gepland, ongeveer om ${new Date(e.until * 1000).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}. Hij begint pas als jij hem start.`,
+        `<button class="go" data-a="bigpause-go">Laatste nummer</button>${pnow}${stop}`);
+      if (e.kind === "pause" && (e.phase === "vote" || e.phase === "last")) return live(e.phase === "vote"
+        ? "Gasten stemmen op het laatste nummer. Daarna begint de Party Break." : "Het laatste nummer voor de Party Break speelt.", pnow + stop);
       if (e.kind === "pause") return live(`Feest gepauzeerd${e.resume ? `, verder om ${hubEsc(e.resume)}` : ""}.`,
         `<button class="go" data-a="end-clear" data-done="Het feest gaat weer verder.">Feest gaat verder</button>`);
       if (e.phase === "thanks") return live(`Het bedankscherm staat op de schermen.`,
@@ -271,7 +344,7 @@ class FeestDisplayHubCard extends HTMLElement {
         `<button class="chip" data-a="end-now">Nu bedanken</button><button class="chip" data-a="end-clear" data-done="Afsluiten is gestopt.">Stoppen</button>`);
     }
     const prof = (s.end_cfg && s.end_cfg.profile) || "rustig";
-    return `${s.end_due ? `<p class="ok" style="margin:0 0 8px">Het is ${hubEsc(s.end_due)}: tijd om af te ronden?</p>` : ""}
+    return `${s.end_due ? `<div class="live"><span>Het is ${hubEsc(s.end_due)}: tijd om af te ronden?</span><button class="chip" data-a="end-later">Nog niet</button></div>` : ""}
       <div class="row">
         <select name="last" aria-label="Laatste nummer">
           <option value="now">Dit nummer is het laatste</option><option value="vote">Gasten stemmen op het laatste</option><option value="none">Meteen bedanken</option>
@@ -302,6 +375,11 @@ class FeestDisplayHubCard extends HTMLElement {
     } else if (f.dataset.f === "bigpause") {
       await this._do("bigpause", { title: d.title, text: d.text, resume: d.resume, music: true },
         "Het feest is gepauzeerd. Het gaat alleen verder als je op Feest gaat verder drukt.");
+    } else if (f.dataset.f === "nooit") {
+      await this._do("nooit", { text: d.text || "" }, "De vraag staat op de schermen.");
+    } else if (f.dataset.f === "host-msg") {
+      if (!String(d.text || "").trim()) return;
+      await this._do("host-msg", { text: d.text }, "Je bericht staat in de wachtrij voor het scherm.");
     } else if (f.dataset.f === "notice") {
       if (!String(d.text || "").trim()) return;
       await this._do("notice", { text: d.text, style: d.style, seconds: 30 }, "De melding staat 30 seconden op de schermen.");
@@ -326,13 +404,26 @@ class FeestDisplayHubCard extends HTMLElement {
     }
     if (a === "end-now") return this._do("end-now", {}, "Het bedankscherm staat op de schermen.");
     if (a === "end-clear") return this._do("end-clear", {}, b.dataset.done);
-    if (a === "nooit-ask") return this._do("nooit", {}, "De vraag staat op de schermen.");
+    if (a === "buzz-ok") return this._do("buzz-verdict", { ok: on }, on ? "Goed: de punten zijn binnen." : "Fout: de buzzer gaat weer open.");
+    if (a === "spicy") return this._do("spicy", { on }, on ? "Ook ondeugende vragen en opdrachten." : "Pittig staat uit.");
+    if (a === "new-party") {
+      if (!confirm("Nieuw feest? Alle punten en de stand gaan terug naar nul.")) return;
+      return this._do("new-party", {}, "Een nieuw feest: alle punten staan op nul.");
+    }
+    if (a === "msg-on") return this._do("messages", { on }, on ? "Gasten kunnen berichten sturen." : "Berichten staan uit.");
+    if (a === "msg-auto") return this._do("messages", { auto: on }, on ? "Berichten gaan zonder goedkeuren op het scherm." : "Jij keurt berichten eerst goed.");
+    if (a === "message") return this._do("message", { id: b.dataset.id, ok: on }, on ? "Staat in de wachtrij voor het scherm." : "Weggehaald.");
+    if (a === "lyrics") return this._do("party", { lyrics_on: on }, on ? "De songtekst staat op de schermen." : "Geen songtekst op de schermen.");
+    if (a === "karaoke") return this._do("party", { karaoke: on }, on ? "Karaoke staat aan." : "Karaoke staat uit.");
+    if (a === "clean") return this._do("party", { clean: on }, on ? "Alleen de muziek: geen QR-codes op de schermen." : "De QR-codes staan weer op de schermen.");
+    if (a === "end-later") return this._do("end-later", {}, "Vanavond vraagt hij het niet meer.");
+    if (a === "bigpause-go") return this._do("bigpause-go", {}, "Dit is het laatste nummer voor de Party Break.");
     if (a === "rad-spin") return this._do("rad", {}, "Het rad draait op de schermen.");
     if (a === "wod-pick") return this._do("wod", {}, "De volgende speler is gekozen.");
     if (a === "wod-ok" || a === "wod-skip") return this._do("wod", { ok: a === "wod-ok" }, a === "wod-ok" ? "Gedaan: 25 punten." : "Overgeslagen.");
     if (["quiz", "next", "bingo", "year", "buzz", "nooit", "wod", "rad"].includes(a)) return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
     if (a === "requests") return this._do("requests", { on }, on ? "Gasten kunnen nummers aanvragen." : "Verzoeknummers staan uit.");
-    if (a === "request") return this._do("request", { id: b.dataset.id, ok: on }, on ? "Staat in de wachtrij." : "Afgewezen.");
+    if (a === "request") return this._do("request", { id: b.dataset.id, ok: on }, !on ? "Afgewezen." : this._state && this._state.dj && this._state.dj.name ? "Staat op de DJ-pagina bij Straks draaien." : "Staat in de wachtrij.");
     if (a === "winner") return this._do("winner", { kind: b.dataset.kind }, "Staat 30 seconden op alle schermen.");
     if (a === "slides") return this._do("messages", { album_now: on }, on ? "De slideshow staat op de schermen." : "De slideshow is gestopt.");
     if (a === "lights") return this._do("lights", { on }, on ? "De lampen doen mee." : "De lampen staan weer zoals voor het feest.");
@@ -392,6 +483,9 @@ const HUB_CSS = `
     color: #fff; min-width: 0; }
   input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   .go { padding: 10px 16px; background: var(--accent); color: #000; font-weight: 600; }
+  .st { color: var(--muted); font-size: 13px; margin: 8px 0; }
+  .auto { margin: 6px 0 4px; color: var(--muted); font-size: 13px; }
+  .thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
   .live { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 14px; }
   .login { display: flex; flex-direction: column; gap: 10px; }
   .login p { margin: 0; color: var(--muted); font-size: 14px; }

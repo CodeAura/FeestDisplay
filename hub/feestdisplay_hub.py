@@ -358,11 +358,11 @@ class Hub:
             self._ha_events()
             with self.lock:
                 self.party.sample()
-                # Rad van fortuin, "Automatisch draaien": not over a notice, a break or the end.
+                # Rad, Ik heb nog nooit, Waarheid of durven, "Automatisch": not over a notice, a break or the end.
                 n = self.notice
                 busy = bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
                     bool(self.brk and not self.brk.get("resumed")) or bool(self.end)
-                self.party.rad_auto(busy)
+                self.party.games_auto(busy)
             time.sleep(1)
 
     def _queue(self, track):
@@ -1560,12 +1560,18 @@ class Hub:
             if action == "nooit":   # "Ik heb nog nooit…": on/off; with on, ask (a question: the host's own or the list's)
                 if "on" in b:
                     self.party.set_nooit(bool(b.get("on")))
+                elif "auto" in b:
+                    self.party.set_auto("nooit", b.get("auto"))
+                    self._save()
                 elif err := self.party.nooit_ask(str(b.get("text", ""))):
                     return 400, {"error": err}
                 return 200, self.party.admin()
             if action == "wod":     # "Waarheid of durven": on/off, pick (the next player), or verdict (done or skipped)
                 if "on" in b:
                     self.party.set_wod(bool(b.get("on")))
+                elif "auto" in b:
+                    self.party.set_auto("wod", b.get("auto"))
+                    self._save()
                 elif "ok" in b:
                     if not self.party.wod_verdict(bool(b.get("ok"))):
                         return 404, {"error": "Er is nu niemand bezig met een opdracht."}

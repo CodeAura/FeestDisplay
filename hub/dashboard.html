@@ -583,6 +583,12 @@
     <div class="live-box" id="no-live"></div>
     <label class="check"><input type="checkbox" class="spicy"> Pittig (18+): ook ondeugende vragen en opdrachten</label>
     <input id="no-text" maxlength="120" autocomplete="off" placeholder="Eigen vraag (leeg: een vraag uit de lijst). Bijv. op een festival gekampeerd">
+    <label for="no-auto">Automatisch</label>
+    <select id="no-auto">
+      <option value="0">Uit: ik klik zelf op Volgende vraag</option><option value="2">Elke 2 minuten</option><option value="5">Elke 5 minuten</option>
+      <option value="10">Elke 10 minuten</option><option value="15">Elke 15 minuten</option><option value="30">Elke 30 minuten</option>
+    </select>
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Er komt vanzelf een vraag uit de lijst, en het wacht even als er een melding of de pauze op het scherm staat.</p>
     <div class="row"><button class="go" id="no-toggle">Starten</button><button id="no-ask" hidden>Volgende vraag</button></div>
     <div class="msg" id="no-msg"></div>
     </div>
@@ -619,6 +625,12 @@
       of opdracht staat op de schermen. Eén keer wisselen mag. Jij zegt hier of het gedaan is (25 punten) of overgeslagen.</p>
     <label class="check"><input type="checkbox" class="spicy"> Pittig (18+): ook ondeugende vragen en opdrachten</label>
     <div class="live-box" id="wd-live"></div>
+    <label for="wd-auto">Automatisch</label>
+    <select id="wd-auto">
+      <option value="0">Uit: ik klik zelf op Volgende speler</option><option value="2">Elke 2 minuten</option><option value="5">Elke 5 minuten</option>
+      <option value="10">Elke 10 minuten</option><option value="15">Elke 15 minuten</option><option value="30">Elke 30 minuten</option>
+    </select>
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">De Hub kiest vanzelf de volgende speler als de vorige klaar is, en wacht even als er een melding of de pauze op het scherm staat.</p>
     <div class="row"><button class="go" id="wd-toggle">Starten</button><button id="wd-pick" hidden>Volgende speler</button>
       <button class="go" id="wd-ok" hidden>Gedaan</button><button class="bad" id="wd-no" hidden>Overgeslagen</button></div>
     <div class="msg" id="wd-msg"></div>
@@ -1827,7 +1839,7 @@ function renderParty() {
   $("rd-spin").disabled = !!(pa.rad && pa.rad.spinning);
   $("rd-live").innerHTML = !pa.rad_on ? "" : `${pa.rad_players || 0} ${pa.rad_players === 1 ? "gast staat" : "gasten staan"} op het rad.` +
     (!pa.rad ? "" : pa.rad.spinning ? " Het rad draait…" : ` <b>${esc(pa.rad.name)}</b>: ${esc(pa.rad.what)}`) +
-    (pa.rad_next ? ` Volgende keer draaien: om ${new Date(pa.rad_next).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}.` : "");
+    nextAt(pa.rad_next, "Volgende keer draaien");
   if (document.activeElement !== $("rd-auto")) $("rd-auto").value = String(pa.rad_auto || 0);
   const radRules = pa.rad_on ? pa.rad_rules || [] : [], radKey = JSON.stringify(radRules);
   if ($("rd-rules").dataset.key !== radKey) {
@@ -1840,7 +1852,8 @@ function renderParty() {
   $("no-ask").hidden = !pa.nooit_on;
   const no = pa.nooit, nr = no && no.result;
   $("no-live").innerHTML = !no ? "" : `Ik heb nog nooit <b>${esc(no.q)}</b><br>` + (no.open ? `${no.n} ${no.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
-    : nr.pct === null ? `Te weinig antwoorden (${nr.n}) voor een percentage.` : `<b>${nr.pct}%</b> deed het wel (${nr.did} van ${nr.n}).`);
+    : nr.pct === null ? `Te weinig antwoorden (${nr.n}) voor een percentage.` : `<b>${nr.pct}%</b> deed het wel (${nr.did} van ${nr.n}).`) + nextAt(pa.nooit_next, "Volgende vraag");
+  if (document.activeElement !== $("no-auto")) $("no-auto").value = String(pa.nooit_auto || 0);
 
   $("wd-toggle").textContent = pa.wod_on ? "Stoppen" : "Starten";
   $("wd-toggle").className = pa.wod_on ? "bad" : "go";
@@ -1850,7 +1863,8 @@ function renderParty() {
     : wd.done !== null ? ` <b>${esc(wd.name)}</b>: ${wd.done ? "gedaan" : "overgeslagen"}.`
     : !wd.live ? ` <b>${esc(wd.name)}</b> koos niet op tijd.`
     : !wd.choice ? ` <b>${esc(wd.name)}</b> kiest nu waarheid of durven.`
-    : `<br><b>${esc(wd.name)}</b> · ${wd.choice === "truth" ? "Waarheid" : "Durven"}: ${esc(wd.text)}`);
+    : `<br><b>${esc(wd.name)}</b> · ${wd.choice === "truth" ? "Waarheid" : "Durven"}: ${esc(wd.text)}`) + (pa.wod_on ? nextAt(pa.wod_next, "Volgende speler") : "");
+  if (document.activeElement !== $("wd-auto")) $("wd-auto").value = String(pa.wod_auto || 0);
   $("wd-ok").hidden = $("wd-no").hidden = !(wd && wd.live && wd.choice);
   const rown = pa.rad_own || [], rownKey = JSON.stringify(rown);
   if ($("rd-own-list").dataset.key !== rownKey) {
@@ -2216,15 +2230,19 @@ $("rd-spin").onclick = async () => {
   try { await api("rad", {}); msg("rd-msg", "Het rad draait op de schermen."); refresh(); }
   catch (e) { msg("rd-msg", e.message, true); }
 };
-$("rd-auto").onchange = async () => {
-  const mins = +$("rd-auto").value;
-  try {
-    await api("rad", { auto: mins });
-    msg("rd-msg", mins ? `Het rad draait vanaf nu elke ${mins} minuten vanzelf.` : "Automatisch draaien staat uit.");
-    refresh();
-  }
-  catch (e) { msg("rd-msg", e.message, true); }
-};
+// "Automatisch": the rad, Ik heb nog nooit and Waarheid of durven each play their next round by themselves.
+function nextAt(ms, what) { return ms ? ` ${what}: om ${new Date(ms).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}.` : ""; }
+[["rd", "rad", "Het rad draait"], ["no", "nooit", "Er komt een nieuwe vraag"], ["wd", "wod", "De Hub kiest de volgende speler"]].forEach(([id, game, what]) => {
+  $(id + "-auto").onchange = async () => {
+    const mins = +$(id + "-auto").value;
+    try {
+      await api(game, { auto: mins });
+      msg(id + "-msg", mins ? `${what} vanaf nu elke ${mins} minuten vanzelf.` : "Automatisch staat uit.");
+      refresh();
+    }
+    catch (e) { msg(id + "-msg", e.message, true); }
+  };
+});
 $("rd-rules").onclick = async e => {
   const b = e.target.closest("button[data-del]");
   if (!b) return;

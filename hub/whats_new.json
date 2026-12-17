@@ -1,5 +1,5 @@
 {
-  "version": "5.1.8",
+  "version": "5.1.9",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
@@ -7,9 +7,14 @@
       "kind": "tiles",
       "items": [
         [
-          "headphones",
-          "DJ Mode in Home Assistant",
-          "De Hub-kaart in Home Assistant volgt nu DJ Mode: je ziet de plaat van de DJ, en verzoeken gaan naar de DJ-pagina."
+          "timer",
+          "Ook vanzelf: nooit en durven",
+          "Ik heb nog nooit en Waarheid of durven gaan nu ook vanzelf verder, net als het rad. Kies bij Automatisch hoe vaak."
+        ],
+        [
+          "house",
+          "De Hub-kaart in Home Assistant",
+          "De kaart kan nu alles wat je tijdens het feest doet: berichten goedkeuren, karaoke, de Party Break en de spellen. Ook in DJ Mode."
         ],
         [
           "download",
