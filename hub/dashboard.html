@@ -706,6 +706,7 @@
     </select>
     <label class="check"><input type="checkbox" id="p-lyrics"> Songteksten op de schermen</label>
     <label class="check"><input type="checkbox" id="p-karaoke"> Karaoke: elk woord licht op als het gezongen wordt</label>
+    <label class="check"><input type="checkbox" id="p-clean"> Alleen de muziek: geen QR-codes, berichten of spelletjes in beeld, alleen het nummer, de songtekst en Hierna</label>
     <label for="p-lyric">Songtekst later tonen</label>
     <select id="p-lyric">
       <option value="0">Niet</option><option value="500">0,5 seconde</option><option value="1000">1 seconde</option>
@@ -1415,6 +1416,7 @@ function render() {
     $("p-lyric").value = String(pa.lyric_delay ?? 0);
     $("p-lyrics").checked = pa.lyrics_on !== false;
     $("h-reveal").checked = pa.reveal_on !== false;
+    $("p-clean").checked = !!pa.clean;
     $("p-karaoke").checked = !!pa.karaoke;
     $("p-vote").checked = !!pa.vote_on;
     $("p-auto").checked = pa.vote_needed === 0;
@@ -2079,7 +2081,8 @@ $("h-reveal").onchange = async e => {   // for every screen, so it lives in the 
 };
 $("p-save").onclick = async () => {
   try {
-    await api("party", { upnext: +$("p-upnext").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked, karaoke: $("p-karaoke").checked });
+    await api("party", { upnext: +$("p-upnext").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked, karaoke: $("p-karaoke").checked,
+      clean: $("p-clean").checked });
     msg("p-msg", "Opgeslagen.");
     refresh();
   } catch (e) { msg("p-msg", e.message, true); }

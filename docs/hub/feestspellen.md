@@ -19,6 +19,8 @@ Loopt de songtekst voor op wat je hoort? Kies bij **Songtekst later tonen** 0,5 
 
 Wil je helemaal geen songteksten, zet dan **Songteksten op de schermen** uit. Dat geldt voor alle schermen; berichten van gasten blijven wel zichtbaar.
 
+Wil je een rustig scherm, zet dan **Alleen de muziek** aan. De schermen tonen dan alleen het nummer, de songtekst en Hierna: geen QR-codes, geen berichten van gasten en geen pilletjes van spellen zoals bingo of stemmen. Wat je zelf op het scherm zet, zoals een mededeling, de pauze, een spelronde of het bedankscherm, komt er wel gewoon op. Gasten kunnen de gastenpagina nog openen, maar niet meer via een QR-code op het scherm.
+
 Zet je **Karaoke** aan, dan blijft de songtekst zoals hij is, maar licht elk woord even op in de kleur van de hoes op het moment dat het gezongen wordt. Songteksten geven alleen een tijd per regel, dus de woorden verdelen de tijd van hun regel naar hun lengte.
 
 Pauzeer je de muziek, dan tonen de schermen na een paar seconden een groot pauzeteken met **Muziek gepauzeerd**. Speelt de muziek weer, dan verdwijnt het vanzelf.

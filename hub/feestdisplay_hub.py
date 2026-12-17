@@ -1174,7 +1174,8 @@ class Hub:
                        party=self.party.screen(self.now_ms()),
                        album=self.slideshow(),
                        decor=self.decor(),
-                       reveal=bool(self.cfg.get("reveal_on", True)),   # "Nieuw in FeestDisplay" once after an update
+                       reveal=bool(self.cfg.get("reveal_on", True)),
+                       clean=bool(self.cfg.get("clean")),   # only the music: no QR codes on the screens   # "Nieuw in FeestDisplay" once after an update
                        newyear=self.newyear(),   # the countdown to midnight on New Year's Eve
                        # With skip votes or the quiz on, the screens' QR code leads to the guest page (Jam there too).
                        guest=self.guest_url() if self.guest_page_on() else "",
@@ -1429,6 +1430,8 @@ class Hub:
                     self.cfg["upnext"] = max(0, min(3, int(b["upnext"])))
                 if "lyrics_on" in b:
                     self.cfg["lyrics_on"] = bool(b["lyrics_on"])
+                if "clean" in b:
+                    self.cfg["clean"] = bool(b["clean"])
                 if "reveal_on" in b:
                     self.cfg["reveal_on"] = bool(b["reveal_on"])
                 if "karaoke" in b:

@@ -155,7 +155,8 @@ const Hub = (() => {
     const n = p && p.next, nv = $("nextvote");
     // While guests vote, the card takes Hierna's place; once the song is chosen, Hierna comes back (with the winner).
     // Only with the QR code on the screen: that is where you vote.
-    const voting = !!n && !n.closed && (n.queued === null || n.queued === undefined) && !$("jam").hidden;
+    const voting = !!n && !n.closed && (n.queued === null || n.queued === undefined) && !$("jam").hidden &&
+      !document.body.classList.contains("clean");
     nv.hidden = !voting;
     if (n) {
       const total = n.options.reduce((a, o) => a + o.votes, 0), done = n.queued !== null && n.queued !== undefined;
@@ -401,6 +402,7 @@ const Hub = (() => {
 
   function apply(d) {
     if (d) reveal = d.reveal !== false;   // an older Hub doesn't say: then it may
+    if (d) document.body.classList.toggle("clean", !!d.clean);   // "Alleen de muziek": no QR codes
     applyMusic(d && d.music);
     if (typeof Decor !== "undefined") {   // Christmas, New Year and more, and the countdown to midnight (decor.js)
       Decor.set(d && d.decor || "");

@@ -18,7 +18,7 @@ De **FeestDisplay Hub** is het hart van FeestDisplay. Hij draait op je pc of Ras
 | **Meldingen**                    | Typ een bericht ("De pizza's zijn er!") en het verschijnt groot op de schermen die je kiest.                                |
 | **Korte pauze**                  | Een grote aftelklok; als je wilt pauzeert de Hub ook de muziek en zet hem na afloop weer aan.                                  |
 | **Afsluiten en Party Break**     | Een bedankscherm met de cijfers van de avond, of een Party Break tot jij het feest weer aanzet.                             |
-| **Gasten-wifi**                  | Een QR-code naast de Jam-code: gasten scannen en zijn verbonden met je gastennetwerk.                                         |
+| **Gasten-wifi**                  | Een eigen QR-kaart rechtsboven op het scherm: gasten scannen en zijn verbonden met je gastennetwerk.                          |
 | **Gastenpagina**                 | `http://<hub>:8770/gast`: Jam, Skip en de quiz op de telefoon van je gasten.                                                   |
 
 De Windows- en Mac-app en de Raspberry Pi starten de Hub vanzelf. Liever op een server die altijd aan staat? Zie [Hub op een Linux-server](linux-server.md). Kan een scherm de Hub niet bereiken, dan staat er bovenin een rode melding **Hub niet verbonden**, met de reden erbij.

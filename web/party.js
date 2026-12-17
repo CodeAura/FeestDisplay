@@ -839,24 +839,26 @@ function isSpotifyLink(s) {
  *  hubHas: what the Hub's guest page offers ({jam, skip, quiz}), so the card says what scanning does. */
 let hubJam = "", hubGuest = "", hubHas = null;
 function jamText() {
-  if (!hubGuest) return ["users", "Doe mee met de Jam", "Scan met je camera en zet je nummer in de wachtrij."];
+  // "Scan met je camera" stands above the title on the card, so the text only says what scanning gives you.
+  if (!hubGuest) return ["users", "Doe mee met de Jam", "Zet je nummer in de wachtrij."];
   const has = hubHas || { jam: !!hubJam, skip: true, quiz: false };   // an older Hub doesn't say
   const what = [];
-  if (has.skip) what.push("nummers over te slaan");
-  if (has.quiz) what.push("het nummer te raden");
-  if (has.next) what.push("op het volgende nummer te stemmen");
-  if (has.bingo) what.push("muziekbingo te spelen");
-  if (has.req) what.push("een nummer aan te vragen");
-  if (has.year) what.push("het jaar te raden");
-  if (has.buzz) what.push("op de buzzer te drukken");
-  if (has.nooit) what.push("Ik heb nog nooit te spelen");
-  if (has.wod) what.push("waarheid of durven te spelen");
-  if (has.rad) what.push("op het Rad van fortuin te gaan");
-  if (has.msg) what.push("een berichtje te sturen");
-  if (has.jam) what.push("de Jam te joinen");
-  if (!what.length) return ["users", "Doe mee", "Scan met je camera."];
-  const text = "Scan om " + (what.length === 1 ? what[0]
-    : what.length === 2 ? what.join(" en om ") : what.slice(0, -1).join(", ") + " en om " + what[what.length - 1]) + ".";
+  if (has.skip) what.push("nummers overslaan");
+  if (has.quiz) what.push("het nummer raden");
+  if (has.next) what.push("het volgende nummer kiezen");
+  if (has.bingo) what.push("muziekbingo spelen");
+  if (has.req) what.push("een nummer aanvragen");
+  if (has.year) what.push("het jaar raden");
+  if (has.buzz) what.push("buzzen");
+  if (has.nooit) what.push("Ik heb nog nooit spelen");
+  if (has.wod) what.push("waarheid of durven spelen");
+  if (has.rad) what.push("op het Rad van fortuin");
+  if (has.msg) what.push("een bericht sturen");
+  if (has.jam) what.push("de Jam joinen");
+  if (!what.length) return ["users", "Doe mee", "Op je telefoon, zonder app."];
+  // At most two, so it stays two short lines that read from the sofa.
+  const list = what.length > 2 ? what.slice(0, 2).join(", ") + " en meer" : what.join(" en ");
+  const text = list[0].toUpperCase() + list.slice(1) + ".";
   if (what.length > 1) return ["party-popper", "Doe mee", text];
   const [icon, title] = has.skip ? ["thumbs-down", "Stem mee"] : has.quiz ? ["mic-vocal", "Raad mee"]
     : has.next ? ["vote", "Kies het volgende nummer"] : has.bingo ? ["grid-3x3", "Speel muziekbingo"]

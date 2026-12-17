@@ -1,75 +1,29 @@
 {
-  "version": "5.1.1",
-  "title": "Nieuwe feestspellen",
-  "lead": "Vier nieuwe spellen voor op het scherm, gespeeld met de telefoons van je gasten.",
+  "version": "5.1.2",
+  "title": "Rustiger scherm, duidelijkere QR-codes",
+  "lead": "Zet alles behalve de muziek van het scherm, en gasten zien beter waar ze kunnen scannen.",
   "link": {
-    "label": "Naar Spellen",
-    "page": "spellen"
+    "label": "Naar Muziek",
+    "page": "muziek"
   },
   "sections": [
     {
       "kind": "tiles",
       "items": [
         [
-          "party-popper",
-          "Rad van fortuin",
-          "Gasten zetten Ik doe mee aan en staan op het rad. Het rad kiest wie drinkt, uitdeelt of een regel maakt. Regels blijven klein op het scherm staan."
-        ],
-        [
-          "hand",
-          "Ik heb nog nooit…",
-          "Een vraag op het scherm, gasten tikken Wel gedaan of Nog nooit. Het scherm toont hoeveel procent het deed. Namen alleen als een gast dat zelf wil."
-        ],
-        [
-          "vote",
-          "Waarheid of durven",
-          "Het scherm kiest wie aan de beurt is. Die kiest op de telefoon een vraag of een opdracht. Met Gedaan krijgt die punten in de stand."
-        ],
-        [
-          "flame",
-          "Pittig (18+)",
-          "Een schakelaar voor ondeugende vragen en opdrachten bij Ik heb nog nooit… en Waarheid of durven. Uit op het familiefeest, aan bij vrienden."
-        ]
-      ]
-    },
-    {
-      "title": "Verder",
-      "kind": "list",
-      "items": [
-        [
-          "monitor",
-          "Onthulling op de schermen uitzetten",
-          "Na een update laten de schermen de nieuwe spellen één keer kort zien. Wil je dat niet, zet het dan uit onder Hub."
-        ],
-        [
-          "sliders-horizontal",
-          "Alles in de kleuren van FeestDisplay",
-          "Vinkjes, keuzelijsten, schuifjes en scrollbalken zijn nu salie-groen, in het dashboard, op de gastenpagina, de DJ-pagina en het scherm."
+          "music",
+          "Alleen de muziek",
+          "Eén vinkje bij Scherm & songtekst: geen QR-codes, berichten of spelletjes in beeld, alleen het nummer, de songtekst en Hierna."
         ],
         [
           "qr-code",
-          "De Jam komt uit het dashboard",
-          "De instellingen op het scherm (toets S) hebben geen eigen Jam-link meer. Zet de Jam in het dashboard: alle schermen volgen."
+          "Duidelijkere QR-kaart",
+          "Groter, met een groen label \"Scan met je camera\" en een korte tekst die je vanaf de bank leest."
         ],
         [
-          "message-square-text",
-          "Eigen vragen",
-          "Voeg onder Spellen je eigen vragen en opdrachten toe voor Waarheid of durven. Die komen eerst aan de beurt en blijven bewaard."
-        ],
-        [
-          "headphones",
-          "Toonsoorten in kleur",
-          "Op de DJ-pagina heeft elke toonsoort de kleur van het Camelot-wiel. Een witte rand betekent: mengt goed met wat er nu speelt."
-        ],
-        [
-          "smartphone",
-          "Gastenpagina zonder haperen",
-          "Gasten kregen soms Even rustig aan bij veel tikken. De limiet telt nu per telefoon en is ruimer, en een tabblad op de achtergrond vraagt niets meer op."
-        ],
-        [
-          "tv",
-          "Rustiger beeld",
-          "Minder knipperen en gloed op het scherm, het dashboard en de gastenpagina. Wat nu loopt, herken je aan het groene streepje links."
+          "wifi",
+          "Geen wifi?",
+          "De gasten-wifi staat nu als smalle balk rechtsboven, met de netwerknaam en het wachtwoord erbij."
         ]
       ]
     },

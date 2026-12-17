@@ -215,14 +215,44 @@
   /* Never under the song column (cover, bar, Hierna): from the right edge up to just right of it. */
   #corner { position: absolute; right: 3.5cqw; bottom: 4cqh; display: flex; gap: 1.6cqh; align-items: flex-end;
     max-width: calc(100cqw - 12cqw - min(42cqh, 34cqw)); }
-  .qrcard { display: flex; align-items: center; gap: 1.8cqh; padding: 1.4cqh 2.6cqh 1.4cqh 1.4cqh; border-radius: 2.8cqh; min-width: 0; }
-  .qrcard canvas { width: clamp(64px, 15cqh, 170px); height: auto; aspect-ratio: 1; display: block; flex: none; border-radius: 1.2cqh; }
-  .qrcard b { display: flex; align-items: center; gap: .45em; font-size: clamp(12px, 2.4cqh, 24px); }
-  .qrcard b .ic { color: var(--accent); }
-  .qrcard span { display: block; font-size: clamp(10px, 1.7cqh, 17px); color: #fffc; margin-top: .35em; max-width: 22em; }
+  /* The QR cards: the code in a white tile with a sage border, then what scanning does, big enough to read
+     from the sofa. The same glass as the other cards on the screen. */
+  .qrcard { display: flex; align-items: center; gap: 2.4cqh; padding: 1.6cqh 3.2cqh 1.6cqh 1.6cqh; border-radius: 3.2cqh;
+    min-width: 0; }
+  /* The code in its white tile, framed by a border in FeestDisplay's own sage (not the album colour). */
+  .qrcard .code { flex: none; padding: .7cqh; border: max(2px, .45cqh) solid #a1cca5; border-radius: 2.2cqh; }
+  .qrcard canvas { width: clamp(80px, 19cqh, 230px); height: auto; aspect-ratio: 1; display: block; border-radius: 1.4cqh; }
+  .qrcard .txt { min-width: 0; }
+  /* "Scan met je camera" as a bright accent label: what catches the eye from across the room. */
+  .qrcard small { display: inline-flex; align-items: center; gap: .45em; font-size: clamp(11px, 1.9cqh, 20px);
+    font-weight: 600; color: #0a110b; background: var(--accent); padding: .3em .8em .3em .6em; border-radius: 1em;
+    margin-bottom: .6em; }
+  .qrcard small .ic { width: 1.15em; height: 1.15em; }
+  .qrcard b { display: flex; align-items: center; gap: .4em; font-size: clamp(16px, 4cqh, 44px); font-weight: 600;
+    line-height: 1.15; }
+  .qrcard b .ic { color: var(--accent); flex: none; }
+  .qrcard span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    font-size: clamp(11px, 2.2cqh, 24px); line-height: 1.35; color: #ffffffe0; margin-top: .45em; max-width: 18em; }
   .qrcard span code { font: inherit; color: #fff; font-weight: 600; word-break: break-all; }
   .qrcard[hidden] { display: none; }
-  #corner.both .qrcard span { max-width: 13em; }
+  /* "Alleen de muziek" in the dashboard: no QR codes, guest messages or game pills, only song, lyrics and Hierna.
+     What the host starts on purpose (a notice, the pause, a game round, the end) still shows. */
+  body.clean :is(#corner, #shout, #bingo, #rules, #yeargame, #nextvote) { display: none; }
+  /* The guest wifi: a low bar of its own in the top right (a small code, the name and the password), so the guest
+     page card keeps the bottom corner. It steps down while a pill (a vote, "Nieuw op de gastenpagina") sits along the top. */
+  #wifi { position: fixed; top: 4cqh; right: 3.5cqw; gap: 1.4cqh; padding: .8cqh 2.6cqh .8cqh .8cqh; border-radius: 2cqh;
+    transition: top .4s cubic-bezier(.2, .8, .2, 1); }
+  body:has(.pilltop:not([hidden])) #wifi { top: 13cqh; }
+  #wifi .code { padding: .3cqh; border-width: 2px; border-radius: 1.3cqh; }
+  #wifi canvas { width: clamp(44px, 7.5cqh, 90px); border-radius: .9cqh; }
+  #wifi small { display: none; }
+  #wifi b { font-size: clamp(13px, 2.3cqh, 26px); white-space: nowrap; }
+  #wifi span { display: flex; flex-wrap: wrap; gap: 0 .5em; font-size: clamp(10px, 1.8cqh, 20px); max-width: 26em;
+    margin-top: .2em; color: #ffffffcc; }
+  #wifi span code { white-space: nowrap; word-break: normal; }
+  #wifi code.pass::before { content: "wachtwoord "; font-weight: 400; color: #ffffff99; }
+  #wifi code.ssid::after { content: " ·"; font-weight: 400; color: #ffffff66; }
+  #wifi:has(code.pass[hidden]) code.ssid::after { content: none; }
 
   /* From the FeestDisplay Hub: a notice and the break fill the screen over the blurred cover. */
   #notice { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center;
@@ -309,7 +339,7 @@
     flex-wrap: wrap; align-items: flex-start; row-gap: .55em;
     border-radius: 3cqh; padding: 1.4cqh 1.4cqh 1.8cqh; font-size: clamp(14px, 3cqh, 34px); }
   /* ... and the lyrics make room: they end 3cqw left of it. */
-  body:has(#shout.withphoto:not([hidden])) #lyrics { padding-right: calc(1.5cqw + max(var(--shw), (var(--qrw, 0px) + var(--shw)) / 2)); }
+  body:not(.clean):has(#shout.withphoto:not([hidden])) #lyrics { padding-right: calc(1.5cqw + max(var(--shw), (var(--qrw, 0px) + var(--shw)) / 2)); }
   /* Under the photo the name and the words are one paragraph over the full width. */
   #shout.withphoto .ic { display: none; }
   #shout.withphoto .say { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
@@ -533,9 +563,13 @@
     #lyrics.viz p { visibility: visible; }
     #lyrics .l0, #lyrics .l3 { display: none; }
     #corner { right: auto; left: 50%; transform: translateX(-50%); bottom: 2.5cqh; }
+    #corner { max-width: 92cqw; }
     .qrcard { padding: 1cqh; }
-    .qrcard canvas { width: clamp(56px, 14cqh, 150px); }
-    .qrcard > div { display: none; }
+    .qrcard .code { padding: .5cqh; }
+    .qrcard canvas { width: min(clamp(56px, 14cqh, 150px), 34cqw); }
+    #wifi { position: static; padding: 1cqh; }   /* portrait: back beside the guest card at the bottom */
+    #corner.both .qrcard canvas { width: min(12cqh, 30cqw); }
+    .qrcard .txt { display: none; }
     .game, #bingo, #yeargame, #rules { display: none; }
     #shout { align-self: center; margin-bottom: 1.5cqh; }
     /* Standing up: the message may wrap, so nothing sticks out of its box. With a photo: the photo on top, the
@@ -545,13 +579,13 @@
     #stage { --ph: 19cqh; }
     #shout.withphoto { position: relative; top: auto; bottom: auto; right: auto; height: auto; margin: 0 0 1.5cqh; font-size: clamp(14px, 2.4cqh, 28px); }
     #shout.withphoto b { font-size: .72em; }   /* the photo is narrower here: the whole name still fits */
-    body:has(#shout.withphoto:not([hidden])) #lyrics { padding-right: 0; }
+    body:not(.clean):has(#shout.withphoto:not([hidden])) #lyrics { padding-right: 0; }
     /* For the 10 seconds a photo is up, "Hierna" and part of the cover make room for it. */
-    body:has(#shout.withphoto:not([hidden])) #next { display: none; }
-    body:has(#shout.withphoto:not([hidden])) #cover { width: min(16cqh, 60cqw); }
-    body:has(#shout.withphoto:not([hidden])) #lyrics:not(.note) .l1 { font-size: clamp(16px, 4.4cqh, 48px); }
+    body:not(.clean):has(#shout.withphoto:not([hidden])) #next { display: none; }
+    body:not(.clean):has(#shout.withphoto:not([hidden])) #cover { width: min(16cqh, 60cqw); }
+    body:not(.clean):has(#shout.withphoto:not([hidden])) #lyrics:not(.note) .l1 { font-size: clamp(16px, 4.4cqh, 48px); }
     /* A message takes room: then only the line being sung, so nothing slides under the QR code. */
-    body:has(#shout:not([hidden])) #lyrics .l2 { display: none; }
+    body:not(.clean):has(#shout:not([hidden])) #lyrics .l2 { display: none; }
   }
   @container (max-height: 260px) {
     #lyrics .l0, #lyrics .l2, #lyrics .l3 { display: none; }
@@ -646,12 +680,12 @@
 
 <div id="corner">
   <aside id="wifi" class="qrcard glass" hidden>
-    <canvas width="340" height="340"></canvas>
-    <div><b><i data-icon="wifi"></i>Gasten-wifi</b><span>Scan met je camera, of typ:<br><code class="ssid"></code><br><code class="pass"></code></span></div>
+    <div class="code"><canvas width="400" height="400"></canvas></div>
+    <div class="txt"><small><i data-icon="scan-line"></i>Scan met je camera</small><b><i data-icon="wifi"></i>Geen wifi?</b><span><code class="ssid"></code><code class="pass"></code></span></div>
   </aside>
   <aside id="jam" class="qrcard glass" hidden>
-    <canvas width="340" height="340"></canvas>
-    <div><b><i data-icon="users"></i><em>Doe mee met de Jam</em></b><span>Scan met je camera en zet je nummer in de wachtrij.</span></div>
+    <div class="code"><canvas width="400" height="400"></canvas></div>
+    <div class="txt"><small><i data-icon="scan-line"></i>Scan met je camera</small><b><i data-icon="users"></i><em>Doe mee met de Jam</em></b><span>Zet je nummer in de wachtrij.</span></div>
   </aside>
 </div>
 
