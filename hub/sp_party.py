@@ -79,6 +79,10 @@ RAD_NAMES = 16         # at most this many names on the wheel (the one picked al
 RAD_RULES = 3          # rules on the screens; a new one pushes the oldest off
 RAD_RULE_LEN = 60      # characters in a rule
 # The inner ring: (on the wheel, what it means). Everything may be with fris instead.
+RAD_OWN_MAX = 20       # the host's own fields on the wheel
+RAD_OWN_LABEL = 10     # characters on the wheel itself
+RAD_OWN_WHAT = 80      # characters of what it means
+RAD_FIELDS = 16        # at most this many fields on the inner ring (more get too thin to read)
 RAD_OUTCOMES = [
     ("Drink 2", "Neem 2 slokken"),
     ("Deel 2 uit", "Geef 2 slokken aan wie je wilt"),
@@ -327,6 +331,7 @@ class Party:
         cfg.setdefault("photos_on", True)    # ... with a photo
         cfg.setdefault("req_on", False)      # guests may ask for a song (verzoeknummers); the host approves each
         cfg.setdefault("wod_own", [])        # the host's own: [{id, kind "truth" or "dare", text}]
+        cfg.setdefault("rad_own", [])        # the host's own fields on the wheel: [{id, label, what}]
         cfg.setdefault("spicy", False)       # "Pittig (18+)": the spicy questions and dares come along
         cfg.setdefault("album_show", "off")  # the photo album as a slideshow on the screens: off, or pause (during a pause)
         if cfg["album_show"] not in ("off", "pause"):
@@ -699,7 +704,7 @@ class Party:
         self.rad = None
         self.rad_next = 0.0
 
-    RAD_AUTO_MINS = (0, 5, 10, 15, 30)   # "Automatisch draaien": off, or every so many minutes
+    RAD_AUTO_MINS = (0, 2, 5, 10, 15, 30)   # "Automatisch draaien": off, or every so many minutes
 
     def set_rad_auto(self, mins) -> None:
         mins = int(mins or 0)
@@ -758,14 +763,16 @@ class Party:
         random.shuffle(names)
         self.rad = {"id": secrets.token_hex(4), "voter": voter, "name": self.names.get(voter, "Gast"),
                     "names": [self.names.get(v, "Gast") for v in names], "pick": names.index(voter),
-                    "oi": random.randrange(len(RAD_OUTCOMES)), "at": now, "land": now + RAD_SPIN_S, "rule": False}
+                    "at": now, "land": now + RAD_SPIN_S, "rule": False}
+        outs = self._rad_outcomes()
+        self.rad["outs"], self.rad["oi"] = outs, random.randrange(len(outs))
         mins = int(self.cfg.get("rad_auto", 0) or 0)
         self.rad_next = now + mins * 60 if mins else 0.0   # a spin by hand also starts the wait anew
         return ""
 
     def _rad_rule_turn(self, voter, now):
         r = self.rad
-        return bool(r and r["voter"] == voter and now >= r["land"] and RAD_OUTCOMES[r["oi"]][0] == "Regel"
+        return bool(r and r["voter"] == voter and now >= r["land"] and r["outs"][r["oi"]][0] == "Regel"
                     and not r["rule"])
 
     def rad_rule(self, voter: str, text: str) -> dict:
@@ -836,6 +843,38 @@ class Party:
         text = random.choice(fresh_own or [x for x in pool if x not in used] or pool)
         self.wod_used[kind] = (used + [text])[-max(1, len(pool) - 5):]
         return text
+
+    # ---------- Rad van fortuin: the host's own fields ----------
+    def _rad_outcomes(self):
+        """The fields for one spin: the host's own, with the standard ones (or only the own ones, when chosen and
+        there are at least 2). At most RAD_FIELDS, mixed, so the own ones don't sit in one clump."""
+        own = [(o["label"], o["what"]) for o in self.cfg.get("rad_own", [])]
+        if self.cfg.get("rad_own_only") and len(own) >= 2:
+            outs = own[:RAD_FIELDS]
+        else:
+            own = own[:RAD_FIELDS - 4]   # always a few standard ones next to them
+            outs = own + random.sample(RAD_OUTCOMES, min(len(RAD_OUTCOMES), RAD_FIELDS - len(own)))
+        random.shuffle(outs)
+        return outs
+
+    def rad_own_add(self, label: str, what: str) -> str:
+        """A field of the host's own. '' when done, else why not."""
+        label, what = _clean(label, RAD_OWN_LABEL), _clean(what, RAD_OWN_WHAT)
+        own = self.cfg.setdefault("rad_own", [])
+        if len(label) < 2:
+            return "Typ eerst wat er op het rad staat (2 tot 10 tekens)."
+        if any(o["label"].lower() == label.lower() for o in own):
+            return "Die staat er al op."
+        if len(own) >= RAD_OWN_MAX:
+            return f"Er staan er al {RAD_OWN_MAX}. Haal er eerst een paar weg."
+        own.append({"id": secrets.token_hex(4), "label": label, "what": what or label})
+        return ""
+
+    def rad_own_del(self, own_id: str) -> bool:
+        own = self.cfg.get("rad_own", [])
+        keep = [o for o in own if o["id"] != own_id]
+        self.cfg["rad_own"] = keep
+        return len(keep) != len(own)
 
     def wod_own_add(self, kind: str, text: str) -> str:
         """The host's own question (truth) or dare. '' when done, else why not."""
@@ -1179,8 +1218,8 @@ class Party:
         d = self.rad
         if self.rad_on and d and now < d["land"] + RAD_SHOW_S:
             out["rad"] = {"id": d["id"], "phase": "spin" if now < d["land"] else "result", "names": d["names"],
-                          "pick": d["pick"], "outcomes": [o[0] for o in RAD_OUTCOMES], "oi": d["oi"],
-                          "name": d["name"], "what": RAD_OUTCOMES[d["oi"]][1], "land": int(d["land"] * 1000)}
+                          "pick": d["pick"], "outcomes": [o[0] for o in d["outs"]], "oi": d["oi"],
+                          "name": d["name"], "what": d["outs"][d["oi"]][1], "land": int(d["land"] * 1000)}
         if self.rad_on and self.rad_rules:
             out["rules"] = [{"name": r["name"], "text": r["text"]} for r in self.rad_rules]
         r = self.nooit
@@ -1232,8 +1271,12 @@ class Party:
         if self.rad_on:
             d = self.rad
             out["rad_in"] = voter in self.rad_in
+            # "Automatisch draaien": how long until the next spin (0: due, waiting for the screen or for players).
+            auto = int(self.cfg.get("rad_auto", 0) or 0)
+            out["rad_next"] = {"in": max(0, int(self.rad_next - now)), "players": len(self.rad_players(now))} \
+                if auto and self.rad_next and not (d and now < d["land"] + RAD_SHOW_S) else None
             out["rad"] = {"id": d["id"], "name": d["name"], "me": d["voter"] == voter, "spinning": now < d["land"],
-                          "what": RAD_OUTCOMES[d["oi"]][1], "rule": self._rad_rule_turn(voter, now)} if d else None
+                          "what": d["outs"][d["oi"]][1], "rule": self._rad_rule_turn(voter, now)} if d else None
             out["rules"] = [{"name": r["name"], "text": r["text"]} for r in self.rad_rules]
         r = self.nooit
         if self.nooit_on and r:
@@ -1294,10 +1337,11 @@ class Party:
                 "pool": {"name": self.pool_name, "size": len(self.pool)},
                 "spicy": bool(self.cfg.get("spicy")),
                 "wod_own": self.cfg.get("wod_own", []),
+                "rad_own": self.cfg.get("rad_own", []), "rad_own_only": bool(self.cfg.get("rad_own_only")),
                 "rad_on": self.rad_on, "rad_players": len(self.rad_players()),
                 "rad_auto": int(self.cfg.get("rad_auto", 0) or 0),
                 "rad_next": int(self.rad_next * 1000) if self.rad_on and self.cfg.get("rad_auto") and self.rad_next else 0,
-                "rad": {"name": self.rad["name"], "what": RAD_OUTCOMES[self.rad["oi"]][1],
+                "rad": {"name": self.rad["name"], "what": self.rad["outs"][self.rad["oi"]][1],
                         "spinning": time.time() < self.rad["land"]} if self.rad_on and self.rad else None,
                 "rad_rules": self.rad_rules,
                 "nooit_on": self.nooit_on,

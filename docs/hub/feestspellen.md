@@ -120,7 +120,9 @@ Een drankspel voor op het grote scherm. Klik bij **Rad van fortuin** op **Starte
 
 Klik op **Draaien**. Op de schermen draaien twee ringen **6 seconden** lang: buiten de namen, binnen de uitkomsten. Ze landen allebei onder het pijltje bovenaan, en dan staat er groot wie wat moet doen, bijvoorbeeld _Lisa: Geef 2 slokken aan wie je wilt_. Dezelfde naam komt nooit twee keer achter elkaar.
 
-Wil je zelf meefeesten in plaats van op het dashboard te zitten? Kies bij **Automatisch draaien** elke 5, 10, 15 of 30 minuten. Het rad draait dan vanzelf, zolang er minstens 2 gasten op staan. Staat er net een ander spel, een melding of de pauze op het scherm, dan wacht het rad tot dat voorbij is. Het dashboard laat zien hoe laat het rad weer draait. Klik je tussendoor zelf op **Draaien**, dan begint het wachten opnieuw.
+Wil je zelf meefeesten in plaats van op het dashboard te zitten? Kies bij **Automatisch draaien** elke 2, 5, 10, 15 of 30 minuten. Het rad draait dan vanzelf, zolang er minstens 2 gasten op staan. Staat er net een ander spel, een melding of de pauze op het scherm, dan wacht het rad tot dat voorbij is. Het dashboard laat zien hoe laat het rad weer draait. Klik je tussendoor zelf op **Draaien**, dan begint het wachten opnieuw. Gasten zien op de gastenpagina hoe lang het nog duurt, bijvoorbeeld _Het rad draait over 1:23_.
+
+**Eigen vakken.** Zet je eigen opdrachten op het rad onder **Eigen vakken**: wat er op het rad staat (tot 10 tekens, bijvoorbeeld _Dansje_) en wat het betekent (bijvoorbeeld _Dans 10 seconden in het midden_). Ze komen tussen de vaste vakken. Vink **Alleen mijn eigen vakken** aan om alleen die van jou te gebruiken; dat werkt vanaf 2 eigen vakken. De Hub onthoudt ze, ook voor een volgend feest, tot je ze met **Weg** weghaalt.
 
 | Op het rad | Wat het betekent |
 | --- | --- |
@@ -201,6 +203,12 @@ Gasten kunnen een **foto** meesturen, tenzij je **Gasten mogen een foto meesture
 **Fotoalbum als slideshow.** Vink **Fotoalbum als slideshow op de schermen tijdens een pauze** aan: als de muziek gepauzeerd is of tijdens een **Korte pauze** komt de slideshow in beeld, en als de muziek weer speelt verdwijnt hij. Wil je hem op een ander moment laten zien, klik dan op **Slideshow nu tonen**; hij blijft staan tot je op **Slideshow stoppen** klikt. Onder de knop zie je hoeveel foto's er in het album staan: zonder foto's is er geen slideshow. De schermen tonen alle foto's één voor één, en op de gastenpagina staat **Bekijk en download alle foto's**: daar ziet iedereen het hele album en downloadt hij alle foto's in één keer. Staan foto's uit, dan is er geen slideshow en verdwijnt ook **Bekijk je foto's** van de gastenpagina.
 
 **Fotoalbum per dag.** Duurt het feest meer dan een dag (een weekend weg, een festival), kies dan bij **Welke dag in de slideshow** een dag. De schermen tonen dan alleen de foto's van die dag, in willekeurige volgorde, met de datum bovenaan (_Fotoalbum · zaterdag 5 december_). Standaard staat het op **Alle dagen**. Onder elke foto staat ook wanneer hij in het album kwam, zoals _za 5 dec · 21:14_. Met **Bekijk in het fotoalbum** open je het album op die dag. In het album zelf staat boven de foto's een knop per dag, als er foto's van meer dan één dag zijn.
+
+## Gasten op weg helpen
+
+Opent een gast de gastenpagina voor het eerst, dan ziet hij **Dit kun jij vanavond**: het logo landt en in een paar seconden per onderdeel zie je wat gasten kunnen doen, met een kleine demo erbij: stemmen, een nummer aanvragen, een bericht sturen, meespelen, het rad en foto's. Tik voor het volgende onderdeel of tik op **Overslaan**. Daarna kiest de gast **Laat zien waar alles staat** voor een korte uitleg langs de onderdelen die nu aanstaan, of **Zelf ontdekken**. De uitleg heeft ook een knop **Uitleg overslaan**, en het vraagteken bovenaan de gastenpagina laat hem opnieuw zien.
+
+Na een update met iets nieuws voor gasten ziet iedere gast **Dit kun jij vanavond** nog één keer.
 
 ## Stand van de avond
 

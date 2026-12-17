@@ -595,13 +595,21 @@
     <div class="live-box" id="rd-live"></div>
     <label for="rd-auto">Automatisch draaien</label>
     <select id="rd-auto">
-      <option value="0">Uit: ik klik zelf op Draaien</option><option value="5">Elke 5 minuten</option>
+      <option value="0">Uit: ik klik zelf op Draaien</option><option value="2">Elke 2 minuten</option><option value="5">Elke 5 minuten</option>
       <option value="10">Elke 10 minuten</option><option value="15">Elke 15 minuten</option><option value="30">Elke 30 minuten</option>
     </select>
     <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Het rad draait vanzelf als er minstens 2 gasten op staan, en wacht even als er een ander spel, een melding of de pauze op het scherm staat.</p>
     <div class="row"><button class="go" id="rd-toggle">Starten</button><button class="go" id="rd-spin" hidden>Draaien</button></div>
     <div class="msg" id="rd-msg"></div>
     <div class="msgs" id="rd-rules"></div>
+    <h3 style="margin:16px 0 4px;font-size:15px">Eigen vakken</h3>
+    <p>Zet je eigen opdrachten op het rad, naast de vaste vakken. De Hub onthoudt ze, ook voor een volgend feest.</p>
+    <div class="row"><input id="rd-label" maxlength="10" autocomplete="off" style="flex:0 1 150px;margin:0" placeholder="Op het rad, bijv. Dansje">
+      <input id="rd-what" maxlength="80" autocomplete="off" style="flex:1 1 220px;margin:0" placeholder="Wat het betekent, bijv. Dans 10 seconden in het midden">
+      <button id="rd-add" style="flex:0 0 auto">Toevoegen</button></div>
+    <label class="check"><input type="checkbox" id="rd-only"> Alleen mijn eigen vakken (vanaf 2)</label>
+    <div class="msg" id="rd-own-msg"></div>
+    <div class="msgs" id="rd-own-list"></div>
     </div>
 
     <div class="gm">
@@ -1844,6 +1852,13 @@ function renderParty() {
     : !wd.choice ? ` <b>${esc(wd.name)}</b> kiest nu waarheid of durven.`
     : `<br><b>${esc(wd.name)}</b> · ${wd.choice === "truth" ? "Waarheid" : "Durven"}: ${esc(wd.text)}`);
   $("wd-ok").hidden = $("wd-no").hidden = !(wd && wd.live && wd.choice);
+  const rown = pa.rad_own || [], rownKey = JSON.stringify(rown);
+  if ($("rd-own-list").dataset.key !== rownKey) {
+    $("rd-own-list").dataset.key = rownKey;
+    $("rd-own-list").innerHTML = rown.map(o => `<div class="m"><div><small>${esc(o.label)}</small><br>${esc(o.what)}</div>
+      <button data-del="${esc(o.id)}">Weg</button></div>`).join("");
+  }
+  if (document.activeElement !== $("rd-only")) $("rd-only").checked = !!pa.rad_own_only;
   const own = pa.wod_own || [], okey = JSON.stringify(own);
   if ($("wd-list").dataset.key !== okey) {
     $("wd-list").dataset.key = okey;
@@ -2215,6 +2230,34 @@ $("rd-rules").onclick = async e => {
   if (!b) return;
   try { await api("rad", { del: b.dataset.del }); msg("rd-msg", "De regel is van de schermen."); refresh(); }
   catch (err) { msg("rd-msg", err.message, true); }
+};
+async function addRadOwn() {
+  const label = $("rd-label").value.trim();
+  if (!label) { $("rd-label").focus(); return; }
+  try {
+    await api("rad-own", { label, what: $("rd-what").value.trim() });
+    $("rd-label").value = $("rd-what").value = "";
+    msg("rd-own-msg", "Staat op het rad.");
+    $("rd-label").focus();
+    refresh();
+  } catch (e) { msg("rd-own-msg", e.message, true); }
+}
+$("rd-add").onclick = addRadOwn;
+["rd-label", "rd-what"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") addRadOwn(); }));
+$("rd-only").onchange = async () => {
+  try {
+    await api("rad-own", { only: $("rd-only").checked });
+    const n = ((state.party || {}).rad_own || []).length;
+    msg("rd-own-msg", !$("rd-only").checked ? "De vaste vakken doen weer mee." : n >= 2 ? "Alleen je eigen vakken staan op het rad."
+      : "Voeg er minstens 2 toe: tot dan doen de vaste vakken mee.");
+    refresh();
+  } catch (e) { msg("rd-own-msg", e.message, true); }
+};
+$("rd-own-list").onclick = async e => {
+  const b = e.target.closest("button[data-del]");
+  if (!b) return;
+  try { await api("rad-own", { del: b.dataset.del }); msg("rd-own-msg", "Weggehaald."); refresh(); }
+  catch (err) { msg("rd-own-msg", err.message, true); }
 };
 async function addOwn() {
   const text = $("wd-own").value.trim();

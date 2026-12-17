@@ -1,25 +1,25 @@
 {
-  "version": "5.1.5",
-  "title": "Meer feest, minder dashboard",
-  "lead": "Het rad draait vanzelf, er loopt één spel tegelijk en het scherm zegt wat er stopt.",
+  "version": "5.1.6",
+  "title": "Gasten weten de weg",
+  "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
         [
-          "party-popper",
-          "Rad draait vanzelf",
-          "Kies bij het Rad van fortuin elke 5, 10, 15 of 30 minuten. Het rad wacht als er al iets anders op het scherm staat."
-        ],
-        [
-          "grid-3x3",
-          "Eén spel tegelijk",
-          "Start je een spel, dan stopt het spel dat nog aanstond. Het dashboard zegt welk."
-        ],
-        [
           "sparkles",
-          "Ook wat stopt",
-          "Bovenaan het scherm staat nu ook wat niet meer op de gastenpagina staat."
+          "Dit kun jij vanavond",
+          "Nieuwe gasten zien op hun telefoon in een paar seconden alles wat ze kunnen doen, met een korte uitleg erna."
+        ],
+        [
+          "timer",
+          "Timer bij het rad",
+          "Gasten zien op hun telefoon wanneer het rad weer draait. Draaien kan nu ook elke 2 minuten."
+        ],
+        [
+          "party-popper",
+          "Eigen vakken op het rad",
+          "Zet je eigen opdrachten op het rad, naast of in plaats van de vaste vakken."
         ]
       ]
     },

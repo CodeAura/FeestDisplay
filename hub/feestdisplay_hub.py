@@ -1535,6 +1535,16 @@ class Hub:
                 elif err := self.party.rad_spin():
                     return 400, {"error": err}
                 return 200, self.party.admin()
+            if action == "rad-own":   # Rad van fortuin, the host's own fields: add (label, what), del (its id), or only
+                if "only" in b:
+                    self.cfg["rad_own_only"] = bool(b.get("only"))
+                elif "del" in b:
+                    if not self.party.rad_own_del(str(b.get("del", ""))):
+                        return 404, {"error": "Die staat er niet meer op."}
+                elif err := self.party.rad_own_add(str(b.get("label", "")), str(b.get("what", ""))):
+                    return 400, {"error": err}
+                self._save()
+                return 200, self.party.admin()
             if action == "wod-own":   # the host's own question or dare for "Waarheid of durven": add, or del (its id)
                 if "del" in b:
                     if not self.party.wod_own_del(str(b.get("del", ""))):
