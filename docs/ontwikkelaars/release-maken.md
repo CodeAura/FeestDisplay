@@ -13,7 +13,7 @@ Een release op GitHub is voor drie dingen tegelijk de bron:
 | De **auto-updater** (Windows, vanaf 3.2.1) | `FeestDisplay-Setup-<versie>.exe`, met precies die naam |
 | De **auto-updater** (Mac, vanaf 2.7.1) | `FeestDisplay-macos-apple-silicon.dmg` en `FeestDisplay-macos-intel.dmg`, met precies die naam |
 | De **auto-updater** (Linux)  | `FeestDisplay-linux-x86_64.AppImage`, met precies die naam |
-| **HACS** (Home Assistant)   | `feestdisplay-card.js` als bijlage           |
+| **HACS** (Home Assistant)   | `feestdisplay-card.js`, door de workflow in een eigen release van `CodeAura/FeestDisplay-card` gezet (HACS downloadt alle bijlagen van een release, en met de apps is dat meer dan zijn limiet van 100 MB). Daarvoor staat in de secret `CARD_REPO_TOKEN` een token met schrijfrechten op alleen die repository; zonder die secret slaat de workflow deze stap over. |
 
 Tot en met 4.6.0 heette de app SpotiParty. De updaters van die versies zoeken bestanden met de oude naam. Daarom zet de workflow elk bestand er twee keer bij: `FeestDisplay-*` en `SpotiParty-*` (en `spotiparty-card.js` en `spotiparty-hub.tar.gz`). De repository heette toen ook `CodeAura/SpotiParty`. Sinds die `CodeAura/FeestDisplay` heet (na 5.0.0), accepteert de updater van 4.6 en ouder de downloads niet meer: hij wil alleen links onder de oude naam.
 

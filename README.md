@@ -186,10 +186,10 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/CodeAura/FeestDisplay/ma
 
 ### 🏠 Home Assistant
 
-[![Open je Home Assistant en voeg FeestDisplay toe aan HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeAura&repository=FeestDisplay&category=plugin)
+[![Open je Home Assistant en voeg FeestDisplay toe aan HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeAura&repository=FeestDisplay-card&category=plugin)
 
 Een kaart voor je dashboard, als gewone kaart of over het hele scherm. Hij volgt elke `media_player`, of de Hub.
-Werkt de knop niet? Voeg in HACS de aangepaste repository `https://github.com/CodeAura/FeestDisplay` toe, type
+Werkt de knop niet? Voeg in HACS de aangepaste repository `https://github.com/CodeAura/FeestDisplay-card` toe, type
 **Dashboard**. Zie [Home Assistant](docs/home-assistant/README.md).
 
 ## 🆕 Wat is er nieuw

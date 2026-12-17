@@ -1,11 +1,16 @@
 {
-  "version": "5.1.6",
+  "version": "5.1.7",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "download",
+          "Kaart in Home Assistant",
+          "De kaart staat nu in CodeAura/FeestDisplay-card, zodat HACS niet meer over de limiet gaat. Installeer hem daar één keer opnieuw."
+        ],
         [
           "sparkles",
           "Dit kun jij vanavond",

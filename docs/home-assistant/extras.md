@@ -9,11 +9,20 @@ icon: wand-magic-sparkles
 
 * **Via HACS:** HACS meldt een update vanzelf. Klik bij FeestDisplay op **Bijwerken** (of **⋮ → Opnieuw downloaden**) en herlaad de browser met **Ctrl+F5**.
 {% hint style="warning" %}
+**HACS meldt _"De release-assets zijn groter dan de limiet"_?** HACS downloadt alle bestanden van een release, en sinds de desktop-apps erbij staan is dat meer dan 100 MB. Daarom staat de kaart vanaf 5.1.7 in een eigen repository, `CodeAura/FeestDisplay-card`. Zet het zo één keer om:
+
+1. Open **HACS**, klik bij **FeestDisplay** op **⋮ → Verwijderen**. Je dashboards blijven staan.
+2. Open **⋮ → Aangepaste repositories** en haal `CodeAura/FeestDisplay` weg.
+3. Voeg de kaart toe met de knop op [Installeren](bestanden-kopieren.md), of als aangepaste repository `CodeAura/FeestDisplay-card` met type **Dashboard**, en klik op **Downloaden**.
+4. Herlaad de browser met **Ctrl+F5**.
+{% endhint %}
+
+{% hint style="warning" %}
 **Kaart via HACS geïnstalleerd als SpotiParty?** HACS houdt een repository bij op zijn GitHub-nummer. De repository heet nu `CodeAura/FeestDisplay`; onder de oude naam staat een aparte kopie, en die herkent HACS niet als dezelfde. Zet het zo één keer om:
 
 1. Open **HACS** (of **Instellingen → Marketplace**), klik bij **SpotiParty** op **⋮ → Verwijderen**. Je dashboards blijven staan.
 2. Open **⋮ → Aangepaste repositories** en haal `CodeAura/SpotiParty` weg als die er nog staat.
-3. Voeg FeestDisplay toe met de knop op [Installeren](bestanden-kopieren.md), of als aangepaste repository `CodeAura/FeestDisplay` met type **Dashboard**, en klik op **Downloaden**.
+3. Voeg FeestDisplay toe met de knop op [Installeren](bestanden-kopieren.md), of als aangepaste repository `CodeAura/FeestDisplay-card` met type **Dashboard**, en klik op **Downloaden**.
 4. Herlaad de browser met **Ctrl+F5**.
 
 Je kaarten met `type: custom:spotiparty-card` blijven gewoon werken; je hoeft ze niet aan te passen.

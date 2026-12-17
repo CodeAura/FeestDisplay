@@ -11,13 +11,13 @@ FeestDisplay is voor Home Assistant **één bestand**: `feestdisplay-card.js`. H
 {% tab title="Via HACS (aanbevolen)" %}
 Klik op de knop: je eigen Home Assistant opent, en HACS voegt FeestDisplay toe.
 
-[![Open je Home Assistant en voeg FeestDisplay toe aan HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeAura\&repository=FeestDisplay\&category=plugin)
+[![Open je Home Assistant en voeg FeestDisplay toe aan HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeAura\&repository=FeestDisplay-card\&category=plugin)
 
 1. Klik op de knop, controleer het adres van je Home Assistant en klik **Open link**.
 2. Klik in HACS op **Downloaden**. HACS zet de kaart er vanzelf bij als bron.
 3. Herlaad de browser met **Ctrl+F5** (Mac: **Cmd+Shift+R**).
 
-**Werkt de knop niet?** Ga naar **HACS → ⋮ → Aangepaste repositories**, plak `https://github.com/CodeAura/FeestDisplay`, kies type **Dashboard** en klik **Toevoegen**. Zoek daarna **FeestDisplay** en klik **Downloaden**.
+**Werkt de knop niet?** Ga naar **HACS → ⋮ → Aangepaste repositories**, plak `https://github.com/CodeAura/FeestDisplay-card`, kies type **Dashboard** en klik **Toevoegen**. Zoek daarna **FeestDisplay** en klik **Downloaden**.
 {% endtab %}
 
 {% tab title="Met de hand" %}
