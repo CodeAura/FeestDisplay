@@ -225,6 +225,12 @@ const Hub = (() => {
     document.body.classList.toggle("quiz", !!(q && q.phase === "guess" || party && party.buzz && party.buzz.phase !== "ok"));
     document.body.classList.toggle("reveal", !!(q && q.phase === "reveal"));
     box.hidden = !q;
+    // A game on the screen: the guest page's code goes small, and loses its logo (plain scans better that small).
+    if (document.body.classList.contains("gameon") !== !!q) {
+      document.body.classList.toggle("gameon", !!q);
+      const jc = document.querySelector("#jam canvas");
+      if (jc && jc.dataset.qr) Qr.paint(jc, jc.dataset.qr, { logo: !q });
+    }
     if (!q) { quizKey = ""; return; }
     const key = q.id + q.phase;
     if (key === quizKey) return;
@@ -540,7 +546,7 @@ const Hub = (() => {
     qrs.replaceChildren(...codes.filter(([u]) => /^https?:\/\//.test(u || "")).map(([u, label]) => {
       const f = document.createElement("figure"), c = document.createElement("canvas");
       c.width = c.height = 340;
-      Qr.paint(c, u);
+      Qr.paint(c, u, { logo: true });
       f.append(c, label);
       return f;
     }));

@@ -878,7 +878,12 @@ function showJam() {
   b.innerHTML = Icon.svg(icon);
   b.append(title);
   box.querySelector("span").textContent = text;
-  if (!box.hidden) Qr.paint(box.querySelector("canvas"), jam);
+  if (!box.hidden) {
+    // The logo in the middle, except while a game makes the code small: then plain, which scans better that small.
+    const c = box.querySelector("canvas");
+    c.dataset.qr = jam;
+    Qr.paint(c, jam, { logo: !document.body.classList.contains("gameon") });
+  }
   $("corner").classList.toggle("both", !box.hidden && !$("wifi").hidden);
 }
 

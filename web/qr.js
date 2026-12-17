@@ -1,9 +1,16 @@
-// A QR code for a short text (the Jam link): byte mode, error correction M, versions 1 to 15.
+// A QR code for a short text (the Jam link): byte mode, error correction M (or H, to carry a logo), versions 1 to 15.
 // A straight port of the add-on's Qr.java (after Project Nayuki's MIT-licensed generator); no library.
 "use strict";
 const Qr = (() => {
-  const ECC = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24];
-  const BLOCKS = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10];
+  // Per level: codewords of error correction per block and the number of blocks, versions 1 to 15 (ISO 18004).
+  // H mends 30% of the code: enough for a logo in the middle.
+  const LEVELS = {
+    M: { bits: 0, ecc: [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24],
+         blocks: [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10] },
+    H: { bits: 2, ecc: [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24],
+         blocks: [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18] },
+  };
+  let ECC = LEVELS.M.ecc, BLOCKS = LEVELS.M.blocks, LEVEL_BITS = 0;
 
   function rawModules(v) {
     let r = (16 * v + 128) * v + 64;
@@ -67,7 +74,9 @@ const Qr = (() => {
     return out;
   }
 
-  function encode(text) {
+  function encode(text, level = "M") {
+    const L = LEVELS[level] || LEVELS.M;
+    ECC = L.ecc; BLOCKS = L.blocks; LEVEL_BITS = L.bits;
     const bytes = Array.from(new TextEncoder().encode(text));
     for (let v = 1; v <= 15; v++) {
       const cap = dataCodewords(v) * 8, countBits = v < 10 ? 8 : 16;
@@ -95,7 +104,7 @@ const Qr = (() => {
     const bit = (val, i) => ((val >>> i) & 1) !== 0;
 
     function format(mask) {
-      const data = (0 << 3) | mask;
+      const data = (LEVEL_BITS << 3) | mask;
       let rem = data;
       for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
       const b = ((data << 10) | rem) ^ 0x5412;
@@ -196,9 +205,12 @@ const Qr = (() => {
   }
 
   /** Draws the code on a canvas, black on white with a 2-module quiet zone. */
-  function paint(canvas, text) {
+  // The FeestDisplay logo (the dashboard's tile): the "f" and its dot on a 256-unit grid.
+  const F = "M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z";
+  /** opts.logo: the logo in the middle, on a white field; the code is then level H. */
+  function paint(canvas, text, opts = {}) {
     const g = canvas.getContext("2d");
-    const m = text ? encode(text) : null;
+    const m = text ? encode(text, opts.logo ? "H" : "M") : null;
     const px = canvas.width;
     g.clearRect(0, 0, px, px);
     if (!m) return false;
@@ -211,6 +223,32 @@ const Qr = (() => {
     for (let y = 0; y < m.length; y++)
       for (let x = 0; x < m.length; x++)
         if (m[y][x]) g.fillRect(Math.floor((x + 2) * s), Math.floor((y + 2) * s), Math.ceil(s), Math.ceil(s));
+    if (opts.logo) {
+      // A white field of about a fifth of the code (about 5% of its area: well inside the 30% H mends), whole modules wide.
+      const k = Math.max(5, Math.round(m.length * 0.22) | 1), o = (n - k) / 2 * s, w = k * s;
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.roundRect ? g.roundRect(o, o, w, w, w * 0.22) : g.rect(o, o, w, w);
+      g.fill();
+      const pad = w * 0.1, t = (w - 2 * pad) / 256;
+      g.save();
+      g.translate(o + pad, o + pad);
+      g.scale(t, t);
+      const grad = g.createLinearGradient(0, 0, 256, 256);
+      grad.addColorStop(0, "#709775"); grad.addColorStop(.5, "#415D43"); grad.addColorStop(1, "#111D13");
+      g.fillStyle = grad;
+      g.beginPath();
+      g.roundRect ? g.roundRect(0, 0, 256, 256, 56) : g.rect(0, 0, 256, 256);
+      g.fill();
+      g.translate(128, 128); g.scale(.82, .82); g.translate(-131, -128);
+      g.fillStyle = "#fff";
+      g.fill(new Path2D(F));
+      g.beginPath();
+      g.arc(202, 44, 20, 0, Math.PI * 2);
+      g.fillStyle = "#A1CCA5";
+      g.fill();
+      g.restore();
+    }
     return true;
   }
 

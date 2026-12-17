@@ -220,7 +220,8 @@
   .qrcard { display: flex; align-items: center; gap: 2.4cqh; padding: 1.6cqh 3.2cqh 1.6cqh 1.6cqh; border-radius: 3.2cqh;
     min-width: 0; }
   /* The code in its white tile, framed by a border in FeestDisplay's own sage (not the album colour). */
-  .qrcard .code { flex: none; padding: .7cqh; border: max(2px, .45cqh) solid #a1cca5; border-radius: 2.2cqh; }
+  .qrcard .code { flex: none; padding: .7cqh; border: max(2px, .45cqh) solid var(--accent); border-radius: 2.2cqh;
+    transition: border-color .8s ease; }   /* the cover's colour, like the rest of the screen */
   .qrcard canvas { width: clamp(80px, 19cqh, 230px); height: auto; aspect-ratio: 1; display: block; border-radius: 1.4cqh; }
   .qrcard .txt { min-width: 0; }
   /* "Scan met je camera" as a bright accent label: what catches the eye from across the room. */
@@ -238,6 +239,15 @@
   /* "Alleen de muziek" in the dashboard: no QR codes, guest messages or game pills, only song, lyrics and Hierna.
      What the host starts on purpose (a notice, the pause, a game round, the end) still shows. */
   body.clean :is(#corner, #shout, #bingo, #rules, #yeargame, #nextvote) { display: none; }
+  /* A notice, the end or a pause fills the screen: no QR codes on top of it. */
+  body:has(:is(#notice, #ending, #pause):not([hidden])) #corner { display: none; }
+  /* During a game the card is in the middle: the wifi goes, the guest page's code stays (guests still join),
+     as a small code alone in the corner. */
+  body:has(#quiz:not([hidden])) #wifi { display: none; }
+  body:has(#quiz:not([hidden])) #jam { padding: .6cqh; border-radius: 1.6cqh; }
+  body:has(#quiz:not([hidden])) #jam .txt { display: none; }
+  body:has(#quiz:not([hidden])) #jam .code { padding: .3cqh; border-width: 2px; border-radius: 1.2cqh; }
+  body:has(#quiz:not([hidden])) #jam canvas { width: clamp(48px, 10cqh, 120px); }
   /* The guest wifi: a low bar of its own in the top right (a small code, the name and the password), so the guest
      page card keeps the bottom corner. It steps down while a pill (a vote, "Nieuw op de gastenpagina") sits along the top. */
   #wifi { position: fixed; top: 4cqh; right: 3.5cqw; gap: 1.4cqh; padding: .8cqh 2.6cqh .8cqh .8cqh; border-radius: 2cqh;

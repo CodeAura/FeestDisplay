@@ -1,29 +1,25 @@
 {
-  "version": "5.1.3",
-  "title": "Geluid bij de grote momenten",
-  "lead": "Een belletje bij meldingen, een fanfare voor de winnaar en de muziek even zachter zodat iedereen het hoort.",
-  "link": {
-    "label": "Naar Sfeer",
-    "page": "sfeer"
-  },
+  "version": "5.1.4",
+  "title": "QR-codes die niet in de weg zitten",
+  "lead": "Tijdens spellen en meldingen gaan de QR-codes opzij, en de code draagt nu het logo.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
         [
-          "volume-2",
-          "Geluid op het scherm",
-          "Een belletje bij meldingen, een loopje bij bingo, een fanfare voor de winnaar, het tikkende rad en het aftellen naar middernacht. Aan te zetten bij Sfeer → Geluid."
+          "qr-code",
+          "Opzij bij spellen",
+          "Tijdens een spel blijft alleen een klein codeje in de hoek, zodat gasten nog mee kunnen doen. Bij meldingen zijn de QR-codes weg."
         ],
         [
-          "music",
-          "Muziek even zachter",
-          "Bij een melding en de grote momenten gaat Spotify een paar seconden zachter. Bij Belangrijk 5 seconden bijna stil."
+          "disc-3",
+          "In de kleur van de hoes",
+          "De rand om de QR-code kleurt mee met de albumhoes, net als de rest van het scherm."
         ],
         [
-          "smartphone",
-          "Tikje voor gasten",
-          "Een zacht tikje bij elke knop op de gastenpagina, en op Android een korte trilling."
+          "scan-line",
+          "Met het logo",
+          "Het FeestDisplay-logo staat in het midden van de QR-code, en die scant net zo goed."
         ]
       ]
     },
