@@ -354,6 +354,7 @@ function splashIntro(gs, el, logo, hold, done) {
 
   <section id="nooit" hidden>
     <h2><i data-icon="hand"></i>Ik heb nog nooit…</h2>
+    <div class="radnext" id="nooit-next" hidden><i data-icon="timer"></i><span></span></div>
     <div id="nooit-round"></div>
     <div class="two"><button id="nooit-yes">Wel gedaan</button><button id="nooit-no">Nog nooit</button></div>
     <label class="dj-only"><input type="checkbox" id="nooit-named"> Mijn naam mag op het scherm als ik het wel deed</label>
@@ -375,6 +376,7 @@ function splashIntro(gs, el, logo, hold, done) {
 
   <section id="wod" hidden>
     <h2><i data-icon="flame"></i>Waarheid of durven</h2>
+    <div class="radnext" id="wod-next" hidden><i data-icon="timer"></i><span></span></div>
     <label class="dj-only"><input type="checkbox" id="wod-join"> Ik doe mee</label>
     <div id="wod-round"></div>
     <div class="two" id="wod-pick" hidden><button class="go" data-c="truth">Waarheid</button><button class="skip" data-c="dare">Durven</button></div>
@@ -459,19 +461,26 @@ if (!/^[A-Za-z0-9_-]{8,40}$/.test(voter)) {
   store("voter", voter);
 }
 $("name").value = store("name");
-// Rad van fortuin: when the Hub spins next by itself, counted down here between two looks at the Hub.
-let radNext = null;
-function tickRadNext() {
-  const box = $("rad-next");
-  if (!box) return;
-  box.hidden = !radNext;
-  if (!radNext) return;
-  const s = Math.max(0, Math.ceil((radNext.at - Date.now()) / 1000));
-  box.querySelector("span").innerHTML = radNext.players < 2 && s === 0 ? "Het rad draait zodra er 2 gasten op staan"
-    : s === 0 ? "Het rad draait zo, kijk op het scherm"
-    : `Het rad draait over <b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}</b>`;
+// "Automatisch" (rad, Ik heb nog nooit, Waarheid of durven): when the Hub starts the next round by itself, counted
+// down here between two looks at the Hub.
+const nexts = { rad: null, nooit: null, wod: null };
+const NEXT_TEXT = {
+  rad: (s, n) => n.players < 2 && s === 0 ? "Het rad draait zodra er 2 gasten op staan" : s === 0 ? "Het rad draait zo, kijk op het scherm" : "Het rad draait over",
+  nooit: s => s === 0 ? "De volgende vraag komt zo, kijk op het scherm" : "De volgende vraag komt over",
+  wod: (s, n) => n.players < 1 && s === 0 ? "De Hub kiest zodra er iemand meedoet" : s === 0 ? "De Hub kiest zo de volgende speler" : "De volgende speler over",
+};
+function tickNext() {
+  for (const game in nexts) {
+    const box = $(game + "-next"), n = nexts[game];
+    if (!box) continue;
+    box.hidden = !n;
+    if (!n) continue;
+    const s = Math.max(0, Math.ceil((n.at - Date.now()) / 1000)), text = NEXT_TEXT[game](s, n);
+    box.querySelector("span").innerHTML = s === 0 ? text : `${text} <b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}</b>`;
+  }
 }
-setInterval(tickRadNext, 1000);
+const setNext = (game, n) => { nexts[game] = n ? { ...n, at: Date.now() + n.in * 1000 } : null; tickNext(); };
+setInterval(tickNext, 1000);
 let state = null, roundId = "", yearId = "", buzzId = "", nooitId = "", wodId = "", radId = "";
 $("nooit-named").checked = store("nooit_named") === "1";
 
@@ -609,6 +618,7 @@ function render() {
   }
 
   $("nooit").hidden = !s.nooit_on;
+  setNext("nooit", s.nooit_next);
   if (s.nooit_on) {
     const r = s.nooit;
     if (r && r.id !== nooitId) { nooitId = r.id; msg("nooit-msg", ""); }
@@ -637,12 +647,12 @@ function render() {
       : d.me ? `<div class="qtext"><small>Jij bent de klos</small>${esc(d.what)}</div>`
       : `<p><b>${esc(d.name)}</b>: ${esc(d.what)}</p>`;
     $("rad-rule-box").hidden = !(d && d.rule);
-    radNext = s.rad_next ? { at: Date.now() + s.rad_next.in * 1000, players: s.rad_next.players } : null;
-    tickRadNext();
+    setNext("rad", s.rad_next);
     $("rad-rules").innerHTML = (s.rules || []).map(r => `<li>${esc(r.text)} <small>regel van ${esc(r.name)}</small></li>`).join("");
   }
 
   $("wod").hidden = !s.wod_on;
+  setNext("wod", s.wod_next);
   if (s.wod_on) {
     const w = s.wod;
     $("wod-join").checked = !!s.wod_in;

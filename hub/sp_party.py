@@ -1300,6 +1300,12 @@ class Party:
                           "what": d["outs"][d["oi"]][1], "rule": self._rad_rule_turn(voter, now)} if d else None
             out["rules"] = [{"name": r["name"], "text": r["text"]} for r in self.rad_rules]
         r = self.nooit
+        # "Automatisch" at Ik heb nog nooit and Waarheid of durven: how long until the next round, between rounds only.
+        if self.nooit_on and self.cfg.get("nooit_auto") and self.nooit_next and not (r and now < r["reveal_until"]):
+            out["nooit_next"] = {"in": max(0, int(self.nooit_next - now))}
+        if self.wod_on and self.cfg.get("wod_auto") and self.wod_next and not self.wod_live(now):
+            out["wod_next"] = {"in": max(0, int(self.wod_next - now)),
+                               "players": sum(1 for v in self.wod_in if now - self.guests_seen.get(v, 0) < self.GUEST_ACTIVE_S)}
         if self.nooit_on and r:
             out["nooit"] = {"id": r["id"], "q": r["q"], "open": now < r["until"], "left": max(0, int(r["until"] - now + 0.99)),
                             "mine": r["answers"].get(voter), "named": voter in r["named"],

@@ -1,5 +1,5 @@
 {
-  "version": "5.1.9",
+  "version": "5.1.10",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
@@ -9,7 +9,7 @@
         [
           "timer",
           "Ook vanzelf: nooit en durven",
-          "Ik heb nog nooit en Waarheid of durven gaan nu ook vanzelf verder, net als het rad. Kies bij Automatisch hoe vaak."
+          "Ik heb nog nooit en Waarheid of durven gaan nu ook vanzelf verder, net als het rad. Gasten zien op hun telefoon wanneer de volgende ronde komt."
         ],
         [
           "house",
