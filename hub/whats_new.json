@@ -1,11 +1,16 @@
 {
-  "version": "5.1.11",
+  "version": "5.1.12",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "download",
+          "Updates sneller binnen",
+          "Lukt het zoeken naar een update niet, dan probeert de app het na een half uur opnieuw in plaats van na zes uur."
+        ],
         [
           "sparkles",
           "Elke keer: dit kun jij vanavond",

@@ -108,6 +108,7 @@ class Updater:
         self.status = ""          # what the window shows
         self.ready = None         # (version, path of the downloaded update)
         self.progress = None      # (bytes so far, total bytes or 0) while an update downloads
+        self.failed = False       # the last check didn't reach GitHub: check again sooner
 
     # ---------- what is already here ----------
     def pending(self):
@@ -142,6 +143,7 @@ class Updater:
     # ---------- GitHub ----------
     def check(self):
         """Download the newest update when there is one. Returns (version, path) or None. Never raises."""
+        self.failed = False
         try:
             req = urllib.request.Request(API, headers={"Accept": "application/vnd.github+json",
                                                        "User-Agent": "FeestDisplay-Updater"})
@@ -188,6 +190,7 @@ class Updater:
             self.ready = (latest, dest)
             return self.ready
         except Exception:   # offline, GitHub rate limit, disk full: try again later
+            self.failed = True
             self.progress = None
             if self.status.startswith("Update"):
                 self.status = ""

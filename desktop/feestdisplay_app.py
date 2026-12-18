@@ -571,7 +571,8 @@ def main():
         def check_loop():
             while True:
                 upd.check()
-                threading.Event().wait(6 * 3600)
+                # GitHub's limit is 60 checks an hour per home network: after a failed check, 30 minutes, not 6 hours.
+                threading.Event().wait(1800 if upd.failed else 6 * 3600)
 
         threading.Thread(target=check_loop, daemon=True, name="updater").start()
 
