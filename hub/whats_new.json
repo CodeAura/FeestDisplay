@@ -1,5 +1,5 @@
 {
-  "version": "5.1.13",
+  "version": "5.1.14",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
@@ -14,7 +14,7 @@
         [
           "sparkles",
           "Elke keer: dit kun jij vanavond",
-          "Gasten zien bij elke keer openen meteen wat er vanavond aanstaat, en alleen dat. Op de schermen staat linksboven het logo van FeestDisplay."
+          "Gasten zien bij elke keer openen meteen wat er vanavond aanstaat, en alleen dat. Op de schermen staat linksboven klein het logo van FeestDisplay."
         ],
         [
           "timer",
