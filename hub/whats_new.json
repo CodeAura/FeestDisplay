@@ -1,5 +1,5 @@
 {
-  "version": "5.1.12",
+  "version": "5.1.13",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
@@ -8,8 +8,8 @@
       "items": [
         [
           "download",
-          "Updates sneller binnen",
-          "Lukt het zoeken naar een update niet, dan probeert de app het na een half uur opnieuw in plaats van na zes uur."
+          "Updates komen altijd binnen",
+          "Zegt GitHub even nee, dan vindt de app de nieuwste versie via de downloadpagina. Lukt ook dat niet, dan probeert hij het na een half uur opnieuw."
         ],
         [
           "sparkles",

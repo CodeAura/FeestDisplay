@@ -36,6 +36,8 @@ import urllib.request
 REPO = "CodeAura/FeestDisplay"
 REPOS = (REPO, "CodeAura/SpotiParty")   # the old name: GitHub forwards it, and older downloads came from there
 API = os.environ.get("FEESTDISPLAY_UPDATE_API", f"https://api.github.com/repos/{REPO}/releases/latest")
+# When the API says no (60 asks an hour per home network): the release page forwards to the newest tag, without a limit.
+PAGE = os.environ.get("FEESTDISPLAY_UPDATE_PAGE", f"https://github.com/{REPO}/releases/latest")
 BUNDLE_ID = "io.github.codeaura.spotiparty"   # unchanged: macOS and the old updater know the app by it
 MIN_SIZE = 2_000_000   # a real setup or .dmg is 11-14 MB: anything much smaller is an error page, not an update
 MAC = sys.platform == "darwin"
@@ -126,6 +128,26 @@ class Updater:
                 best = (m.group(1), f)
         return best
 
+    def _release(self):
+        """The newest release: from the API, or else the tag the release page forwards to, with the file names
+        the release always has (.github/workflows/desktop.yml), without their sizes."""
+        try:
+            req = urllib.request.Request(API, headers={"Accept": "application/vnd.github+json",
+                                                       "User-Agent": "FeestDisplay-Updater"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                return json.load(r)
+        except (OSError, ValueError):
+            req = urllib.request.Request(PAGE, method="HEAD", headers={"User-Agent": "FeestDisplay-Updater"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                tag = r.geturl().rstrip("/").rsplit("/tag/", 1)[-1]
+            if not re.match(r"^v\d+\.\d+\.\d+$", tag):
+                raise ValueError(f"no release tag in {tag!r}")
+            v = tag[1:]
+            name = (f"FeestDisplay-macos-{mac_arch()}.dmg" if MAC else f"FeestDisplay-linux-{LINUX_ARCH}.AppImage"
+                    if LINUX else f"FeestDisplay-Setup-{v}.exe")
+            return {"tag_name": tag, "assets": [{"name": name, "browser_download_url":
+                                                 f"https://github.com/{REPO}/releases/download/{tag}/{name}"}]}
+
     def _asset(self, rel, latest):
         """This platform's file in the release, and the name to save it under."""
         for a in rel.get("assets", []):
@@ -145,10 +167,7 @@ class Updater:
         """Download the newest update when there is one. Returns (version, path) or None. Never raises."""
         self.failed = False
         try:
-            req = urllib.request.Request(API, headers={"Accept": "application/vnd.github+json",
-                                                       "User-Agent": "FeestDisplay-Updater"})
-            with urllib.request.urlopen(req, timeout=15) as r:
-                rel = json.load(r)
+            rel = self._release()
             if rel.get("draft") or rel.get("prerelease"):
                 return self.pending()
             latest = ".".join(map(str, parse(rel.get("tag_name", ""))))
