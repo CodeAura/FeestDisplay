@@ -526,7 +526,7 @@
   #splash .by { font-size: clamp(12px, 2.8cqh, 30px); color: #fffa; letter-spacing: .04em;
     animation: splash-rise .9s .45s cubic-bezier(.2, .9, .25, 1) both; }
   @keyframes splash-pop { from { opacity: 0; transform: scale(.7) rotate(-6deg); } }
-  /* "Nieuw in FeestDisplay" (reveal.js): once per version, over everything, after the startup screen. */
+  /* "Nieuw in FeestDisplay" (reveal.js): once per new game, over everything, after the startup screen. */
   #reveal { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow: hidden; }
   #reveal .spot { position: absolute; left: 50%; top: 42%; width: 140cqh; height: 140cqh; transform: translate(-50%, -50%);
     background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 22%, transparent), transparent); pointer-events: none; }

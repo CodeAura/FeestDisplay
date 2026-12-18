@@ -1,5 +1,5 @@
 {
-  "version": "5.1.15",
+  "version": "5.2.0",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
@@ -10,6 +10,11 @@
           "circle-help",
           "Nieuw spel: PubQuiz",
           "Een quizvraag met vier antwoorden op de schermen. Gasten kiezen op hun telefoon, daarna zie je het goede antwoord en wie wat koos. Zet ook je eigen vragen erin."
+        ],
+        [
+          "sparkles",
+          "De onthulling komt altijd in beeld",
+          "Elk scherm laat de nieuwe spellen zien zodra het in beeld is, en pas als hij helemaal is afgespeeld komt hij niet meer terug."
         ],
         [
           "download",

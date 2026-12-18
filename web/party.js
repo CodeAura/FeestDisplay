@@ -1073,7 +1073,7 @@ setInterval(idleMotion, 500);
   if (params.get("splash") === "0") splash.remove();
   else if (Motion) splashIntro(Motion, splash, splash.querySelector(".logo"), 2.1, () => {
     splash.remove();
-    if (typeof Reveal !== "undefined") Reveal.maybe(Motion);   // "Nieuw in FeestDisplay", once per version
+    if (typeof Reveal !== "undefined") Reveal.maybe(Motion);   // "Nieuw in FeestDisplay", once per new game
   });
   else setTimeout(() => { splash.classList.add("gone"); setTimeout(() => splash.remove(), 1000); }, 2500);
   Icon.fill(document.body);

@@ -1,17 +1,19 @@
-// "Nieuw in FeestDisplay": once per version, right after the startup screen, the screen shows the new games. The logo
+// "Nieuw in FeestDisplay": when there is a new game, right after the startup screen, the screen shows the new games. The logo
 // lands with a shockwave, the version rolls over, then every game gets the whole screen with a small live demo: the
 // wheel spins, the percentage counts up, the cards turn over. About 17 seconds and nobody stands at the screen to skip
-// it, so short. ?reveal=1 always plays it, ?reveal=0 never (and not in the Home Assistant card).
+// it, so short. It plays until a screen has shown it to the end once; a new game in ITEMS plays it once more.
+// ?reveal=1 always plays it, ?reveal=0 never (and not in the Home Assistant card).
 "use strict";
 const Reveal = (() => {
-  const ID = "5.1.15";   // a new id plays it once more on every screen
-  const VERSION = ["5.0", "5.1"];
+  const VERSION = ["5.1", "5.2"];
   const ITEMS = [
     ["trivia", "PubQuiz", "Een vraag over algemene kennis met vier antwoorden. Iedereen kiest er één, daarna zie je wie het goed had."],
     ["wheel", "Rad van fortuin", "Wie meedoet staat op het rad. Het rad kiest wie er drinkt, uitdeelt of een regel maakt."],
     ["nooit", "Ik heb nog nooit…", "Gasten tikken het aan op hun telefoon. Het scherm laat zien hoeveel procent het wél deed."],
     ["wod", "Waarheid of durven", "Het scherm kiest wie aan de beurt is. Met een vraag of opdracht, ook van de host zelf."],
   ];
+  // Which games it shows: add a game to ITEMS and every screen plays it once more, by itself.
+  const ID = "games:" + ITEMS.map(([k]) => k).join(",");
   const SHOW = 3.8;   // seconds per game
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -101,6 +103,7 @@ const Reveal = (() => {
     const end = () => {
       if (ended) return;
       ended = true;
+      store.set("reveal_seen", ID);   // only once it was seen to the end: cut off, it plays again at the next start
       gs.to(root, { opacity: 0, duration: .7, ease: "power1.out", onComplete: () => { tl.kill(); root.remove(); } });
     };
 
@@ -112,7 +115,7 @@ const Reveal = (() => {
       .to(root.querySelectorAll(".wave"), { opacity: 0, duration: .9, ease: "power1.in", stagger: .15 }, 1)
       .fromTo(mark, { y: 0 }, { y: "1.4cqh", duration: .1, yoyo: true, repeat: 1, ease: "power1.out" }, .8);
     if (svg && svg.querySelector(".px")) tl.from(svg.querySelector(".px"), { scale: 0, transformOrigin: "50% 50%", duration: .7, ease: "elastic.out(1, .35)" }, .9);
-    // The version rolls over: 5.0 slides up and away, 5.1 comes up from below.
+    // The version rolls over: the old one slides up and away, the new one comes up from below.
     tl.from($(".eyebrow"), { y: "3cqh", opacity: 0, duration: .5, ease: "power3.out" }, 1.2)
       .from($(".ver"), { y: "4cqh", opacity: 0, duration: .5, ease: "power3.out" }, 1.25)
       .to($(".ver .old"), { yPercent: -110, duration: .45, ease: "power3.in" }, 1.8)
@@ -169,8 +172,13 @@ const Reveal = (() => {
       const on = ask === "1" ? true : hub ? Hub.revealOn() : true;
       if (on === null && Date.now() < until) return setTimeout(check, 200);
       if (on === false) return;
-      store.set("reveal_seen", ID);
-      play(gs);
+      // Not while the window is hidden or behind others (just after an update, say): then nobody sees it.
+      if (document.visibilityState === "visible") return play(gs);
+      document.addEventListener("visibilitychange", function shown() {
+        if (document.visibilityState !== "visible") return;
+        document.removeEventListener("visibilitychange", shown);
+        play(gs);
+      });
     })();
   }
   return { maybe, ID };
