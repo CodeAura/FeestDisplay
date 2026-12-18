@@ -204,6 +204,7 @@ const Hub = (() => {
     if (p.rad) return { ...p.rad, phase: "rad-" + p.rad.phase };
     if (p.wod) return { ...p.wod, phase: "wod-" + p.wod.phase };
     if (p.nooit) return { ...p.nooit, phase: "nooit-" + p.nooit.phase };
+    if (p.trivia) return { ...p.trivia, phase: "trivia-" + p.trivia.phase };
     if (p.bingo && p.bingo.show) return { phase: "bingo", id: "b" + p.bingo.show.name + p.bingo.show.rank, ...p.bingo.show };
     if (p.winner) return { phase: "winner", id: "w" + p.winner.until + (p.winner.kind || ""), ...p.winner };
     return null;
@@ -302,6 +303,50 @@ const Hub = (() => {
         requestAnimationFrame(() => { bar.firstChild.style.width = q.pct + "%"; });
         if (q.names && q.names.length) add("sub names", q.names.join(" · "), "hand");
       }
+    } else if (q.phase.startsWith("trivia-")) {
+      // PubQuiz: the question with its four options and a clock, then the right answer and who picked what.
+      // A question of the host's own has no options: everyone's typed answers, the most-given first.
+      const mc = !!(q.options && q.options.length), letter = k => mc ? "ABCD"[k] : "";
+      add("q", "PubQuiz", "circle-help");
+      add("qtext", q.q);
+      if (q.phase === "trivia-ask") {
+        if (mc) {
+          const grid = document.createElement("div");
+          grid.className = "opts";
+          q.options.forEach((o, k) => {
+            const d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
+            b.textContent = letter(k);
+            s.textContent = o;
+            d.append(b, s);
+            grid.append(d);
+          });
+          card.append(grid);
+          if (Motion) Motion.from(grid.children, { y: 20, opacity: 0, duration: .5, ease: "power3.out", stagger: .08, delay: .2 });
+        }
+        add("clock", "");
+        add("sub", mc ? "Kies je antwoord op je telefoon" : "Typ je antwoord op je telefoon", "scan-line");
+        add("sub right", "");
+      } else {
+        if (q.right) add("big", q.right);
+        const good = (q.answers || []).filter(a => a.ok).reduce((n, a) => n + a.n, 0);
+        if (!q.n) add("sub", "Niemand heeft geantwoord", "users");
+        else if (q.right) add("sub", good ? `${good} van de ${q.n} goed` : "Niemand had het goed", "circle-check");
+        if (q.n) {
+          const ol = document.createElement("ol");
+          ol.className = "answers";
+          q.answers.forEach((a, k) => {
+            const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("b");
+            li.innerHTML = `<span class="n">${a.ok ? Icon.svg("circle-check") : mc ? letter(k) : a.n}</span>`;
+            if (a.ok === false) li.className = "wrong";
+            s.textContent = a.text;
+            b.textContent = !a.n ? "–" : (mc ? `${a.n} · ` : "") + a.names.join(", ") + (a.n > a.names.length ? " …" : "");
+            li.append(s, b);
+            ol.append(li);
+          });
+          card.append(ol);
+          if (Motion) Motion.from(ol.children, { x: -40, opacity: 0, duration: .6, ease: "power3.out", stagger: .12, delay: .2 });
+        }
+      }
     } else if (q.phase.startsWith("wod-")) {
       // Waarheid of durven: who is up, then the question or the dare, then done or skipped.
       add("q", q.phase === "wod-truth" ? "Waarheid" : q.phase === "wod-dare" ? "Durven" : "Waarheid of durven", "flame");
@@ -394,8 +439,9 @@ const Hub = (() => {
       const c = $("quiz").querySelector(".clock");
       if (c) c.textContent = String(Math.max(0, Math.ceil((z.open_at - (Date.now() + offset)) / 1000)));
     }
-    const t = party && (party.wod && party.wod.phase === "choose" ? party.wod : party.nooit && party.nooit.phase === "ask" ? party.nooit : null);
-    if (t && !(party.quiz || party.buzz)) {   // the clock of Ik heb nog nooit or Waarheid of durven, when it is on the screen
+    const t = party && (party.wod && party.wod.phase === "choose" ? party.wod : party.nooit && party.nooit.phase === "ask" ? party.nooit
+      : party.trivia && party.trivia.phase === "ask" ? party.trivia : null);
+    if (t && !(party.quiz || party.buzz)) {   // the clock of Ik heb nog nooit, PubQuiz or Waarheid of durven, on the screen
       const card = $("quiz").querySelector(".card"), c = card.querySelector(".clock"), r = card.querySelector(".right");
       if (c) c.textContent = String(Math.max(0, Math.ceil((t.until - (Date.now() + offset)) / 1000)));
       if (r && t.n !== undefined) {
@@ -658,7 +704,7 @@ const Hub = (() => {
    *  just started (then nothing is "new"), and never over "Hub niet verbonden". */
   const GUEST_NAMES = { jam: "de Spotify Jam", skip: "Overslaan", quiz: "Raad het nummer", msg: "Berichten sturen",
     photos: "Foto's sturen", next: "Stem het volgende nummer", bingo: "Muziekbingo", req: "Verzoeknummers",
-    year: "Raad het jaar", buzz: "Snelle ronde", nooit: "Ik heb nog nooit…", wod: "Waarheid of durven",
+    year: "Raad het jaar", buzz: "Snelle ronde", nooit: "Ik heb nog nooit…", trivia: "PubQuiz", wod: "Waarheid of durven",
     rad: "Rad van fortuin" };
   let guestHasSeen = null, newTimer = 0;
   function newOnGuestPage(has) {

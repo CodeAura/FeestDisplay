@@ -594,6 +594,34 @@
     </div>
 
     <div class="gm">
+    <h2><i data-icon="circle-help"></i>PubQuiz</h2>
+    <p>Er komt een quizvraag over algemene kennis op de schermen met vier antwoorden, zoals "Wat is de hoofdstad van
+      Australië?". Gasten kiezen A, B, C of D op hun telefoon en hebben daar 30 seconden voor. Daarna staat het goede
+      antwoord op de schermen, met wie wat koos. Een eigen vraag is open: gasten typen hun antwoord en er wordt niets nagekeken. Geen punten.</p>
+    <div class="live-box" id="tv-live"></div>
+    <input id="tv-text" maxlength="120" autocomplete="off" placeholder="Eigen vraag (leeg: een vraag uit de lijst). Bijv. Hoe heet de hond van de buren?">
+    <label for="tv-auto">Automatisch</label>
+    <select id="tv-auto">
+      <option value="0">Uit: ik klik zelf op Volgende vraag</option><option value="2">Elke 2 minuten</option><option value="5">Elke 5 minuten</option>
+      <option value="10">Elke 10 minuten</option><option value="15">Elke 15 minuten</option><option value="30">Elke 30 minuten</option>
+    </select>
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Er komt vanzelf een vraag uit de lijst, en het wacht even als er een melding of de pauze op het scherm staat.</p>
+    <div class="row"><button class="go" id="tv-toggle">Starten</button><button id="tv-ask" hidden>Volgende vraag</button></div>
+    <div class="msg" id="tv-msg"></div>
+    <h3 style="margin:16px 0 4px;font-size:15px">Eigen vragen</h3>
+    <p>Met het goede antwoord en drie foute. Ze komen tussen de vragen van de Hub, ook bij Automatisch, en de Hub onthoudt ze voor een volgend feest.</p>
+    <input id="tv-own-q" maxlength="120" autocomplete="off" placeholder="Vraag. Bijv. In welk jaar trouwden Anna en Tim?">
+    <div class="row">
+      <input id="tv-own-r" maxlength="40" autocomplete="off" style="flex:1 1 140px;margin:0" placeholder="Goed antwoord" aria-label="Goed antwoord">
+      <input class="tv-own-w" maxlength="40" autocomplete="off" style="flex:1 1 140px;margin:0" placeholder="Fout antwoord" aria-label="Fout antwoord 1">
+      <input class="tv-own-w" maxlength="40" autocomplete="off" style="flex:1 1 140px;margin:0" placeholder="Fout antwoord" aria-label="Fout antwoord 2">
+      <input class="tv-own-w" maxlength="40" autocomplete="off" style="flex:1 1 140px;margin:0" placeholder="Fout antwoord" aria-label="Fout antwoord 3">
+      <button id="tv-own-add" style="flex:0 0 auto">Toevoegen</button></div>
+    <div class="msg" id="tv-own-msg"></div>
+    <div class="msgs" id="tv-own-list"></div>
+    </div>
+
+    <div class="gm">
     <h2><i data-icon="party-popper"></i>Rad van fortuin</h2>
     <p>Een drankspel. Gasten zetten op hun telefoon Ik doe mee aan en komen met hun naam op het rad. Klik op Draaien:
       op de schermen draaien de namen en de uitkomsten ("Drink 2", "Deel 3 uit", "Iedereen", "Maak een regel") 6 seconden en
@@ -1100,6 +1128,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 // One game at a time: the Hub stops the game that was on when another starts. The game's own message says which.
 const GAMES = { quiz: ["q-msg", "Raad het nummer", "quiz_on"], year: ["yr-msg", "Raad het jaar", "year_on"],
   buzz: ["bz-msg", "De snelle ronde", "buzz_on"], nooit: ["no-msg", "Ik heb nog nooit…", "nooit_on"],
+  trivia: ["tv-msg", "De PubQuiz", "trivia_on"],
   wod: ["wd-msg", "Waarheid of durven", "wod_on"], rad: ["rd-msg", "Het Rad van fortuin", "rad_on"], bingo: ["bg-msg", "Bingo", "bingo"] };
 async function api(path, body) {
   const pa = (state && state.party) || {};
@@ -1816,7 +1845,7 @@ function renderParty() {
     $("guest-link").href = state.guest;
     $("guest-link").textContent = state.guest;
   }
-  $("p-live").textContent = [pa.quiz_on ? "quiz" : "", pa.year_on ? "jaar" : "", pa.buzz_on ? "snelle ronde" : "", pa.nooit_on ? "nog nooit" : "", pa.rad_on ? "rad" : "", pa.wod_on ? "waarheid of durven" : "", pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : ""]
+  $("p-live").textContent = [pa.quiz_on ? "quiz" : "", pa.year_on ? "jaar" : "", pa.buzz_on ? "snelle ronde" : "", pa.nooit_on ? "nog nooit" : "", pa.trivia_on ? "pubquiz" : "", pa.rad_on ? "rad" : "", pa.wod_on ? "waarheid of durven" : "", pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : ""]
     .filter(Boolean).join(" · ");
   $("v-live").textContent = pa.vote_on ? `${pa.votes || 0}/${pa.vote_need ?? pa.vote_needed} stemmen` : "";
   $("d-live").textContent = DECOR_NAMES[state.decor_now] ? "nu: " + DECOR_NAMES[state.decor_now] : "";
@@ -1854,6 +1883,13 @@ function renderParty() {
   $("no-live").innerHTML = !no ? "" : `Ik heb nog nooit <b>${esc(no.q)}</b><br>` + (no.open ? `${no.n} ${no.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
     : nr.pct === null ? `Te weinig antwoorden (${nr.n}) voor een percentage.` : `<b>${nr.pct}%</b> deed het wel (${nr.did} van ${nr.n}).`) + nextAt(pa.nooit_next, "Volgende vraag");
   if (document.activeElement !== $("no-auto")) $("no-auto").value = String(pa.nooit_auto || 0);
+  $("tv-toggle").textContent = pa.trivia_on ? "Stoppen" : "Starten";
+  $("tv-toggle").className = pa.trivia_on ? "bad" : "go";
+  $("tv-ask").hidden = !pa.trivia_on;
+  const tv = pa.trivia;
+  $("tv-live").innerHTML = !tv ? "" : `<b>${esc(tv.q)}</b>${tv.right ? ` Antwoord: <b>${esc(tv.right)}</b>` : ""}<br>` + (tv.open ? `${tv.n} ${tv.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
+    : !tv.answers.length ? "Niemand heeft geantwoord." : tv.answers.map(a => `${a.ok ? "✓ " : ""}${esc(a.text)} (${a.n})`).join(" · ")) + nextAt(pa.trivia_next, "Volgende vraag");
+  if (document.activeElement !== $("tv-auto")) $("tv-auto").value = String(pa.trivia_auto || 0);
 
   $("wd-toggle").textContent = pa.wod_on ? "Stoppen" : "Starten";
   $("wd-toggle").className = pa.wod_on ? "bad" : "go";
@@ -1873,6 +1909,12 @@ function renderParty() {
       <button data-del="${esc(o.id)}">Weg</button></div>`).join("");
   }
   if (document.activeElement !== $("rd-only")) $("rd-only").checked = !!pa.rad_own_only;
+  const town = pa.trivia_own || [], tkey = JSON.stringify(town);
+  if ($("tv-own-list").dataset.key !== tkey) {
+    $("tv-own-list").dataset.key = tkey;
+    $("tv-own-list").innerHTML = town.map(o => `<div class="m"><div>${esc(o.q)}<br><small><b>${esc(o.right)}</b> · ${o.wrong.map(esc).join(" · ")}</small></div>
+      <button data-del="${esc(o.id)}">Weg</button></div>`).join("");
+  }
   const own = pa.wod_own || [], okey = JSON.stringify(own);
   if ($("wd-list").dataset.key !== okey) {
     $("wd-list").dataset.key = okey;
@@ -2232,7 +2274,7 @@ $("rd-spin").onclick = async () => {
 };
 // "Automatisch": the rad, Ik heb nog nooit and Waarheid of durven each play their next round by themselves.
 function nextAt(ms, what) { return ms ? ` ${what}: om ${new Date(ms).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}.` : ""; }
-[["rd", "rad", "Het rad draait"], ["no", "nooit", "Er komt een nieuwe vraag"], ["wd", "wod", "De Hub kiest de volgende speler"]].forEach(([id, game, what]) => {
+[["rd", "rad", "Het rad draait"], ["no", "nooit", "Er komt een nieuwe vraag"], ["tv", "trivia", "Er komt een nieuwe vraag"], ["wd", "wod", "De Hub kiest de volgende speler"]].forEach(([id, game, what]) => {
   $(id + "-auto").onchange = async () => {
     const mins = +$(id + "-auto").value;
     try {
@@ -2288,6 +2330,23 @@ async function addOwn() {
   } catch (e) { msg("wd-own-msg", e.message, true); }
 }
 $("wd-add").onclick = addOwn;
+async function addTriviaOwn() {
+  const q = $("tv-own-q").value.trim(), right = $("tv-own-r").value.trim(), ws = [...document.querySelectorAll(".tv-own-w")];
+  if (!q) { $("tv-own-q").focus(); return; }
+  try {
+    await api("trivia-own", { q, right, wrong: ws.map(w => w.value.trim()) });
+    [$("tv-own-q"), $("tv-own-r"), ...ws].forEach(i => { i.value = ""; });
+    msg("tv-own-msg", "Toegevoegd.");
+    refresh();
+  } catch (e) { msg("tv-own-msg", e.message, true); }
+}
+$("tv-own-add").onclick = addTriviaOwn;
+$("tv-own-list").onclick = async e => {
+  const b = e.target.closest("button[data-del]");
+  if (!b) return;
+  try { await api("trivia-own", { del: b.dataset.del }); msg("tv-own-msg", "Weggehaald."); refresh(); }
+  catch (err) { msg("tv-own-msg", err.message, true); }
+};
 $("wd-own").addEventListener("keydown", e => { if (e.key === "Enter") addOwn(); });
 $("wd-list").onclick = async e => {
   const b = e.target.closest("button[data-del]");
@@ -2306,6 +2365,17 @@ $("no-ask").onclick = async () => {
   catch (e) { msg("no-msg", e.message, true); }
 };
 $("no-text").addEventListener("keydown", e => { if (e.key === "Enter" && !$("no-ask").hidden) $("no-ask").click(); });
+$("tv-toggle").onclick = async () => {
+  const on = !(state.party && state.party.trivia_on);
+  try { await api("trivia", { on }); msg("tv-msg", on ? "De eerste vraag staat op de schermen." : "Gestopt."); refresh(); }
+  catch (e) { msg("tv-msg", e.message, true); }
+};
+$("tv-ask").onclick = async () => {
+  const text = $("tv-text").value.trim();
+  try { await api("trivia", { text }); $("tv-text").value = ""; msg("tv-msg", "De vraag staat op de schermen."); refresh(); }
+  catch (e) { msg("tv-msg", e.message, true); }
+};
+$("tv-text").addEventListener("keydown", e => { if (e.key === "Enter" && !$("tv-ask").hidden) $("tv-ask").click(); });
 $("wd-toggle").onclick = async () => {
   const on = !(state.party && state.party.wod_on);
   try { await api("wod", { on }); msg("wd-msg", on ? "Gasten kunnen zich nu aanmelden. Kies daarna Volgende speler." : "Gestopt."); refresh(); }
@@ -2477,7 +2547,7 @@ function renderStart() {
       text: "Open FeestDisplay op je tv, pc of Raspberry Pi: hij meldt zich vanzelf.", go: "s-screens", btn: "Naar Schermen" },
     !djOn(s) && { done: !!s.jam, title: "Zet je Spotify Jam klaar", text: "Plak de Jam-link: alle schermen tonen dan de QR-code.",
       go: "s-jam", btn: "Naar Jam" },
-    { done: !!(pa.vote_on || pa.quiz_on || pa.msg_on || pa.next_on || pa.bingo || pa.year_on || pa.buzz_on || pa.nooit_on || pa.wod_on || pa.rad_on),
+    { done: !!(pa.vote_on || pa.quiz_on || pa.msg_on || pa.next_on || pa.bingo || pa.year_on || pa.buzz_on || pa.nooit_on || pa.trivia_on || pa.wod_on || pa.rad_on),
       title: "Laat je gasten meedoen", text: "Zet een spel of berichten aan: gasten doen mee met hun telefoon.",
       go: "s-party", btn: "Naar Spellen" },
   ].filter(Boolean);

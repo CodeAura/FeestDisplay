@@ -9,6 +9,8 @@
   * Muziekbingo: every guest gets a 4x4 card of titles from a playlist; played songs are marked; a full line wins.
   * "Ik heb nog nooit…": the host asks a question; guests tap "Wel gedaan" or "Nog nooit"; the screens show how many
     did it. A name only shows when that guest says so.
+  * PubQuiz: a general-knowledge question with four options; guests tap one, and when the time is up the screens
+    show the right answer and who picked what. A question of the host's own is open: guests type, nothing is checked.
   * Rad van fortuin: guests who signed up are names on a wheel, with a ring of outcomes inside ("Drink 2", "Deel 3 uit",
     "Maak een regel"); the host spins, the screens show both rings landing. A rule the guest makes stays on the screens.
   * "Waarheid of durven": guests who signed up for it are picked at random; they choose truth or dare on their phone
@@ -66,6 +68,12 @@ NOOIT_SHOW_S = 15      # then the percentage on the screens, this long
 NOOIT_MIN = 3          # fewer answers than this: no percentage (it would say who did what)
 NOOIT_MAX = 120        # characters in a question the host types
 
+TRIVIA_ANSWER_S = 30   # Trivia: answering this long after the question comes up
+TRIVIA_SHOW_S = 20     # then everyone's answers on the screens, this long
+TRIVIA_MAX = 120       # characters in a question the host types
+TRIVIA_ANSWER_MAX = 40   # characters in a guest's answer
+TRIVIA_OWN_MAX = 100   # the host's own PubQuiz questions, kept with the Hub's settings
+
 WOD_CHOOSE_S = 30      # "Waarheid of durven": the guest picked has this long to choose
 WOD_DO_S = 120         # then the question or dare stays this long, unless the host says done or skipped
 WOD_POINTS = 25        # the host says it was done
@@ -96,6 +104,70 @@ RAD_OUTCOMES = [
     ("Proost", "Proost met je buren: jullie drinken samen"),
     ("Links", "De persoon links van je drinkt"),
     ("Adje", "Adje, of een glas fris"),
+]
+
+# PubQuiz: multiple choice, (question, the right answer, three wrong ones). The screens shuffle the four.
+TRIVIA_QUESTIONS = [
+    ('Welke planeet staat het dichtst bij de zon?', 'Mercurius', 'Venus', 'Mars', 'Aarde'),
+    ('Wat is de hoofdstad van Australië?', 'Canberra', 'Sydney', 'Melbourne', 'Perth'),
+    ('Hoeveel poten heeft een spin?', '8', '6', '10', '12'),
+    ('Welk gas geven planten af bij fotosynthese?', 'Zuurstof', 'Koolstofdioxide', 'Stikstof', 'Waterstof'),
+    ('Wie schilderde De Nachtwacht?', 'Rembrandt', 'Vermeer', 'Van Gogh', 'Frans Hals'),
+    ('In welk land staat de Machu Picchu?', 'Peru', 'Mexico', 'Chili', 'Bolivia'),
+    ('Hoeveel spelers staan er per team op het veld bij voetbal?', '11', '10', '9', '12'),
+    ('Wat is het scheikundige symbool van goud?', 'Au', 'Ag', 'Go', 'Gd'),
+    ('Welke rivier stroomt door Caïro?', 'Nijl', 'Eufraat', 'Kongo', 'Niger'),
+    ('Hoe heet de grootste oceaan op aarde?', 'Stille Oceaan', 'Atlantische Oceaan', 'Indische Oceaan', 'Noordelijke IJszee'),
+    ('In welk jaar viel de Berlijnse Muur?', '1989', '1991', '1985', '1979'),
+    ('Wie schreef het dagboek dat bekend werd als Het Achterhuis?', 'Anne Frank', 'Etty Hillesum', 'Annie M.G. Schmidt', 'Corrie ten Boom'),
+    ('Wat is de munteenheid van Japan?', 'Yen', 'Won', 'Yuan', 'Baht'),
+    ('Hoeveel snaren heeft een standaard gitaar?', '6', '4', '5', '8'),
+    ('Wat is het grootste dier dat ooit heeft geleefd?', 'Blauwe vinvis', 'Potvis', 'Brachiosaurus', 'Afrikaanse olifant'),
+    ('Waar staat de V in NAVO voor?', 'Verdrag', 'Vrede', 'Verenigde', 'Veiligheid'),
+    ('Welke kleur krijg je als je blauw en geel mengt?', 'Groen', 'Paars', 'Oranje', 'Bruin'),
+    ('Hoeveel minuten duurt een rugbywedstrijd zonder verlenging?', '80', '90', '70', '60'),
+    ('Wie was de eerste mens op de maan?', 'Neil Armstrong', 'Buzz Aldrin', 'Joeri Gagarin', 'Michael Collins'),
+    ('In welke stad staat het Colosseum?', 'Rome', 'Athene', 'Napels', 'Istanbul'),
+    ('Hoeveel botten heeft een volwassen mens ongeveer?', '206', '180', '250', '312'),
+    ('Welke componist schreef Für Elise?', 'Beethoven', 'Mozart', 'Bach', 'Chopin'),
+    ('In welk gebergte ligt de Mount Everest?', 'Himalaya', 'Andes', 'Alpen', 'Rocky Mountains'),
+    ('Wat is de hoofdstad van Canada?', 'Ottawa', 'Toronto', 'Vancouver', 'Montreal'),
+    ('Welk metaal is vloeibaar bij kamertemperatuur?', 'Kwik', 'Lood', 'Tin', 'Aluminium'),
+    ('Welke band zong Bohemian Rhapsody?', 'Queen', 'The Beatles', 'ABBA', 'The Rolling Stones'),
+    ('In welk land ontstonden de Olympische Spelen?', 'Griekenland', 'Italië', 'Egypte', 'Frankrijk'),
+    ('Hoeveel provincies heeft Nederland?', '12', '11', '10', '13'),
+    ('Wie bedacht de relativiteitstheorie?', 'Albert Einstein', 'Isaac Newton', 'Niels Bohr', 'Stephen Hawking'),
+    ('Welke vogel is het symbool van vrede?', 'Duif', 'Zwaan', 'Adelaar', 'Ooievaar'),
+    ('Hoeveel kamers heeft het menselijk hart?', '4', '2', '3', '6'),
+    ('Welk land heeft de vorm van een laars?', 'Italië', 'Spanje', 'Griekenland', 'Portugal'),
+    ('Wat is de kleinste planeet van ons zonnestelsel?', 'Mercurius', 'Mars', 'Pluto', 'Venus'),
+    ('Wie regisseerde de film Jaws?', 'Steven Spielberg', 'George Lucas', 'Ridley Scott', 'James Cameron'),
+    ('Wie schilderde de Mona Lisa?', 'Leonardo da Vinci', 'Michelangelo', 'Rafaël', 'Botticelli'),
+    ('Hoeveel dagen heeft een schrikkeljaar?', '366', '365', '364', '360'),
+    ('In welke stad staat het Atomium?', 'Brussel', 'Antwerpen', 'Parijs', 'Luxemburg'),
+    ('Wat is de hoofdstad van Spanje?', 'Madrid', 'Barcelona', 'Sevilla', 'Lissabon'),
+    ('Welk getal is L in Romeinse cijfers?', '50', '100', '500', '1000'),
+    ('Wie zong Thriller?', 'Michael Jackson', 'Prince', 'Stevie Wonder', 'Lionel Richie'),
+    ('Hoe noem je een jong van een kangoeroe?', 'Joey', 'Pup', 'Welp', 'Kit'),
+    ('Welk element heeft het symbool O?', 'Zuurstof', 'Goud', 'Osmium', 'IJzer'),
+    ('Op welk continent ligt Egypte?', 'Afrika', 'Azië', 'Europa', 'Midden-Oosten'),
+    ('Welke sport speel je op Wimbledon?', 'Tennis', 'Golf', 'Cricket', 'Badminton'),
+    ('Hoeveel kleuren heeft een regenboog?', '7', '5', '6', '8'),
+    ('Wat is het grootste land ter wereld?', 'Rusland', 'Canada', 'China', 'Verenigde Staten'),
+    ('Welk dier staat op de vlag van Wales?', 'Draak', 'Leeuw', 'Eenhoorn', 'Adelaar'),
+    ('Hoe heet de koning van Nederland?', 'Willem-Alexander', 'Willem-Frederik', 'Claus', 'Bernhard'),
+    ('Uit hoeveel vakjes bestaat een schaakbord?', '64', '81', '100', '49'),
+    ('Welke planeet heeft de bekendste ringen?', 'Saturnus', 'Jupiter', 'Uranus', 'Neptunus'),
+    ('Wat is de officiële taal van Brazilië?', 'Portugees', 'Spaans', 'Braziliaans', 'Engels'),
+    ('Wat is de hoofdstad van Noorwegen?', 'Oslo', 'Bergen', 'Stockholm', 'Helsinki'),
+    ('Wie schreef Romeo en Julia?', 'William Shakespeare', 'Charles Dickens', 'Joost van den Vondel', 'Molière'),
+    ('Hoeveel seconden zitten er in een uur?', '3600', '6000', '1440', '360'),
+    ('Welk orgaan pompt het bloed door je lichaam?', 'Hart', 'Longen', 'Lever', 'Nieren'),
+    ('In welk land ligt Marrakech?', 'Marokko', 'Egypte', 'Tunesië', 'Algerije'),
+    ('Welke kleur heeft een smaragd?', 'Groen', 'Rood', 'Blauw', 'Paars'),
+    ('Hoeveel spelers heeft een volleybalteam in het veld?', '6', '5', '7', '8'),
+    ('Wat is de hoogste berg van Afrika?', 'Kilimanjaro', 'Mount Kenya', 'Atlas', 'Tafelberg'),
+    ('Welk land won het WK voetbal van 2010?', 'Spanje', 'Nederland', 'Duitsland', 'Brazilië'),
 ]
 
 # "Ik heb nog nooit…": the screens put "Ik heb nog nooit" in front.
@@ -330,6 +402,7 @@ class Party:
         cfg.setdefault("msg_auto", False)    # ... straight onto the screens, without the host approving them
         cfg.setdefault("photos_on", True)    # ... with a photo
         cfg.setdefault("req_on", False)      # guests may ask for a song (verzoeknummers); the host approves each
+        cfg.setdefault("trivia_own", [])     # the host's own PubQuiz questions: [{id, q, right, wrong: [3]}]
         cfg.setdefault("wod_own", [])        # the host's own: [{id, kind "truth" or "dare", text}]
         cfg.setdefault("rad_own", [])        # the host's own fields on the wheel: [{id, label, what}]
         cfg.setdefault("spicy", False)       # "Pittig (18+)": the spicy questions and dares come along
@@ -377,6 +450,11 @@ class Party:
         self.nooit_on = False
         self.nooit = None                    # {id, q, until, reveal_until, answers{voter: True/False}, named{voter}}
         self.nooit_used = []                 # questions from the list asked lately, so they don't come back soon
+        # Trivia
+        self.trivia_on = False
+        self.trivia = None                   # {id, q, until, reveal_until, answers{voter: text}}
+        self.trivia_used = []
+        self.trivia_next = 0.0
         # "Waarheid of durven"
         self.wod_on = False
         self.wod_in = set()                  # voters who signed up: only they can be picked
@@ -514,7 +592,7 @@ class Party:
 
     # ---------- quiz ----------
     # One game at a time: starting one stops whichever was on. ("Stem het volgende nummer" is not a game here.)
-    GAMES = ("quiz", "year", "buzz", "nooit", "wod", "rad", "bingo")
+    GAMES = ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "bingo")
 
     def games_on(self):
         return [g for g in self.GAMES if (self.bingo is not None if g == "bingo" else getattr(self, g + "_on"))]
@@ -699,6 +777,99 @@ class Party:
         return {"n": n, "did": did, "pct": round(did * 100 / n) if n >= NOOIT_MIN else None,
                 "names": sorted(self.names.get(v, "Gast") for v in r["named"] if r["answers"].get(v))[:12]}
 
+    # ---------- Trivia ----------
+    def set_trivia(self, on: bool):
+        """On (the first question right away) or off."""
+        if on and not self.trivia_on:
+            self._solo("trivia")
+        self.trivia_on = bool(on)
+        self.trivia = None
+        self.trivia_next = 0.0
+        if on:
+            self.trivia_ask()
+
+    def trivia_ask(self, text: str = "") -> str:
+        """A new question: the host's own words (open: no options, nothing to check), or one from the list
+        (multiple choice, the four options shuffled). '' when done, else why not."""
+        if not self.trivia_on:
+            return "Zet PubQuiz eerst aan."
+        q, options, right = _clean(text, TRIVIA_MAX), [], None
+        if not q:   # the list, with the host's own questions mixed in
+            pool = TRIVIA_QUESTIONS + [(o["q"], o["right"], *o["wrong"]) for o in self.cfg.get("trivia_own", [])]
+            q, *options = random.choice([x for x in pool if x[0] not in self.trivia_used] or pool)
+            self.trivia_used = (self.trivia_used + [q])[-(len(pool) - 5):]
+            answer = options[0]
+            random.shuffle(options)
+            right = options.index(answer)
+        now = time.time()
+        self.trivia = {"id": secrets.token_hex(4), "q": q, "options": options, "right": right,
+                       "until": now + TRIVIA_ANSWER_S, "reveal_until": now + TRIVIA_ANSWER_S + TRIVIA_SHOW_S, "answers": {}}
+        self._plan("trivia", now)
+        return ""
+
+    def trivia_answer(self, voter: str, name: str, text: str = "", pick=None) -> dict:
+        """pick: the option (0-3) of a multiple-choice question; text: the answer to the host's own question."""
+        r = self.trivia
+        if not self.trivia_on or not r or time.time() >= r["until"]:
+            return {"ok": False, "msg": "Er is nu geen vraag. Wacht op de volgende."}
+        if r["options"]:
+            if not isinstance(pick, int) or isinstance(pick, bool) or not 0 <= pick < len(r["options"]):
+                return {"ok": False, "msg": "Kies een van de antwoorden."}
+            answer = pick
+        else:
+            answer = _clean(text, TRIVIA_ANSWER_MAX)
+            if not answer:
+                return {"ok": False, "msg": "Typ eerst je antwoord."}
+        self.names[voter] = _clean(name, 24) or self.names.get(voter) or "Gast"
+        r["answers"][voter] = answer
+        return {"ok": True, "msg": "Je antwoord staat erin. Je kunt het veranderen tot de tijd om is."}
+
+    def trivia_own_add(self, q: str, right: str, wrong) -> str:
+        """The host's own multiple-choice question: the right answer and three wrong ones. '' when done, else why not."""
+        q, right = _clean(q, TRIVIA_MAX), _clean(right, TRIVIA_ANSWER_MAX)
+        wrong = [_clean(str(w), TRIVIA_ANSWER_MAX) for w in (wrong if isinstance(wrong, list) else [])][:3]
+        own = self.cfg.setdefault("trivia_own", [])
+        if len(q) < 3:
+            return "Typ eerst een vraag."
+        if not right or len(wrong) < 3 or not all(wrong):
+            return "Vul het goede antwoord en drie foute antwoorden in."
+        if len({a.lower() for a in [right, *wrong]}) < 4:
+            return "De vier antwoorden moeten verschillen."
+        if any(o["q"].lower() == q.lower() for o in own):
+            return "Die vraag staat er al in."
+        if len(own) >= TRIVIA_OWN_MAX:
+            return f"Er staan er al {TRIVIA_OWN_MAX}. Haal er eerst een paar weg."
+        own.append({"id": secrets.token_hex(4), "q": q, "right": right, "wrong": wrong})
+        return ""
+
+    def trivia_own_del(self, own_id: str) -> bool:
+        own = self.cfg.get("trivia_own", [])
+        keep = [o for o in own if o["id"] != own_id]
+        self.cfg["trivia_own"] = keep
+        return len(keep) != len(own)
+
+    def _trivia_ok(self, answer):
+        """Right (True), wrong (False), or None for the host's own question (nothing to check)."""
+        return None if self.trivia["right"] is None else answer == self.trivia["right"]
+
+    def _trivia_right(self):
+        r = self.trivia
+        return None if r["right"] is None else r["options"][r["right"]]
+
+    def _trivia_result(self):
+        """Multiple choice: the four options in order, [{text, n, names, ok}]. The host's own question: everyone's
+        answers, the same ones together (case and spaces don't count), the most-given first, at most 8."""
+        r, names = self.trivia, lambda vs: sorted(self.names.get(v, "Gast") for v in vs)[:6]
+        if r["options"]:
+            return [{"text": o, "ok": k == r["right"], "n": len(vs := [v for v, a in r["answers"].items() if a == k]),
+                     "names": names(vs)} for k, o in enumerate(r["options"])]
+        groups = {}
+        for v, t in r["answers"].items():
+            g = groups.setdefault(re.sub(r"\W+", " ", t.lower()).strip() or t.lower(), {"text": t, "ok": None, "voters": []})
+            g["voters"].append(v)
+        out = sorted(groups.values(), key=lambda g: (-len(g["voters"]), g["text"].lower()))[:8]
+        return [{"text": g["text"], "ok": None, "n": len(g["voters"]), "names": names(g["voters"])} for g in out]
+
     # ---------- Rad van fortuin ----------
     def set_rad(self, on: bool):
         if on and not self.rad_on:
@@ -707,7 +878,7 @@ class Party:
         self.rad = None
         self.rad_next = 0.0
 
-    AUTO_MINS = (0, 2, 5, 10, 15, 30)   # "Automatisch" (rad, nooit, wod): off, or every so many minutes
+    AUTO_MINS = (0, 2, 5, 10, 15, 30)   # "Automatisch" (rad, nooit, trivia, wod): off, or every so many minutes
 
     def set_auto(self, game: str, mins) -> None:
         mins = int(mins or 0)
@@ -729,7 +900,7 @@ class Party:
     def _screen_busy(self, now) -> bool:
         """Something else fills the screen now: a quiz round, another game, a bingo or the winner."""
         s = self.screen(int(now * 1000)) or {}
-        return any(k in s for k in ("quiz", "year", "buzz", "nooit", "wod", "rad", "winner")) or \
+        return any(k in s for k in ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "winner")) or \
             bool((s.get("bingo") or {}).get("show"))
 
     def games_auto(self, busy=False) -> bool:
@@ -737,7 +908,8 @@ class Party:
         (busy: the Hub's own notice, break or end). The rad needs two guests on the wheel, Waarheid of durven one
         who joined. True when a round started."""
         now = time.time()
-        for game, go in (("rad", self.rad_spin), ("nooit", self.nooit_ask), ("wod", self.wod_pick)):
+        for game, go in (("rad", self.rad_spin), ("nooit", self.nooit_ask), ("trivia", self.trivia_ask),
+                         ("wod", self.wod_pick)):
             mins = int(self.cfg.get(game + "_auto", 0) or 0)
             if not (getattr(self, game + "_on") and mins):
                 continue
@@ -1250,6 +1422,14 @@ class Party:
                                 "n": len(r["answers"])}
             elif now < r["reveal_until"]:
                 out["nooit"] = {"id": r["id"], "phase": "result", "q": r["q"], **self._nooit_result()}
+        t = self.trivia
+        if self.trivia_on and t:
+            if now < t["until"]:
+                out["trivia"] = {"id": t["id"], "phase": "ask", "q": t["q"], "options": t["options"],
+                                 "until": int(t["until"] * 1000), "n": len(t["answers"])}
+            elif now < t["reveal_until"]:
+                out["trivia"] = {"id": t["id"], "phase": "result", "q": t["q"], "options": t["options"], "n": len(t["answers"]),
+                                 "right": self._trivia_right(), "answers": self._trivia_result()}
         w = self.wod
         if self.wod_on and w:
             if w["done"] and now < w["done"]["until"]:
@@ -1289,6 +1469,7 @@ class Party:
                            "out": voter in z["out"]}
         out["year_on"], out["buzz_on"] = self.year_on, self.buzz_on
         out["nooit_on"], out["wod_on"], out["rad_on"] = self.nooit_on, self.wod_on, self.rad_on
+        out["trivia_on"] = self.trivia_on
         if self.rad_on:
             d = self.rad
             out["rad_in"] = voter in self.rad_in
@@ -1303,6 +1484,15 @@ class Party:
         # "Automatisch" at Ik heb nog nooit and Waarheid of durven: how long until the next round, between rounds only.
         if self.nooit_on and self.cfg.get("nooit_auto") and self.nooit_next and not (r and now < r["reveal_until"]):
             out["nooit_next"] = {"in": max(0, int(self.nooit_next - now))}
+        t = self.trivia
+        if self.trivia_on and self.cfg.get("trivia_auto") and self.trivia_next and not (t and now < t["reveal_until"]):
+            out["trivia_next"] = {"in": max(0, int(self.trivia_next - now))}
+        if self.trivia_on and t:
+            out["trivia"] = {"id": t["id"], "q": t["q"], "options": t["options"], "open": now < t["until"],
+                             "left": max(0, int(t["until"] - now + 0.99)), "mine": t["answers"].get(voter),
+                             **({} if now < t["until"] else {
+                                 "result": self._trivia_result(), "right": self._trivia_right(),
+                                 "mine_ok": self._trivia_ok(t["answers"][voter]) if voter in t["answers"] else None})}
         if self.wod_on and self.cfg.get("wod_auto") and self.wod_next and not self.wod_live(now):
             out["wod_next"] = {"in": max(0, int(self.wod_next - now)),
                                "players": sum(1 for v in self.wod_in if now - self.guests_seen.get(v, 0) < self.GUEST_ACTIVE_S)}
@@ -1364,12 +1554,14 @@ class Party:
                 "pool": {"name": self.pool_name, "size": len(self.pool)},
                 "spicy": bool(self.cfg.get("spicy")),
                 "wod_own": self.cfg.get("wod_own", []),
+                "trivia_own": self.cfg.get("trivia_own", []),
                 "rad_own": self.cfg.get("rad_own", []), "rad_own_only": bool(self.cfg.get("rad_own_only")),
                 "rad_on": self.rad_on, "rad_players": len(self.rad_players()),
                 "rad_auto": int(self.cfg.get("rad_auto", 0) or 0),
                 "rad_next": self._next_ms("rad"),
                 "nooit_auto": int(self.cfg.get("nooit_auto", 0) or 0), "nooit_next": self._next_ms("nooit"),
                 "wod_auto": int(self.cfg.get("wod_auto", 0) or 0), "wod_next": self._next_ms("wod"),
+                "trivia_auto": int(self.cfg.get("trivia_auto", 0) or 0), "trivia_next": self._next_ms("trivia"),
                 "rad": {"name": self.rad["name"], "what": self.rad["outs"][self.rad["oi"]][1],
                         "spinning": time.time() < self.rad["land"]} if self.rad_on and self.rad else None,
                 "rad_rules": self.rad_rules,
@@ -1377,6 +1569,11 @@ class Party:
                 "nooit": {"q": self.nooit["q"], "open": time.time() < self.nooit["until"], "n": len(self.nooit["answers"]),
                           **({} if time.time() < self.nooit["until"] else {"result": self._nooit_result()})}
                 if self.nooit_on and self.nooit else None,
+                "trivia_on": self.trivia_on,
+                "trivia": {"q": self.trivia["q"], "open": time.time() < self.trivia["until"], "n": len(self.trivia["answers"]),
+                           "right": self._trivia_right(),
+                           **({} if time.time() < self.trivia["until"] else {"answers": self._trivia_result()})}
+                if self.trivia_on and self.trivia else None,
                 "wod_on": self.wod_on,
                 "wod_players": sum(1 for v in self.wod_in if time.time() - self.guests_seen.get(v, 0) < self.GUEST_ACTIVE_S),
                 "wod": {"name": self.wod["name"], "choice": self.wod["choice"], "text": self.wod["text"],

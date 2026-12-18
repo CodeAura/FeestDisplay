@@ -237,6 +237,7 @@ class FeestDisplayHubCard extends HTMLElement {
         ${toggle("year", "Raad het jaar", pa.year_on)}
         ${toggle("buzz", "Snelle ronde", pa.buzz_on)}
         ${toggle("nooit", "Ik heb nog nooit", pa.nooit_on)}
+        ${toggle("trivia", "PubQuiz", pa.trivia_on)}
         ${toggle("rad", "Rad van fortuin", pa.rad_on)}
         ${pa.rad_on ? `<button class="chip" data-a="rad-spin">Draaien</button>` : ""}
         ${toggle("wod", "Waarheid of durven", pa.wod_on)}
@@ -301,6 +302,13 @@ class FeestDisplayHubCard extends HTMLElement {
         : nr.pct === null ? `Te weinig antwoorden (${nr.n}) voor een percentage.` : `<b>${nr.pct}%</b> deed het wel (${nr.did} van ${nr.n}).`) : ""}${at(pa.nooit_next, "Volgende vraag")}</p>
       <form class="row" data-f="nooit"><input name="text" maxlength="120" placeholder="Eigen vraag (leeg: uit de lijst)" aria-label="Eigen vraag"><button type="submit">Volgende vraag</button></form>
       ${auto("nooit", "Volgende vraag")}`);
+    }
+    if (pa.trivia_on) {
+      const tv = pa.trivia;
+      out.push(`<p class="st">${tv ? `<b>${hubEsc(tv.q)}</b> ` + (tv.right ? `Antwoord: ${hubEsc(tv.right)}. ` : "") + (tv.open ? `${tv.n} ${tv.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
+        : !tv.answers.length ? "Niemand heeft geantwoord." : tv.answers.map(a => `${a.ok ? "✓ " : ""}${hubEsc(a.text)} (${a.n})`).join(" · ")) : ""}${at(pa.trivia_next, "Volgende vraag")}</p>
+      <form class="row" data-f="trivia"><input name="text" maxlength="120" placeholder="Eigen vraag (leeg: uit de lijst)" aria-label="Eigen vraag"><button type="submit">Volgende vraag</button></form>
+      ${auto("trivia", "Volgende vraag")}`);
     }
     if (pa.wod_on) {
       const wd = pa.wod;
@@ -377,6 +385,8 @@ class FeestDisplayHubCard extends HTMLElement {
         "Het feest is gepauzeerd. Het gaat alleen verder als je op Feest gaat verder drukt.");
     } else if (f.dataset.f === "nooit") {
       await this._do("nooit", { text: d.text || "" }, "De vraag staat op de schermen.");
+    } else if (f.dataset.f === "trivia") {
+      await this._do("trivia", { text: d.text || "" }, "De vraag staat op de schermen.");
     } else if (f.dataset.f === "host-msg") {
       if (!String(d.text || "").trim()) return;
       await this._do("host-msg", { text: d.text }, "Je bericht staat in de wachtrij voor het scherm.");
@@ -421,7 +431,7 @@ class FeestDisplayHubCard extends HTMLElement {
     if (a === "rad-spin") return this._do("rad", {}, "Het rad draait op de schermen.");
     if (a === "wod-pick") return this._do("wod", {}, "De volgende speler is gekozen.");
     if (a === "wod-ok" || a === "wod-skip") return this._do("wod", { ok: a === "wod-ok" }, a === "wod-ok" ? "Gedaan: 25 punten." : "Overgeslagen.");
-    if (["quiz", "next", "bingo", "year", "buzz", "nooit", "wod", "rad"].includes(a)) return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
+    if (["quiz", "next", "bingo", "year", "buzz", "nooit", "trivia", "wod", "rad"].includes(a)) return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
     if (a === "requests") return this._do("requests", { on }, on ? "Gasten kunnen nummers aanvragen." : "Verzoeknummers staan uit.");
     if (a === "request") return this._do("request", { id: b.dataset.id, ok: on }, !on ? "Afgewezen." : this._state && this._state.dj && this._state.dj.name ? "Staat op de DJ-pagina bij Straks draaien." : "Staat in de wachtrij.");
     if (a === "winner") return this._do("winner", { kind: b.dataset.kind }, "Staat 30 seconden op alle schermen.");

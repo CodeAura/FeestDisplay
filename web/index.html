@@ -177,6 +177,18 @@
     background: rgb(255 255 255 / .14); }
   #quiz li:first-child .n { background: var(--accent); color: #000; }
   #quiz li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Trivia: the answer, then who gave it */
+  #quiz ol.answers { min-width: 50cqw; max-width: 80cqw; }
+  #quiz ol.answers li.wrong { opacity: .55; }
+  #quiz .opts + .clock { font-size: clamp(32px, 11cqh, 130px); }   /* with the four options: room for them, not over the logo */
+  #quiz .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqh; margin: 2cqh auto 1cqh; max-width: 70cqw;
+    font-size: clamp(14px, 3.6cqh, 42px); text-align: left; }
+  #quiz .opts div { display: flex; align-items: center; gap: .7em; padding: .55em .9em; border-radius: 1.6cqh; background: #ffffff14; }
+  #quiz .opts b { flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; font-size: .8em;
+    background: var(--accent); color: #000; }
+  #quiz ol.answers .n svg { width: .9em; height: .9em; }
+  #quiz ol.answers li b { font-weight: 400; font-size: .7em; color: #ffffffa6; max-width: 40%; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; }
 
   #lyrics { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center;
     padding-bottom: 16cqh; text-shadow: 0 2px 10px #0009; }
@@ -553,6 +565,16 @@
   #reveal .nooit .bar { height: 1.6cqh; border-radius: 1cqh; background: #ffffff1f; overflow: hidden; }
   #reveal .nooit .bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
   #reveal .nooit .sub { font-size: clamp(13px, 3cqh, 34px); color: #ffffff8c; }
+  #reveal .trivia .q { margin-bottom: 3cqh; font-size: clamp(18px, 5.4cqh, 64px); font-weight: 600; line-height: 1.15; }
+  #reveal .trivia ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4cqh; font-size: clamp(14px, 3.8cqh, 44px); }
+  #reveal .trivia li { display: flex; align-items: center; gap: 1.4cqh; padding: 1.2cqh 2.4cqh; border-radius: 99px; background: #ffffff12;
+    transition: background-color .4s; }
+  #reveal .trivia li.on { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+  #reveal .trivia .n { flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; font-size: .7em;
+    background: #ffffff26; }
+  #reveal .trivia li.on .n { background: var(--accent); color: #000; }
+  #reveal .trivia b { flex: 1; font-weight: 500; }
+  #reveal .trivia small { font-size: .65em; color: #ffffff8c; }
   #reveal .wod { perspective: 120cqh; }
   #reveal .wod .who { margin-bottom: 3cqh; font-size: clamp(15px, 4cqh, 46px); color: var(--accent); text-align: center; }
   #reveal .wod .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqh; }

@@ -1,11 +1,16 @@
 {
-  "version": "5.1.14",
+  "version": "5.1.15",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "circle-help",
+          "Nieuw spel: PubQuiz",
+          "Een quizvraag met vier antwoorden op de schermen. Gasten kiezen op hun telefoon, daarna zie je het goede antwoord en wie wat koos. Zet ook je eigen vragen erin."
+        ],
         [
           "download",
           "Updates komen altijd binnen",

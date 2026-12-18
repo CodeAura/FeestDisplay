@@ -217,6 +217,12 @@
   .pct { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
   .pct b { font-size: 30px; }
   .pct + .bar div { background: var(--accent); }
+  /* PubQuiz: everyone's answers after the round, the most-given first */
+  .tanswers { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+  .tanswers li { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; border-radius: 12px; background: #ffffff0f; }
+  .tanswers li.mine { outline: 1px solid var(--accent); }
+  .tanswers b { flex: 1; }
+  .tanswers span { color: #ffffff8c; font-size: 13px; }
   /* The intro after scanning the QR code: logo, name and maker, once per visit (a reload skips it). */
   #splash { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; text-align: center;
     background: radial-gradient(60% 60% at 50% 42%, #18241a 0%, var(--bg) 100%);
@@ -362,6 +368,19 @@ function splashIntro(gs, el, logo, hold, done) {
     <div class="msg" id="nooit-msg"></div>
   </section>
 
+  <section id="trivia" hidden>
+    <h2><i data-icon="circle-help"></i>PubQuiz</h2>
+    <div class="radnext" id="trivia-next" hidden><i data-icon="timer"></i><span></span></div>
+    <div id="trivia-round"></div>
+    <div class="two" id="trivia-opts"></div>
+    <div id="trivia-open">
+      <label for="trivia-in">Jouw antwoord</label>
+      <input id="trivia-in" maxlength="40" autocomplete="off" placeholder="Typ je antwoord">
+      <button class="go" id="trivia-btn">Insturen</button>
+    </div>
+    <div class="msg" id="trivia-msg"></div>
+  </section>
+
   <section id="rad" hidden>
     <h2><i data-icon="party-popper"></i>Rad van fortuin</h2>
     <div class="radnext" id="rad-next" hidden><i data-icon="timer"></i><span></span></div>
@@ -464,10 +483,11 @@ if (!/^[A-Za-z0-9_-]{8,40}$/.test(voter)) {
 $("name").value = store("name");
 // "Automatisch" (rad, Ik heb nog nooit, Waarheid of durven): when the Hub starts the next round by itself, counted
 // down here between two looks at the Hub.
-const nexts = { rad: null, nooit: null, wod: null };
+const nexts = { rad: null, nooit: null, trivia: null, wod: null };
 const NEXT_TEXT = {
   rad: (s, n) => n.players < 2 && s === 0 ? "Het rad draait zodra er 2 gasten op staan" : s === 0 ? "Het rad draait zo, kijk op het scherm" : "Het rad draait over",
   nooit: s => s === 0 ? "De volgende vraag komt zo, kijk op het scherm" : "De volgende vraag komt over",
+  trivia: s => s === 0 ? "De volgende vraag komt zo, kijk op het scherm" : "De volgende vraag komt over",
   wod: (s, n) => n.players < 1 && s === 0 ? "De Hub kiest zodra er iemand meedoet" : s === 0 ? "De Hub kiest zo de volgende speler" : "De volgende speler over",
 };
 function tickNext() {
@@ -482,7 +502,7 @@ function tickNext() {
 }
 const setNext = (game, n) => { nexts[game] = n ? { ...n, at: Date.now() + n.in * 1000 } : null; tickNext(); };
 setInterval(tickNext, 1000);
-let state = null, roundId = "", yearId = "", buzzId = "", nooitId = "", wodId = "", radId = "";
+let state = null, roundId = "", yearId = "", buzzId = "", nooitId = "", triviaId = "", wodId = "", radId = "";
 $("nooit-named").checked = store("nooit_named") === "1";
 
 function msg(id, text, err) { const el = $(id); el.textContent = text || ""; el.classList.toggle("err", !!err); }
@@ -637,6 +657,30 @@ function render() {
     $("nooit-no").classList.toggle("mine", !!r && r.mine === false);
   }
 
+  const tnorm = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();   // as the Hub groups them
+  $("trivia").hidden = !s.trivia_on;
+  setNext("trivia", s.trivia_next);
+  if (s.trivia_on) {
+    const r = s.trivia, mc = !!(r && r.options && r.options.length), has = r && r.mine !== null && r.mine !== undefined;
+    if (r && r.id !== triviaId) { triviaId = r.id; msg("trivia-msg", ""); $("trivia-in").value = mc || !has ? "" : r.mine; }
+    let h = !r ? "<p>Wacht op de eerste vraag.</p>" : `<div class="qtext"><small>PubQuiz</small>${esc(r.q)}</div>`;
+    if (r && r.open) h += `<p>Nog ${r.left} ${r.left === 1 ? "seconde" : "seconden"} om te ${mc ? "kiezen" : "antwoorden"}.</p>`;
+    else if (r && r.result) {
+      if (r.right) h += `<div class="pct"><b>${esc(r.right)}</b><span>${r.mine_ok === true ? "Goed!" : r.mine_ok === false ? "Helaas, fout" : "is het antwoord"}</span></div>`;
+      h += !r.result.some(a => a.n) ? "<p>Niemand heeft geantwoord. Wacht op de volgende vraag.</p>"
+        : `<ul class="tanswers">${r.result.map((a, k) => `<li${has && (mc ? k === r.mine : tnorm(a.text) === tnorm(r.mine)) ? ' class="mine"' : ""}>` +
+          `<b>${a.ok ? "✓ " : ""}${esc(a.text)}</b><span>${a.n ? `${a.n}× · ${esc(a.names.join(", "))}` : "niemand"}</span></li>`).join("")}</ul>`;
+    }
+    $("trivia-round").innerHTML = h;
+    const open = !!(r && r.open);
+    $("trivia-open").hidden = mc || !r;
+    $("trivia-opts").hidden = !mc || !open;
+    if (mc && open) $("trivia-opts").innerHTML = r.options.map((o, k) =>
+      `<button data-k="${k}"${k === r.mine ? ' class="mine"' : ""}><b>${"ABCD"[k]}</b> ${esc(o)}</button>`).join("");
+    $("trivia-btn").disabled = $("trivia-in").disabled = !open;
+    $("trivia-btn").textContent = has ? "Aanpassen" : "Insturen";
+  }
+
   $("rad").hidden = !s.rad_on;
   if (s.rad_on) {
     const d = s.rad;
@@ -746,6 +790,8 @@ function renderTonight(s) {
   if (s.buzz_on) t.push(["buzz", "rocket", "Snelle ronde", z && !z.done && !z.who && !z.out && !z.wait ? "Druk nu op de buzzer" : z && z.who ? z.who + " drukte" : "Wacht op het volgende nummer", !!(z && !z.done && !z.who && !z.out && !z.wait)]);
   const r2 = s.nooit, w = s.wod;
   if (s.nooit_on) t.push(["nooit", "hand", "Ik heb nog nooit…", r2 && r2.open ? (r2.mine === undefined || r2.mine === null ? `Antwoord nu · nog ${r2.left} s` : "Geantwoord") : "Wacht op de volgende vraag", !!(r2 && r2.open && (r2.mine === undefined || r2.mine === null))]);
+  const tv = s.trivia;
+  if (s.trivia_on) t.push(["trivia", "circle-help", "PubQuiz", tv && tv.open ? (tv.mine !== null && tv.mine !== undefined ? "Geantwoord" : `Antwoord nu · nog ${tv.left} s`) : "Wacht op de volgende vraag", !!(tv && tv.open && (tv.mine === null || tv.mine === undefined))]);
   const d = s.rad;
   if (s.rad_on) t.push(["rad", "party-popper", "Rad van fortuin", d && d.rule ? "Maak nu je regel" : d && d.me && !d.spinning ? d.what : s.rad_in ? "Je staat op het rad" : "Doe mee als je durft", !!(d && d.rule)]);
   if (s.wod_on) t.push(["wod", "flame", "Waarheid of durven", w && w.me && w.live ? "Jij bent aan de beurt" : s.wod_in ? "Je doet mee" : "Doe mee als je durft", !!(w && w.me && w.live && !w.choice)]);
@@ -809,6 +855,23 @@ async function guess() {
   } catch (e) { msg("quiz-msg", e.message, true); }
 }
 $("guess-btn").onclick = guess;
+async function triviaSend() {
+  const name = needName("trivia-msg"), text = $("trivia-in").value.trim();
+  if (!name) return;
+  if (!text) { $("trivia-in").focus(); return; }
+  try { const d = await post("trivia", { name, text }); msg("trivia-msg", d.msg, !d.ok); refresh(); }
+  catch (e) { msg("trivia-msg", e.message, true); }
+}
+$("trivia-btn").onclick = triviaSend;
+$("trivia-opts").onclick = async e => {
+  const b = e.target.closest("button[data-k]");
+  if (!b) return;
+  const name = needName("trivia-msg");
+  if (!name) return;
+  try { const d = await post("trivia", { name, pick: +b.dataset.k }); msg("trivia-msg", d.msg, !d.ok); refresh(); }
+  catch (e) { msg("trivia-msg", e.message, true); }
+};
+$("trivia-in").addEventListener("keydown", e => { if (e.key === "Enter") triviaSend(); });
 $("year-btn").onclick = async () => {
   const name = needName("year-msg"), year = $("year-in").value.trim();
   if (!name || !year) return;
@@ -1042,7 +1105,7 @@ const TOUR = [
   [null, "Muziek en berichten", "Vraag een nummer aan of stuur een bericht naar het scherm.", () => !!askSection()],
   [null, "Klaar", "Zoek je iets? Tik bovenaan op het vraagteken en je ziet deze uitleg opnieuw.", () => true, "tour-btn"],
 ];
-const gameSection = () => ["quiz", "year", "buzz", "nooit", "rad", "wod", "bingo", "next", "vote"].find(id => !$(id).hidden);
+const gameSection = () => ["quiz", "year", "buzz", "nooit", "trivia", "rad", "wod", "bingo", "next", "vote"].find(id => !$(id).hidden);
 const askSection = () => ["req", "message"].find(id => !$(id).hidden);
 let tourSteps = [], tourAt = 0;
 function tourTarget(st) { return $(st[4] || st[0] || (st[1] === "Meespelen" ? gameSection() : askSection())); }
@@ -1097,12 +1160,12 @@ const REVEAL_ALL = [
   ["vote", "Kies wat er hierna komt", "Stem op het volgende nummer. Het nummer met de meeste stemmen wint."],
   ["req", "Vraag je nummer aan", "Zoek een nummer en zet het in de wachtrij."],
   ["msg", "Zet iets op het scherm", "Stuur een bericht, het komt groot op de tv."],
-  ["games", "Speel mee", "Raad het nummer, bingo, de snelle ronde, Ik heb nog nooit… en Waarheid of durven."],
+  ["games", "Speel mee", "Raad het nummer, bingo, de snelle ronde, Ik heb nog nooit…, de PubQuiz en Waarheid of durven."],
   ["rad", "Waag je aan het rad", "Zet jezelf op het Rad van fortuin. Je ziet hier wanneer het weer draait."],
   ["photos", "Deel je foto's", "Jouw foto's komen in het album van de avond."],
 ];
 const GAMES = [["quiz_on", "Raad het nummer"], ["year_on", "Raad het jaar"], ["buzz_on", "de snelle ronde"], ["bingo", "bingo"],
-  ["nooit_on", "Ik heb nog nooit…"], ["wod_on", "Waarheid of durven"]];
+  ["nooit_on", "Ik heb nog nooit…"], ["trivia_on", "de PubQuiz"], ["wod_on", "Waarheid of durven"]];
 /** Only what is on now; the games slide names the games that are on. */
 function revealList(s) {
   const games = GAMES.filter(([k]) => s[k]).map(([, name]) => name);

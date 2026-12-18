@@ -358,7 +358,7 @@ class Hub:
             self._ha_events()
             with self.lock:
                 self.party.sample()
-                # Rad, Ik heb nog nooit, Waarheid of durven, "Automatisch": not over a notice, a break or the end.
+                # Rad, Ik heb nog nooit, PubQuiz, Waarheid of durven, "Automatisch": not over a notice, a break or the end.
                 n = self.notice
                 busy = bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
                     bool(self.brk and not self.brk.get("resumed")) or bool(self.end)
@@ -653,7 +653,7 @@ class Hub:
         """Is there anything for guests to do? Then the screens' QR code leads to the guest page."""
         p = self.party
         return bool(self.cfg.get("vote_on") or p.quiz_on or self.cfg.get("msg_on") or p.next_on or p.bingo
-                    or self.cfg.get("req_on") or p.year_on or p.buzz_on or p.nooit_on or p.wod_on or p.rad_on)
+                    or self.cfg.get("req_on") or p.year_on or p.buzz_on or p.nooit_on or p.trivia_on or p.wod_on or p.rad_on)
 
     def music(self):
         """The song for the screens (the account's, or the DJ's), or None (nothing playing, or not fresh)."""
@@ -893,6 +893,9 @@ class Hub:
         if action == "nooit":   # "Ik heb nog nooit…": did (wel gedaan) and named (my name may show)
             with self.lock:
                 return 200, self.party.nooit_answer(voter, str(b.get("name", "")), b.get("did") is True, b.get("named") is True)
+        if action == "trivia":  # PubQuiz: the guest's answer (pick: an option, or text)
+            with self.lock:
+                return 200, self.party.trivia_answer(voter, str(b.get("name", "")), str(b.get("text", "")), b.get("pick"))
         if action == "rad":     # Rad van fortuin: join (sign up or out), or rule (the rule they make)
             with self.lock:
                 if "join" in b:
@@ -1199,7 +1202,8 @@ class Hub:
                                   "next": bool(self.party.next_on), "bingo": bool(self.party.bingo),
                                   "req": bool(self.cfg.get("req_on")),
                                   "year": self.party.year_on, "buzz": self.party.buzz_on,
-                                  "nooit": self.party.nooit_on, "wod": self.party.wod_on, "rad": self.party.rad_on})
+                                  "nooit": self.party.nooit_on, "trivia": self.party.trivia_on,
+                                  "wod": self.party.wod_on, "rad": self.party.rad_on})
             e = self.end
             warm = bool(e and e["phase"] in ("on", "thanks") and not e.get("done"))
             moment = self._moment(out["newyear"])
@@ -1545,6 +1549,14 @@ class Hub:
                     return 400, {"error": err}
                 self._save()
                 return 200, self.party.admin()
+            if action == "trivia-own":   # the host's own PubQuiz question (q, right, wrong: 3): add, or del (its id)
+                if "del" in b:
+                    if not self.party.trivia_own_del(str(b.get("del", ""))):
+                        return 404, {"error": "Die staat er niet meer in."}
+                elif err := self.party.trivia_own_add(str(b.get("q", "")), str(b.get("right", "")), b.get("wrong")):
+                    return 400, {"error": err}
+                self._save()
+                return 200, self.party.admin()
             if action == "wod-own":   # the host's own question or dare for "Waarheid of durven": add, or del (its id)
                 if "del" in b:
                     if not self.party.wod_own_del(str(b.get("del", ""))):
@@ -1564,6 +1576,15 @@ class Hub:
                     self.party.set_auto("nooit", b.get("auto"))
                     self._save()
                 elif err := self.party.nooit_ask(str(b.get("text", ""))):
+                    return 400, {"error": err}
+                return 200, self.party.admin()
+            if action == "trivia":  # PubQuiz: on/off, auto, or ask (a question: the host's own or the list's)
+                if "on" in b:
+                    self.party.set_trivia(bool(b.get("on")))
+                elif "auto" in b:
+                    self.party.set_auto("trivia", b.get("auto"))
+                    self._save()
+                elif err := self.party.trivia_ask(str(b.get("text", ""))):
                     return 400, {"error": err}
                 return 200, self.party.admin()
             if action == "wod":     # "Waarheid of durven": on/off, pick (the next player), or verdict (done or skipped)

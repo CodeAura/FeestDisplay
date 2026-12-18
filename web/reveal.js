@@ -4,9 +4,10 @@
 // it, so short. ?reveal=1 always plays it, ?reveal=0 never (and not in the Home Assistant card).
 "use strict";
 const Reveal = (() => {
-  const ID = "5.1.0";   // a new id plays it once more on every screen
+  const ID = "5.1.15";   // a new id plays it once more on every screen
   const VERSION = ["5.0", "5.1"];
   const ITEMS = [
+    ["trivia", "PubQuiz", "Een vraag over algemene kennis met vier antwoorden. Iedereen kiest er één, daarna zie je wie het goed had."],
     ["wheel", "Rad van fortuin", "Wie meedoet staat op het rad. Het rad kiest wie er drinkt, uitdeelt of een regel maakt."],
     ["nooit", "Ik heb nog nooit…", "Gasten tikken het aan op hun telefoon. Het scherm laat zien hoeveel procent het wél deed."],
     ["wod", "Waarheid of durven", "Het scherm kiest wie aan de beurt is. Met een vraag of opdracht, ook van de host zelf."],
@@ -50,6 +51,16 @@ const Reveal = (() => {
         .to(n, { v: 73, duration: 1.6, ease: "power2.out", onUpdate: () => { out.textContent = Math.round(n.v); } }, .35)
         .fromTo(box.querySelector(".bar i"), { scaleX: 0 }, { scaleX: .73, transformOrigin: "0 50%", duration: 1.6, ease: "power2.out" }, .35)
         .from(box.querySelector(".sub"), { opacity: 0, duration: .4 }, 1.8);
+      return [box, tl];
+    },
+    trivia(gs) {
+      const rows = [["Canberra", 7, "Lisa, Daan, Tom…"], ["Sydney", 4, "Noor, Sem…"], ["Melbourne", 2, "Mila, Ruben"]];
+      const box = el("div", "demo trivia", `<div class="q">Wat is de hoofdstad van Australië?</div>` +
+        `<ol>${rows.map(([a, n, who]) => `<li><span class="n">${n}</span><b>${a}</b><small>${who}</small></li>`).join("")}</ol>`);
+      const tl = gs.timeline()
+        .from(box.querySelector(".q"), { y: 24, opacity: 0, duration: .6, ease: "power3.out" })
+        .from(box.querySelectorAll("li"), { x: -40, opacity: 0, duration: .6, ease: "power3.out", stagger: .25 }, .9)
+        .add(() => box.querySelector("li").classList.add("on"), 1.9);
       return [box, tl];
     },
     wod(gs) {
