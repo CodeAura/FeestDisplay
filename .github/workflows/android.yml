@@ -10,6 +10,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45   # a build normally takes 2 minutes; never let a stuck one run for hours
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -20,11 +21,11 @@ jobs:
       # The ubuntu runner has the Android SDK already (ANDROID_HOME); android-actions/setup-android broke on it.
       - name: Build FeestDisplay
         working-directory: android/feestdisplay
-        # A download that times out fails the build at random: try up to 3 times before failing.
-        run: for i in 1 2 3; do ./gradlew --no-daemon assembleRelease && exit 0; echo "Try $i failed"; sleep 20; done; exit 1
+        # A download that hangs or times out fails the build at random: give each try 10 minutes, and try up to 3 times.
+        run: for i in 1 2 3; do timeout 10m ./gradlew --no-daemon assembleRelease && exit 0; echo "Try $i failed"; sleep 20; done; exit 1
       - name: Build Lyrics
         working-directory: android/lyrics
-        run: for i in 1 2 3; do ./gradlew --no-daemon assembleRelease && exit 0; echo "Try $i failed"; sleep 20; done; exit 1
+        run: for i in 1 2 3; do timeout 10m ./gradlew --no-daemon assembleRelease && exit 0; echo "Try $i failed"; sleep 20; done; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: FeestDisplay-android-tv
