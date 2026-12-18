@@ -60,7 +60,7 @@
   body.quiz .coverbg::before { background: var(--bg); }
 
   #stage { position: relative; height: 100%; display: flex; align-items: center; gap: 5cqw;
-    padding: 6cqh 5cqw; }
+    padding: 10cqh 5cqw 6cqh; }   /* room at the top for the logo */
   #song { flex: none; width: min(42cqh, 34cqw); transition: opacity .25s; }
   #song.paused { opacity: .55; }
   #cover { width: 100%; aspect-ratio: 1; border-radius: 6%; background: #fff2 center/cover no-repeat;
@@ -214,6 +214,11 @@
   #idlemark svg { display: block; width: 100%; height: auto; }
   body.idle #idlemark { display: block; }
   body.idle #idle { padding-top: 16cqh; }
+  #brandmark { position: absolute; top: 3cqh; left: 3.5cqw; z-index: 2; display: flex; align-items: center; gap: 1.2cqh;
+    font-size: 2.4cqh; font-weight: 600; letter-spacing: .01em; color: #fff; opacity: .92; pointer-events: none;
+    text-shadow: 0 .3cqh 1.2cqh #0008; }
+  #brandmark svg { width: 4.6cqh; height: 4.6cqh; flex: none; filter: drop-shadow(0 .5cqh 1.4cqh #0007); }
+  body.idle #brandmark, body:has(:is(#notice, #ending, #pause, #slides, #ident):not([hidden])) #brandmark { display: none; }
   body.idle #song, body.idle #lyrics { visibility: hidden; }
 
   /* Never under the song column (cover, bar, Hierna): from the right edge up to just right of it. */
@@ -693,6 +698,8 @@
 </main>
 
 <div id="idlemark"><svg viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="idle-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#idle-g)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#FFFFFF" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><path class="px" fill="#A1CCA5" d="M182 44A20 20 0 1 1 222 44A20 20 0 1 1 182 44Z"/></g></svg></div>
+<!-- FeestDisplay in the top left, small; it gives way to the big moments that fill the screen. -->
+<div id="brandmark" aria-hidden="true"><svg viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="brand-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#brand-g)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#FFFFFF" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><path class="px" fill="#A1CCA5" d="M182 44A20 20 0 1 1 222 44A20 20 0 1 1 182 44Z"/></g></svg><span>FeestDisplay</span></div>
 <div id="idle">Zet muziek aan</div>
 <div id="quiz" class="coverbg" hidden><div class="card glass"></div></div>
 <div id="votes" class="pilltop glass" hidden><i data-icon="thumbs-down"></i><span></span><div class="meter"><i></i></div></div>

@@ -1266,7 +1266,7 @@ class Party:
         g = (r or {}).get("guesses", {}).get(voter, {})
         out = {"vote_on": bool(self.cfg.get("vote_on")), "voted": voter in self.voters,
                "votes": [len(self.voters), self.need()],
-               "quiz_on": self.quiz_on, "name": self.names.get(voter, ""),
+               "quiz_on": self.quiz_on, "next_on": self.next_on, "name": self.names.get(voter, ""),
                "round": {"id": r["id"], "open": now < r["until"], "left": max(0, int(r["until"] - now)),
                          "done": g.get("part") == "title", "tries": g.get("tries", 0)} if r else None,
                "score": self.scores.get(voter, {}).get("pts", 0), "rank": self.rank(voter), "top": self.top(10),

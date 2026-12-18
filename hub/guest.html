@@ -268,7 +268,8 @@ function splashIntro(gs, el, logo, hold, done) {
   const el = document.getElementById("splash");
   let seen = false;
   try { seen = sessionStorage.getItem("gast.intro") === "1"; sessionStorage.setItem("gast.intro", "1"); } catch {}
-  if (seen) { el.remove(); return; }
+  // With motion the reveal plays right away on every visit and opens with the logo itself: no intro before it.
+  if (seen || (window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches)) { el.remove(); return; }
   el.onclick = () => el.classList.add("gone");
   if (window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     splashIntro(gsap, el, el.querySelector(".mark"), 1.9, () => el.remove());
@@ -1089,11 +1090,10 @@ function tourEnd() {
   store("tour", "1");
 }
 // ---------- "Dit kun jij vanavond": the guest reveal ----------
-// Once per version per guest, right after the intro: the logo lands with a shockwave, then every thing a guest can do
-// gets the whole phone for under 2 seconds with a small live demo. Bars at the top like stories, tap for the next one,
-// Overslaan to stop. A new guest then gets the choice of the tour. A new REVEAL_ID plays it again for everyone.
-const REVEAL_ID = "5.1.6";
-const REVEAL = [
+// Every time the page opens: the logo lands with a shockwave, then every thing the host switched on tonight gets the
+// whole phone for under 2 seconds with a small live demo. Bars at the top like stories, tap for the next one,
+// Overslaan to stop. A new guest then gets the choice of the tour.
+const REVEAL_ALL = [
   ["vote", "Kies wat er hierna komt", "Stem op het volgende nummer. Het nummer met de meeste stemmen wint."],
   ["req", "Vraag je nummer aan", "Zoek een nummer en zet het in de wachtrij."],
   ["msg", "Zet iets op het scherm", "Stuur een bericht, het komt groot op de tv."],
@@ -1101,6 +1101,16 @@ const REVEAL = [
   ["rad", "Waag je aan het rad", "Zet jezelf op het Rad van fortuin. Je ziet hier wanneer het weer draait."],
   ["photos", "Deel je foto's", "Jouw foto's komen in het album van de avond."],
 ];
+const GAMES = [["quiz_on", "Raad het nummer"], ["year_on", "Raad het jaar"], ["buzz_on", "de snelle ronde"], ["bingo", "bingo"],
+  ["nooit_on", "Ik heb nog nooit…"], ["wod_on", "Waarheid of durven"]];
+/** Only what is on now; the games slide names the games that are on. */
+function revealList(s) {
+  const games = GAMES.filter(([k]) => s[k]).map(([, name]) => name);
+  const on = { vote: s.next_on, req: s.req_on, msg: s.msg_on, games: games.length, rad: s.rad_on, photos: s.msg_on && s.photos_on !== false };
+  return REVEAL_ALL.filter(([k]) => on[k]).map(([k, title, text]) => k !== "games" ? [k, title, text]
+    : [k, title, games.length === 1 ? `Doe mee met ${games[0]}.` : `Doe mee met ${games.slice(0, -1).join(", ")} en ${games[games.length - 1]}.`]);
+}
+let REVEAL = [];
 const SLIDE = 2.2;   // seconds per thing
 function revealDemo(kind, gs) {
   const d = document.createElement("div"), tl = gs.timeline();
@@ -1162,7 +1172,6 @@ function revealStart(newGuest) {
   const finish = () => {
     if (done) return;
     done = true;
-    store("reveal", REVEAL_ID);
     if (!newGuest) store("tour", store("tour") || "1");
     tl && tl.kill();
     bars.forEach(b => gs.set(b, { scaleX: 1 }));
@@ -1216,7 +1225,7 @@ function revealStart(newGuest) {
   const intro = document.createElement("div");
   intro.className = "scene";
   intro.innerHTML = `<div class="wave"></div><svg class="mark" viewBox="0 0 256 256"><g transform="translate(128 128) scale(.9) translate(-131 -128)"><path fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><path class="dot" fill="var(--accent)" d="M182 44A20 20 0 1 1 222 44A20 20 0 1 1 182 44Z"/></g></svg>
-    <div class="eyebrow">${newGuest ? "Welkom op het feest" : "Nieuw op deze pagina"}</div><h2>Dit kun jij vanavond</h2>`;
+    <div class="eyebrow">${newGuest ? "Welkom op het feest" : "Welkom terug"}</div><h2>Dit kun jij vanavond</h2>`;
   stage.append(intro);
   tl = gs.timeline()
     .from(intro.querySelector(".mark"), { y: -220, scale: 1.6, rotation: -20, opacity: 0, duration: .55, ease: "power4.in" })
@@ -1230,7 +1239,8 @@ async function onboard() {
   if (document.getElementById("splash")) return setTimeout(onboard, 300);   // after the intro
   const newGuest = !store("tour");
   const motion = window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (motion && store("reveal") !== REVEAL_ID) return revealStart(newGuest);
+  REVEAL = state ? revealList(state) : [];
+  if (motion && REVEAL.length) return revealStart(newGuest);
   if (newGuest) tourStart();
 }
 $("tour-btn").onclick = tourStart;
