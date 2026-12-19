@@ -1,11 +1,16 @@
 {
-  "version": "5.2.3",
+  "version": "5.2.4",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "volume-2",
+          "De muziek blijft bovenop",
+          "De geluiden van de spellen zijn zachter en lopen nooit meer over de muziek heen, ook niet op vol volume."
+        ],
         [
           "timer",
           "Automatisch per minuut",

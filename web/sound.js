@@ -15,7 +15,10 @@ const Sound = (() => {
     ctx = new AC();
     master = ctx.createGain();
     master.gain.value = vol;
-    master.connect(ctx.destination);
+    // A soft limiter after everything: the loudest moments (a fanfare, the logo landing) never jump out over the music.
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -24; lim.knee.value = 12; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.25;
+    master.connect(lim); lim.connect(ctx.destination);
     return ctx;
   }
 
@@ -29,7 +32,7 @@ const Sound = (() => {
   /** The Hub's setting: on or off, and how loud (0 to 100). */
   function configure(o) {
     on = !!(o && o.on);
-    vol = Math.max(0, Math.min(1, ((o && o.vol) ?? 50) / 100)) * 0.8;
+    vol = Math.max(0, Math.min(1, ((o && o.vol) ?? 50) / 100)) * 0.4;   // the music stays on top, also at 100%
     if (master) master.gain.setTargetAtTime(vol, ctx.currentTime, 0.05);
     if (!on) hideHint();
   }
