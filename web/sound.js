@@ -107,7 +107,71 @@ const Sound = (() => {
     // The wheel's pointer passing a segment, and the stop.
     tick: c => noise(c, 0, 0.025, 0.5, 3200),
     clack: c => { noise(c, 0, 0.12, 0.9, 900); tone(c, 140, 0, 0.25, 0.35, "soft"); tone(c, N.C6, 0.08, 0.9, 0.22); },
+    // The games, all in one family: round triangle tones, a soft thump under the big moments.
+    // A question comes up (PubQuiz, Ik heb nog nooit, Raad het nummer, Waarheid of durven): a quick game-show sting.
+    question: c => {
+      noise(c, 0, 0.18, 0.7, 180); tone(c, 98, 0, 0.35, 0.35, "soft");
+      [N.G5, N.C6, N.E6].forEach((f, i) => tone(c, f, 0.04 + i * 0.09, i === 2 ? 0.9 : 0.25, 0.28, "bell", "triangle"));
+    },
+    // The last five seconds of a clock: a woodblock tick, a little higher on the last one (see clock()).
+    tock: c => { noise(c, 0, 0.03, 0.55, 1800); tone(c, 880, 0, 0.09, 0.2, "soft", "triangle"); },
+    tockLast: c => { noise(c, 0, 0.03, 0.7, 2400); tone(c, 1175, 0, 0.12, 0.26, "soft", "triangle"); },
+    // Time's up: two notes down, like a game show's horn, softened.
+    timeup: c => { tone(c, 392, 0, 0.32, 0.34, "soft", "square"); tone(c, 294, 0.26, 0.6, 0.34, "soft", "square"); },
+    // A guest answered: a small pop, so the room hears the answers come in.
+    pop: c => tone(c, 1568 + Math.random() * 240, 0, 0.09, 0.14, "soft", "triangle"),
+    // The answer comes up: a short drum roll, then the chord.
+    reveal: c => {
+      for (let i = 0; i < 9; i++) noise(c, i * 0.045, 0.035, 0.25 + i * 0.04, 260);
+      [N.C6, N.E6, N.G6].forEach(f => tone(c, f, 0.42, 1.3, 0.2, "bell", "triangle"));
+    },
+    // Buzz! open: go.
+    go: c => { tone(c, N.E6, 0, 0.12, 0.3, "bell", "triangle"); tone(c, N.A5 * 2, 0.1, 0.5, 0.3, "bell", "triangle"); },
+    // Waarheid of durven: done is a bright run up, skipped a soft "womp womp".
+    yes: c => [N.E5, N.G5, N.C6, N.E6].forEach((f, i) => tone(c, f, i * 0.07, i === 3 ? 0.9 : 0.2, 0.26, "bell", "triangle")),
+    womp: c => { tone(c, 220, 0, 0.35, 0.3, "soft", "sawtooth"); tone(c, 185, 0.32, 0.7, 0.3, "soft", "sawtooth"); },
+    // A soft wrong on a phone: one low note, not a buzzer.
+    nope: c => tone(c, 262, 0, 0.35, 0.22, "soft", "triangle"),
+    // A guest's message comes on the screen: a soft whoosh of air, then a small bell.
+    swoosh: c => { sweep(c, 0, 0.45, 0.35, 400, 3200); tone(c, N.G6, 0.32, 0.7, 0.12); },
+    // A new rule from the wheel: a small bell, twice.
+    rule: c => { tone(c, N.C7, 0, 0.5, 0.16); tone(c, N.G6, 0.12, 0.8, 0.14); },
+    // The wheel lands on Iedereen or Regel: a thump and a cheer of three notes.
+    special: c => { noise(c, 0, 0.2, 0.8, 160); [N.C6, N.E6, N.G6, N.C7].forEach((f, i) => tone(c, f, 0.05 + i * 0.06, 0.6, 0.22, "bell", "triangle")); },
+    // Tussenstand: a longer drum roll, then one bright note.
+    roll: c => {
+      for (let i = 0; i < 18; i++) noise(c, i * 0.04, 0.03, 0.18 + i * 0.025, 240);
+      tone(c, N.G6, 0.76, 1.2, 0.24, "bell", "triangle"); noise(c, 0.74, 0.16, 0.7, 180);
+    },
+    // A new leader at the top of the scoreboard: a quick run up, two notes at the top.
+    leader: c => { [N.G5, N.C6, N.E6].forEach((f, i) => tone(c, f, i * 0.06, 0.2, 0.22, "bell", "triangle")); tone(c, N.G6, 0.2, 0.25, 0.26); tone(c, N.G6, 0.36, 0.9, 0.26); },
+    // Party Break: a calm chord down. And when the party goes on: a bright run up.
+    pause: c => [N.G5, N.E5, N.C5].forEach((f, i) => tone(c, f, i * 0.18, 1.4, 0.24, "soft", "triangle")),
+    resume: c => [N.C5, N.E5, N.G5, N.C6, N.E6].forEach((f, i) => tone(c, f, i * 0.07, i === 4 ? 1.2 : 0.25, 0.26, "bell", "triangle")),
+    // The thank-you screen: a slow, warm close, the chord ringing out.
+    outro: c => {
+      [N.C5, N.G5, N.E6].forEach((f, i) => tone(c, f, i * 0.28, 2.2, 0.2, "bell", "triangle"));
+      [N.C6, N.E6, N.G6].forEach(f => tone(c, f, 0.9, 2.6, 0.14, "soft", "triangle"));
+    },
+    // The update reveal: the logo lands (a deep thump, a shimmer), and every new game slides in on a whoosh.
+    land: c => { noise(c, 0, 0.35, 1, 120); tone(c, 65, 0, 0.6, 0.45, "soft"); [N.C6, N.G6, N.C7].forEach((f, i) => tone(c, f, 0.1 + i * 0.05, 1.4, 0.12)); },
+    slide: c => sweep(c, 0, 0.35, 0.25, 600, 2600),
+    // Your turn, on the phone: three quick, bright notes you hear in a pocket.
+    turn: c => [N.E6, N.G6, N.C7].forEach((f, i) => tone(c, f, i * 0.1, i === 2 ? 0.7 : 0.18, 0.34, "bell", "triangle")),
   };
+
+  /** Air that rises: filtered noise whose filter sweeps from f0 to f1. */
+  function sweep(c, t, len, g, f0, f1) {
+    const at = c.currentTime + t, n = Math.max(1, Math.floor(c.sampleRate * len));
+    const buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain();
+    s.buffer = buf; f.type = "bandpass"; f.Q.value = 2;
+    f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at + len);
+    a.gain.value = g;
+    s.connect(f); f.connect(a); a.connect(master);
+    s.start(at);
+  }
 
   /** Play one sound by name, when sound is on here. */
   function play(name) {
@@ -141,6 +205,34 @@ const Sound = (() => {
     setTimeout(() => play("clack"), ms);
   }
 
+  /** A number that counts up over ms: soft ticks that slow down with it (ease out), then a small stop. */
+  function count(ms, steps = 14) {
+    if (!on) return;
+    const c = ready();
+    if (!c) return;
+    for (let k = 1; k <= steps; k++) {
+      const t = (1 - Math.pow(1 - k / steps, 2.2)) * ms / 1000;   // close to the bar's ease-out
+      tone(c, 900 + k * 40, t * 0.9, 0.05, 0.12, "soft", "triangle");
+    }
+    setTimeout(() => play("tockLast"), ms);
+  }
+
+  /** A list that comes in row by row (the top of a round): one note per row, up a scale, every gap seconds. */
+  function ladder(rows, delay = 0.2, gap = 0.12) {
+    if (!on || !rows) return;
+    const c = ready();
+    if (!c) return;
+    const scale = [N.C6, N.D5 * 2, N.E6, N.G6, N.A5 * 2, N.C7];
+    for (let i = 0; i < Math.min(rows, scale.length); i++) tone(c, scale[i], delay + i * gap, 0.3, 0.16, "bell", "triangle");
+  }
+
+  /** The phone: your turn, or your answer right or wrong. A sound and, where the phone can, a buzz to feel it. */
+  function feel(name, pattern) {
+    if (!on) return;
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* not allowed here */ }
+    play(name);
+  }
+
   /** The guest page: a tap and, where the phone can, a short buzz under the finger. */
   function tap() {
     if (!on) return;
@@ -148,5 +240,5 @@ const Sound = (() => {
     play("tap");
   }
 
-  return { configure, play, spin, tap };
+  return { configure, play, spin, tap, count, ladder, feel };
 })();

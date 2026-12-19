@@ -113,9 +113,26 @@ const Hub = (() => {
 
   /** Skip votes and the quiz, as the Hub reports them. */
   let party = null, quizKey = "";
+  let clockLeft = null, answered = 0;   // the games' clock and how many answered, for the ticks, the pops and time's up
+  /** A clock on the screen: ticks in the last five seconds, time's up at 0 (once per question). */
+  function clockSound(left) {
+    if (left === clockLeft) return;
+    const was = clockLeft;
+    clockLeft = left;
+    if (was === null) return;   // just came up: no tick for where it starts
+    if (left === 0) sound("timeup");
+    else if (left <= 5) sound(left === 1 ? "tockLast" : "tock");
+  }
+  /** More guests answered: a pop (at most one per look, so twenty answers at once are not a burst). */
+  function answerSound(n) {
+    if (n > answered) sound("pop");
+    answered = n;
+  }
   // Sounds only for what happens while the screen is on: not for a bingo or a notice already there when it opens.
   let heard = false, soundTest = null;
   const sound = name => { if (heard && typeof Sound !== "undefined") Sound.play(name); };
+  const soundDo = (fn, ...a) => { if (heard && typeof Sound !== "undefined") Sound[fn](...a); };   // count, ladder
+  let rulesN = -1, leaderWas = null, queuedKey = "", endKind = "", brkKey = "";
   /** A guest's message in the pill above the lyrics; the vote card under the song; bingo in a pill under Hierna. */
   let shoutId = "";
   function applyGames(p) {
@@ -123,6 +140,7 @@ const Hub = (() => {
     if (!m) { sh.hidden = true; shoutId = ""; }
     else if (m.id !== shoutId) {
       shoutId = m.id;
+      sound("swoosh");
       sh.querySelector("b").textContent = m.name + (m.text && !m.photo ? ":" : "");   // with a photo the name stands above the words
       sh.querySelector("span").textContent = m.text;
       // A photo with it: the pill grows into a card with the photo (from the Hub, like everything else here).
@@ -177,6 +195,15 @@ const Hub = (() => {
       }));
     }
     $("song").classList.toggle("voting", voting);
+    const qk = n && n.queued !== null && n.queued !== undefined ? n.options.map(o => o.title).join("|") : "";
+    if (qk && qk !== queuedKey && !document.body.classList.contains("clean")) sound("yes");   // the guests chose
+    queuedKey = qk;
+    const nr = p && p.rules ? p.rules.length : 0;
+    if (rulesN >= 0 && nr > rulesN) sound("rule");
+    rulesN = nr;
+    const ld = p ? p.leader || "" : null;
+    if (leaderWas && ld && ld !== leaderWas) sound("leader");   // not for the very first points of the evening
+    if (ld !== null) leaderWas = ld;
     const b = p && p.bingo, bc = $("bingo");
     bc.hidden = !b;
     if (b) bc.querySelector(".stat").textContent =
@@ -237,8 +264,14 @@ const Hub = (() => {
     if (key === quizKey) return;
     quizKey = key;
     if (q.phase === "bingo") sound("bingo");
-    else if (q.phase === "winner") sound(q.kind === "stand" ? "ding" : "fanfare");
+    else if (q.phase === "winner") sound(q.kind === "stand" ? "roll" : "fanfare");
     else if (q.phase === "buzz-who") sound("buzz");
+    else if (q.phase === "buzz-open") sound("go");
+    else if (["guess", "buzz-wait", "nooit-ask", "trivia-ask", "wod-choose"].includes(q.phase)) sound("question");
+    else if (["reveal", "year", "nooit-result", "trivia-result", "wod-truth", "wod-dare"].includes(q.phase))
+      setTimeout(() => sound("reveal"), clockLeft === 0 ? 700 : 0);   // after time's up, not on top of it
+    else if (q.phase === "wod-done") sound(q.ok ? "yes" : "womp");
+    clockLeft = null; answered = q.n || 0;
     const card = box.querySelector(".card");
     card.replaceChildren();
     const add = (cls, text, icon) => {
@@ -269,6 +302,8 @@ const Hub = (() => {
         add("sub", "Wie is de klos?", "timer");
         const left = Math.max(300, q.land - (Date.now() + offset));
         if (heard && typeof Sound !== "undefined") Sound.spin(left);   // ticks that slow down with it, then the stop
+        const out = q.outcomes && q.outcomes[q.oi];
+        if (out === "Iedereen" || out === "Regel") setTimeout(() => sound("special"), left + 350);
         requestAnimationFrame(() => requestAnimationFrame(() => {
           for (const g of w.querySelectorAll("g[data-to]")) {
             g.style.transition = `transform ${left}ms cubic-bezier(.15, .7, .1, 1)`;
@@ -301,6 +336,7 @@ const Hub = (() => {
         bar.innerHTML = "<i></i>";
         card.append(bar);
         requestAnimationFrame(() => { bar.firstChild.style.width = q.pct + "%"; });
+        if (q.pct) setTimeout(() => soundDo("count", 1200, Math.max(4, Math.round(q.pct / 7))), 700);   // after the reveal's roll
         if (q.names && q.names.length) add("sub names", q.names.join(" · "), "hand");
       }
     } else if (q.phase.startsWith("trivia-")) {
@@ -392,6 +428,8 @@ const Hub = (() => {
         });
         card.append(ol);
         if (Motion) Motion.from(ol.children, { x: -40, opacity: 0, duration: .6, ease: "power3.out", stagger: .12, delay: .2 });
+        soundDo("ladder", q.top.length, q.phase === "winner" ? 1.1 : .9, .12);
+        if (q.phase === "year" && +q.top[0][1] === +q.year) setTimeout(() => sound("yes"), 900 + q.top.length * 120 + 200);
       }
     }
     tickQuiz();
@@ -438,13 +476,17 @@ const Hub = (() => {
     const z = party && party.buzz;
     if (z && z.phase === "wait") {
       const c = $("quiz").querySelector(".clock");
-      if (c) c.textContent = String(Math.max(0, Math.ceil((z.open_at - (Date.now() + offset)) / 1000)));
+      const left = Math.max(0, Math.ceil((z.open_at - (Date.now() + offset)) / 1000));
+      if (c) c.textContent = String(left);
+      if (left > 0) clockSound(left);   // at 0 the Buzz! comes, with its own sound
     }
     const t = party && (party.wod && party.wod.phase === "choose" ? party.wod : party.nooit && party.nooit.phase === "ask" ? party.nooit
       : party.trivia && party.trivia.phase === "ask" ? party.trivia : null);
     if (t && !(party.quiz || party.buzz)) {   // the clock of Ik heb nog nooit, PubQuiz or Waarheid of durven, on the screen
       const card = $("quiz").querySelector(".card"), c = card.querySelector(".clock"), r = card.querySelector(".right");
-      if (c) c.textContent = String(Math.max(0, Math.ceil((t.until - (Date.now() + offset)) / 1000)));
+      const left = Math.max(0, Math.ceil((t.until - (Date.now() + offset)) / 1000));
+      if (c) { c.textContent = String(left); clockSound(left); }
+      if (t.n !== undefined) answerSound(t.n);
       if (r && t.n !== undefined) {
         const s = t.n ? `${t.n} ${t.n === 1 ? "gast heeft" : "gasten hebben"} geantwoord` : "";
         if (r.dataset.t !== s) { r.dataset.t = s; r.innerHTML = s ? Icon.svg("circle-check") : ""; r.append(s); }
@@ -453,7 +495,9 @@ const Hub = (() => {
     const q = party && party.quiz;
     if (!q || q.phase !== "guess") return;
     const card = $("quiz").querySelector(".card"), clock = card.querySelector(".clock"), r = card.querySelector(".right");
-    if (clock) clock.textContent = String(Math.max(0, Math.ceil((q.until - (Date.now() + offset)) / 1000)));
+    const left = Math.max(0, Math.ceil((q.until - (Date.now() + offset)) / 1000));
+    if (clock) { clock.textContent = String(left); clockSound(left); }
+    if (q.right !== undefined) answerSound(q.right || 0);
     if (r) {
       const t = q.right ? `${q.right} ${q.right === 1 ? "gast heeft" : "gasten hebben"} het al goed` : "";
       if (r.dataset.t !== t) { r.dataset.t = t; r.innerHTML = t ? Icon.svg("circle-check") : ""; r.append(t); }
@@ -555,6 +599,13 @@ const Hub = (() => {
       pill.querySelector("small").textContent = PILL[e.kind][1];
     }
     const full = e && (e.kind === "thanks" || e.kind === "pause");
+    const kind = full ? e.kind : "";
+    if (kind !== endKind) {
+      if (kind === "pause") sound("pause");
+      else if (kind === "thanks") sound("outro");
+      else if (endKind === "pause") sound("resume");
+      endKind = kind;
+    }
     if (!full) { box.hidden = true; endKey = ""; return; }
     const key = JSON.stringify(e);
     if (key === endKey && !box.hidden) return;
@@ -759,6 +810,13 @@ const Hub = (() => {
     if (!ring.hidden) ring.firstElementChild.style.width =
       `${Math.max(0, Math.min(100, (n.until - (Date.now() + offset)) / (n.secs * 1000) * 100))}%`;
     const b = last && last.brk, el = $("pause");
+    // The short break: a calm chord when it starts, a bright run when the party goes on (time's up or ended).
+    const bk = b ? (b.until - (Date.now() + offset) > 0 ? "on:" + b.until : "done") : "";
+    if (bk !== brkKey) {
+      if (bk.startsWith("on:") && !brkKey.startsWith("on:")) sound("pause");
+      else if (brkKey.startsWith("on:") && !bk.startsWith("on:")) sound("resume");
+      brkKey = bk;
+    }
     // During a break the slideshow shows the countdown too (it covers the break's own card).
     const sb = $("slides").querySelector(".brk");
     sb.hidden = !b || $("slides").hidden;

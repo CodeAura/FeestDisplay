@@ -1,11 +1,21 @@
 {
-  "version": "5.2.1",
+  "version": "5.2.2",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "volume-2",
+          "Geluid bij de spellen",
+          "Een tune als een vraag in beeld komt, een plopje bij elk antwoord, tikken in de laatste seconden en een roffel bij het antwoord. Ook bij berichten, de stand, de pauze en het einde."
+        ],
+        [
+          "smartphone",
+          "Je telefoon laat het weten",
+          "Gasten horen en voelen het als ze aan de beurt zijn, of hun antwoord goed of fout was, en als hun verzoek in de wachtrij staat."
+        ],
         [
           "trophy",
           "PubQuiz telt mee",

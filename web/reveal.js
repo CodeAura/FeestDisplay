@@ -22,6 +22,7 @@ const Reveal = (() => {
     const big = a1 - a0 > 180 ? 1 : 0;
     return `M${p(r1, a0)}A${r1} ${r1} 0 ${big} 1 ${p(r1, a1)}L${p(r0, a1)}A${r0} ${r0} 0 ${big} 0 ${p(r0, a0)}Z`;
   };
+  const sound = name => { if (typeof Sound !== "undefined") Sound.play(name); };   // quiet when the Hub turned sound off
   const words = text => esc(text).split(" ").map(w => `<span class="w"><span>${w}</span></span>`).join(" ");
 
   // ---------- the live demos, each a small scene with its own timeline ----------
@@ -113,7 +114,8 @@ const Reveal = (() => {
       .from(mark, { scale: 3.2, opacity: 0, rotation: -18, duration: .7, ease: "power4.in" }, .1)
       .from(root.querySelectorAll(".wave"), { scale: .2, opacity: 1, duration: 1.2, ease: "power2.out", stagger: .15 }, .8)
       .to(root.querySelectorAll(".wave"), { opacity: 0, duration: .9, ease: "power1.in", stagger: .15 }, 1)
-      .fromTo(mark, { y: 0 }, { y: "1.4cqh", duration: .1, yoyo: true, repeat: 1, ease: "power1.out" }, .8);
+      .fromTo(mark, { y: 0 }, { y: "1.4cqh", duration: .1, yoyo: true, repeat: 1, ease: "power1.out" }, .8)
+      .call(() => sound("land"), null, .78);
     if (svg && svg.querySelector(".px")) tl.from(svg.querySelector(".px"), { scale: 0, transformOrigin: "50% 50%", duration: .7, ease: "elastic.out(1, .35)" }, .9);
     // The version rolls over: the old one slides up and away, the new one comes up from below.
     tl.from($(".eyebrow"), { y: "3cqh", opacity: 0, duration: .5, ease: "power3.out" }, 1.2)
@@ -130,6 +132,7 @@ const Reveal = (() => {
     ITEMS.forEach(([demo, title, line], i) => {
       const bar = root.querySelectorAll(".prog b")[i];
       tl.add(() => {
+        sound("slide");
         const [box, dtl] = DEMOS[demo](gs);
         slot.replaceChildren(box);
         num.textContent = `${String(i + 1).padStart(2, "0")} / ${String(ITEMS.length).padStart(2, "0")}`;

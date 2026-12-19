@@ -520,10 +520,27 @@ async function post(path, body) {
   return d;
 }
 
+// The phone's own moments: your turn (the wheel landed on you, or you're up at Waarheid of durven), your answer
+// right or wrong, and your request in the queue. Once each, never on the first look at the page.
+let feltKeys = null;
+function phoneSounds(s) {
+  const keys = {}, was = feltKeys;
+  const d = s.rad, w = s.wod, r = s.round, t = s.trivia;
+  if (d && d.me && !d.spinning) keys["turn:rad:" + d.id] = ["turn", [90, 60, 90]];
+  if (w && w.me && w.live && !w.choice) keys["turn:wod:" + (w.id || w.name)] = ["turn", [90, 60, 90]];
+  if (r && r.done) keys["ok:quiz:" + (r.id || "")] = ["yes", [30, 40, 30]];
+  if (t && !t.open && t.mine_ok !== null && t.mine_ok !== undefined) keys["trivia:" + t.id] = t.mine_ok ? ["yes", [30, 40, 30]] : ["nope", 40];
+  (s.reqs || []).forEach(q => { if (q.state === "ok") keys["req:" + (q.id || q.title)] = ["rule", 20]; });
+  feltKeys = keys;
+  if (!was || typeof Sound === "undefined") return;
+  const fresh = Object.keys(keys).find(k => !(k in was));
+  if (fresh) Sound.feel(...keys[fresh]);   // one per look: the most important comes first in the list above
+}
 function render() {
   const s = state;
   if (typeof Decor !== "undefined") Decor.set(s.decor || "");   // Christmas, New Year (decor.js)
   if (typeof Sound !== "undefined") Sound.configure({ on: s.tap !== false, vol: 60 });
+  phoneSounds(s);
   $("hub").textContent = s.host || s.hub ? "Feest bij " + (s.host || s.hub) : "";
   $("song").innerHTML = s.song ? `${esc(s.song.title)}<small>${esc(s.song.artist)}</small>`
     : s.quiz_on && s.round && s.round.open ? "Geheim: raad het nummer"

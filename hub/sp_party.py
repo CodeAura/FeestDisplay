@@ -1445,6 +1445,8 @@ class Party:
                 out["trivia"] = {"id": t["id"], "phase": "result", "q": t["q"], "options": t["options"], "n": len(t["answers"]),
                                  "right": self._trivia_right(), "answers": self._trivia_result(),
                                  "points": TRIVIA_POINTS if t["options"] else 0}
+        if self.scores:   # who leads the evening: the screens play a short run when that changes
+            out["leader"] = self.top(1)[0][0]
         w = self.wod
         if self.wod_on and w:
             if w["done"] and now < w["done"]["until"]:
