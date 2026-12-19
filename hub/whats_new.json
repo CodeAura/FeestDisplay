@@ -1,11 +1,16 @@
 {
-  "version": "5.2.4",
+  "version": "5.2.5",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "party-popper",
+          "Mooiere versiering",
+          "Nieuwe lampjes en vlaggetjes, een hoedje op het logo, en de versiering valt niet meer over het logo heen."
+        ],
         [
           "volume-2",
           "De muziek blijft bovenop",

@@ -235,6 +235,12 @@
   #brandmark { position: absolute; top: 3cqh; left: 3.5cqw; z-index: 2; pointer-events: none; opacity: .95;
     filter: drop-shadow(0 .3cqh 1.2cqh #0008); }
   #brandmark img { display: block; height: 3cqh; width: auto; }   /* the white logo with the name, as in the docs */
+  /* The decoration (garland, snow, confetti: decor.js, z-index 8998 to 9000) passes behind the logo and the wifi bar.
+     The garland starts just right of the logo, as if tied to it, and the logo wears the theme's hat. */
+  #brandmark, #wifi { z-index: 9001; }
+  body #decor-lights { left: calc(3.5cqw + 15cqh); right: 0; width: calc(100% - 3.5cqw - 15cqh); }   /* body: wins from decor.js, loaded later */
+  /* The garland runs to the right edge, so the wifi bar hangs just under it instead of covering its end. */
+  body:has(#decor-lights):not(:has(.pilltop:not([hidden]))) #wifi { top: calc(9vmin + 1.5cqh); }
   body.idle #brandmark, body:has(:is(#notice, #ending, #pause, #slides, #ident):not([hidden])) #brandmark { display: none; }
   body.idle #song, body.idle #lyrics { visibility: hidden; }
 

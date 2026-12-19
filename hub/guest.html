@@ -37,7 +37,7 @@
   main { max-width: 480px; margin: 0 auto; display: grid; gap: 12px; }
   header { padding: 4px 0 8px; position: relative; }
   /* Uitleg: the button that plays the tour again. */
-  .help { position: absolute; top: 0; right: 0; width: 40px; height: 40px; padding: 0; border-radius: 12px;
+  .help { position: absolute; top: 0; right: 0; z-index: 9001; width: 40px; height: 40px; padding: 0; border-radius: 12px;
     display: grid; place-items: center; background: transparent; border: 1px solid var(--line); }
   .help .ic { width: 20px; height: 20px; }
   /* The tour: a spotlight on one part of the page, with a card that says what it is. */

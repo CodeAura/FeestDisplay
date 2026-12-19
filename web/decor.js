@@ -12,11 +12,14 @@ const Decor = (() => {
 
   document.head.insertAdjacentHTML("beforeend", `<style>
     #decor-lights { position: fixed; inset: 0 0 auto 0; width: 100%; height: 9vmin; z-index: 9000; pointer-events: none; }
-    #decor-lights .b { animation: decor-twinkle 1.6s ease-in-out infinite alternate; }
-    #decor-lights .b:nth-child(3n) { animation-delay: -.5s; } #decor-lights .b:nth-child(3n+1) { animation-delay: -1.1s; }
-    #decor-lights .f { transform-box: fill-box; transform-origin: 50% 0; animation: decor-sway 2.4s ease-in-out infinite alternate; }
-    #decor-lights .f:nth-child(2n) { animation-delay: -1.2s; }
-    @keyframes decor-twinkle { from { opacity: .35; filter: none; } to { opacity: 1; filter: drop-shadow(0 0 .6vmin currentColor); } }
+    #decor-lights .b { animation: decor-twinkle 1.8s ease-in-out infinite alternate; }
+    #decor-lights .b .glow { animation: decor-glow 1.8s ease-in-out infinite alternate; animation-delay: inherit; }
+    #decor-lights g:nth-of-type(3n) > .b, #decor-lights g:nth-of-type(3n) > .b .glow { animation-delay: -.6s; }
+    #decor-lights g:nth-of-type(3n+1) > .b, #decor-lights g:nth-of-type(3n+1) > .b .glow { animation-delay: -1.2s; }
+    #decor-lights .f { transform-box: fill-box; transform-origin: 50% 0; animation: decor-sway 2.6s ease-in-out infinite alternate; }
+    #decor-lights g:nth-of-type(2n) > .f { animation-delay: -1.3s; }
+    @keyframes decor-twinkle { from { opacity: .6; } to { opacity: 1; } }
+    @keyframes decor-glow { from { opacity: .25; } to { opacity: 1; } }
     @keyframes decor-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
     #decor-sky { position: fixed; inset: 0; z-index: 8999; pointer-events: none; }
     .decor-host { position: relative; display: inline-block; }
@@ -24,6 +27,21 @@ const Decor = (() => {
     .decor-hat.party { width: 34%; left: 58%; top: -34%; }
     .decor-hat.crown { width: 44%; left: 44%; top: -24%; transform: rotate(14deg); }
     .decor-hat.witch { width: 56%; left: 44%; top: -40%; transform: rotate(16deg); }
+    /* On the screen's small logo (#brandmark) the hat sits on the f, not on the whole name. */
+    /* Mirrored (the tip falls to the left, away from the name) with the brim on the top of the f. */
+    /* On a small logo with the name (the screen's top left, the guest page's header) every hat rests with its brim on
+       the round top of the f: the middle of the brim (transform-origin) sits on the same spot, tilted up to the right
+       like the curve, the tip falling to the left. Sizes are parts of the logo's height (--lh). */
+    #brandmark { --lh: 3cqh; }
+    .decor-logo { position: relative; z-index: 9001; display: block; width: fit-content; --lh: 28px; }   /* the garland runs edge to edge behind it */
+    :is(#brandmark, .decor-logo) .decor-hat { width: calc(var(--lh) * .333); left: calc(var(--lh) * .27); top: calc(var(--lh) * -.1);
+      transform-origin: 44% 78%; transform: rotate(-24deg) scaleX(-1); }
+    :is(#brandmark, .decor-logo) .decor-hat.party { width: calc(var(--lh) * .25); left: calc(var(--lh) * .292); top: calc(var(--lh) * -.233);
+      transform-origin: 50% 91%; transform: rotate(-24deg); }
+    :is(#brandmark, .decor-logo) .decor-hat.crown { width: calc(var(--lh) * .283); left: calc(var(--lh) * .275); top: calc(var(--lh) * -.063);
+      transform-origin: 50% 86%; transform: rotate(-24deg); }
+    :is(#brandmark, .decor-logo) .decor-hat.witch { width: calc(var(--lh) * .35); left: calc(var(--lh) * .242); top: calc(var(--lh) * -.152);
+      transform-origin: 50% 82%; transform: rotate(-24deg) scaleX(-1); }
     #decor-ny { position: fixed; inset: 0; z-index: 8998; display: grid; place-content: center; text-align: center;
       color: #fff; background: radial-gradient(ellipse at center, rgb(0 0 0 / .35), rgb(0 0 0 / .7));
       -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: decor-fade .8s both; pointer-events: none;
@@ -42,7 +60,7 @@ const Decor = (() => {
     @keyframes decor-tick { from { opacity: .3; transform: scale(1.35); } }
     @keyframes decor-pop { from { opacity: 0; transform: scale(.4) rotate(-4deg); } }
     @keyframes decor-shine { to { background-position: 300% 0; } }
-    @media (prefers-reduced-motion: reduce) { #decor-lights .b, #decor-lights .f, #decor-ny * { animation: none !important; } }
+    @media (prefers-reduced-motion: reduce) { #decor-lights .b, #decor-lights .glow, #decor-lights .f, #decor-ny * { animation: none !important; } }
   </style>`);
 
   const partyHat = (cone, bands, ball) => `<svg class="decor-hat party" viewBox="0 0 60 90"><path d="M30 6 L54 82 H6 Z" fill="${cone}"/>`
@@ -90,20 +108,52 @@ const Decor = (() => {
     },
   };
 
+  // The garland along the top, drawn for its real width so bulbs and flags keep their shape on any screen. It sags
+  // in arcs of about 260 units (the svg is 80 units high); lights hang along the wire, tilted a little with it.
   function garland(th) {
-    const n = th.garland === "flags" ? 26 : 22, colors = th.colors;
-    let items = "", wire = "M0 18";
-    for (let x = 0; x < 1000; x += 250) wire += ` Q${x + 125} 62 ${x + 250} 18`;
-    for (let i = 0; i < n; i++) {
-      const x = (i + .5) * (1000 / n), y = 18 + 22 * Math.sin(Math.PI * ((x % 250) / 250)), c = colors[i % colors.length];
-      items += th.garland === "flags"
-        ? `<path class="f" d="M${x - 15} ${y - 1} L${x + 15} ${y - 1} L${x} ${y + 30} Z" fill="${c}"/>`
-        : `<g class="b" style="color:${c}"><rect x="${x - 3}" y="${y - 2}" width="6" height="6" rx="1" fill="#2b2b2b"/>`
-          + `<ellipse cx="${x}" cy="${y + 12}" rx="6" ry="10" fill="currentColor"/></g>`;
-    }
-    const wireColor = th.garland === "flags" ? "#f1f1f1aa" : "#1d2b1f";
-    return `<svg id="decor-lights" viewBox="0 0 1000 80" preserveAspectRatio="none"><path d="${wire}" fill="none" stroke="${wireColor}" stroke-width="2.5"/>${items}</svg>`;
+    return `<svg id="decor-lights" class="${th.garland === "flags" ? "flags" : "lights"}" aria-hidden="true"></svg>`;
   }
+  function drawGarland(th) {
+    const svg = document.getElementById("decor-lights");
+    if (!svg) return;
+    const r = svg.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const H = 80, W = Math.max(200, Math.round(H * r.width / r.height));
+    const flags = th.garland === "flags", segs = Math.max(1, Math.round(W / 260)), sw = W / segs;
+    const per = flags ? 6 : 5, top = 12, sag = 24;
+    const y = (x) => { const t = (x % sw) / sw; return top + sag * 4 * t * (1 - t); };
+    const tilt = (x) => { const t = (x % sw) / sw; return Math.atan(sag * 4 * (1 - 2 * t) / sw) * 180 / Math.PI; };
+    let wire = `M0 ${top}`;
+    for (let i = 0; i < segs; i++) wire += ` Q${(i + .5) * sw} ${top + 2 * sag} ${(i + 1) * sw} ${top}`;
+    let defs = "", items = "";
+    th.colors.forEach((c, i) => {
+      defs += `<radialGradient id="dg${i}"><stop offset="0" stop-color="${c}" stop-opacity=".6"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+    });
+    for (let s = 0, n = 0; s < segs; s++) for (let k = 0; k < per; k++, n++) {
+      const x = (s + (k + .5) / per) * sw, ci = n % th.colors.length, c = th.colors[ci];
+      if (flags) {   // a pennant: the far half a shade darker, a pale fold along the string
+        items += `<g transform="translate(${x.toFixed(1)} ${y(x).toFixed(1)}) rotate(${tilt(x).toFixed(1)})"><g class="f">`
+          + `<path d="M-14 0 L14 0 L0 32 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`
+          + `<path d="M0 0 L14 0 L0 32 Z" fill="#000" opacity=".16"/>`
+          + `<rect x="-15" y="-1.5" width="30" height="4" rx="2" fill="#fff" opacity=".28"/></g></g>`;
+      } else {       // a bulb: a dark socket, coloured glass with a highlight, a soft glow behind
+        items += `<g transform="translate(${x.toFixed(1)} ${(y(x) - 1).toFixed(1)}) rotate(${(tilt(x) * .6).toFixed(1)})"><g class="b">`
+          + `<circle class="glow" cx="0" cy="19" r="15" fill="url(#dg${ci})"/>`
+          + `<path d="M0 7 C6 9 7.6 16 6.2 22 C4.8 28 -4.8 28 -6.2 22 C-7.6 16 -6 9 0 7 Z" fill="${c}"/>`
+          + `<ellipse cx="-2.3" cy="15" rx="1.5" ry="4" fill="#fff" opacity=".55"/>`
+          + `<rect x="-3.8" y="0" width="7.6" height="8" rx="1.6" fill="#2a2f2b"/>`
+          + `<path d="M-3.8 3 H3.8 M-3.8 5.5 H3.8" stroke="#454c47" stroke-width=".9"/></g></g>`;
+      }
+    }
+    const wireColor = flags ? "#f1f1f1b0" : "#1d2b1f";
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.innerHTML = `<defs>${defs}</defs>`
+      + `<path d="${wire}" fill="none" stroke="${wireColor}" stroke-width="${flags ? 1.6 : 2.4}" stroke-linecap="round"/>`
+      + (flags ? "" : `<path d="${wire}" fill="none" stroke="#2f4733" stroke-width="1" stroke-dasharray="5 4" transform="translate(0 .8)"/>`)
+      + items;
+  }
+  let redraw = null;
 
   // What moves over the page. Snow: soft flakes. Fireworks: now and then a burst of sparks. Confetti: little paper
   // strips tumbling down. Bats: flapping across now and then. Balloons: rising slowly.
@@ -239,6 +289,8 @@ const Decor = (() => {
     if (unsky) unsky();
     unsky = null;
     document.querySelectorAll("#decor-lights, #decor-sky, .decor-hat").forEach((e) => e.remove());
+    if (redraw) removeEventListener("resize", redraw);
+    redraw = null;
     for (const k in THEMES) document.body.classList.remove("decor-" + k);
   }
 
@@ -251,6 +303,8 @@ const Decor = (() => {
     const th = THEMES[name];
     document.body.classList.add("decor-" + name);
     document.body.insertAdjacentHTML("beforeend", garland(th));
+    redraw = () => drawGarland(th);
+    addEventListener("resize", redraw);
     // A hat on the logo of the splash (screen and guest page).
     for (const logo of document.querySelectorAll("#splash svg.logo, #splash svg.mark")) {
       let host = logo.parentElement;
@@ -262,6 +316,21 @@ const Decor = (() => {
       }
       host.insertAdjacentHTML("beforeend", th.hat);
     }
+    const bm = document.getElementById("brandmark");   // the screen's small logo, top left
+    if (bm) bm.insertAdjacentHTML("beforeend", th.hat);
+    for (const logo of document.querySelectorAll("header svg.logo")) {   // the guest page's header logo
+      let host = logo.parentElement;
+      if (!host.classList.contains("decor-logo")) {
+        host = document.createElement("span");
+        host.className = "decor-logo";
+        const lh = logo.getBoundingClientRect().height;   // 28px unless the page made it another size
+        if (lh) host.style.setProperty("--lh", lh + "px");
+        logo.replaceWith(host);
+        host.append(logo);
+      }
+      host.insertAdjacentHTML("beforeend", th.hat);
+    }
+    redraw();
     unsky = sky(th);
   }
 
