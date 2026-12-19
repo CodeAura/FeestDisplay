@@ -890,11 +890,11 @@ class Party:
         self.rad = None
         self.rad_next = 0.0
 
-    AUTO_MINS = (0, 2, 5, 10, 15, 30)   # "Automatisch" (rad, nooit, trivia, wod): off, or every so many minutes
+    AUTO_MAX = 30   # "Automatisch" (rad, nooit, trivia, wod): off (0), or every 1 to 30 minutes, per minute
 
     def set_auto(self, game: str, mins) -> None:
         mins = int(mins or 0)
-        self.cfg[game + "_auto"] = mins if mins in self.AUTO_MINS else 0
+        self.cfg[game + "_auto"] = mins if 0 <= mins <= self.AUTO_MAX else 0
         setattr(self, game + "_next", 0.0)   # the first one a full interval from now
 
     def set_rad_auto(self, mins) -> None:

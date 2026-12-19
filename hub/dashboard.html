@@ -248,6 +248,9 @@
     border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
   .pick[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
   .pick .find { margin: 0 8px 6px; width: calc(100% - 16px); padding: 8px 12px; font-size: 14px; }
+  .autorow { display: flex; align-items: center; gap: 12px; margin: 4px 0 0; }
+  .autorow input[type="range"] { flex: 1; margin: 0; padding: 0; border: 0; background: none; }
+  .autorow output { flex: none; min-width: 132px; text-align: right; font-variant-numeric: tabular-nums; }
   .pick .list { max-height: 260px; overflow-y: auto; border-top: 1px solid var(--line); padding: 4px; }
   .pick .list label { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px; border-radius: 8px; color: #fff;
     font-size: 14px; cursor: pointer; }
@@ -584,10 +587,7 @@
     <label class="check"><input type="checkbox" class="spicy"> Pittig (18+): ook ondeugende vragen en opdrachten</label>
     <input id="no-text" maxlength="120" autocomplete="off" placeholder="Eigen vraag (leeg: een vraag uit de lijst). Bijv. op een festival gekampeerd">
     <label for="no-auto">Automatisch</label>
-    <select id="no-auto">
-      <option value="0">Uit: ik klik zelf op Volgende vraag</option><option value="2">Elke 2 minuten</option><option value="5">Elke 5 minuten</option>
-      <option value="10">Elke 10 minuten</option><option value="15">Elke 15 minuten</option><option value="30">Elke 30 minuten</option>
-    </select>
+    <div class="autorow"><input type="range" id="no-auto" min="0" max="30" step="1" value="0" aria-describedby="no-auto-v"><output id="no-auto-v">Uit</output></div>
     <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Er komt vanzelf een vraag uit de lijst, en het wacht even als er een melding of de pauze op het scherm staat.</p>
     <div class="row"><button class="go" id="no-toggle">Starten</button><button id="no-ask" hidden>Volgende vraag</button></div>
     <div class="msg" id="no-msg"></div>
@@ -601,10 +601,7 @@
     <div class="live-box" id="tv-live"></div>
     <input id="tv-text" maxlength="120" autocomplete="off" placeholder="Eigen vraag (leeg: een vraag uit de lijst). Bijv. Hoe heet de hond van de buren?">
     <label for="tv-auto">Automatisch</label>
-    <select id="tv-auto">
-      <option value="0">Uit: ik klik zelf op Volgende vraag</option><option value="2">Elke 2 minuten</option><option value="5">Elke 5 minuten</option>
-      <option value="10">Elke 10 minuten</option><option value="15">Elke 15 minuten</option><option value="30">Elke 30 minuten</option>
-    </select>
+    <div class="autorow"><input type="range" id="tv-auto" min="0" max="30" step="1" value="0" aria-describedby="tv-auto-v"><output id="tv-auto-v">Uit</output></div>
     <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Er komt vanzelf een vraag uit de lijst, en het wacht even als er een melding of de pauze op het scherm staat.</p>
     <div class="row"><button class="go" id="tv-toggle">Starten</button><button id="tv-ask" hidden>Volgende vraag</button></div>
     <div class="msg" id="tv-msg"></div>
@@ -628,10 +625,7 @@
       landen onder het pijltje. Een regel die een gast maakt, blijft op de schermen staan (de laatste 3). Alles mag ook met fris.</p>
     <div class="live-box" id="rd-live"></div>
     <label for="rd-auto">Automatisch draaien</label>
-    <select id="rd-auto">
-      <option value="0">Uit: ik klik zelf op Draaien</option><option value="2">Elke 2 minuten</option><option value="5">Elke 5 minuten</option>
-      <option value="10">Elke 10 minuten</option><option value="15">Elke 15 minuten</option><option value="30">Elke 30 minuten</option>
-    </select>
+    <div class="autorow"><input type="range" id="rd-auto" min="0" max="30" step="1" value="0" aria-describedby="rd-auto-v"><output id="rd-auto-v">Uit</output></div>
     <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Het rad draait vanzelf als er minstens 2 gasten op staan, en wacht even als er een ander spel, een melding of de pauze op het scherm staat.</p>
     <div class="row"><button class="go" id="rd-toggle">Starten</button><button class="go" id="rd-spin" hidden>Draaien</button></div>
     <div class="msg" id="rd-msg"></div>
@@ -654,10 +648,7 @@
     <label class="check"><input type="checkbox" class="spicy"> Pittig (18+): ook ondeugende vragen en opdrachten</label>
     <div class="live-box" id="wd-live"></div>
     <label for="wd-auto">Automatisch</label>
-    <select id="wd-auto">
-      <option value="0">Uit: ik klik zelf op Volgende speler</option><option value="2">Elke 2 minuten</option><option value="5">Elke 5 minuten</option>
-      <option value="10">Elke 10 minuten</option><option value="15">Elke 15 minuten</option><option value="30">Elke 30 minuten</option>
-    </select>
+    <div class="autorow"><input type="range" id="wd-auto" min="0" max="30" step="1" value="0" aria-describedby="wd-auto-v"><output id="wd-auto-v">Uit</output></div>
     <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">De Hub kiest vanzelf de volgende speler als de vorige klaar is, en wacht even als er een melding of de pauze op het scherm staat.</p>
     <div class="row"><button class="go" id="wd-toggle">Starten</button><button id="wd-pick" hidden>Volgende speler</button>
       <button class="go" id="wd-ok" hidden>Gedaan</button><button class="bad" id="wd-no" hidden>Overgeslagen</button></div>
@@ -1869,7 +1860,7 @@ function renderParty() {
   $("rd-live").innerHTML = !pa.rad_on ? "" : `${pa.rad_players || 0} ${pa.rad_players === 1 ? "gast staat" : "gasten staan"} op het rad.` +
     (!pa.rad ? "" : pa.rad.spinning ? " Het rad draait…" : ` <b>${esc(pa.rad.name)}</b>: ${esc(pa.rad.what)}`) +
     nextAt(pa.rad_next, "Volgende keer draaien");
-  if (document.activeElement !== $("rd-auto")) $("rd-auto").value = String(pa.rad_auto || 0);
+  if (document.activeElement !== $("rd-auto")) { $("rd-auto").value = String(pa.rad_auto || 0); autoLabel("rd"); }
   const radRules = pa.rad_on ? pa.rad_rules || [] : [], radKey = JSON.stringify(radRules);
   if ($("rd-rules").dataset.key !== radKey) {
     $("rd-rules").dataset.key = radKey;
@@ -1882,14 +1873,14 @@ function renderParty() {
   const no = pa.nooit, nr = no && no.result;
   $("no-live").innerHTML = !no ? "" : `Ik heb nog nooit <b>${esc(no.q)}</b><br>` + (no.open ? `${no.n} ${no.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
     : nr.pct === null ? `Te weinig antwoorden (${nr.n}) voor een percentage.` : `<b>${nr.pct}%</b> deed het wel (${nr.did} van ${nr.n}).`) + nextAt(pa.nooit_next, "Volgende vraag");
-  if (document.activeElement !== $("no-auto")) $("no-auto").value = String(pa.nooit_auto || 0);
+  if (document.activeElement !== $("no-auto")) { $("no-auto").value = String(pa.nooit_auto || 0); autoLabel("no"); }
   $("tv-toggle").textContent = pa.trivia_on ? "Stoppen" : "Starten";
   $("tv-toggle").className = pa.trivia_on ? "bad" : "go";
   $("tv-ask").hidden = !pa.trivia_on;
   const tv = pa.trivia;
   $("tv-live").innerHTML = !tv ? "" : `<b>${esc(tv.q)}</b>${tv.right ? ` Antwoord: <b>${esc(tv.right)}</b>` : ""}<br>` + (tv.open ? `${tv.n} ${tv.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
     : !tv.answers.length ? "Niemand heeft geantwoord." : tv.answers.map(a => `${a.ok ? "✓ " : ""}${esc(a.text)} (${a.n})`).join(" · ")) + nextAt(pa.trivia_next, "Volgende vraag");
-  if (document.activeElement !== $("tv-auto")) $("tv-auto").value = String(pa.trivia_auto || 0);
+  if (document.activeElement !== $("tv-auto")) { $("tv-auto").value = String(pa.trivia_auto || 0); autoLabel("tv"); }
 
   $("wd-toggle").textContent = pa.wod_on ? "Stoppen" : "Starten";
   $("wd-toggle").className = pa.wod_on ? "bad" : "go";
@@ -1900,7 +1891,7 @@ function renderParty() {
     : !wd.live ? ` <b>${esc(wd.name)}</b> koos niet op tijd.`
     : !wd.choice ? ` <b>${esc(wd.name)}</b> kiest nu waarheid of durven.`
     : `<br><b>${esc(wd.name)}</b> · ${wd.choice === "truth" ? "Waarheid" : "Durven"}: ${esc(wd.text)}`) + (pa.wod_on ? nextAt(pa.wod_next, "Volgende speler") : "");
-  if (document.activeElement !== $("wd-auto")) $("wd-auto").value = String(pa.wod_auto || 0);
+  if (document.activeElement !== $("wd-auto")) { $("wd-auto").value = String(pa.wod_auto || 0); autoLabel("wd"); }
   $("wd-ok").hidden = $("wd-no").hidden = !(wd && wd.live && wd.choice);
   const rown = pa.rad_own || [], rownKey = JSON.stringify(rown);
   if ($("rd-own-list").dataset.key !== rownKey) {
@@ -2273,13 +2264,16 @@ $("rd-spin").onclick = async () => {
   catch (e) { msg("rd-msg", e.message, true); }
 };
 // "Automatisch": the rad, Ik heb nog nooit and Waarheid of durven each play their next round by themselves.
+const autoText = mins => !mins ? "Uit" : mins === 1 ? "Elke minuut" : `Elke ${mins} minuten`;
+function autoLabel(id) { $(id + "-auto-v").textContent = autoText(+$(id + "-auto").value); }
 function nextAt(ms, what) { return ms ? ` ${what}: om ${new Date(ms).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}.` : ""; }
 [["rd", "rad", "Het rad draait"], ["no", "nooit", "Er komt een nieuwe vraag"], ["tv", "trivia", "Er komt een nieuwe vraag"], ["wd", "wod", "De Hub kiest de volgende speler"]].forEach(([id, game, what]) => {
+  $(id + "-auto").oninput = () => autoLabel(id);   // the label follows while sliding; the Hub hears it on release
   $(id + "-auto").onchange = async () => {
     const mins = +$(id + "-auto").value;
     try {
       await api(game, { auto: mins });
-      msg(id + "-msg", mins ? `${what} vanaf nu elke ${mins} minuten vanzelf.` : "Automatisch staat uit.");
+      msg(id + "-msg", mins ? `${what} vanaf nu ${autoText(mins).toLowerCase()} vanzelf.` : "Automatisch staat uit.");
       refresh();
     }
     catch (e) { msg(id + "-msg", e.message, true); }

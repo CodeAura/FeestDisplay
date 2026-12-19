@@ -290,8 +290,11 @@ class FeestDisplayHubCard extends HTMLElement {
   /** What the game that is on is doing now, its "Automatisch" choice, and the buttons it needs (as in the dashboard). */
   _games(pa) {
     const at = (ms, what) => ms ? ` ${what}: om ${new Date(ms).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}.` : "";
-    const auto = (game, label) => `<label class="row auto">Automatisch <select data-auto="${game}" aria-label="Automatisch">${[0, 2, 5, 10, 15, 30]
-      .map((m) => `<option value="${m}" ${(+pa[game + "_auto"] || 0) === m ? "selected" : ""}>${m ? `Elke ${m} minuten` : `Uit: ik klik zelf op ${label}`}</option>`).join("")}</select></label>`;
+    const auto = (game, label) => {   // the dashboard has a slider (1 to 30 minutes); here a short list, plus what is set
+      const now = +pa[game + "_auto"] || 0, list = [...new Set([0, 1, 2, 3, 5, 10, 15, 20, 30, now])].sort((a, b) => a - b);
+      return `<label class="row auto">Automatisch <select data-auto="${game}" aria-label="Automatisch">${list
+        .map((m) => `<option value="${m}" ${now === m ? "selected" : ""}>${!m ? `Uit: ik klik zelf op ${label}` : m === 1 ? "Elke minuut" : `Elke ${m} minuten`}</option>`).join("")}</select></label>`;
+    };
     const out = [];
     const bz = pa.buzz;
     if (bz && bz.who) out.push(`<div class="live"><span><b>${hubEsc(bz.who)}</b> drukte als eerste. Is de titel goed?</span>

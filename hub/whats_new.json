@@ -1,11 +1,16 @@
 {
-  "version": "5.2.2",
+  "version": "5.2.3",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "timer",
+          "Automatisch per minuut",
+          "Bij de PubQuiz, Ik heb nog nooit…, Waarheid of durven en het rad kies je met een schuifje elke 1 tot 30 minuten."
+        ],
         [
           "volume-2",
           "Geluid bij de spellen",
