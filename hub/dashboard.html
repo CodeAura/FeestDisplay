@@ -1977,8 +1977,8 @@ function renderParty() {
   }
 
   const sc = pa.scores || [];
-  $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>Durf</th><th>Totaal</th></tr>` +
-    sc.map(s => `<tr><td>${esc(s.name)}</td><td>${s.quiz}</td><td>${s.year || 0}</td><td>${s.buzz || 0}</td><td>${s.bingo}</td><td>${s.next}</td><td>${s.wod || 0}</td><td class="tot">${s.pts}</td></tr>`).join("") + "</table>"
+  $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>PubQuiz</th><th>Durf</th><th>Totaal</th></tr>` +
+    sc.map(s => `<tr><td>${esc(s.name)}</td><td>${s.quiz}</td><td>${s.year || 0}</td><td>${s.buzz || 0}</td><td>${s.bingo}</td><td>${s.next}</td><td>${s.trivia || 0}</td><td>${s.wod || 0}</td><td class="tot">${s.pts}</td></tr>`).join("") + "</table>"
     : "<p>Nog geen punten.</p>";
   $("sc-show").textContent = pa.winner_showing && pa.winner_kind !== "stand" ? "Staat op het scherm" : "Winnaar tonen";
   $("sc-stand").textContent = pa.winner_showing && pa.winner_kind === "stand" ? "Staat op het scherm" : "Tussenstand tonen";

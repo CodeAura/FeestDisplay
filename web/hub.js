@@ -330,17 +330,18 @@ const Hub = (() => {
         if (q.right) add("big", q.right);
         const good = (q.answers || []).filter(a => a.ok).reduce((n, a) => n + a.n, 0);
         if (!q.n) add("sub", "Niemand heeft geantwoord", "users");
-        else if (q.right) add("sub", good ? `${good} van de ${q.n} goed` : "Niemand had het goed", "circle-check");
+        else if (q.right) add("sub", good ? `${good} van de ${q.n} goed` + (q.points ? `, +${q.points} punten` : "") : "Niemand had het goed", "circle-check");
         if (q.n) {
           const ol = document.createElement("ol");
-          ol.className = "answers";
+          ol.className = mc ? "answers mc" : "answers";
           q.answers.forEach((a, k) => {
             const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("b");
-            li.innerHTML = `<span class="n">${a.ok ? Icon.svg("circle-check") : mc ? letter(k) : a.n}</span>`;
-            if (a.ok === false) li.className = "wrong";
+            li.innerHTML = `<span class="n">${mc ? letter(k) : a.n}</span>`;
+            li.className = a.ok ? "ok" : a.ok === false ? "wrong" : "";
             s.textContent = a.text;
             b.textContent = !a.n ? "–" : (mc ? `${a.n} · ` : "") + a.names.join(", ") + (a.n > a.names.length ? " …" : "");
             li.append(s, b);
+            if (a.ok) li.insertAdjacentHTML("beforeend", Icon.svg("circle-check", "okc"));
             ol.append(li);
           });
           card.append(ol);

@@ -72,6 +72,7 @@ TRIVIA_ANSWER_S = 30   # Trivia: answering this long after the question comes up
 TRIVIA_SHOW_S = 20     # then everyone's answers on the screens, this long
 TRIVIA_MAX = 120       # characters in a question the host types
 TRIVIA_ANSWER_MAX = 40   # characters in a guest's answer
+TRIVIA_POINTS = 25     # a right answer to a multiple-choice PubQuiz question
 TRIVIA_OWN_MAX = 100   # the host's own PubQuiz questions, kept with the Hub's settings
 
 WOD_CHOOSE_S = 30      # "Waarheid of durven": the guest picked has this long to choose
@@ -503,7 +504,7 @@ class Party:
 
     # ---------- the evening's scoreboard ----------
     def add_points(self, voter: str, name: str, pts: int, game: str):
-        s = self.scores.setdefault(voter, {"name": name or "Gast", "pts": 0, "quiz": 0, "bingo": 0, "next": 0, "year": 0, "buzz": 0, "wod": 0})
+        s = self.scores.setdefault(voter, {"name": name or "Gast", "pts": 0, "quiz": 0, "bingo": 0, "next": 0, "year": 0, "buzz": 0, "wod": 0, "trivia": 0})
         if name:
             s["name"] = name
         s["pts"] += pts
@@ -852,6 +853,17 @@ class Party:
         """Right (True), wrong (False), or None for the host's own question (nothing to check)."""
         return None if self.trivia["right"] is None else answer == self.trivia["right"]
 
+    def _trivia_settle(self, now=None):
+        """Once the time is up: TRIVIA_POINTS for everyone with the right answer, once per question. A question
+        of the host's own is open and gives no points."""
+        r = self.trivia
+        if not (self.trivia_on and r and r["options"]) or r.get("scored") or (now or time.time()) < r["until"]:
+            return
+        r["scored"] = True
+        for voter, answer in r["answers"].items():
+            if answer == r["right"]:
+                self.add_points(voter, self.names.get(voter, ""), TRIVIA_POINTS, "trivia")
+
     def _trivia_right(self):
         r = self.trivia
         return None if r["right"] is None else r["options"][r["right"]]
@@ -908,6 +920,7 @@ class Party:
         (busy: the Hub's own notice, break or end). The rad needs two guests on the wheel, Waarheid of durven one
         who joined. True when a round started."""
         now = time.time()
+        self._trivia_settle(now)
         for game, go in (("rad", self.rad_spin), ("nooit", self.nooit_ask), ("trivia", self.trivia_ask),
                          ("wod", self.wod_pick)):
             mins = int(self.cfg.get(game + "_auto", 0) or 0)
@@ -1423,13 +1436,15 @@ class Party:
             elif now < r["reveal_until"]:
                 out["nooit"] = {"id": r["id"], "phase": "result", "q": r["q"], **self._nooit_result()}
         t = self.trivia
+        self._trivia_settle(now)
         if self.trivia_on and t:
             if now < t["until"]:
                 out["trivia"] = {"id": t["id"], "phase": "ask", "q": t["q"], "options": t["options"],
                                  "until": int(t["until"] * 1000), "n": len(t["answers"])}
             elif now < t["reveal_until"]:
                 out["trivia"] = {"id": t["id"], "phase": "result", "q": t["q"], "options": t["options"], "n": len(t["answers"]),
-                                 "right": self._trivia_right(), "answers": self._trivia_result()}
+                                 "right": self._trivia_right(), "answers": self._trivia_result(),
+                                 "points": TRIVIA_POINTS if t["options"] else 0}
         w = self.wod
         if self.wod_on and w:
             if w["done"] and now < w["done"]["until"]:
@@ -1485,6 +1500,7 @@ class Party:
         if self.nooit_on and self.cfg.get("nooit_auto") and self.nooit_next and not (r and now < r["reveal_until"]):
             out["nooit_next"] = {"in": max(0, int(self.nooit_next - now))}
         t = self.trivia
+        self._trivia_settle(now)
         if self.trivia_on and self.cfg.get("trivia_auto") and self.trivia_next and not (t and now < t["reveal_until"]):
             out["trivia_next"] = {"in": max(0, int(self.trivia_next - now))}
         if self.trivia_on and t:
@@ -1492,7 +1508,8 @@ class Party:
                              "left": max(0, int(t["until"] - now + 0.99)), "mine": t["answers"].get(voter),
                              **({} if now < t["until"] else {
                                  "result": self._trivia_result(), "right": self._trivia_right(),
-                                 "mine_ok": self._trivia_ok(t["answers"][voter]) if voter in t["answers"] else None})}
+                                 "mine_ok": self._trivia_ok(t["answers"][voter]) if voter in t["answers"] else None,
+                                 "points": TRIVIA_POINTS if t["options"] else 0})}
         if self.wod_on and self.cfg.get("wod_auto") and self.wod_next and not self.wod_live(now):
             out["wod_next"] = {"in": max(0, int(self.wod_next - now)),
                                "players": sum(1 for v in self.wod_in if now - self.guests_seen.get(v, 0) < self.GUEST_ACTIVE_S)}
@@ -1538,7 +1555,7 @@ class Party:
                 if self.buzz_on and self.buzz else None,
                 "scores": [{"name": s["name"], "pts": s["pts"], "quiz": s.get("quiz", 0), "bingo": s.get("bingo", 0),
                             "next": s.get("next", 0), "year": s.get("year", 0), "buzz": s.get("buzz", 0),
-                            "wod": s.get("wod", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
+                            "wod": s.get("wod", 0), "trivia": s.get("trivia", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
                 "winner_showing": time.time() < self.winner_until, "winner_kind": self.winner_kind,
                 "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
                 "photos_on": bool(self.cfg.get("photos_on", True)), "album_show": self.cfg.get("album_show", "off"),

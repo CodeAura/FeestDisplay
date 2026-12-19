@@ -180,6 +180,12 @@
   /* Trivia: the answer, then who gave it */
   #quiz ol.answers { min-width: 50cqw; max-width: 80cqw; }
   #quiz ol.answers li.wrong { opacity: .55; }
+  /* multiple choice: only the right answer is marked, not the first row as in the quiz's ranking */
+  #quiz ol.answers.mc li:first-child:not(.ok) { background: none; }
+  #quiz ol.answers.mc li:first-child:not(.ok) .n { background: rgb(255 255 255 / .14); color: inherit; }
+  #quiz ol.answers li.ok { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+  #quiz ol.answers li.ok .n { background: var(--accent); color: #000; }
+  #quiz ol.answers li .okc { flex: none; width: .9em; height: .9em; color: var(--accent); }
   #quiz .opts + .clock { font-size: clamp(32px, 11cqh, 130px); }   /* with the four options: room for them, not over the logo */
   #quiz .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqh; margin: 2cqh auto 1cqh; max-width: 70cqw;
     font-size: clamp(14px, 3.6cqh, 42px); text-align: left; }

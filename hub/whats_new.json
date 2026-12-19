@@ -1,11 +1,16 @@
 {
-  "version": "5.2.0",
+  "version": "5.2.1",
   "title": "Gasten weten de weg",
   "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "trophy",
+          "PubQuiz telt mee",
+          "Een goed antwoord is 25 punten waard, in de stand van de avond. Op het scherm licht het goede antwoord op."
+        ],
         [
           "circle-help",
           "Nieuw spel: PubQuiz",

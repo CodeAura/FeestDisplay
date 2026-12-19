@@ -221,6 +221,8 @@
   .tanswers { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
   .tanswers li { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; border-radius: 12px; background: #ffffff0f; }
   .tanswers li.mine { outline: 1px solid var(--accent); }
+  .tanswers li.ok { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  .tanswers li.wrong b { font-weight: 500; color: #ffffffb3; }
   .tanswers b { flex: 1; }
   .tanswers span { color: #ffffff8c; font-size: 13px; }
   /* The intro after scanning the QR code: logo, name and maker, once per visit (a reload skips it). */
@@ -663,13 +665,13 @@ function render() {
   if (s.trivia_on) {
     const r = s.trivia, mc = !!(r && r.options && r.options.length), has = r && r.mine !== null && r.mine !== undefined;
     if (r && r.id !== triviaId) { triviaId = r.id; msg("trivia-msg", ""); $("trivia-in").value = mc || !has ? "" : r.mine; }
-    let h = !r ? "<p>Wacht op de eerste vraag.</p>" : `<div class="qtext"><small>PubQuiz</small>${esc(r.q)}</div>`;
+    let h = !r ? "<p>Wacht op de eerste vraag.</p>" : `<div class="qtext"><small>De vraag</small>${esc(r.q)}</div>`;
     if (r && r.open) h += `<p>Nog ${r.left} ${r.left === 1 ? "seconde" : "seconden"} om te ${mc ? "kiezen" : "antwoorden"}.</p>`;
     else if (r && r.result) {
-      if (r.right) h += `<div class="pct"><b>${esc(r.right)}</b><span>${r.mine_ok === true ? "Goed!" : r.mine_ok === false ? "Helaas, fout" : "is het antwoord"}</span></div>`;
+      if (r.right) h += `<div class="pct"><b>${esc(r.right)}</b><span>${r.mine_ok === true ? (r.points ? `Goed, +${r.points} punten` : "Goed") : r.mine_ok === false ? "Helaas, fout" : "is het antwoord"}</span></div>`;
       h += !r.result.some(a => a.n) ? "<p>Niemand heeft geantwoord. Wacht op de volgende vraag.</p>"
-        : `<ul class="tanswers">${r.result.map((a, k) => `<li${has && (mc ? k === r.mine : tnorm(a.text) === tnorm(r.mine)) ? ' class="mine"' : ""}>` +
-          `<b>${a.ok ? "✓ " : ""}${esc(a.text)}</b><span>${a.n ? `${a.n}× · ${esc(a.names.join(", "))}` : "niemand"}</span></li>`).join("")}</ul>`;
+        : `<ul class="tanswers">${r.result.map((a, k) => `<li class="${[has && (mc ? k === r.mine : tnorm(a.text) === tnorm(r.mine)) ? "mine" : "", a.ok ? "ok" : a.ok === false ? "wrong" : ""].join(" ").trim()}">` +
+          `<b>${a.ok ? Icon.svg("circle-check") + " " : ""}${esc(a.text)}</b><span>${a.n ? `${a.n}× · ${esc(a.names.join(", "))}` : "niemand"}</span></li>`).join("")}</ul>`;
     }
     $("trivia-round").innerHTML = h;
     const open = !!(r && r.open);

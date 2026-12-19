@@ -114,6 +114,12 @@ Zo blijft het een spel en geen verhoor:
 
 Zet bij een van beide spellen **Pittig (18+)** aan (het geldt voor allebei). Dan zitten er ook ondeugende vragen en opdrachten tussen, zoals _Ik heb nog nooit naakt gezwommen_ of _Bel je crush en vraag hoe het gaat_. De gewone blijven er ook in. Opdrachten waar iemand anders bij betrokken is, gelden alleen als die ja zegt. De Hub onthoudt de keuze; zet hem uit op een feest met kinderen of familie.
 
+## PubQuiz
+
+Klik bij **PubQuiz** op **Starten**: een vraag over algemene kennis staat met vier antwoorden op de schermen. Gasten kiezen op de gastenpagina **A**, **B**, **C** of **D** en kunnen dat **30 seconden** lang nog veranderen. Daarna staat **20 seconden** op de schermen wat het goede antwoord is en wie wat koos. Wie het goed had, krijgt **25 punten**. Met **Volgende vraag** komt de volgende, of zet **Automatisch** aan.
+
+Je eigen vragen zet je erbij met het goede antwoord en drie foute; de Hub mengt ze tussen de andere. Typ je een losse vraag zonder antwoorden, dan is die open: gasten typen hun antwoord, er wordt niets nagekeken en er zijn geen punten.
+
 ## 🎡 Rad van fortuin
 
 Een drankspel voor op het grote scherm. Klik bij **Rad van fortuin** op **Starten**. Gasten die mee willen doen, zetten op de gastenpagina **Ik doe mee** aan: dan staat hun naam op het rad.
@@ -212,7 +218,7 @@ Na een update met iets nieuws voor gasten ziet iedere gast **Dit kun jij vanavon
 
 ## Stand van de avond
 
-Alle punten van **Raad het nummer**, **Raad het jaar**, de **Snelle ronde**, **Muziekbingo**, **Stem het volgende nummer** en **Waarheid of durven** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Halverwege laat **Tussenstand tonen** de stand tot nu toe 30 seconden op alle schermen zien. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
+Alle punten van **Raad het nummer**, **Raad het jaar**, de **Snelle ronde**, **Muziekbingo**, **Stem het volgende nummer**, **PubQuiz** en **Waarheid of durven** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Halverwege laat **Tussenstand tonen** de stand tot nu toe 30 seconden op alle schermen zien. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
 
 De stand staat alleen in het geheugen van de Hub; stopt de Hub, dan is hij weg.
 
