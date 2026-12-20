@@ -86,6 +86,13 @@
   /* A new song: the cover swings in, the title and artist rise. */
   #song.swap #cover { animation: cover-in .9s cubic-bezier(.2, .9, .25, 1); }
   #song.swap #title { animation: rise-in .7s .12s cubic-bezier(.2, .9, .25, 1) both; }
+  /* A guest's request plays: whose song it is, big for a moment, then a quiet label until the next song */
+  #reqby { display: inline-flex; align-items: center; gap: .5em; margin-top: 1.4cqh; padding: .35em .8em; border-radius: 999px;
+    font-size: clamp(12px, 2.4cqh, 26px); font-weight: 600; color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 16%, transparent); transition: color .5s, background-color .5s; }
+  #reqby[hidden] { display: none; }
+  #reqby svg { width: 1.1em; height: 1.1em; }
+  #reqby.fresh { color: #0a110b; background: var(--accent); animation: rise-in .7s cubic-bezier(.2, .9, .25, 1) both; }
   #song.swap #artist { animation: rise-in .7s .2s cubic-bezier(.2, .9, .25, 1) both; }
   #song.swap #next { animation: rise-in .7s .3s cubic-bezier(.2, .9, .25, 1) both; }
   @keyframes cover-in { from { opacity: 0; transform: perspective(60cqh) rotateY(-18deg) scale(.86); } }
@@ -237,7 +244,7 @@
   #brandmark img { display: block; height: 3cqh; width: auto; }   /* the white logo with the name, as in the docs */
   /* The decoration (garland, snow, confetti: decor.js, z-index 8998 to 9000) passes behind the logo and the wifi bar.
      The garland starts just right of the logo, as if tied to it, and the logo wears the theme's hat. */
-  #brandmark, #wifi { z-index: 9001; }
+  #brandmark, #wifi, .pilltop { z-index: 9001; }   /* above the garland (decor.js) */
   body #decor-lights { left: calc(3.5cqw + 15cqh); right: 0; width: calc(100% - 3.5cqw - 15cqh); }   /* body: wins from decor.js, loaded later */
   /* The garland runs to the right edge, so the wifi bar hangs just under it instead of covering its end. */
   body:has(#decor-lights):not(:has(.pilltop:not([hidden]))) #wifi { top: calc(9vmin + 1.5cqh); }
@@ -714,6 +721,7 @@
     <div id="title"></div>
     <div id="artist"></div>
     <div id="bar"><div></div></div>
+    <div id="reqby" hidden><i data-icon="party-popper"></i><span></span></div>
     <div id="next" hidden></div>
     <div id="bingo" class="glass" hidden><i data-icon="grid-3x3"></i><span class="lbl">Bingo</span><span class="stat"></span></div>
     <div id="rules" class="glass" hidden><i data-icon="megaphone"></i><span class="lbl">Regels</span><span class="stat"></span></div>

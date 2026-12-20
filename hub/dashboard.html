@@ -321,6 +321,11 @@
   #start .step button { margin-top: 8px; padding: 6px 10px; font-size: 13px; }
   #start .bar { height: 6px; border-radius: 99px; background: #ffffff14; overflow: hidden; margin-top: 4px; }
   #start .bar div { height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
+  /* Wacht op jou: requests and messages to approve, right on Overzicht */
+  #s-wait { box-shadow: inset 3px 0 0 var(--accent); }
+  #s-wait h2 label { margin: 0 0 0 auto; display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; font-weight: 400; }
+  #wait-list .m .ic { flex: none; width: 18px; height: 18px; color: var(--muted); }
+  #wait-list .m .kind { display: block; color: var(--muted); font-size: 12px; }
   #forget-off { background: none; color: var(--muted); padding: 4px 8px; font-size: 13px; }
   #forget-off:hover { color: #fff; }
   #start .x { margin-left: auto; background: none; color: var(--muted); padding: 4px 8px; font-size: 13px; }
@@ -367,6 +372,59 @@
   #up .foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
   #up .foot span { color: var(--muted); font-size: 12px; flex: 1 0 100%; }
   #up #up-later { margin-left: auto; }
+  /* The status light in the header: green, orange or red, with what to do on a click */
+  header .status { flex: 0 1 auto !important; min-width: 0; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border-radius: 8px; border: 1px solid var(--line); background: #ffffff0a; color: inherit; font-size: 14px; font-weight: 500; }
+  header .status:hover { background: #ffffff1c; }
+  header .status #status-text { max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status .dot, #stpop .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #6fd17a; box-shadow: 0 0 0 3px #6fd17a33; }
+  .status.warn .dot, #stpop .warn .dot { background: #f0b45a; box-shadow: 0 0 0 3px #f0b45a33; }
+  .status.bad .dot, #stpop .bad .dot { background: var(--err); box-shadow: 0 0 0 3px #ff7b7233; }
+  @media (max-width: 640px) { header .status #status-text { display: none; } }
+  #stpop { position: fixed; z-index: 22; top: 64px; right: max(16px, calc((100% - 1440px) / 2 + 16px)); width: min(400px, calc(100% - 32px));
+    display: none; padding: 8px; background: #131f15; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 64px #000a; }
+  #stpop.open { display: block; animation: news-in .2s cubic-bezier(.2, .8, .2, 1); }
+  #stpop .it { display: grid; grid-template-columns: 10px 1fr; gap: 12px; padding: 12px; }
+  #stpop .it + .it { border-top: 1px solid var(--line); }
+  #stpop .it .dot { margin-top: 5px; }
+  #stpop .it b { display: block; font-size: 15px; font-weight: 600; }
+  #stpop .it span { display: block; color: #d7e3d8; font-size: 14px; line-height: 1.45; margin-top: 2px; }
+  #stpop .it button { margin-top: 8px; padding: 6px 12px; font-size: 13px; }
+
+  /* Scherm toevoegen and the start wizard: the same sheet as Wat is er nieuw */
+  .dlg { position: fixed; inset: 0; z-index: 21; display: none; place-items: center; padding: 16px; background: #000000b8; }
+  .dlg.open { display: grid; }
+  .dlg .card { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(640px, 100%); max-height: calc(100vh - 32px);
+    background: #131f15; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 24px 64px #000a; overflow: hidden;
+    animation: news-in .35s cubic-bezier(.2, .8, .2, 1); }
+  .dlg .head { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center; padding: 24px 24px 20px; }
+  .dlg .head .ic { grid-row: span 2; width: 44px; height: 44px; padding: 10px; border-radius: 12px; background: #ffffff0d; color: var(--accent); }
+  .dlg h3 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; }
+  .dlg .lead { margin: 0; color: #d7e3d8; font-size: 14px; }
+  .dlg .body { overflow: auto; padding: 0 24px 8px; overscroll-behavior: contain; }
+  .dlg .foot { display: flex; align-items: center; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .dlg .foot .grow { margin-right: auto; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .dlg .qrrow { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .dlg canvas.qr { width: 128px; height: 128px; background: #fff; border-radius: 10px; padding: 6px; flex: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .chips button { padding: 6px 10px; font-size: 13px; border-radius: 999px; }
+  .wsteps { display: grid; gap: 8px; }
+  .wstep { display: grid; grid-template-columns: 28px 1fr; gap: 4px 12px; padding: 16px; border-radius: 12px; background: #ffffff0a; }
+  .wstep.done { box-shadow: inset 3px 0 0 var(--accent); }
+  .wstep .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line);
+    font-size: 13px; font-weight: 600; color: var(--muted); grid-row: span 3; font-variant-numeric: tabular-nums; }
+  .wstep.done .n { background: var(--accent); border-color: var(--accent); color: #0a110b; }
+  .wstep .n svg.ic { width: 16px; height: 16px; color: #0a110b; stroke-width: 2.5; }
+  .wstep b { font-size: 15px; font-weight: 600; }
+  .wstep p { margin: 0; color: #d7e3d8; font-size: 14px; line-height: 1.45; }
+  .wstep .row { margin-top: 8px; }
+  .wstep.done .act { display: none; }
+  .wbar { height: 4px; border-radius: 2px; background: #ffffff14; overflow: hidden; margin: 0 24px 16px; }
+  .wbar div { height: 100%; background: var(--accent); transition: width .4s cubic-bezier(.2, .8, .2, 1); }
+  @media (max-width: 520px) {
+    .dlg .head { padding: 20px 20px 16px; } .dlg .body { padding: 0 20px 8px; } .dlg .foot { padding: 12px 20px 16px; }
+    .dlg .foot button { flex: 1; } .wbar { margin: 0 20px 16px; }
+  }
   #news { position: fixed; inset: 0; z-index: 21; display: none; place-items: center; padding: 16px; background: #000000b8; }
   #news.open { display: grid; }
   #news .card { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(640px, 100%); max-height: calc(100vh - 32px);
@@ -427,12 +485,21 @@
 <header>
   <svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#lg2)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><path class="px" fill="#A1CCA5" d="M182 44A20 20 0 1 1 222 44A20 20 0 1 1 182 44Z"/></g></svg>
   <h1><span id="page-title">Overzicht</span> <span id="hubname" style="color:var(--muted);font-weight:400"></span></h1>
+  <button class="status" id="status" aria-haspopup="dialog" aria-expanded="false" title="Werkt alles?"><span class="dot"></span><span id="status-text">Even kijken…</span></button>
   <button class="help" id="tour-open" title="Laat zien hoe alles werkt"><i data-icon="circle-help"></i>Uitleg</button>
 </header>
+<div id="stpop" role="dialog" aria-label="Status van je feest"></div>
 
 <main>
   <div id="remote-notice"></div>
   <div id="end-due"></div>
+  <section class="wide" id="s-wait" hidden>
+    <h2><i data-icon="bell"></i>Wacht op jou <small id="wait-count"></small>
+      <label><input type="checkbox" id="wait-bell"> Belletje bij iets nieuws</label></h2>
+    <div class="msgs" id="wait-list"></div>
+    <div class="msg" id="wait-msg"></div>
+  </section>
+
   <div class="kpis" id="kpis">
     <div class="kpi now"><img id="k-art" alt="" hidden><div class="t"><span>Nu speelt</span><b id="k-song">…</b><span id="k-artist"></span></div>
       <div class="mini" id="k-player" hidden>
@@ -461,6 +528,7 @@
 
   <section class="wide" id="start" hidden>
     <h2><i data-icon="rocket"></i>Aan de slag <small id="start-count"></small>
+      <button class="x" id="start-wiz" title="Open de startwizard">Startwizard</button>
       <button class="x" id="start-hide" title="Verbergen">Verbergen</button></h2>
     <div class="bar"><div id="start-bar" style="width:0"></div></div>
     <div class="steps" id="start-steps"></div>
@@ -535,21 +603,30 @@
     </div>
     <p>In Spotify: Jam starten, <b>Gasten mogen afspelen bedienen</b> uit, dan <b>Uitnodigen → Link kopiëren</b>.</p>
   </section>
+  <section id="s-requests">
+    <h2><i data-icon="list-music"></i>Gasten kiezen mee</h2>
+    <div>
+      <h3 style="margin:0 0 4px;font-size:15px">Verzoeknummers</h3>
+      <label class="check"><input type="checkbox" id="rq-on"> Gasten mogen een nummer aanvragen</label>
+      <p>Gasten zonder Spotify zoeken op de gastenpagina een nummer en vragen het aan. Keur je het goed, dan zet de Hub het
+        in de wachtrij van het gekoppelde account. In DJ Mode gaan verzoeken naar de DJ-pagina (bij Muziek); hier kun je ook kiezen.</p>
+      <div class="msgs" id="rq-list"></div>
+      <div class="msg" id="rq-msg"></div>
+    </div>
+    <div class="gm no-dj">
+      <h3 style="margin:0 0 4px;font-size:15px">Stem het volgende nummer</h3>
+      <p>Gasten kiezen uit drie nummers uit de afspeellijst en hebben daar 20 seconden voor. Daarna zet de Hub de winnaar in
+        de wachtrij. Wie op de winnaar stemde, krijgt 10 punten.</p>
+      <div class="live-box" id="nx-live"></div>
+      <div class="row"><button class="go" id="nx-toggle">Starten</button></div>
+      <div class="msg" id="nx-msg"></div>
+    </div>
+  </section>
   <section id="s-party">
     <h2><i data-icon="party-popper"></i>Spellen <small id="p-live"></small></h2>
+    <p>Gasten spelen mee op hun telefoon, via de gastenpagina (de QR-code staat op het scherm en bij <a href="#gasten" data-p="gasten" style="color:var(--accent)">Gasten</a>).
+      Er loopt één spel tegelijk.</p>
     <div class="party-body">
-    <div>
-    <div class="wifi">
-      <div>
-        <p>De spellen voor je gasten. Ze doen mee op hun telefoon: ze scannen de QR-code op het scherm (of hiernaast) en
-          moeten op hetzelfde netwerk zitten als de Hub.</p>
-      </div>
-      <div style="flex:0 0 auto;text-align:center">
-        <canvas id="guest-qr" width="280" height="280" title="De gastenpagina"></canvas>
-        <p style="font-size:12px;margin-top:6px"><a id="guest-link" target="_blank" rel="noopener" style="color:var(--muted)"></a></p>
-      </div>
-    </div>
-    </div>
 
     <div class="gm">
     <h2><i data-icon="mic-vocal"></i>Raad het nummer</h2>
@@ -673,14 +750,6 @@
       <div class="msg" id="pl-msg"></div>
     </div>
 
-    <div class="gm no-dj">
-      <h2><i data-icon="vote"></i>Stem het volgende nummer</h2>
-      <p>Gasten kiezen uit drie nummers uit de afspeellijst en hebben daar 20 seconden voor. Daarna zet de Hub de winnaar in
-        de wachtrij. Wie op de winnaar stemde, krijgt 10 punten.</p>
-      <div class="live-box" id="nx-live"></div>
-      <div class="row"><button class="go" id="nx-toggle">Starten</button></div>
-      <div class="msg" id="nx-msg"></div>
-    </div>
 
     <div class="gm">
       <h2><i data-icon="grid-3x3"></i>Muziekbingo</h2>
@@ -691,14 +760,6 @@
       <div class="msg" id="bg-msg"></div>
     </div>
 
-    <div class="gm">
-      <h2><i data-icon="list-music"></i>Verzoeknummers</h2>
-      <label class="check"><input type="checkbox" id="rq-on"> Gasten mogen een nummer aanvragen</label>
-      <p>Gasten zonder Spotify zoeken op de gastenpagina een nummer en vragen het aan. Keur je het goed, dan zet de Hub het
-        in de wachtrij van het gekoppelde account. In DJ Mode gaan verzoeken naar de DJ-pagina (bij Muziek); hier kun je ook kiezen.</p>
-      <div class="msgs" id="rq-list"></div>
-      <div class="msg" id="rq-msg"></div>
-    </div>
 
 
     <div class="gm">
@@ -707,6 +768,21 @@
       <div id="sc-board"></div>
       <div class="row"><button id="sc-stand">Tussenstand tonen</button><button class="go" id="sc-show">Winnaar tonen</button><button id="q-reset">Nieuw feest</button></div>
       <div class="msg" id="sc-msg"></div>
+    </div>
+    </div>
+  </section>
+  <section id="s-guestpage">
+    <h2><i data-icon="smartphone"></i>Gastenpagina</h2>
+    <div>
+    <div class="wifi">
+      <div>
+        <p>Hier doen je gasten mee: spellen, verzoeknummers, berichten en foto's. Ze scannen de QR-code op het scherm (of
+          hiernaast) en moeten op hetzelfde wifi-netwerk zitten als de Hub.</p>
+      </div>
+      <div style="flex:0 0 auto;text-align:center">
+        <canvas id="guest-qr" width="280" height="280" title="De gastenpagina"></canvas>
+        <p style="font-size:12px;margin-top:6px"><a id="guest-link" target="_blank" rel="noopener" style="color:var(--muted)"></a></p>
+      </div>
     </div>
     </div>
   </section>
@@ -1030,6 +1106,19 @@
     <div class="foot"><button type="button" id="src-cancel">Annuleren</button><button class="go" id="src-ok">Opslaan</button></div>
   </form>
 </div>
+<div id="wizard" class="dlg" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="wiz-title">
+  <div class="card">
+    <div>
+      <div class="head"><i class="ic" data-icon="rocket"></i><h3 id="wiz-title">Klaar voor je feest in drie stappen</h3>
+        <p class="lead" id="wiz-lead">Elke stap wordt vanzelf groen zodra hij werkt.</p></div>
+      <div class="wbar"><div id="wiz-bar" style="width:0"></div></div>
+    </div>
+    <div class="body"><div class="wsteps" id="wiz-steps"></div></div>
+    <div class="foot"><span class="grow" id="wiz-count"></span><button type="button" id="wiz-later">Later</button>
+      <button type="button" class="go" id="wiz-done" hidden>Aan de slag</button></div>
+  </div>
+</div>
+
 <div id="news" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="news-title">
   <div class="card">
     <div class="head" id="news-head"></div>
@@ -1294,17 +1383,18 @@ if (motion && window.Lenis) {
 
 // ---------- Pages: the sidebar, one page at a time, and the quick buttons on Overzicht ----------
 const PAGES = [
-  { id: "overzicht", title: "Overzicht", icon: "house", els: ["kpis", "s-screens", "p-quick", "p-charts", "start"] },
-  { id: "muziek", title: "Muziek", icon: "music", text: "Afspelen, Spotify-accounts, de Jam, songtekst en skippen",
-    els: ["s-music", "s-jam", "s-screen", "s-skip"] },
-  { id: "spellen", title: "Spellen", icon: "party-popper", text: "Raad het nummer, het jaar, de Snelle ronde, bingo en stemmen",
+  { id: "overzicht", title: "Overzicht", icon: "house", els: ["s-wait", "start", "kpis", "s-screens", "p-quick", "p-charts"] },
+  { id: "muziek", title: "Muziek", icon: "music", text: "Afspelen, Spotify, de Jam, verzoeknummers en stemmen",
+    els: ["s-music", "s-jam", "s-requests", "s-skip"] },
+  { id: "spellen", title: "Spellen", icon: "party-popper", text: "Alle spellen, bingo en de stand van de avond",
     els: ["s-party"] },
-  { id: "gasten", title: "Gasten", icon: "message-square-text", text: "Berichten, foto's, verzoeknummers en meldingen",
-    els: ["s-msgs", "s-notice"] },
-  { id: "sfeer", title: "Sfeer", icon: "lightbulb", text: "Versiering, je lampen en de gasten-wifi", els: ["s-decor", "s-sound", "s-lights", "s-wifi"] },
+  { id: "gasten", title: "Gasten", icon: "smartphone", text: "De gastenpagina, berichten, foto's en de gasten-wifi",
+    els: ["s-guestpage", "s-msgs", "s-wifi"] },
+  { id: "sfeer", title: "Scherm & sfeer", icon: "tv", text: "Songtekst, meldingen, versiering, geluid en lampen",
+    els: ["s-screen", "s-notice", "s-decor", "s-sound", "s-lights"] },
   { id: "pauze", title: "Pauze & afsluiten", icon: "coffee", text: "Een korte pauze, de Party Break en het bedankscherm",
     els: ["s-break", "s-end"] },
-  { id: "hub", title: "Hub", icon: "settings", text: "Naam, host, PIN, updates en de back-up", els: ["s-hub"] },
+  { id: "hub", title: "Instellingen", icon: "settings", text: "Naam, host, PIN, updates en de back-up", els: ["s-hub"] },
 ];
 const pageOf = {};
 PAGES.forEach(pg => pg.els.forEach(id => { $(id).dataset.page = pg.id; pageOf[id] = pg.id; }));
@@ -1463,6 +1553,8 @@ function render() {
       <div class="song">${x.song ? Icon.svg(x.playing ? "play" : "pause") + " " + esc(x.song) : "Geen muziek"}</div>
       ${resText(x.res) ? `<div class="err">${esc(resText(x.res))}</div>` : ""}
       ${x.ph ? `<div class="err">${esc(photoErrText(x.ph))}</div>` : ""}
+      ${x.named ? "" : `<div class="chips" aria-label="Geef dit scherm een naam">${SCREEN_NAMES.filter(n => !s.screens.some(y => y.name === n))
+        .slice(0, 5).map(n => `<button data-act="name" data-id="${esc(x.id)}" data-name="${n}">${n}</button>`).join("")}</div>`}
       <div class="row">
         <button data-act="ident" data-id="${esc(x.id)}">Aanwijzen</button>
         <button data-act="rename" data-id="${esc(x.id)}">Naam</button>
@@ -1966,6 +2058,8 @@ function renderParty() {
       <button class="go" data-ok="1" data-id="${esc(m.id)}">Op het scherm</button><button data-ok="0" data-id="${esc(m.id)}">Weg</button></div>`).join("")
       || (pa.msg_on ? "<p>Nog geen berichten.</p>" : "");
   }
+
+  Wait.render(pa);
 
   const sc = pa.scores || [];
   $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>PubQuiz</th><th>Durf</th><th>Totaal</th></tr>` +
@@ -2515,13 +2609,15 @@ async function refresh() {
   offset = state.now - Date.now();
   render();
   renderStart();
+  Status.render(state);
   if (state.pin_chosen === false && !chooseAsked) { chooseAsked = true; showChoose(); return; }
   if (state.dj && !state.dj.source) {   // before the first party: where does the music come from?
     if (!Source.isOpen()) Source.open();
     return;
   }
-  if (!tourAsked && !Tour.seen() && $("choose-form").hidden) {   // once, the first time: the tour, and no "new" yet
-    tourAsked = true; Tour.start(); News.skip();
+  if (!tourAsked && !Tour.seen() && $("choose-form").hidden) {   // once, the first time: the wizard (or the tour), no "new" yet
+    tourAsked = true; News.skip();
+    if (store.get("wizard") !== "seen" && !Wizard.done(state)) Wizard.open(); else Tour.start();
   } else if ($("choose-form").hidden && !$("tour").classList.contains("open")) News.maybe();
 }
 
@@ -2531,35 +2627,212 @@ const store = {
   set: (k, v) => { try { localStorage.setItem("hub." + k, v); } catch {} },
 };
 function renderStart() {
-  const s = state, sp = s.spotify || {}, pa = s.party || {};
-  const steps = [
-    djOn(s) ? { done: !!(s.dj.player && s.dj.player.title), title: `Verbind ${s.dj.name}`,
-      text: s.dj.error || "Laat de DJ een plaat draaien: die komt dan op de schermen.", go: "s-music", btn: "Naar Muziek" }
-    : { done: !!sp.linked, title: "Koppel je Spotify", text: "Dan zien de schermen wat er speelt en bedien je de muziek hier.",
-      go: "s-music", btn: "Naar Muziek" },
-    { done: s.screens.some(x => x.online), title: "Verbind een scherm",
-      text: "Open FeestDisplay op je tv, pc of Raspberry Pi: hij meldt zich vanzelf.", go: "s-screens", btn: "Naar Schermen" },
-    !djOn(s) && { done: !!s.jam, title: "Zet je Spotify Jam klaar", text: "Plak de Jam-link: alle schermen tonen dan de QR-code.",
-      go: "s-jam", btn: "Naar Jam" },
-    { done: !!(pa.vote_on || pa.quiz_on || pa.msg_on || pa.next_on || pa.bingo || pa.year_on || pa.buzz_on || pa.nooit_on || pa.trivia_on || pa.wod_on || pa.rad_on),
-      title: "Laat je gasten meedoen", text: "Zet een spel of berichten aan: gasten doen mee met hun telefoon.",
-      go: "s-party", btn: "Naar Spellen" },
-  ].filter(Boolean);
+  const steps = Wizard.steps(state);
   const n = steps.filter(x => x.done).length;
   const box = $("start");
   box.hidden = n === steps.length || store.get("start-hidden") === "1";
+  Wizard.update(state);
   if (box.hidden) return;
   $("start-count").textContent = `${n} van ${steps.length} klaar`;
   $("start-bar").style.width = (n / steps.length * 100) + "%";
   const html = steps.map(x => `<div class="step${x.done ? " done" : ""}">${Icon.svg(x.done ? "circle-check" : "circle")}
-    <div><b>${x.title}</b><span>${x.text}</span>${x.done ? "" : `<button data-go="${x.go}">${x.btn}</button>`}</div></div>`).join("");
+    <div><b>${x.title}</b><span>${x.text}</span>${x.done ? "" : `<button data-wiz="1">${x.btn}</button>`}</div></div>`).join("");
   if ($("start-steps").innerHTML !== html) $("start-steps").innerHTML = html;
 }
-$("start-steps").onclick = e => {
-  const b = e.target.closest("button[data-go]");
-  if (b) goTo(b.dataset.go);
-};
+$("start-steps").onclick = e => { if (e.target.closest("button[data-wiz]")) Wizard.open(); };
+$("start-wiz").onclick = () => Wizard.open();
 $("start-hide").onclick = () => { store.set("start-hidden", "1"); $("start").hidden = true; };
+
+// ---------- Scherm toevoegen: the ways a tv, pc, tablet or Home Assistant becomes a screen ----------
+const SCREEN_NAMES = ["Woonkamer", "Keuken", "Tuin", "Zolder", "Slaapkamer", "Kantoor", "Bar", "Hal"];
+// ---------- Startwizard: Spotify, a screen and the guest page, each green once it works ----------
+const Wizard = (() => {
+  let resume = false;   // the host went to Muziek from the wizard: come back once Spotify works
+  function steps(s) {
+    const sp = s.spotify || {}, pa = s.party || {};
+    return [
+      djOn(s) ? { key: "music", done: !!(s.dj.player && s.dj.player.title), title: `Verbind ${s.dj.name}`,
+        text: s.dj.error || "Laat de DJ een plaat draaien: die komt dan op de schermen.", btn: "Naar Muziek" }
+      : { key: "music", done: !!sp.linked, title: "Koppel je Spotify",
+        text: "Dan zien de schermen wat er speelt en bedien je de muziek vanaf hier.", btn: "Spotify koppelen" },
+      { key: "screen", done: s.screens.some(x => x.online), title: "Koppel een scherm",
+        text: "Open de FeestDisplay-app op je tv of pc, of scan deze code met een tablet of laptop.", btn: "Naar Schermen" },
+      { key: "guest", done: (pa.guests_here || 0) > 0 || !!pa.guest_ok || (pa.guests_total || 0) > 0, title: "Probeer de gastenpagina",
+        text: "Scan deze code met je eigen telefoon. Zie je de gastenpagina, dan kunnen je gasten meedoen.", btn: "Gastenpagina openen" },
+    ];
+  }
+  const isOpen = () => $("wizard").classList.contains("open");
+  function update(s) {
+    if (!s) return;
+    const st = steps(s), n = st.filter(x => x.done).length;
+    if (resume && st[0].done) { resume = false; open(); }
+    if (!isOpen()) return;
+    const url = (s.urls && s.urls[0] || location.origin + "/").replace(/\/$/, "");
+    const html = st.map((x, i) => `<div class="wstep${x.done ? " done" : ""}">
+      <span class="n">${x.done ? Icon.svg("check") : i + 1}</span><b>${x.title}</b>
+      <p>${x.done ? { music: "Gelukt.", screen: "Gelukt: je scherm is verbonden.", guest: "Gelukt: de gastenpagina werkt." }[x.key] : esc(x.text)}</p>
+      <div class="act">${x.key === "screen" || x.key === "guest" ? `<div class="qrrow"><canvas class="qr" width="256" height="256" data-qr="${x.key}"></canvas>
+        <div class="row"><button data-step="${x.key}">${x.btn}</button></div></div>` : `<div class="row"><button class="go" data-step="${x.key}">${x.btn}</button></div>`}</div>
+    </div>`).join("");
+    if ($("wiz-steps").dataset.html !== html) {
+      $("wiz-steps").dataset.html = html;
+      $("wiz-steps").innerHTML = html;
+      $("wiz-steps").querySelectorAll("canvas[data-qr]").forEach(c => Qr.paint(c, c.dataset.qr === "guest" ? s.guest : url + "/scherm/"));
+    }
+    $("wiz-bar").style.width = (n / st.length * 100) + "%";
+    $("wiz-count").textContent = `${n} van ${st.length} klaar`;
+    $("wiz-title").textContent = n === st.length ? "Klaar voor je feest" : "Klaar voor je feest in drie stappen";
+    $("wiz-lead").textContent = n === st.length ? "Alles werkt. Kies bij Spellen wat je gasten vanavond spelen."
+      : "Elke stap wordt vanzelf groen zodra hij werkt.";
+    $("wiz-done").hidden = n !== st.length;
+    $("wiz-later").textContent = n === st.length ? "Sluiten" : "Later";
+  }
+  function open() {
+    $("wiz-steps").dataset.html = "";
+    $("wizard").classList.add("open");
+    update(state);
+    $("wiz-later").focus({ preventScroll: true });
+  }
+  function close() {
+    $("wizard").classList.remove("open");
+    store.set("wizard", "seen");
+    if (!Tour.seen() && !resume) Tour.start();   // the first time: show where everything is, once the basics work
+  }
+  $("wiz-steps").onclick = e => {
+    const b = e.target.closest("button[data-step]");
+    if (!b) return;
+    if (b.dataset.step === "music") { resume = true; $("wizard").classList.remove("open"); goTo("s-music"); }
+    else if (b.dataset.step === "screen") { $("wizard").classList.remove("open"); goTo("s-screens"); }
+    else if (b.dataset.step === "guest") window.open(state.guest, "_blank", "noopener");
+  };
+  $("wiz-later").onclick = close;
+  $("wiz-done").onclick = () => { close(); setPage("spellen"); };
+  return { steps, update, open, isOpen, done: s => steps(s).every(x => x.done) };
+})();
+
+// ---------- Wacht op jou: verzoeknummers and berichten to approve, with a bell for each new one ----------
+const Wait = (() => {
+  let seen = null;   // ids already shown: a bell only for new ones, never for what was there on opening
+  let ctx = null;
+  const bellOn = () => store.get("wait-bell") !== "0";
+  $("wait-bell").checked = bellOn();
+  $("wait-bell").onchange = () => { store.set("wait-bell", $("wait-bell").checked ? "1" : "0"); if ($("wait-bell").checked) bell(); };
+  function bell() {   // two soft tones, like a shop door
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") ctx.resume();
+      const t = ctx.currentTime;
+      [[880, 0], [1320, .12]].forEach(([f, d]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t + d);
+        g.gain.linearRampToValueAtTime(.18, t + d + .01);
+        g.gain.exponentialRampToValueAtTime(.001, t + d + .6);
+        o.connect(g).connect(ctx.destination);
+        o.start(t + d); o.stop(t + d + .65);
+      });
+    } catch {}
+  }
+  function render(pa) {
+    const dj = djOn(state);
+    const items = [
+      ...(pa.reqs || []).map(r => ({ kind: "request", id: r.id, icon: "list-music", label: "Verzoeknummer",
+        html: `<b>${esc(r.title)}</b> <small>${esc(r.artist)}</small><br><small>van ${esc(r.name)}</small>`, yes: dj ? "Straks" : "In de wachtrij", no: "Nee" })),
+      ...(pa.msgs || []).map(m => ({ kind: "message", id: m.id, icon: m.photo ? "" : "message-square-text", photo: m.photo, label: m.photo ? "Foto" : "Bericht",
+        html: `<b>${esc(m.name)}</b>: ${esc(m.text)}`, yes: "Op het scherm", no: "Weg" })),
+    ];
+    const ids = items.map(x => x.kind + ":" + x.id);
+    if (seen && bellOn() && ids.some(id => !seen.has(id))) bell();
+    seen = new Set(ids);
+    $("s-wait").hidden = !items.length;
+    $("wait-count").textContent = items.length ? `${items.length}` : "";
+    document.title = (items.length ? `(${items.length}) ` : "") + "FeestDisplay Hub";
+    const key = JSON.stringify([dj, ids]);
+    if ($("wait-list").dataset.key === key) return;
+    $("wait-list").dataset.key = key;
+    $("wait-list").innerHTML = items.map(x => `<div class="m">${x.photo
+        ? `<a href="/foto/${esc(x.photo)}.jpg" target="_blank"><img class="thumb" src="/foto/${esc(x.photo)}.jpg" alt=""></a>` : Icon.svg(x.icon)}
+      <div><span class="kind">${x.label}</span>${x.html}</div>
+      <button class="go" data-kind="${x.kind}" data-ok="1" data-id="${esc(x.id)}">${x.yes}</button>
+      <button data-kind="${x.kind}" data-ok="0" data-id="${esc(x.id)}">${x.no}</button></div>`).join("");
+  }
+  $("wait-list").onclick = async e => {
+    const b = e.target.closest("button[data-id]");
+    if (!b) return;
+    b.parentElement.querySelectorAll("button").forEach(x => x.disabled = true);
+    const ok = b.dataset.ok === "1";
+    try {
+      await api(b.dataset.kind, { id: b.dataset.id, ok });
+      msg("wait-msg", !ok ? "" : b.dataset.kind === "message" ? "Komt zo op het scherm." :
+        djOn(state) ? "Staat op de DJ-pagina bij Straks draaien." : "Staat in de wachtrij.");
+    } catch (err) { msg("wait-msg", err.message, true); }
+    refresh();
+  };
+  return { render };
+})();
+
+// ---------- Statuslampje: does everything work, and if not, what to do ----------
+const Status = (() => {
+  const RECENT_S = 6 * 3600;   // a screen gone within 6 hours counts as offline; an older one is just old
+  let items = [];
+  const agoText = sec => sec < 120 ? `${sec} seconden` : sec < 7200 ? `${Math.round(sec / 60)} minuten` : `${Math.round(sec / 3600)} uur`;
+  function problems(s) {
+    const out = [], sp = s.spotify || {}, screens = s.screens || [];
+    if (djOn(s)) {
+      if (s.dj.error) out.push({ lv: "warn", title: `${s.dj.name} reageert niet`, text: s.dj.error, go: "s-music", btn: "Naar Muziek" });
+    } else if (!sp.linked) {
+      out.push({ lv: "bad", title: "Spotify is niet gekoppeld", text: "Zonder Spotify zien de schermen niet wat er speelt.", go: "s-music", btn: "Spotify koppelen" });
+    } else if (sp.error) {
+      out.push({ lv: "warn", title: "Spotify reageert traag", text: sp.error, go: "s-music", btn: "Naar Muziek" });
+    }
+    const on = screens.filter(x => x.online);
+    if (!on.length) {
+      out.push({ lv: "bad", title: screens.length ? "Geen scherm online" : "Nog geen scherm",
+        text: screens.length ? "Zet FeestDisplay aan op je tv of pc, of koppel een ander scherm." : "Koppel een tv, pc of tablet als scherm.",
+        go: "s-screens", btn: "Naar Schermen" });
+    } else {
+      for (const x of screens) if (!x.online && x.ago < RECENT_S) out.push({ lv: "warn", title: `Scherm ${x.name} is offline`,
+        text: `Laatst gezien ${agoText(x.ago)} geleden. Staat het aan en zit het op hetzelfde wifi als de Hub?`, go: "s-screens", btn: "Naar Schermen" });
+    }
+    for (const x of on) {
+      const t = resText(x.res) || (x.ph ? photoErrText(x.ph) : "");
+      if (t) out.push({ lv: "warn", title: `Scherm ${x.name}`, text: t, go: "s-screens", btn: "Naar Schermen" });
+    }
+    return out;
+  }
+  const isOpen = () => $("stpop").classList.contains("open");
+  function draw() {
+    $("stpop").innerHTML = items.length ? items.map((x, i) => `<div class="it ${x.lv}"><span class="dot"></span><div>
+        <b>${esc(x.title)}</b><span>${esc(x.text)}</span><button data-i="${i}">${esc(x.btn)}</button></div></div>`).join("")
+      : `<div class="it"><span class="dot"></span><div><b>Alles werkt</b><span>De muziek en je schermen zijn verbonden.</span></div></div>`;
+  }
+  function render(s) {
+    items = problems(s);
+    const lv = items.some(x => x.lv === "bad") ? "bad" : items.length ? "warn" : "ok";
+    $("status").className = "status " + lv;
+    $("status-text").textContent = lv === "ok" ? "Alles werkt" : items.length === 1 ? items[0].title : `${items.length} dingen om na te kijken`;
+    if (isOpen()) draw();
+  }
+  function close() { $("stpop").classList.remove("open"); $("status").setAttribute("aria-expanded", "false"); }
+  $("status").onclick = e => {
+    e.stopPropagation();
+    if (isOpen()) return close();
+    draw(); $("stpop").classList.add("open"); $("status").setAttribute("aria-expanded", "true");
+  };
+  $("stpop").onclick = e => {
+    const b = e.target.closest("button[data-i]");
+    if (!b) return;
+    const x = items[+b.dataset.i];
+    close();
+    goTo(x.go);
+  };
+  document.addEventListener("click", e => { if (isOpen() && !e.target.closest("#stpop, #status")) close(); });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    close();
+  });
+  return { render };
+})();
 
 // ---------- Wat is er nieuw: once after an update (hub/whats_new.json), unless turned off ----------
 const News = (() => {
@@ -2737,6 +3010,7 @@ $("screens").onclick = async e => {
   const id = b.dataset.id, scr = state.screens.find(x => x.id === id);
   try {
     if (b.dataset.act === "ident") await api("identify", { id });
+    else if (b.dataset.act === "name") await api("screen", { id, name: b.dataset.name });
     else if (b.dataset.act === "rename") {
       const name = prompt("Naam van dit scherm (leeg = standaard)", scr ? scr.name : "");
       if (name === null) return;

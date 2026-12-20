@@ -44,13 +44,17 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 
 | Pagina | Wat erop staat |
 | --- | --- |
-| **Overzicht** | Wat er speelt, met knoppen voor vorige, afspelen/pauze en volgende; de schermen, gasten, berichten en foto's in cijfers; de **Schermen**; snelle knoppen naar elke pagina; **De avond in cijfers** (grafieken van de gasten en de gedraaide nummers per minuut, de meest gedraaide artiesten en de punten per gast) en **Aan de slag** |
-| **Muziek** | Muziek bedienen, Spotify Jam, Scherm & songtekst en Skip-stemmen |
-| **Spellen** | Alle feestspellen en de stand van de avond |
-| **Gasten** | Berichten & foto's, verzoeknummers en Melding op het scherm |
-| **Sfeer** | Decoratie, Geluid, Lampen en Gasten-wifi |
+| **Overzicht** | **Wacht op jou** (verzoeknummers en berichten om goed te keuren); wat er speelt, met knoppen voor vorige, afspelen/pauze en volgende; de schermen, gasten, berichten en foto's in cijfers; de **Schermen**; snelle knoppen naar elke pagina; **De avond in cijfers** (grafieken van de gasten en de gedraaide nummers per minuut, de meest gedraaide artiesten en de punten per gast) en **Aan de slag** |
+| **Muziek** | Muziek bedienen, Spotify Jam, Gasten kiezen mee (verzoeknummers en Stem het volgende nummer) en Skip-stemmen |
+| **Spellen** | Alle feestspellen, bingo en de stand van de avond |
+| **Gasten** | De gastenpagina (met de QR-code), Berichten & foto's en Gasten-wifi |
+| **Scherm & sfeer** | Scherm & songtekst, Melding op het scherm, Decoratie, Geluid en Lampen |
 | **Pauze & afsluiten** | Korte pauze, Afsluiten en de Party Break |
-| **Hub** | De naam van de hub, de naam van de host (gasten zien "Feest bij" met die naam), PIN, updates, of de schermen na een update de nieuwe spellen één keer laten zien, en de back-up |
+| **Instellingen** | De naam van de hub, de naam van de host (gasten zien "Feest bij" met die naam), PIN, updates, of de schermen na een update de nieuwe spellen één keer laten zien, en de back-up |
+
+**Wacht op jou** staat bovenaan het overzicht zodra een gast een nummer aanvraagt of een bericht stuurt dat je moet goedkeuren. Keur het daar meteen goed of wijs het af. Bij elk nieuw verzoek klinkt een zacht belletje (uit te zetten met **Belletje bij iets nieuws**), en de titel van het tabblad toont hoeveel er wachten.
+
+Het **statuslampje** rechtsboven zegt of alles werkt: groen is **Alles werkt**, oranje of rood als Spotify niet gekoppeld is of niet reageert, of als een scherm offline is gegaan. Klik erop: per probleem staat er wat je moet doen, met een knop naar de goede plek.
 
 Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten. De grafieken vullen zich vanzelf, elke minuut een punt (tot 12 uur terug); **Nieuw feest** begint ze opnieuw.
 
@@ -58,12 +62,14 @@ Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten
 
 Voor het feest begint vraagt het dashboard welke bron de schermen volgen: **Spotify** of **VirtualDJ**. De vraag komt de eerste keer, en opnieuw na **Nieuw feest**. Wisselen kan altijd met **Wijzigen** bij **Muziek bedienen**. Hoe je een DJ koppelt, staat in [DJ Mode](dj-mode.md).
 
-## De eerste keer: uitleg en "Aan de slag"
+## De eerste keer: de startwizard, uitleg en "Aan de slag"
+
+* **Startwizard:** de eerste keer dat je het dashboard opent, helpt de wizard je in drie stappen: Spotify koppelen, een scherm koppelen en de gastenpagina proberen met je eigen telefoon. Elke stap wordt vanzelf groen zodra hij werkt. Ga je vanuit de wizard naar Spotify, dan komt hij terug als het koppelen gelukt is. Daarna volgt de rondleiding.
 
 * **Intro:** net als de schermen en de gastenpagina opent het dashboard met het logo en de naam. Dat gebeurt één keer per bezoek; tik erop om het over te slaan.
 
 * **Rondleiding:** de eerste keer dat je het dashboard opent, loopt een korte uitleg langs alle onderdelen. Het onderdeel waar het over gaat licht op, de rest wordt donker. Klik op **Volgende** (of gebruik de pijltjestoetsen), of op **Tutorial overslaan** om meteen te beginnen. Terugzien kan altijd met **Uitleg** rechtsboven.
-* **Aan de slag:** bovenaan staat wat er nog moet gebeuren voor een werkend feest: Spotify koppelen, een scherm verbinden, de Jam-link en iets voor je gasten aanzetten. Met de knop bij een stap ga je meteen naar de goede plek. Is alles klaar, of klik je op **Verbergen**, dan verdwijnt de lijst.
+* **Aan de slag:** op het overzicht staan dezelfde drie stappen zolang ze niet allemaal klaar zijn. Met **Startwizard** open je de wizard opnieuw. Is alles klaar, of klik je op **Verbergen**, dan verdwijnt de lijst.
 * **Snel naar een onderdeel:** met de zijbalk links (op een telefoon de balk bovenaan), of de snelle knoppen op het overzicht.
 
 Of je de uitleg al hebt gezien, onthoudt elke browser zelf: op je telefoon zie je hem dus ook één keer.
@@ -94,7 +100,7 @@ Een scherm dat via **https://** draait (bijvoorbeeld Home Assistant via Nabu Cas
 
 ## In het dashboard
 
-* **📺 Schermen**: groen = online. **Aanwijzen** zet de naam groot op dat scherm, zodat je weet welke het is. **Naam** geeft het een eigen naam. **Vergeten** haalt één scherm weg; **Offline vergeten** (rechtsboven, als er schermen offline zijn) haalt alle schermen weg die niet meer aan staan. Gaat zo'n scherm later weer aan, dan meldt het zich vanzelf weer.
+* **📺 Schermen**: groen = online. **Aanwijzen** zet de naam groot op dat scherm, zodat je weet welke het is. **Naam** geeft het een eigen naam. Heeft een nieuw scherm nog een standaardnaam, zoals "PC" of "Android TV", dan kies je er met één klik een, zoals **Woonkamer** of **Keuken**. **Vergeten** haalt één scherm weg; **Offline vergeten** (rechtsboven, als er schermen offline zijn) haalt alle schermen weg die niet meer aan staan. Gaat zo'n scherm later weer aan, dan meldt het zich vanzelf weer.
 * **🎵 Muziek bedienen**: wat er speelt en op welk apparaat, met 🔉 ⏮ ⏯ ⏭ 🔊. Werkt op welk apparaat je account ook speelt. Met **Dit account ontkoppelen** haal je het actieve account weg.
 
 ## Meerdere Spotify-accounts
@@ -114,7 +120,7 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 * **📺 Scherm & songtekst**: hoeveel komende nummers de schermen tonen, songteksten aan of uit, en **Songtekst later tonen**.
 * **👎 Skip-stemmen**: gasten stemmen om het nummer over te slaan; kies hoeveel stemmen er nodig zijn of laat het automatisch.
 * **✨ Decoratie**: feestversiering op de schermen en de gastenpagina, vanzelf op de feestdagen of zelf gekozen. Met **Voorbeeld** zie je in het dashboard hoe het eruitziet. Zie [Decoratie](feestspellen.md).
-* **Geluid**: korte geluidjes op het scherm bij een melding, bingo, de winnaar van de avond, het Rad van fortuin, de snelle ronde en het aftellen naar middernacht. Bij de spellen klinkt een korte tune als een vraag in beeld komt, een plopje bij elk antwoord dat binnenkomt, tikken in de laatste vijf seconden, een toeter als de tijd om is en een roffel bij het antwoord. Bij Waarheid of durven hoor je of iemand het deed of oversloeg. Verder klinkt er een zacht "swoosh" bij een bericht van een gast, een belletje bij een nieuwe regel van het rad, een juichje als het rad op Iedereen of Regel landt, een roffel bij de tussenstand, een kort loopje als er een nieuwe koploper is, tikjes terwijl het percentage van Ik heb nog nooit… optelt, een geluid als de gasten het volgende nummer hebben gekozen, een rustige toon bij de pauze en een vrolijke als het feest verdergaat, een afsluiter bij het bedankscherm, en een klap en "swoosh" in de onthulling na een update. Op de telefoon van een gast klinkt een duidelijk geluid met een trilling als het rad op hem landt of hij bij Waarheid of durven aan de beurt is, een vrolijk tikje bij een goed antwoord en een zacht tikje bij een fout, en een belletje als zijn verzoeknummer in de wachtrij staat. Je kiest het volume en welk scherm het geluid speelt (met meerdere schermen in huis is één scherm het rustigst). Met **Muziek even zachter** zet de Hub Spotify een paar seconden zachter zodat iedereen het hoort; bij een melding op **Belangrijk** gaat de muziek 5 seconden bijna stil. Gasten krijgen een tikje en, op Android, een korte trilling als ze iets aantikken. Met **Geluid testen** hoor je meteen hoe hard het is. De FeestDisplay-app op de computer en de Android TV-app spelen het geluid meteen. Een scherm in een gewone browser of in de kaart in Home Assistant speelt pas geluid na één klik of toets op dat scherm; tot dan staat daar even "Klik of druk op een toets voor geluid".
+* **Geluid**: korte geluidjes op het scherm bij een melding, bingo, de winnaar van de avond, het Rad van fortuin, de snelle ronde en het aftellen naar middernacht. Bij de spellen klinkt een korte tune als een vraag in beeld komt, een plopje bij elk antwoord dat binnenkomt, tikken in de laatste vijf seconden, een toeter als de tijd om is en een roffel bij het antwoord. Bij Waarheid of durven hoor je of iemand het deed of oversloeg. Verder klinkt er een zacht "swoosh" bij een bericht van een gast, een belletje bij een nieuwe regel van het rad, een juichje als het rad op Iedereen of Regel landt, een roffel bij de tussenstand, een kort loopje als er een nieuwe koploper is, tikjes terwijl het percentage van Ik heb nog nooit… optelt, een geluid als de gasten het volgende nummer hebben gekozen, een rustige toon bij de pauze en een vrolijke als het feest verdergaat, een afsluiter bij het bedankscherm, een kort loopje als een verzoeknummer van een gast begint, en een klap en "swoosh" in de onthulling na een update. Staat er versiering voor een feestdag aan, dan klinkt een melding in de stijl van die dag: sleebelletjes met kerst, een vuurpijl met oud en nieuw, een toeter met carnaval, een feesttoeter op een verjaardag, een kort trompetje op Koningsdag en een spookachtige toon met halloween. Op de telefoon van een gast klinkt een duidelijk geluid met een trilling als het rad op hem landt of hij bij Waarheid of durven aan de beurt is, een vrolijk tikje bij een goed antwoord en een zacht tikje bij een fout, een belletje als zijn verzoeknummer in de wachtrij staat, en een geluid met een trilling als zijn verzoeknummer gaat spelen. Je kiest het volume en welk scherm het geluid speelt (met meerdere schermen in huis is één scherm het rustigst). Met **Muziek even zachter** zet de Hub Spotify een paar seconden zachter zodat iedereen het hoort; bij een melding op **Belangrijk** gaat de muziek 5 seconden bijna stil. Gasten krijgen een tikje en, op Android, een korte trilling als ze iets aantikken. Met **Geluid testen** hoor je meteen hoe hard het is. De FeestDisplay-app op de computer en de Android TV-app spelen het geluid meteen. Een scherm in een gewone browser of in de kaart in Home Assistant speelt pas geluid na één klik of toets op dat scherm; tot dan staat daar even "Klik of druk op een toets voor geluid".
 * **💡 Lampen** (met Home Assistant): je lampen doen mee met het feest. Zie [Lampen via Home Assistant](#lampen-via-home-assistant).
 * **💬 Melding**: kies een stijl (gewoon, feest, belangrijk), hoe lang hij blijft staan en op welke schermen.
 * **⏸️ Korte pauze**: kies het aantal minuten en eventueel een eigen tekst. Met **+5 min** verleng je, met **Stoppen** haal je de klok weg. Staat **Muziek pauzeren, en na afloop weer aanzetten** aan (standaard), dan doet de Hub dat via je Spotify-account.

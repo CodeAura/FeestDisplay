@@ -126,6 +126,13 @@
   p { color: var(--muted); margin: 6px 0; font-size: 14px; }
   .song { font-size: 21px; font-weight: 600; line-height: 1.25; }
   .song small { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
+  .reqnow { margin-top: 12px; color: var(--muted); font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .reqnow .ic { width: 16px; height: 16px; flex: none; }
+  .reqnow.mine { padding: 12px 16px; border-radius: 12px; background: #ffffff0a; box-shadow: inset 3px 0 0 var(--accent);
+    color: inherit; font-size: 15px; font-weight: 600; animation: reqnow-in .5s cubic-bezier(.2, .9, .25, 1) both; }
+  .reqnow.mine .ic { color: var(--accent); }
+  @keyframes reqnow-in { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .reqnow.mine { animation: none; } }
   button, .btn { display: block; width: 100%; padding: 12px; border-radius: 8px; border: 0; font: inherit; font-weight: 600;
     font-size: 16px; cursor: pointer; text-align: center; text-decoration: none; color: #fff; background: #26352a; }
   .go { background: var(--accent); color: #000; }
@@ -319,6 +326,7 @@ function splashIntro(gs, el, logo, hold, done) {
   <section id="now">
     <div class="eyebrow"><i data-icon="music"></i>Nu speelt</div>
     <div class="song" id="song">…</div>
+    <div class="reqnow" id="reqnow" hidden></div>
     <a class="btn" id="song-save" target="_blank" rel="noopener" style="margin-top:12px" hidden><i data-icon="music"></i> Dit nummer opslaan in Spotify</a>
   </section>
 
@@ -526,6 +534,7 @@ let feltKeys = null;
 function phoneSounds(s) {
   const keys = {}, was = feltKeys;
   const d = s.rad, w = s.wod, r = s.round, t = s.trivia;
+  if (s.req_now && s.req_now.mine) keys["reqnow:" + s.req_now.id] = ["turn", [90, 60, 90]];   // your song plays
   if (d && d.me && !d.spinning) keys["turn:rad:" + d.id] = ["turn", [90, 60, 90]];
   if (w && w.me && w.live && !w.choice) keys["turn:wod:" + (w.id || w.name)] = ["turn", [90, 60, 90]];
   if (r && r.done) keys["ok:quiz:" + (r.id || "")] = ["yes", [30, 40, 30]];
@@ -545,6 +554,13 @@ function render() {
   $("song").innerHTML = s.song ? `${esc(s.song.title)}<small>${esc(s.song.artist)}</small>`
     : s.quiz_on && s.round && s.round.open ? "Geheim: raad het nummer"
     : s.buzz && !s.buzz.done ? "Geheim: snelle ronde" : "Er speelt nu niets";
+  const rq = s.req_now, rqEl = $("reqnow");
+  rqEl.hidden = !rq;
+  if (rq) {
+    const html = rq.mine ? `${Icon.svg("party-popper")}<span>Jouw nummer speelt nu</span>`
+      : `${Icon.svg("party-popper")}<span>Aangevraagd door ${esc(rq.name)}</span>`;
+    if (rqEl.innerHTML !== html) { rqEl.innerHTML = html; rqEl.className = "reqnow" + (rq.mine ? " mine" : ""); }
+  }
   // Opens the song in Spotify (the app on a phone), where the guest saves it with the heart.
   const tid = s.song && /^[\w-]+$/.test(s.song.id || "") ? s.song.id : "";
   $("song-save").hidden = !tid;

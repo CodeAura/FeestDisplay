@@ -435,6 +435,7 @@ class Party:
         # Verzoeknummers: {id, voter, name, uri, title, artist, art, at, votes{voter}, state}; the newest last.
         # state: wait, ok, no or err; in DJ Mode also played.
         self.reqs = []
+        self.req_now = None   # the request that plays now: {id, voter, name, title, artist, at}, until the song changes
         self.notes = []                      # guests' messages as the DJ page shows them: {id, name, text, at, only}
         self.req_last = {}                   # voter -> when they last asked for one
         # A playlist for "Stem het volgende nummer" and bingo
@@ -481,6 +482,10 @@ class Party:
             return
         self.song = song_id
         self.voters = set()
+        self.req_now = None
+        r = next((r for r in self.reqs if r["state"] == "ok" and song_id and r["uri"].endswith(":" + song_id)), None)
+        if r:   # Spotify: an approved request has come up in the queue
+            self._req_playing(r)
         if title:
             self.songs += 1
             a = (artist or "").split(",")[0].strip()
@@ -566,6 +571,7 @@ class Party:
         """A guest page asked for its state: that guest is here (for "Automatisch" skip votes)."""
         now = time.time()
         self.guests_seen[voter] = now
+        self.cfg.setdefault("guest_ok", True)   # a guest page has worked once: the start wizard's last step stays done
         if len(self.guests_seen) > 500:
             self.guests_seen = {v: t for v, t in self.guests_seen.items() if now - t < self.GUEST_ACTIVE_S}
 
@@ -1247,7 +1253,15 @@ class Party:
         """The DJ plays a song someone asked for."""
         for r in self.reqs:
             if r["state"] in ("wait", "ok") and same(r):
+                if not self.req_now:
+                    self._req_playing(r)
                 r["state"] = "played"
+
+    def _req_playing(self, r):
+        """A request plays now: the screens say whose song it is, and that guest's phone says it's theirs."""
+        r["state"] = "played"
+        self.req_now = {"id": r["id"], "voter": r["voter"], "name": r["name"], "title": r["title"], "artist": r["artist"],
+                        "at": time.time()}
 
     def request_take(self, req_id: str):
         """The waiting request with this id, or None."""
@@ -1377,6 +1391,9 @@ class Party:
     # ---------- what screens, phones and the dashboard see ----------
     def screen(self, now_ms: int):
         out, now = {}, now_ms / 1000
+        if self.req_now:
+            q = self.req_now
+            out["req_now"] = {"id": q["id"], "name": q["name"], "title": q["title"], "at": int(q["at"] * 1000)}
         if self.cfg.get("vote_on") and self.voters:
             out["votes"] = [len(self.voters), self.need()]
         r = self.round
@@ -1473,7 +1490,9 @@ class Party:
                "wishes": [{"id": r["id"], "title": r["title"], "artist": r["artist"], "votes": len(r["votes"]) + 1,
                            "mine": voter in r["votes"]} for r in self.wishes() if r["voter"] != voter][:WISH_SHOW],
                "reqs": [{"title": r["title"], "artist": r["artist"], "state": r["state"], "votes": len(r["votes"]) + 1}
-                        for r in self.reqs if r["voter"] == voter][-3:][::-1]}
+                        for r in self.reqs if r["voter"] == voter][-3:][::-1],
+               "req_now": {"id": self.req_now["id"], "name": self.req_now["name"], "title": self.req_now["title"],
+                           "artist": self.req_now["artist"], "mine": self.req_now["voter"] == voter} if self.req_now else None}
         y = self.yround
         if self.year_on and y:
             self._year_close(now)
@@ -1549,7 +1568,7 @@ class Party:
                 "vote_needed": self.cfg.get("vote_needed", 3), "vote_need": self.need(), "votes": len(self.voters),
                 "guests_here": sum(1 for t in self.guests_seen.values() if time.time() - t < self.GUEST_ACTIVE_S),
                 "quiz_on": self.quiz_on, "top": self.top(20),
-                "history": self.history, "songs": self.songs, "msg_count": self.msg_count, "guests_total": len(self.names),
+                "history": self.history, "songs": self.songs, "msg_count": self.msg_count, "guests_total": len(self.names), "guest_ok": bool(self.cfg.get("guest_ok")),
                 "artists": sorted(self.artists.items(), key=lambda kv: -kv[1])[:6],
                 "year_on": self.year_on, "buzz_on": self.buzz_on,
                 "buzz": {"who": self.buzz["who"]["name"] if self.buzz["who"] else "", "ok": bool(self.buzz["ok"]),

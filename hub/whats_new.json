@@ -1,90 +1,40 @@
 {
-  "version": "5.2.5",
-  "title": "Gasten weten de weg",
-  "lead": "Gasten zien op hun telefoon wat ze kunnen doen, en het rad doet nog meer vanzelf.",
+  "version": "5.3.0",
+  "title": "Minder zoeken, meer feest",
+  "lead": "Het dashboard is opnieuw ingedeeld, zegt zelf of alles werkt en laat meteen zien wat op jou wacht.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
         [
-          "party-popper",
-          "Mooiere versiering",
-          "Nieuwe lampjes en vlaggetjes, een hoedje op het logo, en de versiering valt niet meer over het logo heen."
+          "bell",
+          "Wacht op jou",
+          "Verzoeknummers en berichten staan bovenaan het overzicht. Keur ze daar meteen goed, met een belletje bij elk nieuw verzoek."
         ],
         [
-          "volume-2",
-          "De muziek blijft bovenop",
-          "De geluiden van de spellen zijn zachter en lopen nooit meer over de muziek heen, ook niet op vol volume."
+          "circle-check",
+          "Statuslampje",
+          "Rechtsboven zie je of alles werkt. Is er iets mis, dan zegt een klik wat je moet doen."
         ],
         [
-          "timer",
-          "Automatisch per minuut",
-          "Bij de PubQuiz, Ik heb nog nooit…, Waarheid of durven en het rad kies je met een schuifje elke 1 tot 30 minuten."
-        ],
-        [
-          "volume-2",
-          "Geluid bij de spellen",
-          "Een tune als een vraag in beeld komt, een plopje bij elk antwoord, tikken in de laatste seconden en een roffel bij het antwoord. Ook bij berichten, de stand, de pauze en het einde."
-        ],
-        [
-          "smartphone",
-          "Je telefoon laat het weten",
-          "Gasten horen en voelen het als ze aan de beurt zijn, of hun antwoord goed of fout was, en als hun verzoek in de wachtrij staat."
-        ],
-        [
-          "trophy",
-          "PubQuiz telt mee",
-          "Een goed antwoord is 25 punten waard, in de stand van de avond. Op het scherm licht het goede antwoord op."
-        ],
-        [
-          "circle-help",
-          "Nieuw spel: PubQuiz",
-          "Een quizvraag met vier antwoorden op de schermen. Gasten kiezen op hun telefoon, daarna zie je het goede antwoord en wie wat koos. Zet ook je eigen vragen erin."
-        ],
-        [
-          "sparkles",
-          "De onthulling komt altijd in beeld",
-          "Elk scherm laat de nieuwe spellen zien zodra het in beeld is, en pas als hij helemaal is afgespeeld komt hij niet meer terug."
-        ],
-        [
-          "download",
-          "Updates komen altijd binnen",
-          "Zegt GitHub even nee, dan vindt de app de nieuwste versie via de downloadpagina. Lukt ook dat niet, dan probeert hij het na een half uur opnieuw."
-        ],
-        [
-          "sparkles",
-          "Elke keer: dit kun jij vanavond",
-          "Gasten zien bij elke keer openen meteen wat er vanavond aanstaat, en alleen dat. Op de schermen staat linksboven klein het logo van FeestDisplay."
-        ],
-        [
-          "timer",
-          "Ook vanzelf: nooit en durven",
-          "Ik heb nog nooit en Waarheid of durven gaan nu ook vanzelf verder, net als het rad. Gasten zien op hun telefoon wanneer de volgende ronde komt."
+          "rocket",
+          "Startwizard",
+          "De eerste keer helpt een wizard je in drie stappen: Spotify, een scherm en de gastenpagina."
         ],
         [
           "house",
-          "De Hub-kaart in Home Assistant",
-          "De kaart kan nu alles wat je tijdens het feest doet: berichten goedkeuren, karaoke, de Party Break en de spellen. Ook in DJ Mode."
-        ],
-        [
-          "download",
-          "Kaart in Home Assistant",
-          "De kaart staat nu in CodeAura/FeestDisplay-card, zodat HACS niet meer over de limiet gaat. Installeer hem daar één keer opnieuw."
-        ],
-        [
-          "sparkles",
-          "Dit kun jij vanavond",
-          "Nieuwe gasten zien op hun telefoon in een paar seconden alles wat ze kunnen doen, met een korte uitleg erna."
-        ],
-        [
-          "timer",
-          "Timer bij het rad",
-          "Gasten zien op hun telefoon wanneer het rad weer draait. Draaien kan nu ook elke 2 minuten."
+          "Logischer ingedeeld",
+          "Verzoeknummers en stemmen staan bij Muziek, de gastenpagina en de wifi bij Gasten, alles voor het scherm bij Scherm & sfeer."
         ],
         [
           "party-popper",
-          "Eigen vakken op het rad",
-          "Zet je eigen opdrachten op het rad, naast of in plaats van de vaste vakken."
+          "Jouw verzoeknummer speelt nu",
+          "Het scherm zegt van wie het nummer is, en de telefoon van die gast laat het weten."
+        ],
+        [
+          "volume-2",
+          "Geluid per feestdag",
+          "Met versiering aan klinkt een melding als de feestdag: sleebelletjes met kerst, een toeter met carnaval."
         ]
       ]
     },
@@ -101,7 +51,7 @@
     }
   ],
   "link": {
-    "label": "Naar Spellen",
-    "page": "spellen"
+    "label": "Naar het overzicht",
+    "page": "overzicht"
   }
 }

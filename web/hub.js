@@ -240,6 +240,19 @@ const Hub = (() => {
   function applyParty(p) {
     applyGames(p);
     party = p || null;
+    // A guest's request plays: "Aangevraagd door Lisa" under the artist, big with a sound when it starts.
+    const rn = party && party.req_now, rb = $("reqby");
+    rb.hidden = !rn;
+    if (!rn) rb.dataset.id = "";
+    else if (rb.dataset.id !== rn.id) {
+      rb.dataset.id = rn.id;
+      rb.querySelector("span").textContent = `Aangevraagd door ${rn.name}`;
+      if (Date.now() + offset - rn.at < 20000) {   // it just started: not when the screen opens halfway through
+        rb.classList.add("fresh");
+        sound("request");
+        setTimeout(() => rb.classList.remove("fresh"), 10000);
+      }
+    }
     const v = party && party.votes, vb = $("votes");
     vb.hidden = !v;
     if (v) {
@@ -517,6 +530,7 @@ const Hub = (() => {
     applyMusic(d && d.music);
     if (typeof Decor !== "undefined") {   // Christmas, New Year and more, and the countdown to midnight (decor.js)
       Decor.set(d && d.decor || "");
+      if (typeof Sound !== "undefined") Sound.setTheme(d && d.decor || "");   // a notice sounds like the holiday
       Decor.newyear(d && d.newyear || null);
     }
     // DJ Mode: the music comes from VirtualDJ on the DJ's computer.

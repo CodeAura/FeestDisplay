@@ -4,7 +4,7 @@
 // a moment. The screens play them when the Hub says so (one screen, or all); the guest page only a tap under a finger.
 "use strict";
 const Sound = (() => {
-  let ctx = null, master = null, on = false, vol = 0.5, hint = null, hintTimer = 0;
+  let ctx = null, master = null, on = false, vol = 0.5, hint = null, hintTimer = 0, theme = "";
 
   function audio() {
     if (ctx) return ctx;
@@ -159,8 +159,39 @@ const Sound = (() => {
     // The update reveal: the logo lands (a deep thump, a shimmer), and every new game slides in on a whoosh.
     land: c => { noise(c, 0, 0.35, 1, 120); tone(c, 65, 0, 0.6, 0.45, "soft"); [N.C6, N.G6, N.C7].forEach((f, i) => tone(c, f, 0.1 + i * 0.05, 1.4, 0.12)); },
     slide: c => sweep(c, 0, 0.35, 0.25, 600, 2600),
+    // A guest's request starts: a warm run up and a bell on top, a little "this one is for you".
+    request: c => {
+      [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(c, f, i * 0.08, 0.3, 0.22, "bell", "triangle"));
+      tone(c, N.E6, 0.34, 1.2, 0.2); tone(c, N.G6, 0.46, 1.3, 0.14);
+    },
     // Your turn, on the phone: three quick, bright notes you hear in a pocket.
     turn: c => [N.E6, N.G6, N.C7].forEach((f, i) => tone(c, f, i * 0.1, i === 2 ? 0.7 : 0.18, 0.34, "bell", "triangle")),
+  };
+
+  // On a holiday the notice sounds like the decoration: the same short moment, in that day's sound.
+  const THEMED = {
+    // Kerst: sleigh bells shake, then the two notes ring on a bell.
+    kerst: c => {
+      for (let i = 0; i < 8; i++) { noise(c, i * 0.05, 0.06, 0.28, 6000 + (i % 2) * 1200); tone(c, 2637 + (i % 3) * 330, i * 0.05, 0.1, 0.05); }
+      tone(c, N.E6, 0.42, 1.1, 0.28); tone(c, N.B5 * 2, 0.56, 1.4, 0.22);
+    },
+    // Oud en nieuw: a rocket whistles up and bursts, with a crackle.
+    oudnieuw: c => {
+      sweep(c, 0, 0.55, 0.3, 900, 4200); noise(c, 0.55, 0.3, 0.8, 600);
+      for (let i = 0; i < 7; i++) noise(c, 0.62 + i * 0.05 + Math.random() * 0.03, 0.03, 0.3, 3600);
+      tone(c, N.G6, 0.6, 0.9, 0.12);
+    },
+    // Koningsdag: a short brass call, up a fourth.
+    koningsdag: c => { tone(c, N.G5, 0, 0.16, 0.24, "soft", "sawtooth"); tone(c, N.C6, 0.15, 0.6, 0.24, "soft", "sawtooth"); },
+    // Carnaval: toot toot.
+    carnaval: c => { tone(c, 466, 0, 0.14, 0.26, "soft", "square"); tone(c, 466, 0.19, 0.34, 0.26, "soft", "square"); },
+    // Halloween: two low notes a tritone apart, slow, over a breath of air.
+    halloween: c => { sweep(c, 0, 0.9, 0.16, 250, 800); tone(c, 330, 0, 1, 0.26, "soft", "triangle"); tone(c, 233, 0.35, 1.4, 0.26, "soft", "triangle"); },
+    // Verjaardag: a party blower, three buzzy notes up and a puff.
+    verjaardag: c => {
+      [N.C5, N.E5, N.G5].forEach((f, i) => tone(c, f, i * 0.06, i === 2 ? 0.5 : 0.12, 0.22, "soft", "square"));
+      noise(c, 0.18, 0.3, 0.2, 2400);
+    },
   };
 
   /** Air that rises: filtered noise whose filter sweeps from f0 to f1. */
@@ -180,8 +211,10 @@ const Sound = (() => {
   function play(name) {
     if (!on || !SOUNDS[name]) return;
     const c = ready();
-    if (c) SOUNDS[name](c);
+    if (c) (name === "ding" && THEMED[theme] || SOUNDS[name])(c);
   }
+  /** The decoration on the screens (decor.js): a notice then sounds like that day. */
+  function setTheme(t) { theme = t || ""; }
 
   /** The wheel: ticks that slow down with it over ms milliseconds (the same curve as its turn), then the stop. */
   function spin(ms, segments = 40) {
@@ -243,5 +276,5 @@ const Sound = (() => {
     play("tap");
   }
 
-  return { configure, play, spin, tap, count, ladder, feel };
+  return { configure, play, spin, tap, count, ladder, feel, setTheme };
 })();

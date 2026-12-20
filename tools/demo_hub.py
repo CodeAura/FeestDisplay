@@ -164,6 +164,7 @@ def set_scene(hub, scene):
         hub.dj.online = H.sp_key.Online()
         hub.cfg["dj_key"] = "demo"
         p.reqs, p.notes = [], []
+        p.req_now = None
         H.sp_dj.details = lambda artist, title: {"art": NEON if title == SONG2["title"] else "", "album": title, "year": SONG2["year"]}
         act = hub.spotify.active()
         hub.jam, hub.jam_acct, hub.jam_note = "https://open.spotify.com/socialsession/5ma7h1pxUeK2VZ5pDlDGqP", act and act["key"], ""
@@ -190,6 +191,8 @@ def set_scene(hub, scene):
             hub.cfg.update(vote_on=True, msg_on=True)
             p.msg_now = {"id": "m1", "name": "Sanne", "text": "Gefeliciteerd Tim! Op naar de 30!", "until": now + 3600}
             p.msgs = [{"id": "m2", "voter": GUESTS[2][0], "name": "Noor", "text": "Mag Neonlicht nog een keer?", "at": now - 40}]
+            p.req_now = {"id": "rq1", "voter": GUESTS[3][0], "name": "Mila", "title": sp.song.get("title", ""),
+                         "artist": sp.song.get("artist", ""), "at": now}   # Mila's request plays: the screen says so
             p.next_on = True
             p.next = {"id": "n1", "song": p.song, "options": p.pool[:3], "queued": None, "closed": False,
                       "until": now + 44,

@@ -96,6 +96,10 @@ def default_data_dir() -> pathlib.Path:
     return old if old.exists() and not new.exists() else new
 
 
+# The names a screen gives itself when nobody named it: the dashboard offers a real name for these in one click.
+GENERIC_SCREEN_NAMES = {"PC", "Raspberry Pi", "Home Assistant", "Android TV", "Scherm", ""}
+
+
 def lan_addresses():
     """This computer's address on the home network (best guess), for the dashboard link."""
     out = []
@@ -1327,7 +1331,8 @@ class Hub:
         with self.lock:
             self._expire()
             t = time.time()
-            screens = [{"id": k, "name": self.cfg["names"].get(k) or s["name"], "kind": s["kind"], "ip": s["ip"],
+            screens = [{"id": k, "name": self.cfg["names"].get(k) or s["name"], "named": bool(self.cfg["names"].get(k)) or s["name"] not in GENERIC_SCREEN_NAMES,
+                        "kind": s["kind"], "ip": s["ip"],
                         "online": t - s["seen"] < ONLINE_S, "ago": int(t - s["seen"]), "song": s["song"],
                         "ctl": s.get("ctl", False), "playing": s.get("playing", False), "res": s.get("res", ""),
                         "ph": s.get("ph", "")}
