@@ -2348,7 +2348,12 @@ $("wl-auto").onchange = () => $("wl-save").onclick();
 $("wl-play").onclick = async () => {
   try {
     await api("party", { ...welcomeBody(), welcome_play: true });
-    msg("wl-msg", "De schermen laten de welkomstshow nu zien. Hij duurt ongeveer 25 seconden.");
+    // A screen whose app has not updated itself yet can't show it: say which, instead of pretending
+    const on = (state.screens || []).filter(x => x.online), old = on.filter(x => !x.welcome).map(x => x.name);
+    if (!on.length) msg("wl-msg", "Er staat geen scherm aan. Zet een scherm aan en druk nog eens.", true);
+    else if (old.length === on.length) msg("wl-msg", `${old.join(", ")} kan de welkomstshow nog niet tonen: de app van het scherm moet zich eerst bijwerken naar 5.4. Herstart de app, of wacht tot hij zichzelf bijwerkt.`, true);
+    else msg("wl-msg", "De schermen laten de welkomstshow nu zien. Hij duurt ongeveer 25 seconden." +
+      (old.length ? ` ${old.join(", ")} nog niet: die app moet zich eerst bijwerken naar 5.4.` : ""));
   } catch (err) { msg("wl-msg", err.message, true); }
 };
 $("hr-save").onclick = async () => {

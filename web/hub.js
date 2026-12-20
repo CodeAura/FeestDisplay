@@ -4,8 +4,9 @@
 "use strict";
 const Hub = (() => {
   const POLL_MS = 2000;
-  const VERSION = "web-3";
+  const VERSION = "web-4";   // web-4: plays the welcome show
   let timer = 0, offset = 0, last = null, fails = 0, status = "", res = "";
+  let hubVersion = "";   // the Hub's version at the first answer
   let reveal = null;   // the Hub's "show what is new" switch, once it has answered
   const done = new Set();   // command ids already run, so a repeated answer never pauses or skips twice
 
@@ -66,6 +67,13 @@ const Hub = (() => {
       fails = 0;
       status = `Verbonden met ${d.hub} als “${d.name}”.`;
       hubDown(null);
+      // The Hub was updated while this page stayed open: a screen that comes from the Hub itself (the Android TV app,
+      // a browser on /scherm/) loads the new code, so new things like the welcome show work. Not in the middle of a show.
+      if (d.hv) {
+        if (!hubVersion) hubVersion = d.hv;
+        else if (d.hv !== hubVersion && location.pathname.startsWith("/scherm") && b.includes(location.host)
+                 && !document.getElementById("reveal")) { location.reload(); return; }
+      }
       apply(d);
       runCommands(d.cmds || []);
     } catch {

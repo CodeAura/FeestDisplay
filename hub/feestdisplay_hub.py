@@ -97,6 +97,14 @@ def default_data_dir() -> pathlib.Path:
 
 
 # The names a screen gives itself when nobody named it: the dashboard offers a real name for these in one click.
+def web_level(v):
+    """The screen code's level from its "web-4"; older or unknown is 0."""
+    try:
+        return int(str(v).split("-")[1]) if str(v).startswith("web-") else 0
+    except (IndexError, ValueError):
+        return 0
+
+
 GENERIC_SCREEN_NAMES = {"PC", "Raspberry Pi", "Home Assistant", "Android TV", "Scherm", ""}
 
 
@@ -1194,7 +1202,7 @@ class Hub:
             if first and len(self.screens) > 200:   # forget the longest-gone screen
                 del self.screens[min(self.screens, key=lambda k: self.screens[k]["seen"])]
             # "pro" stays in the answer, always true: older screens only show the hub features when it is.
-            out = {"now": self.now_ms(), "hub": self.cfg["name"], "pro": True,
+            out = {"now": self.now_ms(), "hub": self.cfg["name"], "pro": True, "hv": self.version(),
                    "name": self.cfg["names"].get(sid) or self.screens[sid]["name"],
                    "jam": self.jam_now(), "cmds": [{"id": c["id"], "cmd": c["cmd"]} for c in self.queue.pop(sid, [])]}
             w = self.cfg["wifi"]
@@ -1358,7 +1366,7 @@ class Hub:
                         "kind": s["kind"], "ip": s["ip"],
                         "online": t - s["seen"] < ONLINE_S, "ago": int(t - s["seen"]), "song": s["song"],
                         "ctl": s.get("ctl", False), "playing": s.get("playing", False), "res": s.get("res", ""),
-                        "ph": s.get("ph", "")}
+                        "ph": s.get("ph", ""), "welcome": web_level(s.get("v", "")) >= 4}
                        for k, s in sorted(self.screens.items(), key=lambda kv: kv[1]["name"].lower())]
             brk = {k: v for k, v in self.brk.items() if k != "paused"} if self.brk else None
             sp = self.spotify

@@ -1,11 +1,16 @@
 {
-  "version": "5.4.0",
+  "version": "5.4.1",
   "title": "Welkom op het feest",
   "lead": "Een welkomstshow op de schermen laat nieuwe gasten zien hoe ze meedoen, met jouw huisregels erbij.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "circle-check",
+          "Welkomstshow komt altijd in beeld",
+          "Schermen herladen zichzelf na een update, het dashboard zegt welk scherm hem nog niet kan tonen, en de show speelt ook zonder spellen of met minder beweging."
+        ],
         [
           "sparkles",
           "Welkomstshow",

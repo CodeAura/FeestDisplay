@@ -139,6 +139,8 @@ const Reveal = (() => {
 
   /** The welcome show: w from the Hub ({text, host, rules}), d the Hub's whole answer (guest page, what is on, wifi). */
   function welcome(gs, w, d) {
+    // Unlike "Nieuw in FeestDisplay" it also plays with reduced motion: the host asked for it and guests need it
+    gs = gs || window.gsap;
     if (!gs || document.getElementById("reveal")) return;
     const has = d.guest_has || {}, items = [];
     if (d.guest) items.push([WELCOME.join(d.guest), "Zo doe je mee", "Scan de code met je camera, vul je naam in en speel mee op je telefoon."]);
@@ -146,7 +148,7 @@ const Reveal = (() => {
     if (on.length) items.push([WELCOME.tonight(on), "Vanavond", "Dit staat aan op de gastenpagina. Kijk er gerust vaker, er komt vanavond nog meer bij."]);
     if (d.wifi && d.wifi.ssid) items.push([WELCOME.wifi(d.wifi), "Geen wifi?", "Scan de code of typ het wachtwoord over, dan doe je ook zonder bereik mee."]);
     if ((w.rules || []).length) items.push([WELCOME.rules(w.rules), "Huisregels", w.host ? `Van ${w.host}, met liefde.` : "Even een paar afspraken voor vanavond."]);
-    if (!items.length) return;
+    // Nothing to fill the slides with (no guest page, wifi or rules): then only the welcome itself and the end
     const who = w.host || "";   // the host's name from the dashboard; without it "Welkom op het feest"
     play(gs, {
       // "Welkom bij Sanne" with the host's own line under it; without a host name the line itself is the big one
