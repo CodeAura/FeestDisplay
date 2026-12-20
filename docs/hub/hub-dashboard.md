@@ -47,14 +47,16 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 | **Overzicht** | **Wacht op jou** (verzoeknummers en berichten om goed te keuren); wat er speelt, met knoppen voor vorige, afspelen/pauze en volgende; de schermen, gasten, berichten en foto's in cijfers; de **Schermen**; snelle knoppen naar elke pagina; **De avond in cijfers** (grafieken van de gasten en de gedraaide nummers per minuut, de meest gedraaide artiesten en de punten per gast) en **Aan de slag** |
 | **Muziek** | Muziek bedienen, Spotify Jam, Gasten kiezen mee (verzoeknummers en Stem het volgende nummer) en Skip-stemmen |
 | **Spellen** | Alle feestspellen, bingo en de stand van de avond |
-| **Gasten** | De gastenpagina (met de QR-code), Berichten & foto's en Gasten-wifi |
-| **Scherm & sfeer** | Scherm & songtekst, Melding op het scherm, Decoratie, Geluid en Lampen |
+| **Gasten** | De gastenpagina (met de QR-code), Berichten & foto's, Gasten-wifi en Huisregels |
+| **Scherm & sfeer** | Welkomstshow, Scherm & songtekst, Melding op het scherm, Decoratie, Geluid en Lampen |
 | **Pauze & afsluiten** | Korte pauze, Afsluiten en de Party Break |
 | **Instellingen** | De naam van de hub, de naam van de host (gasten zien "Feest bij" met die naam), PIN, updates, of de schermen na een update de nieuwe spellen één keer laten zien, en de back-up |
 
 **Wacht op jou** staat bovenaan het overzicht zodra een gast een nummer aanvraagt of een bericht stuurt dat je moet goedkeuren. Keur het daar meteen goed of wijs het af. Bij elk nieuw verzoek klinkt een zacht belletje (uit te zetten met **Belletje bij iets nieuws**), en de titel van het tabblad toont hoeveel er wachten.
 
 Het **statuslampje** rechtsboven zegt of alles werkt: groen is **Alles werkt**, oranje of rood als Spotify niet gekoppeld is of niet reageert, of als een scherm offline is gegaan. Klik erop: per probleem staat er wat je moet doen, met een knop naar de goede plek.
+
+De **welkomstshow** (Scherm & sfeer) is een korte show van ongeveer 25 seconden op alle schermen, voor het begin van het feest. Eerst "Welkom bij" met de naam van de host en je eigen welkomsttekst, dan **Zo doe je mee** met een grote QR-code naar de gastenpagina, **Vanavond** met wat er aanstaat, **Geen wifi?** als je de gasten-wifi op de schermen laat zien, en je **Huisregels** (pagina Gasten, hooguit vijf). Wat je niet hebt ingevuld, slaat de show over. Start hem met **Nu tonen op de schermen**, of laat hem vanzelf starten: bij het eerste nummer van de dag en zodra een Party Break voorbij is. Met het schuifje **Ook op een vast moment** komt hij daarnaast per 10 minuten in te stellen terug, van elke 10 minuten tot elke 3 uur, voor wie later binnenkomt. De show start vanzelf alleen als er muziek speelt, en nooit tijdens een spel, een melding of een pauze: dan wacht hij tot dat voorbij is. Dat geldt ook voor het eerste nummer en na een Party Break. Met "Alleen de muziek" aan speelt hij niet.
 
 Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten. De grafieken vullen zich vanzelf, elke minuut een punt (tot 12 uur terug); **Nieuw feest** begint ze opnieuw.
 

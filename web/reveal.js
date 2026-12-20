@@ -28,16 +28,17 @@ const Reveal = (() => {
   // ---------- the live demos, each a small scene with its own timeline ----------
   const DEMOS = {
     wheel(gs) {
-      const names = ["Lisa", "Daan", "Sanne", "Tom", "Noor", "Mila", "Ruben", "Sem"], step = 360 / names.length;
+      const names = ["Lisa", "Daan", "Sanne", "Tom", "Noor", "Mila", "Ruben", "Sem"], step = 360 / names.length, pick = 2;
       const segs = names.map((n, i) => {
         const mid = i * step + step / 2;
         return `<path d="${arc(18, 100, i * step, (i + 1) * step)}" fill="color-mix(in srgb, var(--accent) ${i % 2 ? 22 : 48}%, #0f1810)"/>` +
-          `<text transform="rotate(${mid}) translate(0 -64) rotate(90)" text-anchor="middle" dominant-baseline="middle">${n}</text>`;
+          // Along the spoke, never upside down where the wheel stops: the right half reads outward, the left half inward.
+          `<text transform="rotate(${mid}) translate(0 -64) rotate(${(mid - pick * step - step / 2 + 360) % 360 < 180 ? -90 : 90})" text-anchor="middle" dominant-baseline="middle">${n}</text>`;
       }).join("");
       const box = el("div", "demo wheel", `<svg viewBox="-104 -112 208 216"><g class="spin">${segs}</g>` +
         `<circle r="18" fill="var(--bg)"/><circle r="7" fill="var(--accent)"/><path class="pin" d="M-9 -112h18l-9 16z" fill="#fff"/></svg>` +
         `<div class="out"><b>Sanne</b><span>Drink 2</span></div>`);
-      const pick = 2, turn = 3 * 360 + (360 - (pick * step + step / 2));
+      const turn = 3 * 360 + (360 - (pick * step + step / 2));
       const tl = gs.timeline()
         .from(box.querySelector("svg"), { scale: .6, rotation: -40, opacity: 0, duration: .8, ease: "back.out(1.4)" })
         .to(box.querySelector(".spin"), { rotation: turn, svgOrigin: "0 0", duration: 2.2, ease: "power4.out" }, .15)
@@ -74,23 +75,102 @@ const Reveal = (() => {
         .from(box.querySelector(".who"), { y: -16, opacity: 0, duration: .5, ease: "power3.out" })
         .from([t, d], { rotationY: 180, y: 40, opacity: 0, duration: .8, ease: "back.out(1.3)", stagger: .15 }, .15)
         .to(t, { scale: .86, opacity: .35, duration: .5, ease: "power2.inOut" }, 1.6)
-        .to(d, { scale: 1.08, duration: .5, ease: "back.out(2)" }, 1.6)
+        .to(d, { scale: 1.03, duration: .5, ease: "back.out(2)" }, 1.6)
         .add(() => d.classList.add("on"), 1.7);
       return [box, tl];
     },
   };
 
+  // ---------- the welcome show: the host starts it, or the first three guests do ----------
+  const qrCard = (text, logo) => {   // a QR code on a white card
+    const c = document.createElement("canvas");
+    c.width = c.height = 600;
+    if (typeof Qr !== "undefined") Qr.paint(c, text, { logo });
+    const card = el("div", "qrc");
+    card.append(c);
+    return card;
+  };
+  const ic = name => typeof Icon !== "undefined" ? Icon.svg(name) : "";
+  const WELCOME = {
+    join(url) {
+      return gs => {
+        const box = el("div", "demo join");
+        box.append(qrCard(url, true));
+        box.insertAdjacentHTML("beforeend", `<ol class="steps"><li><b>1</b>Scan</li><li><b>2</b>Naam invullen</li><li><b>3</b>Meedoen</li></ol>`);
+        const tl = gs.timeline()
+          .from(box.querySelector(".qrc"), { scale: .7, opacity: 0, rotation: -4, duration: .8, ease: "back.out(1.6)" })
+          .from(box.querySelectorAll(".steps li"), { y: 20, opacity: 0, duration: .5, ease: "power3.out", stagger: .25 }, .5);
+        return [box, tl];
+      };
+    },
+    tonight(list) {
+      return gs => {
+        const box = el("div", "demo tonight", list.map(([icon, name]) => `<div class="chip">${ic(icon)}<span>${esc(name)}</span></div>`).join(""));
+        const tl = gs.timeline().from(box.children, { y: 24, opacity: 0, scale: .9, duration: .5, ease: "back.out(1.7)", stagger: .12 });
+        return [box, tl];
+      };
+    },
+    wifi(w) {
+      return gs => {
+        const box = el("div", "demo wifi");
+        box.append(qrCard(w.qr, false));
+        box.insertAdjacentHTML("beforeend", `<div class="wl"><span>Netwerk</span><b>${esc(w.ssid)}</b>` +
+          (w.password ? `<span>Wachtwoord</span><b>${esc(w.password)}</b>` : "") + `</div>`);
+        const tl = gs.timeline()
+          .from(box.querySelector(".qrc"), { scale: .7, opacity: 0, duration: .7, ease: "back.out(1.6)" })
+          .from(box.querySelectorAll(".wl > *"), { x: -16, opacity: 0, duration: .45, ease: "power3.out", stagger: .1 }, .4);
+        return [box, tl];
+      };
+    },
+    rules(rules) {
+      return gs => {
+        const box = el("div", "demo rules", rules.map((r, i) => `<div class="rule"><b>${i + 1}</b><span>${esc(r)}</span></div>`).join(""));
+        const tl = gs.timeline().from(box.children, { x: -30, opacity: 0, duration: .55, ease: "power3.out", stagger: .2 });
+        return [box, tl];
+      };
+    },
+  };
+  // What is on tonight, in the order guests care about
+  const TONIGHT = [["trivia", "trophy", "PubQuiz"], ["rad", "party-popper", "Rad van fortuin"], ["nooit", "hand", "Ik heb nog nooit…"],
+    ["wod", "flame", "Waarheid of durven"], ["quiz", "music", "Raad het nummer"], ["year", "hourglass", "Raad het jaar"],
+    ["buzz", "bell", "Snelle ronde"], ["bingo", "grid-3x3", "Muziekbingo"], ["req", "list-music", "Verzoeknummers"],
+    ["next", "vote", "Stem op het volgende nummer"], ["skip", "skip-forward", "Skip-stemmen"], ["msg", "message-square-text", "Berichten op het scherm"],
+    ["photos", "camera", "Foto's delen"]];
+
+  /** The welcome show: w from the Hub ({text, host, rules}), d the Hub's whole answer (guest page, what is on, wifi). */
+  function welcome(gs, w, d) {
+    if (!gs || document.getElementById("reveal")) return;
+    const has = d.guest_has || {}, items = [];
+    if (d.guest) items.push([WELCOME.join(d.guest), "Zo doe je mee", "Scan de code met je camera, vul je naam in en speel mee op je telefoon."]);
+    const on = TONIGHT.filter(([k]) => has[k]).slice(0, 8).map(([, icon, name]) => [icon, name]);
+    if (on.length) items.push([WELCOME.tonight(on), "Vanavond", "Dit staat aan op de gastenpagina. Kijk er gerust vaker, er komt vanavond nog meer bij."]);
+    if (d.wifi && d.wifi.ssid) items.push([WELCOME.wifi(d.wifi), "Geen wifi?", "Scan de code of typ het wachtwoord over, dan doe je ook zonder bereik mee."]);
+    if ((w.rules || []).length) items.push([WELCOME.rules(w.rules), "Huisregels", w.host ? `Van ${w.host}, met liefde.` : "Even een paar afspraken voor vanavond."]);
+    if (!items.length) return;
+    const who = w.host || "";   // the host's name from the dashboard; without it "Welkom op het feest"
+    play(gs, {
+      // "Welkom bij Sanne" with the host's own line under it; without a host name the line itself is the big one
+      intro: `<div class="eyebrow">Welkom${who ? " bij" : ""}</div><div class="ver name"><span class="new">${esc(who || w.text || "op het feest")}</span></div>` +
+        (who && w.text ? `<div class="lead">${esc(w.text)}</div>` : ""),
+      items, show: 5, seen: "", outro: ["Veel plezier vanavond", d.guest ? "Scan de QR-code op het scherm en doe mee" : ""],
+    });
+  }
+
   // ---------- the whole show ----------
-  function play(gs) {
+  function play(gs, show) {
+    show = show || { intro: `<div class="eyebrow">Nieuw in FeestDisplay</div>` +
+        `<div class="ver"><span class="old">${VERSION[0]}</span><span class="new">${VERSION[1]}</span></div>`,
+      items: ITEMS.map(([demo, title, line]) => [DEMOS[demo], title, line]), show: SHOW, seen: ID,
+      outro: ["Veel plezier vanavond", "Scan de QR-code op het scherm en doe mee"] };
+    const items = show.items, SHOW_S = show.show;
     const root = el("div", "", "");
     root.id = "reveal";
     const logo = document.querySelector("#idlemark svg, #splash .logo");
     root.innerHTML = `<div class="spot"></div><div class="wave"></div><div class="wave"></div>` +
-      `<div class="mark"></div><div class="intro"><div class="eyebrow">Nieuw in FeestDisplay</div>` +
-      `<div class="ver"><span class="old">${VERSION[0]}</span><span class="new">${VERSION[1]}</span></div></div>` +
+      `<div class="mark"></div><div class="intro">${show.intro}</div>` +
       `<div class="stage"><div class="slot"></div><div class="txt"><div class="num"></div><h2></h2><p></p></div></div>` +
-      `<div class="outro"><b>Veel plezier vanavond</b><span>Scan de QR-code op het scherm en doe mee</span></div>` +
-      `<div class="prog">${ITEMS.map(() => "<i><b></b></i>").join("")}</div>`;
+      `<div class="outro"><b>${esc(show.outro[0])}</b><span>${esc(show.outro[1])}</span></div>` +
+      `<div class="prog">${items.map(() => "<i><b></b></i>").join("")}</div>`;
     if (logo) {   // the logo without its tile: the white f and the green dot, straight on the dark screen
       const copy = logo.cloneNode(true);
       copy.removeAttribute("class");
@@ -104,7 +184,7 @@ const Reveal = (() => {
     const end = () => {
       if (ended) return;
       ended = true;
-      store.set("reveal_seen", ID);   // only once it was seen to the end: cut off, it plays again at the next start
+      if (show.seen) store.set("reveal_seen", show.seen);   // only once it was seen to the end: cut off, it plays again at the next start
       gs.to(root, { opacity: 0, duration: .7, ease: "power1.out", onComplete: () => { tl.kill(); root.remove(); } });
     };
 
@@ -120,22 +200,23 @@ const Reveal = (() => {
     // The version rolls over: the old one slides up and away, the new one comes up from below.
     tl.from($(".eyebrow"), { y: "3cqh", opacity: 0, duration: .5, ease: "power3.out" }, 1.2)
       .from($(".ver"), { y: "4cqh", opacity: 0, duration: .5, ease: "power3.out" }, 1.25)
-      .to($(".ver .old"), { yPercent: -110, duration: .45, ease: "power3.in" }, 1.8)
-      .from($(".ver .new"), { yPercent: 110, duration: .6, ease: "back.out(1.6)" }, 2.1)
+      .from($(".ver .new"), { yPercent: 110, duration: .6, ease: "back.out(1.6)" }, 2.1);
+    if ($(".ver .old")) tl.to($(".ver .old"), { yPercent: -110, duration: .45, ease: "power3.in" }, 1.8);
+    if ($(".lead")) tl.from($(".lead"), { opacity: 0, y: 16, duration: .6, ease: "power3.out" }, 2.4);
+    tl
       // The logo goes to the corner, the intro leaves: the stage is free for the new things.
       .to($(".intro"), { y: "-6cqh", opacity: 0, duration: .5, ease: "power2.in" }, 3)
-      .to(mark, { left: "6cqw", top: "7cqh", width: "8cqh", duration: .8, ease: "power3.inOut" }, 3.05)
+      .to(mark, { left: "6cqw", top: "7cqh", width: "8cqmin", duration: .8, ease: "power3.inOut" }, 3.05)
       .to($(".spot"), { opacity: .45, duration: .8 }, 3.05)
       .to($(".prog"), { opacity: 1, duration: .5 }, 3.4);
 
     let at = 3.6;
-    ITEMS.forEach(([demo, title, line], i) => {
+    items.forEach(([demo, title, line], i) => {
       const bar = root.querySelectorAll(".prog b")[i];
       tl.add(() => {
-        sound("slide");
-        const [box, dtl] = DEMOS[demo](gs);
+        const [box, dtl] = demo(gs);
         slot.replaceChildren(box);
-        num.textContent = `${String(i + 1).padStart(2, "0")} / ${String(ITEMS.length).padStart(2, "0")}`;
+        num.textContent = `${String(i + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
         h2.innerHTML = words(title);
         p.textContent = line;
         gs.timeline()
@@ -144,16 +225,16 @@ const Reveal = (() => {
           .fromTo(p, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .7, ease: "power3.out" }, .35)
           .add(dtl, .1);
       }, at)
-        .fromTo(bar, { scaleX: 0 }, { scaleX: 1, transformOrigin: "0 50%", duration: SHOW, ease: "none" }, at)
-        .to([slot, $(".txt")], { opacity: 0, y: "-4cqh", duration: .45, ease: "power2.in" }, at + SHOW - .45)
-        .set([slot, $(".txt")], { opacity: 1, y: 0 }, at + SHOW);
-      at += SHOW;
+        .fromTo(bar, { scaleX: 0 }, { scaleX: 1, transformOrigin: "0 50%", duration: SHOW_S, ease: "none" }, at)
+        .to([slot, $(".txt")], { opacity: 0, y: "-4cqh", duration: .45, ease: "power2.in" }, at + SHOW_S - .45)
+        .set([slot, $(".txt")], { opacity: 1, y: 0 }, at + SHOW_S);
+      at += SHOW_S;
     });
 
     // The end: the logo comes back to the middle, one line, and the party screen appears.
     tl.add(() => slot.replaceChildren(), at)
       .to([$(".prog"), $(".stage")], { opacity: 0, duration: .4 }, at)
-      .to(mark, { left: "50%", top: "40%", width: "22cqh", duration: .8, ease: "power3.inOut" }, at)
+      .to(mark, { left: "50%", top: "40%", width: "22cqmin", duration: .8, ease: "power3.inOut" }, at)
       .to($(".spot"), { opacity: 1, duration: .8 }, at)
       .from($(".outro b"), { y: "4cqh", opacity: 0, duration: .6, ease: "power3.out" }, at + .5)
       .from($(".outro span"), { opacity: 0, duration: .5 }, at + .8)
@@ -184,5 +265,5 @@ const Reveal = (() => {
       });
     })();
   }
-  return { maybe, ID };
+  return { maybe, welcome, ID };
 })();

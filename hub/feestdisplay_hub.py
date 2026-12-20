@@ -218,6 +218,9 @@ class Hub:
         # The music a little softer for a moment (a notice, a bingo, the winner, midnight): see _duck().
         self.duck_lock, self.duck_key, self.duck_gen, self.duck_orig = threading.Lock(), "", 0, None
         self.sound_test = None  # "Geluid testen" in the dashboard: {id, at}, the screens ring once
+        self.welcome_at = 0     # the welcome show: when the host, the first song or the time last started it, in ms
+        self.welcome_base = time.time()   # "every so many minutes" counts from here when it hasn't played yet
+        self.welcome_due = False          # the first song or a Party Break asked for it: it plays once no game is on
         self.queue = {}         # screen id -> [{id, cmd, at}]: media commands waiting for that screen's next poll
         self.fails = {}         # ip -> [count, blocked_until]
         self.lockouts = {}      # ip -> how often it was locked out: each time twice as long
@@ -367,6 +370,15 @@ class Hub:
                 busy = bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
                     bool(self.brk and not self.brk.get("resumed")) or bool(self.end)
                 self.party.games_auto(busy)
+                # The welcome show by itself: asked for (first song, after a Party Break), or every so many minutes
+                # (per 10) for the guests who came later. Only with music on, and never during a game, a notice,
+                # a pause or the end: then it waits until all of that is over.
+                every, pl, pa = int(self.cfg.get("welcome_every", 0) or 0), self.src.player, self.party
+                due = self.welcome_due or (every and time.time() - max(self.welcome_at / 1000, self.welcome_base) >= every * 60)
+                game = (pa.quiz_on or pa.year_on or pa.buzz_on or pa.nooit_on or pa.trivia_on or pa.wod_on or pa.rad_on
+                        or pa.bingo or self.party.screen(self.now_ms()).get("winner")) if due else True
+                if due and not busy and not game and pl and pl.get("playing"):
+                    self.welcome_at, self.welcome_due = self.now_ms(), False
             time.sleep(1)
 
     def _queue(self, track):
@@ -467,6 +479,13 @@ class Hub:
             if was is None:
                 return
             e, p = self.end, self.party
+            # The welcome show by itself: when the first song of the day plays (and after a Party Break, below)
+            pl = self.src.player
+            if (self.cfg.get("welcome_auto", True) and pl and pl.get("id") and pl.get("playing") and not self.end
+                    and time.time() - pl["at"] < 15 and self.cfg.get("welcome_day") != time.strftime("%Y-%m-%d")):
+                self.cfg["welcome_day"] = time.strftime("%Y-%m-%d")
+                self.welcome_due = True
+                self._save()
             if now["end"] != was["end"]:
                 if now["end"]:
                     kind, phase = now["end"]
@@ -480,6 +499,8 @@ class Hub:
                                 if kind == "pause" else {}))
                 elif was["end"][0] == "pause":
                     out.append(("party_break_voorbij" if was["end"][1] == "on" else "party_break_gestopt", {}))
+                    if was["end"][1] == "on" and self.cfg.get("welcome_auto", True):
+                        self.welcome_due = True   # the party goes on: welcome everybody back
                 else:
                     out.append(("afsluiten_klaar" if was["end"][1] == "thanks" else "afsluiten_gestopt", {}))
             if now["brk"] != was["brk"]:
@@ -1208,6 +1229,8 @@ class Hub:
                                   "year": self.party.year_on, "buzz": self.party.buzz_on,
                                   "nooit": self.party.nooit_on, "trivia": self.party.trivia_on,
                                   "wod": self.party.wod_on, "rad": self.party.rad_on})
+            out["welcome"] = {"at": self.welcome_at, "text": self.cfg.get("welcome_text", ""), "host": self.cfg.get("host", ""),
+                              "rules": self.cfg.get("house_rules", [])} if self.now_ms() - self.welcome_at < 90000 else None
             e = self.end
             warm = bool(e and e["phase"] in ("on", "thanks") and not e.get("done"))
             moment = self._moment(out["newyear"])
@@ -1507,6 +1530,19 @@ class Hub:
                     self.cfg["sound_screen"] = str(b["sound_screen"] or "")[:64]
                 if "reveal_on" in b:
                     self.cfg["reveal_on"] = bool(b["reveal_on"])
+                # The welcome show: the host's own line, the house rules, and whether the first guests start it
+                if "welcome_text" in b:
+                    self.cfg["welcome_text"] = " ".join(str(b["welcome_text"] or "").split())[:120]
+                if "house_rules" in b:
+                    rules = b["house_rules"] if isinstance(b["house_rules"], list) else str(b["house_rules"] or "").splitlines()
+                    self.cfg["house_rules"] = [r for r in (" ".join(str(x).split())[:60] for x in rules) if r][:5]
+                if "welcome_auto" in b:
+                    self.cfg["welcome_auto"] = bool(b["welcome_auto"])
+                if "welcome_every" in b:   # minutes, per 10 minutes: 0 (off) to 3 hours
+                    m = int(b["welcome_every"] or 0)
+                    self.cfg["welcome_every"] = m if m in range(0, 181, 10) else 0
+                if b.get("welcome_play"):
+                    self.welcome_at = self.now_ms()
                 if "karaoke" in b:
                     self.cfg["karaoke"] = bool(b["karaoke"])
                 if "lyric_delay" in b:

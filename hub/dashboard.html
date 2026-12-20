@@ -837,6 +837,18 @@
     <div class="row"><button class="go" id="p-save">Opslaan</button></div>
     <div class="msg" id="p-msg"></div>
   </section>
+  <section id="s-welcome">
+    <h2><i data-icon="sparkles"></i>Welkomstshow</h2>
+    <p>Een korte show op de schermen voor het begin van het feest: welkom, hoe gasten meedoen, wat er vanavond aanstaat, de wifi en je huisregels.</p>
+    <label for="wl-text">Je eigen welkomsttekst</label>
+    <input id="wl-text" maxlength="120" placeholder="Bijv. Welkom op Tims 30e">
+    <label class="check"><input type="checkbox" id="wl-auto"> Vanzelf tonen bij het eerste nummer van de dag en na een Party Break</label>
+    <label for="wl-every">Ook op een vast moment, voor wie later binnenkomt</label>
+    <div class="autorow"><input type="range" id="wl-every" min="0" max="180" step="10" value="0" aria-describedby="wl-every-v"><output id="wl-every-v">Uit</output></div>
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Alleen als er muziek speelt, en nooit tijdens een spel, een melding of een pauze: dan wacht de show tot dat voorbij is.</p>
+    <div class="row"><button class="go" id="wl-play">Nu tonen op de schermen</button><button id="wl-save">Opslaan</button></div>
+    <div class="msg" id="wl-msg"></div>
+  </section>
   <section id="s-notice">
     <h2><i data-icon="message-square-text"></i>Melding op het scherm</h2>
     <div id="notice-live"></div>
@@ -1000,6 +1012,13 @@
       <canvas id="wifi-qr" width="320" height="320" title="Scan om te verbinden"></canvas>
     </div>
     <p>Gebruik een apart <b>gastennetwerk</b>: iedereen die het scherm ziet, kan dit wachtwoord lezen.</p>
+  </section>
+  <section id="s-rules">
+    <h2><i data-icon="house"></i>Huisregels</h2>
+    <p>Een paar regels voor je gasten, zoals "Schoenen uit" of "Roken in de tuin". Ze staan in de welkomstshow op de schermen. Eén regel per regel, hooguit vijf.</p>
+    <textarea id="hr-text" maxlength="320" placeholder="Schoenen uit&#10;Roken in de tuin&#10;Taxi om 01:00"></textarea>
+    <div class="row"><button id="hr-save">Opslaan</button></div>
+    <div class="msg" id="hr-msg"></div>
   </section>
   <section id="s-hub">
     <h2><i data-icon="settings"></i>Hub</h2>
@@ -1389,9 +1408,9 @@ const PAGES = [
   { id: "spellen", title: "Spellen", icon: "party-popper", text: "Alle spellen, bingo en de stand van de avond",
     els: ["s-party"] },
   { id: "gasten", title: "Gasten", icon: "smartphone", text: "De gastenpagina, berichten, foto's en de gasten-wifi",
-    els: ["s-guestpage", "s-msgs", "s-wifi"] },
+    els: ["s-guestpage", "s-msgs", "s-wifi", "s-rules"] },
   { id: "sfeer", title: "Scherm & sfeer", icon: "tv", text: "Songtekst, meldingen, versiering, geluid en lampen",
-    els: ["s-screen", "s-notice", "s-decor", "s-sound", "s-lights"] },
+    els: ["s-welcome", "s-screen", "s-notice", "s-decor", "s-sound", "s-lights"] },
   { id: "pauze", title: "Pauze & afsluiten", icon: "coffee", text: "Een korte pauze, de Party Break en het bedankscherm",
     els: ["s-break", "s-end"] },
   { id: "hub", title: "Instellingen", icon: "settings", text: "Naam, host, PIN, updates en de back-up", els: ["s-hub"] },
@@ -1585,6 +1604,11 @@ function render() {
     $("p-lyric").value = String(pa.lyric_delay ?? 0);
     $("p-lyrics").checked = pa.lyrics_on !== false;
     $("h-reveal").checked = pa.reveal_on !== false;
+    $("wl-text").value = pa.welcome_text || "";
+    $("wl-auto").checked = pa.welcome_auto !== false;
+    $("wl-every").value = String(pa.welcome_every || 0);
+    $("wl-every-v").textContent = everyText(pa.welcome_every || 0);
+    $("hr-text").value = (pa.house_rules || []).join("\n");
     $("p-clean").checked = !!pa.clean;
     $("snd-on").checked = pa.sound_on !== false;
     $("snd-vol").value = String(pa.sound_vol ?? 50);
@@ -2300,6 +2324,39 @@ $("d-preview").onclick = () => {
   const v = $("p-decor").value, theme = v === "auto" ? state.decor_now : v === "off" ? "" : v;
   if (!theme) { msg("d-msg", v === "off" ? "Kies eerst een decoratie." : "Vandaag is er geen feestdag. Kies een decoratie om die te bekijken.", true); return; }
   Splash.play(theme);
+};
+// The welcome show and the house rules live in the Hub: every screen shows the same
+const welcomeBody = () => ({ welcome_text: $("wl-text").value, welcome_auto: $("wl-auto").checked, welcome_every: +$("wl-every").value });
+function everyText(m) {
+  if (!m) return "Uit";
+  if (m === 60) return "Elk uur";
+  if (m < 60) return m === 30 ? "Elk half uur" : `Elke ${m} minuten`;
+  return m % 60 ? `Elke ${Math.floor(m / 60)} uur en ${m % 60} minuten` : `Elke ${m / 60} uur`;
+}
+$("wl-every").oninput = () => { $("wl-every-v").textContent = everyText(+$("wl-every").value); };
+$("wl-every").onchange = async () => {
+  const m = +$("wl-every").value;
+  try {
+    await api("party", { welcome_every: m });
+    msg("wl-msg", m ? `De welkomstshow komt vanaf nu ${everyText(m).toLowerCase()} vanzelf.` : "Op een vast moment staat uit.");
+  } catch (err) { msg("wl-msg", err.message, true); }
+};
+$("wl-save").onclick = async () => {
+  try { await api("party", welcomeBody()); msg("wl-msg", "Opgeslagen."); } catch (err) { msg("wl-msg", err.message, true); }
+};
+$("wl-auto").onchange = () => $("wl-save").onclick();
+$("wl-play").onclick = async () => {
+  try {
+    await api("party", { ...welcomeBody(), welcome_play: true });
+    msg("wl-msg", "De schermen laten de welkomstshow nu zien. Hij duurt ongeveer 25 seconden.");
+  } catch (err) { msg("wl-msg", err.message, true); }
+};
+$("hr-save").onclick = async () => {
+  const rules = $("hr-text").value.split("\n").map(r => r.trim()).filter(Boolean);
+  try {
+    await api("party", { house_rules: rules });
+    msg("hr-msg", rules.length > 5 ? "Opgeslagen. Alleen de eerste vijf staan in de welkomstshow." : rules.length ? "Opgeslagen." : "De huisregels zijn leeg: de welkomstshow slaat ze over.");
+  } catch (err) { msg("hr-msg", err.message, true); }
 };
 $("h-reveal").onchange = async e => {   // for every screen, so it lives in the Hub, and saves straight away
   try {

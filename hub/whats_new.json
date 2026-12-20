@@ -1,40 +1,30 @@
 {
-  "version": "5.3.0",
-  "title": "Minder zoeken, meer feest",
-  "lead": "Het dashboard is opnieuw ingedeeld, zegt zelf of alles werkt en laat meteen zien wat op jou wacht.",
+  "version": "5.4.0",
+  "title": "Welkom op het feest",
+  "lead": "Een welkomstshow op de schermen laat nieuwe gasten zien hoe ze meedoen, met jouw huisregels erbij.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
         [
-          "bell",
-          "Wacht op jou",
-          "Verzoeknummers en berichten staan bovenaan het overzicht. Keur ze daar meteen goed, met een belletje bij elk nieuw verzoek."
+          "sparkles",
+          "Welkomstshow",
+          "Welkom, hoe je meedoet, wat er vanavond aanstaat, de wifi en je huisregels. Bij het eerste nummer, na een Party Break of met één knop."
         ],
         [
-          "circle-check",
-          "Statuslampje",
-          "Rechtsboven zie je of alles werkt. Is er iets mis, dan zegt een klik wat je moet doen."
-        ],
-        [
-          "rocket",
-          "Startwizard",
-          "De eerste keer helpt een wizard je in drie stappen: Spotify, een scherm en de gastenpagina."
+          "timer",
+          "Op een vast moment",
+          "Laat de show elke 10 minuten tot elke 3 uur terugkomen voor wie later binnenkomt. Nooit tijdens een spel, een melding of een pauze."
         ],
         [
           "house",
-          "Logischer ingedeeld",
-          "Verzoeknummers en stemmen staan bij Muziek, de gastenpagina en de wifi bij Gasten, alles voor het scherm bij Scherm & sfeer."
+          "Huisregels",
+          "Typ hooguit vijf regels bij Gasten, zoals Schoenen uit of Roken in de tuin. Ze staan in de welkomstshow."
         ],
         [
-          "party-popper",
-          "Jouw verzoeknummer speelt nu",
-          "Het scherm zegt van wie het nummer is, en de telefoon van die gast laat het weten."
-        ],
-        [
-          "volume-2",
-          "Geluid per feestdag",
-          "Met versiering aan klinkt een melding als de feestdag: sleebelletjes met kerst, een toeter met carnaval."
+          "tv",
+          "Op elk scherm",
+          "De onthulling en de welkomstshow passen nu ook op staande, kleine en ultrabrede schermen."
         ]
       ]
     },
@@ -51,7 +41,7 @@
     }
   ],
   "link": {
-    "label": "Naar het overzicht",
-    "page": "overzicht"
+    "label": "Naar de welkomstshow",
+    "page": "sfeer"
   }
 }

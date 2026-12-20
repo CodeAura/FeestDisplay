@@ -1561,7 +1561,9 @@ class Party:
     def admin(self) -> dict:
         b = self.bingo
         return {"upnext": self.cfg.get("upnext", 3), "lyric_delay": self.cfg.get("lyric_delay", 0), "decor": self.cfg.get("decor", "auto"),
-                "lyrics_on": self.cfg.get("lyrics_on", True), "reveal_on": self.cfg.get("reveal_on", True), "clean": bool(self.cfg.get("clean")),
+                "lyrics_on": self.cfg.get("lyrics_on", True), "reveal_on": self.cfg.get("reveal_on", True),
+                "welcome_text": self.cfg.get("welcome_text", ""), "house_rules": self.cfg.get("house_rules", []),
+                "welcome_auto": self.cfg.get("welcome_auto", True), "welcome_every": self.cfg.get("welcome_every", 0), "clean": bool(self.cfg.get("clean")),
                 "sound_on": self.cfg.get("sound_on", True), "sound_vol": self.cfg.get("sound_vol", 50),
                 "sound_screen": self.cfg.get("sound_screen", ""), "duck_on": self.cfg.get("duck_on", True),
                 "tap_on": self.cfg.get("tap_on", True), "karaoke": bool(self.cfg.get("karaoke")), "vote_on": bool(self.cfg.get("vote_on")),

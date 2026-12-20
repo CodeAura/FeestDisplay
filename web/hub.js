@@ -519,6 +519,12 @@ const Hub = (() => {
 
   function apply(d) {
     if (d) reveal = d.reveal !== false;   // an older Hub doesn't say: then it may
+    // The welcome show, once per start by the host (or the first guests); not with "Alleen de muziek"
+    const wel = d && d.welcome;
+    if (wel && wel.at && String(wel.at) !== store.get("welcome_seen") && !d.clean && typeof Reveal !== "undefined" && Reveal.welcome) {
+      store.set("welcome_seen", String(wel.at));
+      Reveal.welcome(typeof Motion !== "undefined" ? Motion : null, wel, d);
+    }
     if (d) document.body.classList.toggle("clean", !!d.clean);   // "Alleen de muziek": no QR codes
     // Sound: when the Hub has it on and this is the screen that plays it ("Alleen de muziek" keeps it quiet too).
     if (d && typeof Sound !== "undefined")
@@ -734,9 +740,9 @@ const Hub = (() => {
     f.querySelector("b").textContent = p.name || "Gast";
     f.querySelector("span").textContent = p.text ? ": " + p.text : "";
     box.querySelector(".bg").style.backgroundImage = `url("${src}")`;
-    const count = box.querySelector(".count");
+    const count = $("slidetop").querySelector(".count");
     count.textContent = `Fotoalbum${albumDay ? " · " + albumDay : ""} · ${slideI + 1} van ${album.length}`;
-    box.insertBefore(f, box.querySelector(".head"));
+    box.insertBefore(f, box.querySelector(".prog"));
     const bar = box.querySelector(".prog i");   // the line along the bottom starts over
     bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; bar.style.animationDuration = SLIDE_MS + "ms";
     if (Motion) slideIn(f, count);
@@ -832,10 +838,10 @@ const Hub = (() => {
       brkKey = bk;
     }
     // During a break the slideshow shows the countdown too (it covers the break's own card).
-    const sb = $("slides").querySelector(".brk");
+    const sb = $("slidetop").querySelector(".brk");
     sb.hidden = !b || $("slides").hidden;
     // The host paused the music (not a break, which says so itself): the slideshow says so at the top.
-    const sh = $("slides").querySelector(".held"), paused = !$("slides").hidden && !b && !!now && !now.playing;
+    const sh = $("slidetop").querySelector(".held"), paused = !$("slides").hidden && !b && !!now && !now.playing;
     if (sh.hidden === paused) {
       sh.hidden = !paused;
       $("slides").classList.toggle("paused", paused);
