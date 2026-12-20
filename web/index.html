@@ -549,7 +549,9 @@
   @keyframes splash-pop { from { opacity: 0; transform: scale(.7) rotate(-6deg); } }
   /* "Nieuw in FeestDisplay" (reveal.js): once per new game, over everything, after the startup screen. */
   /* Under the garland and the snow (decor.js, 8999 and up), over the rest; the screen's logo and pills wait until it ends */
-  body:has(#reveal) :is(#brandmark, #wifi, .pilltop, #slidetop) { visibility: hidden; }
+  /* The startup screen and the shows have the screen to themselves: the logo, the wifi bar and the pills wait (they sit
+     above the garland, so above the startup screen too) */
+  body:is(:has(#reveal), :has(#splash:not(.gone))) :is(#brandmark, #wifi, .pilltop, #slidetop) { visibility: hidden; }
   #reveal { position: fixed; inset: 0; z-index: 8990; background: var(--bg); overflow: hidden; }
   #reveal .spot { position: absolute; left: 50%; top: 42%; width: 140cqmin; height: 140cqmin; transform: translate(-50%, -50%);
     background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 22%, transparent), transparent); pointer-events: none; }

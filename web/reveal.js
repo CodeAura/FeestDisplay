@@ -141,6 +141,9 @@ const Reveal = (() => {
   function welcome(gs, w, d) {
     // Unlike "Nieuw in FeestDisplay" it also plays with reduced motion: the host asked for it and guests need it
     gs = gs || window.gsap;
+    // Not over the startup screen: wait until it has gone (at most 15 s)
+    const sp = document.getElementById("splash");
+    if (sp && !sp.classList.contains("gone") && (w.tries = (w.tries || 0) + 1) < 50) return setTimeout(() => welcome(gs, w, d), 300);
     if (!gs || document.getElementById("reveal")) return;
     const has = d.guest_has || {}, items = [];
     if (d.guest) items.push([WELCOME.join(d.guest), "Zo doe je mee", "Scan de code met je camera, vul je naam in en speel mee op je telefoon."]);

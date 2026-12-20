@@ -1,11 +1,16 @@
 {
-  "version": "5.4.1",
+  "version": "5.4.2",
   "title": "Welkom op het feest",
   "lead": "Een welkomstshow op de schermen laat nieuwe gasten zien hoe ze meedoen, met jouw huisregels erbij.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "tv",
+          "Rustig opstarten",
+          "Tijdens het opstartscherm staan het logo en de wifi-balk er niet meer overheen, en de welkomstshow wacht tot het opstartscherm weg is."
+        ],
         [
           "circle-check",
           "Welkomstshow komt altijd in beeld",
