@@ -75,6 +75,10 @@
   #greveal p { margin: 0; color: #ffffffcc; font-size: 16px; max-width: 18em; }
   #greveal .num { color: var(--accent); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
   #greveal .demo { width: 260px; height: 200px; position: relative; display: grid; place-items: center; }
+  /* The house rules: as tall as the list (up to five, maybe two lines each), so they never run into the title. */
+  #greveal .demo.rd { width: min(300px, 86vw); height: auto; min-height: 120px; }
+  #greveal .demo.rd ol.rules { width: 100%; margin: 0; gap: 6px; }
+  #greveal .demo.rd ol.rules li { font-size: 15px; line-height: 1.35; text-align: left; border: 0; padding: 0; }
   #greveal .tile { background: #ffffff0d; border: 1px solid #ffffff1f; border-radius: 16px; padding: 12px 14px; text-align: left; }
   #greveal .row { display: flex; align-items: center; gap: 10px; width: 100%; }
   #greveal .bar { margin: 0; overflow: visible; height: 10px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 30%, transparent); transform-origin: 0 50%; }
@@ -1275,7 +1279,8 @@ function revealDemo(kind, gs) {
       .to(n, { v: 86, duration: 1.8, ease: "none", onUpdate: () => { const v = Math.round(n.v); cd.textContent = `1:${String(v - 60).padStart(2, "0")}`; } }, 0);
   } else if (kind === "rules") {
     const r = (REVEAL.find(x => x[0] === "rules") || [])[3] || [];
-    d.innerHTML = `<ol class="rules" style="width:260px;margin:0">${r.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
+    d.classList.add("rd");
+    d.innerHTML = `<ol class="rules">${r.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
     tl.from(d.querySelectorAll("li"), { x: 30, opacity: 0, duration: .4, ease: "power3.out", stagger: .15 });
   } else {
     d.innerHTML = [["-14", "#6d8f71", "-40px"], ["6", "#b98c5a", "0px"], ["-4", "var(--accent)", "40px"]].map(([r, c, x]) =>
