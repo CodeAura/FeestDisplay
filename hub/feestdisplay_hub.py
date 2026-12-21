@@ -33,6 +33,7 @@ import socket
 import sys
 import threading
 import time
+import traceback
 import urllib.parse
 import urllib.request
 
@@ -228,7 +229,8 @@ class Hub:
         self.sound_test = None  # "Geluid testen" in the dashboard: {id, at}, the screens ring once
         self.welcome_at = 0     # the welcome show: when the host, the first song or the time last started it, in ms
         self.welcome_base = time.time()   # "every so many minutes" counts from here when it hasn't played yet
-        self.welcome_due = False          # the first song or a Party Break asked for it: it plays once no game is on
+        self.welcome_due = False
+        self.loop_err = None    # the last error in the every-second loop: {at, text}, for the status light          # the first song or a Party Break asked for it: it plays once no game is on
         self.queue = {}         # screen id -> [{id, cmd, at}]: media commands waiting for that screen's next poll
         self.fails = {}         # ip -> [count, blocked_until]
         self.lockouts = {}      # ip -> how often it was locked out: each time twice as long
@@ -335,59 +337,78 @@ class Hub:
         # (the queue every 20 s), so every screen shows the song of the account the music comes from.
         last_queue = 0.0
         last_jam_test = 0   # right after a start too: a saved link may have stopped working while the Hub was off
+        state = {"last_queue": last_queue, "last_jam_test": last_jam_test}
         while self.httpd:
-            self._jam_check()
-            t = time.time()
-            if self.jam and t - last_jam_test > 600:   # every 10 minutes: does the Jam link still work?
-                last_jam_test = t
-                threading.Thread(target=self._jam_test, daemon=True, name="hub-jam").start()
-            screens_on = any(t - s["seen"] < ONLINE_S for s in list(self.screens.values()))
-            busy = t - self.admin_seen < 90 or bool(self.brk) or bool(self.end) or screens_on
-            p = self.src.player
-            if busy and (self.dj.on or self.spotify.linked()) and (not p or t - p["at"] >= 4):
-                queue = t - last_queue >= 20
-                if self.dj.on:
-                    self.dj.refresh()
-                else:
-                    self.spotify.refresh(with_queue=queue)
-                if queue:
-                    last_queue = t
+            # Never stop: one bad answer from Spotify (a broken connection, half a reply) or a bug in a game used to
+            # end this loop for good, and then nothing was fetched any more until a restart: no song on the screens,
+            # no Hierna, "volgende" seemed to do nothing. Now the error is noted (the status light shows it) and the
+            # next second it simply tries again.
+            try:
+                last_queue, last_jam_test = state["last_queue"], state["last_jam_test"]
+                self._jam_check()
+                t = time.time()
+                if self.jam and t - last_jam_test > 600:   # every 10 minutes: does the Jam link still work?
+                    last_jam_test = t
+                    threading.Thread(target=self._jam_test, daemon=True, name="hub-jam").start()
+                screens_on = any(t - s["seen"] < ONLINE_S for s in list(self.screens.values()))
+                busy = t - self.admin_seen < 90 or bool(self.brk) or bool(self.end) or screens_on
                 p = self.src.player
-                if p and p.get("id"):
+                if busy and (self.dj.on or self.spotify.linked()) and (not p or t - p["at"] >= 4):
+                    queue = t - last_queue >= 20
+                    if self.dj.on:
+                        self.dj.refresh()
+                    else:
+                        self.spotify.refresh(with_queue=queue)
+                    if queue:
+                        last_queue = t
+                    p = self.src.player
+                    if p and p.get("id"):
+                        with self.lock:
+                            self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""), p.get("year", 0))
+                            if self.dj.on:
+                                self.party.request_played(self._same(p))
+                # "Stem het volgende nummer": the winner goes into the queue shortly before this song ends.
+                p = self.src.player
+                if p and p.get("id") and p.get("duration"):
+                    pos = p.get("progress", 0) + ((time.time() * 1000 - p.get("progress_at", 0)) if p.get("playing") else 0)
                     with self.lock:
-                        self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""), p.get("year", 0))
-                        if self.dj.on:
-                            self.party.request_played(self._same(p))
-            # "Stem het volgende nummer": the winner goes into the queue shortly before this song ends.
-            p = self.src.player
-            if p and p.get("id") and p.get("duration"):
-                pos = p.get("progress", 0) + ((time.time() * 1000 - p.get("progress_at", 0)) if p.get("playing") else 0)
+                        won = self.party.next_due((p["duration"] - pos) / 1000)
+                        if won and self.end and self.end.get("phase") == "vote":
+                            self.end["last_id"] = won["id"]   # the guests chose the last song: no new vote after it
+                            self.party.next_on, self.party.next = False, None
+                    if won:
+                        self._queue(won)
+                self._end_tick()
+                self._ha_events()
                 with self.lock:
-                    won = self.party.next_due((p["duration"] - pos) / 1000)
-                    if won and self.end and self.end.get("phase") == "vote":
-                        self.end["last_id"] = won["id"]   # the guests chose the last song: no new vote after it
-                        self.party.next_on, self.party.next = False, None
-                if won:
-                    self._queue(won)
-            self._end_tick()
-            self._ha_events()
-            with self.lock:
-                self.party.sample()
-                # Rad, Ik heb nog nooit, PubQuiz, Waarheid of durven, "Automatisch": not over a notice, a break or the end.
-                n = self.notice
-                busy = bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
-                    bool(self.brk and not self.brk.get("resumed")) or bool(self.end)
-                self.party.games_auto(busy)
-                # The welcome show by itself: asked for (first song, after a Party Break), or every so many minutes
-                # (per 10) for the guests who came later. Only with music on, and never during a game, a notice,
-                # a pause or the end: then it waits until all of that is over.
-                every, pl, pa = int(self.cfg.get("welcome_every", 0) or 0), self.src.player, self.party
-                due = self.welcome_due or (every and time.time() - max(self.welcome_at / 1000, self.welcome_base) >= every * 60)
-                game = (pa.quiz_on or pa.year_on or pa.buzz_on or pa.nooit_on or pa.trivia_on or pa.wod_on or pa.rad_on
-                        or pa.bingo or self.party.screen(self.now_ms()).get("winner")) if due else True
-                if due and not busy and not game and pl and pl.get("playing"):
-                    self.welcome_at, self.welcome_due = self.now_ms(), False
+                    self.party.sample()
+                    # Rad, Ik heb nog nooit, PubQuiz, Waarheid of durven, "Automatisch": not over a notice, a break or the end.
+                    n = self.notice
+                    busy = bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
+                        bool(self.brk and not self.brk.get("resumed")) or bool(self.end)
+                    self.party.games_auto(busy)
+                    # The welcome show by itself: asked for (first song, after a Party Break), or every so many minutes
+                    # (per 10) for the guests who came later. Only with music on, and never during a game, a notice,
+                    # a pause or the end: then it waits until all of that is over.
+                    every, pl, pa = int(self.cfg.get("welcome_every", 0) or 0), self.src.player, self.party
+                    due = self.welcome_due or (every and time.time() - max(self.welcome_at / 1000, self.welcome_base) >= every * 60)
+                    game = (pa.quiz_on or pa.year_on or pa.buzz_on or pa.nooit_on or pa.trivia_on or pa.wod_on or pa.rad_on
+                            or pa.bingo or (self.party.screen(self.now_ms()) or {}).get("winner")) if due else True
+                    if due and not busy and not game and pl and pl.get("playing"):
+                        self.welcome_at, self.welcome_due = self.now_ms(), False
+
+                state["last_queue"], state["last_jam_test"] = last_queue, last_jam_test
+            except Exception as e:   # noqa: BLE001 - this loop must keep running
+                self.loop_err = {"at": time.time(), "text": f"{type(e).__name__}: {e}"[:200]}
+                traceback.print_exc()
             time.sleep(1)
+
+    def _loop_error(self):
+        """An error in the every-second loop in the last minute, in words for the status light; else ""."""
+        e = self.loop_err
+        if e and time.time() - e["at"] < 60:
+            return "De Hub liep even vast en probeert het opnieuw (" + e["text"] + ")."
+        return ""
 
     def _queue(self, track):
         """The vote's winner into the account's queue, in the background (never under the lock)."""
@@ -1372,7 +1393,7 @@ class Hub:
             sp = self.spotify
             spotify = {"linked": sp.linked(), "client": self.cfg.get("sp_client", ""), "redirect": sp.redirect,
                        "relay": sp.RELAY,
-                       "player": sp.player, "error": sp.player_err, "accounts": sp.accounts()}
+                       "player": sp.player, "error": sp.player_err or self._loop_error(), "accounts": sp.accounts()}
             return {"now": self.now_ms(), "name": self.cfg["name"], "host": self.cfg.get("host", ""), "spotify": spotify,
                     "dj": {**self.dj.admin(), "page": self.dj_url()},
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),

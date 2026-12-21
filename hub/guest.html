@@ -55,6 +55,7 @@
   @media (prefers-reduced-motion: reduce) { #tour .hole, #tour .card { transition: none; } }
   /* "Dit kun jij vanavond": once per version, an epic, quick reveal of everything a guest can do. Stories-style:
      bars at the top, tap for the next one, Overslaan to stop. */
+  body:has(#greveal) :is(.decor-logo, .help) { visibility: hidden; }   /* the logo and ? sit above the garland, not above the reveal */
   #greveal { position: fixed; inset: 0; z-index: 45; background: var(--bg); overflow: hidden; display: grid;
     grid-template-rows: auto 1fr auto; padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); user-select: none; }
   #greveal .spot { position: absolute; left: 50%; top: 38%; width: 160vmax; height: 160vmax; transform: translate(-50%, -50%);
@@ -110,6 +111,10 @@
     border-radius: 99px; background: #ffffff0f; border: 1px solid var(--line); }
   #me .can .ic { width: 14px; height: 14px; }
   /* Vanavond aan: everything the host switched on, as chips that take you there (no icons). */
+  ol.rules { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: r; display: grid; gap: 8px; }
+  ol.rules li { counter-increment: r; display: flex; gap: 10px; align-items: baseline; font-size: 16px; line-height: 1.4; }
+  ol.rules li::before { content: counter(r); flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid;
+    place-items: center; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
   .chips { display: grid; gap: 1px; margin: 12px -20px -16px; background: var(--line); border-top: 1px solid var(--line);
     border-radius: 0 0 12px 12px; overflow: hidden; }
   .chip { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 20px;
@@ -321,6 +326,11 @@ function splashIntro(gs, el, logo, hold, done) {
   <section id="tonight" hidden>
     <div class="eyebrow">Vanavond aan</div>
     <div class="chips" id="tiles"></div>
+  </section>
+
+  <section id="rules" hidden>
+    <div class="eyebrow"><i data-icon="house"></i>Huisregels</div>
+    <ol class="rules" id="rules-list"></ol>
   </section>
 
   <section id="now">
@@ -811,11 +821,21 @@ function renderMe(s) {
   $("me-form").hidden = !welcome;
   $("me-go").textContent = name ? "Opslaan" : "Doe mee";
   if (name) { $("me-name").textContent = name; $("me-av").textContent = name.trim().charAt(0).toUpperCase(); }
+  renderRules(s);
   const tiles = renderTonight(s);
   $("me-intro").textContent = tiles ? "Hieronder zie je wat er vanavond aanstaat." : "Hier doe je mee met de muziek op het scherm.";
 }
 /** Vanavond aan: a chip for everything the host switched on, with what it does right now; lit when it needs you. */
 let tileKeys = "";
+/** The host's house rules, as a short numbered list under Vanavond aan. */
+let rulesKey = "";
+function renderRules(s) {
+  const r = Array.isArray(s.rules) ? s.rules.filter(Boolean) : [], key = JSON.stringify(r);
+  if (key === rulesKey) return;
+  rulesKey = key;
+  $("rules").hidden = !r.length;
+  $("rules-list").innerHTML = r.map(x => `<li>${esc(x)}</li>`).join("");
+}
 function renderTonight(s) {
   const r = s.round, n = s.next, t = [];
   if (s.quiz_on) t.push(["quiz", "mic-vocal", "Raad het nummer", r && r.open && !r.done ? `Ronde loopt · nog ${r.left} s` : r && r.done ? "Goed geraden" : "Wacht op het volgende nummer", !!(r && r.open && !r.done)]);
@@ -1198,14 +1218,18 @@ const REVEAL_ALL = [
   ["games", "Speel mee", "Raad het nummer, bingo, de snelle ronde, Ik heb nog nooit…, de PubQuiz en Waarheid of durven."],
   ["rad", "Waag je aan het rad", "Zet jezelf op het Rad van fortuin. Je ziet hier wanneer het weer draait."],
   ["photos", "Deel je foto's", "Jouw foto's komen in het album van de avond."],
+  ["rules", "Huisregels", ""],
 ];
 const GAMES = [["quiz_on", "Raad het nummer"], ["year_on", "Raad het jaar"], ["buzz_on", "de snelle ronde"], ["bingo", "bingo"],
   ["nooit_on", "Ik heb nog nooit…"], ["trivia_on", "de PubQuiz"], ["wod_on", "Waarheid of durven"]];
 /** Only what is on now; the games slide names the games that are on. */
 function revealList(s) {
   const games = GAMES.filter(([k]) => s[k]).map(([, name]) => name);
-  const on = { vote: s.next_on, req: s.req_on, msg: s.msg_on, games: games.length, rad: s.rad_on, photos: s.msg_on && s.photos_on !== false };
-  return REVEAL_ALL.filter(([k]) => on[k]).map(([k, title, text]) => k !== "games" ? [k, title, text]
+  const rules = Array.isArray(s.rules) ? s.rules.filter(Boolean) : [];
+  const on = { vote: s.next_on, req: s.req_on, msg: s.msg_on, games: games.length, rad: s.rad_on, photos: s.msg_on && s.photos_on !== false,
+    rules: rules.length };
+  return REVEAL_ALL.filter(([k]) => on[k]).map(([k, title, text]) => k === "rules" ? [k, title, "Zo blijft het voor iedereen een leuk feest.", rules]
+    : k !== "games" ? [k, title, text]
     : [k, title, games.length === 1 ? `Doe mee met ${games[0]}.` : `Doe mee met ${games.slice(0, -1).join(", ")} en ${games[games.length - 1]}.`]);
 }
 let REVEAL = [];
@@ -1249,6 +1273,10 @@ function revealDemo(kind, gs) {
     const cd = d.querySelector(".cd"), n = { v: 90 };
     tl.to(d.querySelector(".spin"), { rotation: 2 * 360 + 360 - (2 * step + step / 2), svgOrigin: "0 0", duration: 1.8, ease: "power4.out" })
       .to(n, { v: 86, duration: 1.8, ease: "none", onUpdate: () => { const v = Math.round(n.v); cd.textContent = `1:${String(v - 60).padStart(2, "0")}`; } }, 0);
+  } else if (kind === "rules") {
+    const r = (REVEAL.find(x => x[0] === "rules") || [])[3] || [];
+    d.innerHTML = `<ol class="rules" style="width:260px;margin:0">${r.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
+    tl.from(d.querySelectorAll("li"), { x: 30, opacity: 0, duration: .4, ease: "power3.out", stagger: .15 });
   } else {
     d.innerHTML = [["-14", "#6d8f71", "-40px"], ["6", "#b98c5a", "0px"], ["-4", "var(--accent)", "40px"]].map(([r, c, x]) =>
       `<div class="photo" style="transform:translateX(${x}) rotate(${r}deg)"><i style="background:linear-gradient(160deg,${c},#1b2a1d)"></i></div>`).join("");

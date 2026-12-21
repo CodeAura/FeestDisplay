@@ -58,6 +58,8 @@ Het **statuslampje** rechtsboven zegt of alles werkt: groen is **Alles werkt**, 
 
 De **welkomstshow** (Scherm & sfeer) is een korte show van ongeveer 25 seconden op alle schermen, voor het begin van het feest. Eerst "Welkom bij" met de naam van de host en je eigen welkomsttekst, dan **Zo doe je mee** met een grote QR-code naar de gastenpagina, **Vanavond** met wat er aanstaat, **Geen wifi?** als je de gasten-wifi op de schermen laat zien, en je **Huisregels** (pagina Gasten, hooguit vijf). Wat je niet hebt ingevuld, slaat de show over. Start hem met **Nu tonen op de schermen**, of laat hem vanzelf starten: bij het eerste nummer van de dag en zodra een Party Break voorbij is. Met het schuifje **Ook op een vast moment** komt hij daarnaast per 10 minuten in te stellen terug, van elke 10 minuten tot elke 3 uur, voor wie later binnenkomt. De show start vanzelf alleen als er muziek speelt, en nooit tijdens een spel, een melding of een pauze: dan wacht hij tot dat voorbij is. Dat geldt ook voor het eerste nummer en na een Party Break. Met "Alleen de muziek" aan speelt hij niet.
 
+De **huisregels** staan ook op de gastenpagina: als blok onder Vanavond aan, en als laatste stap van "Dit kun jij vanavond" wanneer een gast de pagina opent.
+
 Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten. De grafieken vullen zich vanzelf, elke minuut een punt (tot 12 uur terug); **Nieuw feest** begint ze opnieuw.
 
 ## Waar komt de muziek vandaan?

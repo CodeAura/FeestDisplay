@@ -1487,6 +1487,7 @@ class Party:
                "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
                "photos_on": bool(self.cfg.get("photos_on", True)), "msg_queue": self.msg_queue(voter),
                "req_on": bool(self.cfg.get("req_on")),
+               "rules": [str(x) for x in (self.cfg.get("house_rules") or [])][:5],   # the host's house rules
                "wishes": [{"id": r["id"], "title": r["title"], "artist": r["artist"], "votes": len(r["votes"]) + 1,
                            "mine": voter in r["votes"]} for r in self.wishes() if r["voter"] != voter][:WISH_SHOW],
                "reqs": [{"title": r["title"], "artist": r["artist"], "state": r["state"], "votes": len(r["votes"]) + 1}

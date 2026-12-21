@@ -1,11 +1,21 @@
 {
-  "version": "5.4.2",
+  "version": "5.4.3",
   "title": "Welkom op het feest",
   "lead": "Een welkomstshow op de schermen laat nieuwe gasten zien hoe ze meedoen, met jouw huisregels erbij.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "music",
+          "De muziek blijft in beeld",
+          "Op een Hub die lang aanstaat verdwenen het nummer en Hierna soms van de schermen. Dat is opgelost."
+        ],
+        [
+          "house",
+          "Huisregels op de gastenpagina",
+          "Gasten zien je huisregels nu ook op hun telefoon."
+        ],
         [
           "tv",
           "Rustig opstarten",
