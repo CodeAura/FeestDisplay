@@ -232,6 +232,7 @@ class Hub:
         self.ident = {}         # screen id -> until (ms)
         # The music a little softer for a moment (a notice, a bingo, the winner, midnight): see _duck().
         self.duck_lock, self.duck_key, self.duck_gen, self.duck_orig = threading.Lock(), "", 0, None
+        self.last_vol = None   # Spotify's volume when it last told one: see _sound_vol()
         self.sound_test = None  # "Geluid testen" in the dashboard: {id, at}, the screens ring once
         self.welcome_at = 0     # the welcome show: when the host, the first song or the time last started it, in ms
         self.welcome_base = time.time()   # "every so many minutes" counts from here when it hasn't played yet
@@ -1287,7 +1288,7 @@ class Hub:
                        lite=self.cfg.get("lite", {}).get(sid),   # the host's choice; None: the screen decides
                        reveal=bool(self.cfg.get("reveal_on", True)),
                        # Sounds: on or off, how loud, and whether this screen plays them (one screen, or all).
-                       sound={"on": bool(self.cfg.get("sound_on", True)), "vol": int(self.cfg.get("sound_vol", 50)),
+                       sound={"on": bool(self.cfg.get("sound_on", True)), "vol": self._sound_vol(),
                               "here": self.cfg.get("sound_screen", "") in ("", sid),
                               "test": self.sound_test["id"] if self.sound_test and time.time() - self.sound_test["at"] < 15 else ""},
                        clean=bool(self.cfg.get("clean")),   # only the music: no QR codes on the screens   # "Nieuw in FeestDisplay" once after an update
@@ -1326,6 +1327,21 @@ class Hub:
     DUCKS = (("notice-alert", 0.08, 5.0), ("notice", 0.4, 3.0), ("bingo", 0.35, 3.5), ("winner", 0.35, 4.0),
              ("ny", 0.35, 5.0))
 
+    def _sound_vol(self):
+        """How loud the screens' sounds are (0 to 100): the host's slider, and softer when Spotify is softer. Spotify's
+        volume from before a duck counts, or the sound would go down with the music it has to be heard over."""
+        vol = float(self.cfg.get("sound_vol", 50))
+        if not self.cfg.get("sound_follow", True) or self.dj.on or not self.spotify.linked():
+            return vol
+        now = self.duck_orig if self.duck_orig is not None else (self.spotify.player or {}).get("volume")
+        if now is not None:
+            self.last_vol = now
+        if self.last_vol is None:   # a device that doesn't tell its volume
+            return vol
+        # Squared: half the volume sounds about half as loud on most devices. Never below a tenth: Spotify at 0 can also
+        # mean that the music comes from somewhere else.
+        return round(vol * max(0.1, (self.last_vol / 100) ** 2), 1)
+
     def _duck_for(self, moment):
         """Under the lock, on every screen's poll: a new moment turns the music down for its sound (once)."""
         if not moment or moment == self.duck_key:
@@ -1358,10 +1374,15 @@ class Hub:
             with self.duck_lock:
                 if gen != self.duck_gen:
                     return   # a newer moment brings it back later
-                self.duck_orig = None
             sp.set_volume(round(orig * (1 + level) / 2))   # back in two steps: up, not a jump
             time.sleep(0.4)
+            with self.duck_lock:   # a new moment in between still knows the volume from before
+                if gen != self.duck_gen:
+                    return
             sp.set_volume(orig)
+            with self.duck_lock:
+                if gen == self.duck_gen:
+                    self.duck_orig = None
         threading.Thread(target=run, daemon=True, name="hub-duck").start()
 
     def _moment(self, ny):
@@ -1667,7 +1688,7 @@ class Hub:
                     self.cfg["lyrics_on"] = bool(b["lyrics_on"])
                 if "clean" in b:
                     self.cfg["clean"] = bool(b["clean"])
-                for k in ("sound_on", "duck_on", "tap_on"):
+                for k in ("sound_on", "sound_follow", "duck_on", "tap_on"):
                     if k in b:
                         self.cfg[k] = bool(b[k])
                 if "sound_vol" in b:

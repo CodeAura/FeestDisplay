@@ -595,7 +595,7 @@ $("nooit-named").checked = store("nooit_named") === "1";
 function msg(id, text, err) { const el = $(id); el.textContent = text || ""; el.classList.toggle("err", !!err); }
 
 // A soft tap and a short buzz under the finger for every press (not while searching): the host can turn it off.
-if (typeof Sound !== "undefined") Sound.configure({ on: true, vol: 60 });
+if (typeof Sound !== "undefined") Sound.configure({ on: true, near: true });
 async function post(path, body) {
   if (path !== "search" && typeof Sound !== "undefined") Sound.tap();
   const r = await fetch("/api/guest/" + path, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -638,7 +638,7 @@ function render() {
   const s = state;
   renderHosts(s);
   if (typeof Decor !== "undefined") Decor.set(s.decor || "");   // Christmas, New Year (decor.js)
-  if (typeof Sound !== "undefined") { Sound.configure({ on: s.tap !== false, vol: 60 }); Sound.setTheme(s.decor || ""); }
+  if (typeof Sound !== "undefined") { Sound.configure({ on: s.tap !== false, near: true }); Sound.setTheme(s.decor || ""); }
   phoneSounds(s);
   $("hub").textContent = s.host || s.hub ? "Feest bij " + (s.host || s.hub) : "";
   $("song").innerHTML = s.song ? `${esc(s.song.title)}<small>${esc(s.song.artist)}</small>`

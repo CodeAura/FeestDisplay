@@ -1,11 +1,16 @@
 {
-  "version": "5.10.0",
-  "title": "Co-hosts",
-  "lead": "Geef je het feest samen of krijg je hulp? Dan staan jullie nu samen op de schermen en de gastenpagina.",
+  "version": "5.10.1",
+  "title": "De muziek staat weer bovenaan",
+  "lead": "De geluidjes op het scherm zijn zachter en gaan mee met het volume van Spotify.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "volume-2",
+          "Geluid volgt Spotify",
+          "Zet je Spotify zachter, dan worden de geluidjes op het scherm dat ook. Hoe hard ze zijn naast de muziek kies je bij Scherm & sfeer, onder Geluid."
+        ],
         [
           "users",
           "Co-hosts",

@@ -4,7 +4,7 @@
 // a moment. The screens play them when the Hub says so (one screen, or all); the guest page only a tap under a finger.
 "use strict";
 const Sound = (() => {
-  let ctx = null, master = null, on = false, vol = 0.5, hint = null, hintTimer = 0, theme = "";
+  let ctx = null, master = null, out = null, on = false, vol = 0.4, hint = null, hintTimer = 0, theme = "";
 
   function audio() {
     if (ctx) return ctx;
@@ -14,11 +14,15 @@ const Sound = (() => {
     try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) { /* older Safari */ }
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = vol;
+    master.gain.value = 0.2;
     // A soft limiter after everything: the loudest moments (a fanfare, the logo landing) never jump out over the music.
     const lim = ctx.createDynamicsCompressor();
     lim.threshold.value = -24; lim.knee.value = 12; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.25;
-    master.connect(lim); lim.connect(ctx.destination);
+    // The volume comes after the limiter: that one makes everything about 9 dB louder by itself (its "makeup gain"),
+    // and before it half the volume was not half as loud.
+    out = ctx.createGain();
+    out.gain.value = vol;
+    master.connect(lim); lim.connect(out); out.connect(ctx.destination);
     return ctx;
   }
 
@@ -29,11 +33,11 @@ const Sound = (() => {
   }
   ["pointerdown", "keydown", "touchend"].forEach(e => addEventListener(e, unlock, { passive: true }));
 
-  /** The Hub's setting: on or off, and how loud (0 to 100). */
+  /** The Hub's setting: on or off, and how loud (0 to 100, Spotify's volume already in it). near: a phone in a hand. */
   function configure(o) {
     on = !!(o && o.on);
-    vol = Math.max(0, Math.min(1, ((o && o.vol) ?? 50) / 100)) * 0.4;   // the music stays on top, also at 100%
-    if (master) master.gain.setTargetAtTime(vol, ctx.currentTime, 0.05);
+    vol = o && o.near ? 1.2 : Math.max(0, Math.min(1, ((o && o.vol) ?? 50) / 100)) * 0.8;   // the music stays on top, also at 100%
+    if (out) out.gain.setTargetAtTime(vol, ctx.currentTime, 0.05);
     if (!on) hideHint();
   }
 

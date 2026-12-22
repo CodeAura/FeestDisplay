@@ -327,7 +327,10 @@ class Spotify:
         """The account's volume (0 to 100), for fading out at the end of the party. Errors are ignored: not every
         device lets its volume be set, and then the music just stops."""
         try:
-            self._call("PUT", f"/me/player/volume?volume_percent={max(0, min(100, int(vol)))}")
+            vol = max(0, min(100, int(vol)))
+            st, _ = self._call("PUT", f"/me/player/volume?volume_percent={vol}")
+            if st < 300 and self.player:
+                self.player["volume"] = vol   # known at once, not only after the next look at Spotify
         except SpotifyError:
             pass
 
