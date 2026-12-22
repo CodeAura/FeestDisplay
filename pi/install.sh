@@ -14,7 +14,7 @@
 #
 # What it does: copies web/ and hub/ to /opt/feestdisplay, adds two small services (feestdisplay-web on
 # 127.0.0.1:8769, feestdisplay-hub on :8770) and opens Chromium full screen after login. Only Python 3 and
-# Chromium are needed; both come with Raspberry Pi OS. Every night at about 04:30 the timer feestdisplay-update looks for
+# Chromium are needed; what is missing is installed (newer images of Raspberry Pi OS come without a browser). Every night at about 04:30 the timer feestdisplay-update looks for
 # a newer release and installs it when no music plays (pi/update.sh). By hand: sudo feestdisplay-update
 set -euo pipefail
 
@@ -79,6 +79,13 @@ fi
 
 command -v python3 >/dev/null || apt-get install -y python3
 [ -f "$SRC/web/index.html" ] && [ -f "$SRC/hub/feestdisplay_hub.py" ] || { echo "Start dit script vanuit de FeestDisplay-map." >&2; exit 1; }
+
+if [ "$SCREEN" = 1 ] && ! command -v chromium-browser >/dev/null && ! command -v chromium >/dev/null; then
+  echo "→ Chromium installeren (dat duurt even)"
+  apt-get update -q || true
+  apt-get install -y chromium || apt-get install -y chromium-browser \
+    || { echo "Chromium installeren lukte niet. Is er internet? Draai daarna dit script opnieuw." >&2; exit 1; }
+fi
 
 echo "→ Bestanden naar $DEST"
 rm -rf "$DEST.new"

@@ -2,6 +2,10 @@
 # Opens FeestDisplay full screen in Chromium once the local web server answers. Started after login
 # (~/.config/autostart/feestdisplay.desktop, written by install.sh). Argument: the address to open.
 URL="${1:-http://127.0.0.1:8769/index.html?kiosk=1&kind=pi}"
+URL="${URL//%%/%}"   # a .desktop file writes % as %%, and not every desktop turns that back
+# A Pi 3 or older (1 GB, no OpenGL ES 3): the light mode from the start. The dashboard can still switch it off.
+MEM="$(awk '/^MemTotal/{print $2}' "${FEESTDISPLAY_MEMINFO:-/proc/meminfo}" 2>/dev/null || true)"
+if [ "${MEM:-9999999}" -lt 1500000 ]; then case "$URL" in *"lite="*) ;; *\?*) URL="$URL&lite=1" ;; esac; fi
 
 for _ in $(seq 1 60); do
   curl -fsS -o /dev/null http://127.0.0.1:8769/index.html 2>/dev/null && break
@@ -14,7 +18,7 @@ if [ -n "${DISPLAY:-}" ] && command -v xset >/dev/null; then
 fi
 
 BROWSER="$(command -v chromium-browser || command -v chromium || true)"
-[ -n "$BROWSER" ] || { echo "Chromium niet gevonden: sudo apt install chromium-browser" >&2; exit 1; }
+[ -n "$BROWSER" ] || { echo "Chromium niet gevonden: sudo apt install chromium" >&2; exit 1; }
 
 # A profile of its own, so the Spotify login and settings survive a reboot and stay apart from normal browsing.
 # After an update install.sh closes the browser: then open again, with the new files. Closed by yourself: stay closed.

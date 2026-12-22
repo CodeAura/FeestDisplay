@@ -9,8 +9,9 @@ Een Raspberry Pi aan een tv of beamer is een prima vast feestscherm. Hij start F
 
 ## Wat heb je nodig?
 
-* Een **Raspberry Pi 4 of 5** (een Pi 3 werkt, maar trager) met **Raspberry Pi OS (64-bit) met desktop**, Bookworm of nieuwer.
+* Een **Raspberry Pi 4 of 5** (een Pi 3 werkt ook, maar trager: die start vanzelf in de [lichte stand](../hub/hub-dashboard.md#hapert-een-scherm)) met **Raspberry Pi OS (64-bit) met desktop**, Bookworm of nieuwer.
 * Automatisch inloggen aan (standaard bij Raspberry Pi OS; anders `sudo raspi-config` → **System Options → Boot / Auto Login → Desktop Autologin**).
+* Een goede **voeding**: 5V en 2,5A voor een Pi 3, 5V en 3A voor een Pi 4, 5V en 5A voor een Pi 5. Met te weinig stroom hapert het beeld.
 * De FeestDisplay-map op de Pi, bijvoorbeeld via een USB-stick of `git clone`.
 
 ## Installeren
@@ -34,6 +35,8 @@ Na de herstart opent FeestDisplay vanzelf. Het script toont het adres van het da
 | Verwijderen | `sudo ./pi/install.sh --uninstall` |
 
 De Pi onthoudt je keuzes. Draai je het script later nog eens zonder opties, dan blijven ze zoals ze waren.
+
+Staat er nog geen browser op de Pi, dan installeert het script Chromium zelf. De allereerste start duurt op een Pi 3 een paar minuten.
 
 ## Instellen
 

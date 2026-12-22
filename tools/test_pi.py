@@ -86,6 +86,21 @@ try:
     release("9.0.0")
     run("git", "clone", "-q", HUBGIT, SRC)
 
+    # no browser yet (newer Raspberry Pi OS): it is installed first, and without internet nothing is half done
+    real, apt = tmp / "bin/chromium-browser", tmp / "bin/apt-get"
+    away = real.rename(tmp / "chromium-weg")
+    if not shutil.which("chromium", path=env["PATH"]):
+        apt.write_text("#!/usr/bin/env bash\nexit 1\n")
+        apt.chmod(0o755)
+        assert "Is er internet?" in install(ok=False) and not (ROOT / "opt/feestdisplay").exists()
+        apt.write_text(f'#!/usr/bin/env bash\n[ "$1" = install ] && cp "{away}" "{real}"; exit 0\n')
+        install()
+        assert real.exists()
+        apt.unlink()
+        install("--uninstall")
+    away.rename(real)
+    print("ok  zonder browser")
+
     # a plain installation: screen + Hub, and an updater that the dashboard can start
     install()
     assert conf()["HUB"] == "1" and conf()["SCREEN"] == "1" and conf()["RUN_USER"] == "feest"
@@ -154,13 +169,14 @@ try:
         while not what() and time.time() < end:
             time.sleep(.05)
         assert what()
-    kiosk = subprocess.Popen([ROOT / "opt/feestdisplay/pi/kiosk.sh", "http://x/?a=1"], env=env)
+    (tmp / "meminfo").write_text("MemTotal:         926000 kB\n")   # a Pi 3
+    kiosk = subprocess.Popen([ROOT / "opt/feestdisplay/pi/kiosk.sh", "http://x/?a=Keuken%%20bar"], env={**env, "FEESTDISPLAY_MEMINFO": str(tmp / "meminfo")})
     until(lambda: opened() == 1)
     time.sleep(1)
     release("9.4.0")
     assert "opent vanzelf opnieuw" in update("--now")
     until(lambda: opened() == 2)
-    assert kiosk.poll() is None and set(log.read_text().split()) == {"http://x/?a=1"}
+    assert kiosk.poll() is None and set(log.read_text().split()) == {"http://x/?a=Keuken%20bar&lite=1"}
     subprocess.run(["pkill", "-TERM", "-P", str(kiosk.pid)])
     assert kiosk.wait(8) == 0 and opened() == 2
     print("ok  scherm opnieuw openen")
