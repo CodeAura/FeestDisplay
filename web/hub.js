@@ -538,7 +538,7 @@ const Hub = (() => {
     if (d && typeof Sound !== "undefined")
       Sound.configure({ on: !!(d.sound && d.sound.on && d.sound.here && !d.clean), vol: d.sound ? d.sound.vol : 50 });
     if (d && d.sound && d.sound.test && d.sound.test !== soundTest) {   // "Geluid testen" in the dashboard
-      if (soundTest !== null) sound("ding");
+      if (soundTest !== null) sound(String(d.sound.test).split(":")[1] || "ding");
       soundTest = d.sound.test;
     } else if (d && d.sound && !d.sound.test) soundTest = "";
     applyMusic(d && d.music);

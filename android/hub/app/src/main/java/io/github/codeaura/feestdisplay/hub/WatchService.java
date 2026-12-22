@@ -1,0 +1,262 @@
+package io.github.codeaura.feestdisplay.hub;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.Icon;
+import android.os.Build;
+import android.os.IBinder;
+import android.os.PowerManager;
+import android.util.Log;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Asks the Hub every few seconds what waits for the host (GET /api/admin/wait: song requests, messages and photos) and
+ * shows each as a notification, with the same two buttons as the dashboard. Answered there? Then it goes away here too.
+ *
+ * It runs from logging in until you stop it, log out, or the Hub has been gone for half an hour (the party is over).
+ */
+public class WatchService extends Service {
+    static final String START = "start", STOP = "stop", ANSWER = "answer";
+    private static final String GUESTS = "guests", LINK = "link";
+    private static final int LINK_ID = 1, ITEM_ID = 2;
+    private static final long EVERY_MS = 5_000, SLOW_MS = 30_000, GIVE_UP_MS = 30 * 60_000;
+
+    private NotificationManager notes;
+    private PowerManager.WakeLock awake;
+    private volatile boolean running;
+    private Thread loop;
+    private final ExecutorService answers = Executors.newSingleThreadExecutor();
+    private final Set<String> shown = ConcurrentHashMap.newKeySet();   // the items that have a notification now
+    private String linkText = "";
+
+    /** Start watching, if there is a Hub and a PIN. Only while the app is open: Android allows it then. */
+    static void start(Context c) {
+        try {
+            c.startForegroundService(new Intent(c, WatchService.class).setAction(START));
+        } catch (RuntimeException e) {
+            Log.w(MainActivity.TAG, "could not start watching", e);
+        }
+    }
+
+    static void stop(Context c) {
+        c.stopService(new Intent(c, WatchService.class));
+    }
+
+    @Override
+    public void onCreate() {
+        notes = getSystemService(NotificationManager.class);
+        NotificationChannel guests = new NotificationChannel(GUESTS, getString(R.string.channel_guests), NotificationManager.IMPORTANCE_HIGH);
+        guests.enableVibration(true);
+        notes.createNotificationChannel(guests);
+        NotificationChannel link = new NotificationChannel(LINK, getString(R.string.channel_link), NotificationManager.IMPORTANCE_LOW);
+        link.setShowBadge(false);
+        notes.createNotificationChannel(link);
+        awake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "feestdisplay:watch");
+        awake.setReferenceCounted(false);
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        String action = intent == null ? START : intent.getAction();
+        if (STOP.equals(action)) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        try {
+            linkText = "Verbinden met de Hub…";
+            Notification n = linkNote();
+            if (Build.VERSION.SDK_INT >= 29) startForeground(LINK_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+            else startForeground(LINK_ID, n);
+        } catch (RuntimeException e) {   // Android restarted us in the background and doesn't allow this now
+            Log.w(MainActivity.TAG, "no foreground service now", e);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (ANSWER.equals(action)) {
+            String kind = intent.getStringExtra("kind"), id = intent.getStringExtra("id");
+            boolean ok = intent.getBooleanExtra("ok", false);
+            answers.execute(() -> answer(kind, id, ok));
+        }
+        if (loop == null) {
+            running = true;
+            awake.acquire(12 * 3600_000L);
+            loop = new Thread(this::watch, "watch");
+            loop.start();
+        }
+        return START_STICKY;
+    }
+
+    @Override
+    public void onDestroy() {
+        running = false;
+        if (loop != null) loop.interrupt();
+        answers.shutdown();
+        for (String key : shown) notes.cancel(key, ITEM_ID);   // nobody keeps them up to date anymore
+        if (awake.isHeld()) awake.release();
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    private void watch() {
+        long lastOk = System.currentTimeMillis();
+        while (running) {
+            long wait = EVERY_MS;
+            SharedPreferences prefs = MainActivity.prefs(this);
+            String hub = prefs.getString("hub", ""), pin = prefs.getString("pin", "");
+            if (hub.isEmpty() || pin.isEmpty()) break;
+            try {
+                Http.Reply r = Http.call(hub + "/api/admin/wait", pin, null, 512 * 1024);
+                if (r.code == 401) {   // the PIN changed: don't keep trying a wrong one, the Hub would lock us out
+                    prefs.edit().remove("pin").apply();
+                    if (running) note("login", new Notification.Builder(this, GUESTS).setContentTitle("Log opnieuw in op je Hub")
+                            .setContentText("De PIN klopt niet meer. Tot die tijd krijg je geen meldingen."), open());
+                    break;
+                }
+                if (r.code == 404) {
+                    link("Deze Hub is te oud voor meldingen. Werk hem bij naar 5.5 of nieuwer.");
+                    wait = SLOW_MS;
+                } else if (r.code == 200) {
+                    link("Meldingen van gasten staan aan · " + prefs.getString("hub_name", "FeestDisplay Hub"));
+                    show(hub, pin, new JSONObject(r.text()).getJSONArray("items"));
+                }
+                lastOk = System.currentTimeMillis();
+            } catch (IOException | JSONException e) {
+                long gone = System.currentTimeMillis() - lastOk;
+                if (gone > GIVE_UP_MS) break;
+                if (gone > SLOW_MS) {
+                    link("De Hub antwoordt niet. Opnieuw proberen…");
+                    wait = SLOW_MS;
+                }
+            }
+            try {
+                Thread.sleep(wait);
+            } catch (InterruptedException e) {
+                break;
+            }
+        }
+        if (running) stopSelf();
+    }
+
+    /** A notification for each new item; gone for each item that no longer waits. */
+    private void show(String hub, String pin, JSONArray items) throws JSONException {
+        Set<String> now = new HashSet<>();
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject it = items.getJSONObject(i);
+            String key = it.getString("kind") + ":" + it.getString("id");
+            now.add(key);
+            // With the app open the dashboard shows it, with its own bell. Still waiting when you leave: then here.
+            if (MainActivity.visible || shown.contains(key) || !running) continue;
+            Notification.Builder b = new Notification.Builder(this, GUESTS)
+                    .setContentTitle(it.getString("title")).setContentText(it.getString("text"))
+                    .setCategory(Notification.CATEGORY_MESSAGE).setAutoCancel(true)
+                    .setStyle(new Notification.BigTextStyle().bigText(it.getString("text")));
+            String photo = it.optString("photo");
+            boolean canOk = true;
+            if (!photo.isEmpty()) {   // never approve a photo unseen: no picture, then only "Weg" and opening the app
+                Bitmap pic = photo(hub, photo);
+                canOk = pic != null;
+                if (canOk) b.setStyle(new Notification.BigPictureStyle().bigPicture(pic).setSummaryText(it.getString("text"))).setLargeIcon(pic);
+            }
+            if (canOk) b.addAction(action(it, true, it.getString("yes")));
+            b.addAction(action(it, false, it.getString("no")));
+            shown.add(key);
+            if (running) note(key, b, open());
+        }
+        for (String key : new HashSet<>(shown)) {
+            if (now.contains(key)) continue;
+            notes.cancel(key, ITEM_ID);
+            shown.remove(key);
+        }
+    }
+
+    private Bitmap photo(String hub, String id) {
+        if (!id.matches("[A-Za-z0-9_-]+")) return null;
+        try {
+            byte[] raw = Http.call(hub + "/foto/" + id + ".jpg", null, null, 6 * 1024 * 1024).body;
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(raw, 0, raw.length, o);
+            o.inSampleSize = 1;
+            while (Math.max(o.outWidth, o.outHeight) / o.inSampleSize > 1024) o.inSampleSize *= 2;
+            o.inJustDecodeBounds = false;
+            return BitmapFactory.decodeByteArray(raw, 0, raw.length, o);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** The button under a notification: the same as in the dashboard. */
+    private void answer(String kind, String id, boolean ok) {
+        String key = kind + ":" + id;
+        SharedPreferences prefs = MainActivity.prefs(this);
+        try {
+            if (!"request".equals(kind) && !"message".equals(kind)) return;
+            String body = new JSONObject().put("id", id).put("ok", ok).toString();
+            Http.Reply r = Http.call(prefs.getString("hub", "") + "/api/admin/" + kind, prefs.getString("pin", ""), body, 512 * 1024);
+            if (r.code == 200 || r.code == 404) {   // 404: someone was first
+                notes.cancel(key, ITEM_ID);
+                return;
+            }
+            failed(key, new JSONObject(r.text()).optString("error", "Probeer het nog een keer."));
+        } catch (IOException | JSONException e) {
+            failed(key, "De Hub antwoordt niet. Tik om de app te openen.");
+        }
+    }
+
+    private void failed(String key, String why) {
+        note(key, new Notification.Builder(this, GUESTS).setContentTitle("Dat lukte niet").setContentText(why).setAutoCancel(true), open());
+    }
+
+    private Notification.Action action(JSONObject it, boolean ok, String label) throws JSONException {
+        String kind = it.getString("kind"), id = it.getString("id");
+        Intent i = new Intent(this, WatchService.class).setAction(ANSWER).putExtra("kind", kind).putExtra("id", id).putExtra("ok", ok);
+        PendingIntent p = PendingIntent.getForegroundService(this, (kind + id + ok).hashCode(), i,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        return new Notification.Action.Builder((Icon) null, label, p).build();
+    }
+
+    private void note(String key, Notification.Builder b, PendingIntent tap) {
+        notes.notify(key, ITEM_ID, b.setSmallIcon(R.drawable.ic_notify).setColor(getColor(R.color.sage)).setContentIntent(tap).build());
+    }
+
+    private PendingIntent open() {
+        return PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private void link(String text) {
+        if (text.equals(linkText) || !running) return;
+        linkText = text;
+        notes.notify(LINK_ID, linkNote());
+    }
+
+    private Notification linkNote() {
+        PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, WatchService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
+        return new Notification.Builder(this, LINK).setSmallIcon(R.drawable.ic_notify).setColor(getColor(R.color.sage))
+                .setContentTitle("FeestDisplay Hub").setContentText(linkText).setOngoing(true).setContentIntent(open())
+                .addAction(new Notification.Action.Builder((Icon) null, "Stoppen", stop).build()).build();
+    }
+}

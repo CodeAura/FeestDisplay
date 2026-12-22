@@ -1,0 +1,27 @@
+# De Hub op je telefoon (Android)
+
+Met de app **FeestDisplay Hub** bedien je het feest vanaf je Android-telefoon. Je ziet hetzelfde dashboard als op de computer, en je krijgt een melding als een gast een nummer aanvraagt of een bericht of foto stuurt. Je hebt Android 8 of nieuwer nodig, en een Hub met versie 5.5 of nieuwer.
+
+## Installeren
+
+1. Open op de computer het dashboard en ga naar **Instellingen**.
+2. Scan de QR-code bij **De Hub op je telefoon** en tik op **App downloaden**.
+3. Open het bestand. Android vraagt of je browser apps mag installeren: zet **Toestaan van deze bron** aan en tik op **Installeren**.
+4. Open de app. Hij vindt de Hub zelf als je telefoon op hetzelfde wifi zit. Vindt hij niets, typ dan het adres dat in het dashboard bij **Instellingen** staat.
+5. Log in met je PIN en sta meldingen toe.
+
+## Meldingen
+
+Elk verzoeknummer, bericht en elke foto die op je wacht, komt als melding binnen, meestal binnen 5 seconden. Je antwoordt meteen onder de melding, met dezelfde knoppen als in het dashboard: **In de wachtrij** of **Nee**, en **Op het scherm** of **Weg**. Handel je iets af in het dashboard, dan verdwijnt de melding vanzelf.
+
+Zolang de app meeluistert, staat er een stille melding "Meldingen van gasten staan aan". Dat kost wat batterij. Hij stopt als je op **Stoppen** tikt, als je uitlogt, of als de Hub een half uur niet antwoordt. Open de app om weer meldingen te krijgen.
+
+Meldingen werken alleen op hetzelfde netwerk als de Hub. Komen ze niet als je scherm uit staat? Sommige telefoons (zoals Samsung en Xiaomi) stoppen apps om batterij te sparen. Zet het batterijgebruik van FeestDisplay Hub dan op **Onbeperkt**.
+
+## Updates
+
+De app kijkt zelf of er een nieuwe versie is en vraagt of je wilt bijwerken. Zelf zoeken kan bij **Instellingen**, met **Zoeken naar updates**. Android vraagt altijd om je toestemming.
+
+## iPhone
+
+Voor de iPhone is er geen app. Open het dashboard in Safari, tik op de deelknop en kies **Zet op beginscherm**. Meldingen op een iPhone kunnen wel via Home Assistant, zie [Events voor je eigen automatiseringen](hub-dashboard.md#events-voor-je-eigen-automatiseringen).

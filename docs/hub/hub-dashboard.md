@@ -124,7 +124,7 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 * **📺 Scherm & songtekst**: hoeveel komende nummers de schermen tonen, songteksten aan of uit, en **Songtekst later tonen**.
 * **👎 Skip-stemmen**: gasten stemmen om het nummer over te slaan; kies hoeveel stemmen er nodig zijn of laat het automatisch.
 * **✨ Decoratie**: feestversiering op de schermen en de gastenpagina, vanzelf op de feestdagen of zelf gekozen. Met **Voorbeeld** zie je in het dashboard hoe het eruitziet. Zie [Decoratie](feestspellen.md).
-* **Geluid**: korte geluidjes op het scherm bij een melding, bingo, de winnaar van de avond, het Rad van fortuin, de snelle ronde en het aftellen naar middernacht. Bij de spellen klinkt een korte tune als een vraag in beeld komt, een plopje bij elk antwoord dat binnenkomt, tikken in de laatste vijf seconden, een toeter als de tijd om is en een roffel bij het antwoord. Bij Waarheid of durven hoor je of iemand het deed of oversloeg. Verder klinkt er een zacht "swoosh" bij een bericht van een gast, een belletje bij een nieuwe regel van het rad, een juichje als het rad op Iedereen of Regel landt, een roffel bij de tussenstand, een kort loopje als er een nieuwe koploper is, tikjes terwijl het percentage van Ik heb nog nooit… optelt, een geluid als de gasten het volgende nummer hebben gekozen, een rustige toon bij de pauze en een vrolijke als het feest verdergaat, een afsluiter bij het bedankscherm, een kort loopje als een verzoeknummer van een gast begint, en een klap en "swoosh" in de onthulling na een update. Staat er versiering voor een feestdag aan, dan klinkt een melding in de stijl van die dag: sleebelletjes met kerst, een vuurpijl met oud en nieuw, een toeter met carnaval, een feesttoeter op een verjaardag, een kort trompetje op Koningsdag en een spookachtige toon met halloween. Op de telefoon van een gast klinkt een duidelijk geluid met een trilling als het rad op hem landt of hij bij Waarheid of durven aan de beurt is, een vrolijk tikje bij een goed antwoord en een zacht tikje bij een fout, een belletje als zijn verzoeknummer in de wachtrij staat, en een geluid met een trilling als zijn verzoeknummer gaat spelen. Je kiest het volume en welk scherm het geluid speelt (met meerdere schermen in huis is één scherm het rustigst). Met **Muziek even zachter** zet de Hub Spotify een paar seconden zachter zodat iedereen het hoort; bij een melding op **Belangrijk** gaat de muziek 5 seconden bijna stil. Gasten krijgen een tikje en, op Android, een korte trilling als ze iets aantikken. Met **Geluid testen** hoor je meteen hoe hard het is. De FeestDisplay-app op de computer en de Android TV-app spelen het geluid meteen. Een scherm in een gewone browser of in de kaart in Home Assistant speelt pas geluid na één klik of toets op dat scherm; tot dan staat daar even "Klik of druk op een toets voor geluid".
+* **Geluid**: korte geluidjes op het scherm bij een melding, bingo, de winnaar van de avond, het Rad van fortuin, de snelle ronde en het aftellen naar middernacht. Bij de spellen klinkt een korte tune als een vraag in beeld komt, een plopje bij elk antwoord dat binnenkomt, tikken in de laatste vijf seconden, een toeter als de tijd om is en een roffel bij het antwoord. Bij Waarheid of durven hoor je of iemand het deed of oversloeg. Verder klinkt er een zacht "swoosh" bij een bericht van een gast, een belletje bij een nieuwe regel van het rad, een juichje als het rad op Iedereen of Regel landt, een roffel bij de tussenstand, een kort loopje als er een nieuwe koploper is, tikjes terwijl het percentage van Ik heb nog nooit… optelt, een geluid als de gasten het volgende nummer hebben gekozen, een rustige toon bij de pauze en een vrolijke als het feest verdergaat, een afsluiter bij het bedankscherm, een kort loopje als een verzoeknummer van een gast begint, en een klap en "swoosh" in de onthulling na een update. Staat er versiering voor een feestdag aan, dan klinken de grote momenten in de stijl van die dag: een melding, een vraag, tijd om, de uitslag, een goed antwoord, het rad, bingo en de winnaar. Met kerst hoor je arrenbellen, klokjes en een stukje Jingle Bells bij de winnaar, met oud en nieuw knetterend vuurwerk, op Koningsdag trompetten en een trom, met carnaval een toeter en een grote trom, met halloween een vals orgel, en op een verjaardag feesttoeters. Op de telefoon van een gast klinkt een duidelijk geluid met een trilling als het rad op hem landt of hij bij Waarheid of durven aan de beurt is, een vrolijk tikje bij een goed antwoord en een zacht tikje bij een fout, een belletje als zijn verzoeknummer in de wachtrij staat, en een geluid met een trilling als zijn verzoeknummer gaat spelen. Je kiest het volume en welk scherm het geluid speelt (met meerdere schermen in huis is één scherm het rustigst). Met **Muziek even zachter** zet de Hub Spotify een paar seconden zachter zodat iedereen het hoort; bij een melding op **Belangrijk** gaat de muziek 5 seconden bijna stil. Gasten krijgen een tikje en, op Android, een korte trilling als ze iets aantikken. Bij **Welk geluid wil je testen?** kies je een moment; met **Geluid testen** hoor je het meteen op het scherm. De FeestDisplay-app op de computer en de Android TV-app spelen het geluid meteen. Een scherm in een gewone browser of in de kaart in Home Assistant speelt pas geluid na één klik of toets op dat scherm; tot dan staat daar even "Klik of druk op een toets voor geluid".
 * **💡 Lampen** (met Home Assistant): je lampen doen mee met het feest. Zie [Lampen via Home Assistant](#lampen-via-home-assistant).
 * **💬 Melding**: kies een stijl (gewoon, feest, belangrijk), hoe lang hij blijft staan en op welke schermen.
 * **⏸️ Korte pauze**: kies het aantal minuten en eventueel een eigen tekst. Met **+5 min** verleng je, met **Stoppen** haal je de klok weg. Staat **Muziek pauzeren, en na afloop weer aanzetten** aan (standaard), dan doet de Hub dat via je Spotify-account.
@@ -213,9 +213,42 @@ De Hub stuurt het event `feestdisplay`. In de data staat bij `type` wat er gebeu
 | `afsluiten_klaar` / `afsluiten_gestopt` | Het bedankscherm is weg, of je stopt het afsluiten | |
 | `bingo` | Iemand heeft bingo | `name`, `rank` |
 | `tussenstand` / `winnaar` | De tussenstand of de winnaar op de schermen | `name` (de nummer 1) |
+| `verzoek` | Een gast vraagt een nummer aan | `name`, `title`, `artist` |
+| `verzoek_speelt` | Een aangevraagd nummer begint | `name`, `title`, `artist` |
+| `bericht` | Een gast stuurt een bericht | `name`, `text`, `photo`, `wait` (`true`: het wacht op jou) |
+| `welkomstshow` | De welkomstshow begint | |
+| `spel_aan` / `spel_uit` | Een spel gaat aan of uit | `game` |
+| `vraag` | Een nieuwe vraag of ronde | `game`, `question` (leeg bij Raad het nummer en Raad het jaar) |
+| `uitslag` | De tijd is om, of de host keurt een antwoord goed | `game`, en per spel `answer`, `right`, `answers`, `percent`, `name` of `done` |
+| `buzzer` | Iemand drukt als eerste bij de snelle ronde | `name` |
+| `aan_de_beurt` | Iemand is aan de beurt bij Waarheid of durven | `game`, `name` |
+| `rad_draait` | Het rad begint te draaien | |
+| `rad_uitslag` | Het rad staat stil | `name`, `outcome`, `text` |
+| `rad_regel` | Een gast maakt een regel | `name`, `text` |
+| `stemmen_begint` / `stemmen_gekozen` | Stem het volgende nummer: een nieuwe ronde, en de winnaar | `title`, `artist` |
+| `koploper` | Iemand anders staat bovenaan in de stand | `name` |
 | `nieuwjaar` | Middernacht op oudejaarsavond (met de versiering Oud en nieuw) | `year` |
 
-Een voorbeeld: de discobal (een slimme stekker) gaat 30 seconden aan bij de winnaar.
+Bij `game` staat een van deze namen: `raad_het_nummer`, `raad_het_jaar`, `snelle_ronde`, `ik_heb_nog_nooit`, `pubquiz`, `waarheid_of_durven`, `rad_van_fortuin` of `bingo`.
+
+Een voorbeeld: een melding op je telefoon als een gast een nummer aanvraagt. Dat werkt met de Home Assistant-app, ook op een iPhone. Vervang `notify.mobile_app_jouw_telefoon` door je eigen telefoon.
+
+```yaml
+alias: Verzoeknummer op mijn telefoon
+triggers:
+  - trigger: event
+    event_type: feestdisplay
+    event_data:
+      type: verzoek
+actions:
+  - action: notify.mobile_app_jouw_telefoon
+    data:
+      title: "{{ trigger.event.data.name }} vraagt een nummer aan"
+      message: "{{ trigger.event.data.title }} van {{ trigger.event.data.artist }}"
+mode: queued
+```
+
+Nog een voorbeeld: de discobal (een slimme stekker) gaat 30 seconden aan bij de winnaar.
 
 ```yaml
 alias: Discobal bij de winnaar
@@ -236,6 +269,52 @@ mode: single
 ```
 
 Wat de Hub stuurt zie je in Home Assistant bij **Ontwikkelhulpmiddelen → Events**: vul bij **Luisteren naar events** `feestdisplay` in.
+
+### De Hub bedienen vanuit Home Assistant
+
+Andersom kan ook: met een knop, een automatisering of je stem start je dingen op de Hub.
+
+1. Open in de kaart **Lampen** het blok **Regels voor configuration.yaml** en klik op **Regels kopiëren**.
+2. Plak ze in `configuration.yaml` van Home Assistant. Staat daar al `rest_command:`, plak dan alleen het deel vanaf `feestdisplay:` eronder.
+3. Herstart Home Assistant.
+4. Gebruik in een automatisering, script of knop de actie `rest_command.feestdisplay`. Bij `doe` zet je wat er moet gebeuren.
+
+In de regels staat een eigen sleutel, niet je PIN. Met die sleutel kan Home Assistant alleen doen wat hieronder staat. Vertrouw je hem niet meer, klik dan op **Nieuwe sleutel** en plak de regels opnieuw. Verandert het adres van je Hub, pas dan ook het adres in de regels aan.
+
+| `doe` | Wat er gebeurt | Extra in `data` |
+|---|---|---|
+| `welkomstshow` | De welkomstshow speelt op de schermen | |
+| `spel_aan` / `spel_uit` | Een spel aan of uit | `game`: een naam uit de lijst hierboven |
+| `rad_draaien` | Het rad draait (staat het uit, dan gaat het aan) | |
+| `pubquiz_vraag` / `nooit_vraag` | Een nieuwe vraag (staat het spel uit, dan gaat het aan) | `text`: je eigen vraag, mag leeg |
+| `volgende_speler` | De volgende speler bij Waarheid of durven | |
+| `tussenstand` / `winnaar` | De stand of de winnaar op de schermen | |
+| `melding` / `melding_weg` | Een melding op alle schermen, of weg | `text`, `style` (`info`, `party` of `alert`), `seconds` |
+| `pauze` / `pauze_stoppen` | Een korte pauze | `minutes`, `title` |
+| `muziek_aan` / `muziek_pauze` / `volgend_nummer` | De muziek bedienen | |
+| `versiering` | Een andere versiering | `decor`: `auto`, `kerst`, `oudnieuw`, `koningsdag`, `carnaval`, `halloween`, `verjaardag` of `off` |
+
+Een voorbeeld: een draadloze knop draait het rad, en de deurbel zet een melding op de schermen.
+
+```yaml
+actions:
+  - action: rest_command.feestdisplay
+    data:
+      doe: rad_draaien
+```
+
+```yaml
+actions:
+  - action: rest_command.feestdisplay
+    data:
+      doe: melding
+      data:
+        text: Er staat iemand voor de deur
+        style: party
+        seconds: 15
+```
+
+Doen er nog geen gasten mee met het rad, dan draait het niet. Home Assistant krijgt dan een foutcode terug.
 
 ## Back-up
 

@@ -210,6 +210,10 @@ class Hub:
         if not self.cfg.get("dj_key"):
             self.cfg["dj_key"] = secrets.token_urlsafe(12)
             self._save()
+        # The key in Home Assistant's rest_command: it can start things on the screens (HA_DO), without the Hub's PIN.
+        if not self.cfg.get("ha_key"):
+            self.cfg["ha_key"] = secrets.token_urlsafe(18)
+            self._save()
         # The Jam link: kept in hub.json while it works, and gone when it stops working or another Spotify account
         # plays (a Jam belongs to one account). A link saved before the account was noted belongs to the active one.
         act = self.spotify.active()
@@ -496,7 +500,7 @@ class Hub:
         return {"end": (e["kind"], e["phase"]) if e else None, "brk": (b["id"], bool(b.get("resumed"))) if b else None,
                 "bingo": show["until"] if show else 0, "winner": p.winner_until,
                 "ny": ny["year"] if ny and 0 <= self.now_ms() - ny["at"] < 15000 else 0,
-                "notice": n["id"] if n else "", "song": p.song}
+                "notice": n["id"] if n else "", "song": p.song, "welcome": self.welcome_at, "party": p.ha_state(time.time())}
 
     def _ha_events(self):
         """Every second: what changed since the last time goes to Home Assistant as an event (feestdisplay, with a
@@ -506,8 +510,11 @@ class Hub:
             now, was = self._ha_state(), getattr(self, "ha_prev", None)
             self.ha_prev = now
             if was is None:
+                self.party.ha_new = []
                 return
             e, p = self.end, self.party
+            if now["welcome"] != was["welcome"]:
+                out.append(("welkomstshow", {}))
             # The welcome show by itself: when the first song of the day plays (and after a Party Break, below)
             pl = self.src.player
             if (self.cfg.get("welcome_auto", True) and pl and pl.get("id") and pl.get("playing") and not self.end
@@ -549,6 +556,7 @@ class Hub:
             if now["song"] and now["song"] != was["song"]:
                 pl = self.src.player or {}
                 out.append(("nummer", {"title": pl.get("title", ""), "artist": pl.get("artist", "")}))
+            out += p.ha_events(was["party"], now["party"])
         for kind, data in out:   # outside the lock: Home Assistant is called in the background
             self.lights.fire(kind, data)
 
@@ -1080,6 +1088,7 @@ class Hub:
             self.jam, self.jam_acct, self.jam_note = self.cfg.get("jam", ""), self.cfg.get("jam_acct"), ""
             self.cfg.setdefault("album_key", secrets.token_urlsafe(12))
             self.cfg.setdefault("dj_key", secrets.token_urlsafe(12))
+            self.cfg.setdefault("ha_key", secrets.token_urlsafe(18))
             self._save()
             self.photo_dir.mkdir(parents=True, exist_ok=True)
             for pid, data in photos.items():
@@ -1379,6 +1388,18 @@ class Hub:
                 "asked": (self.data_dir / "update-now").exists()}
 
     # ---------- admin ----------
+    def waiting(self):
+        """What waits for the host, ready to show as notifications: the Android app asks for this every 5 seconds.
+        Small, and it doesn't count as an open dashboard."""
+        with self.lock:
+            yes = "Straks" if self.dj.on else "In de wachtrij"
+            reqs = [{"kind": "request", "id": r["id"], "title": f"{r['name']} vraagt een nummer aan",
+                     "text": f"{r['title']} van {r['artist']}" if r["artist"] else r["title"], "yes": yes, "no": "Nee"}
+                    for r in self.party.reqs if r["state"] == "wait"]
+            msgs = [{"kind": "message", "id": m["id"], "title": f"{m['name']} stuurt een " + ("foto" if m.get("photo") else "bericht"),
+                     "text": m["text"], "photo": m.get("photo", ""), "yes": "Op het scherm", "no": "Weg"} for m in self.party.msgs]
+            return {"items": reqs + msgs}
+
     def admin_state(self):
         with self.lock:
             self._expire()
@@ -1397,7 +1418,7 @@ class Hub:
             return {"now": self.now_ms(), "name": self.cfg["name"], "host": self.cfg.get("host", ""), "spotify": spotify,
                     "dj": {**self.dj.admin(), "page": self.dj_url()},
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),
-                    "party": self.party.admin(), "decor_now": self.decor(), "lights": self.lights.admin(), "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
+                    "party": self.party.admin(), "decor_now": self.decor(), "lights": {**self.lights.admin(), "yaml": self.ha_yaml()}, "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
                     "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"], "screens": screens,
                     "end": {k: v for k, v in self.end.items() if k != "paused"} if self.end else None,
                     "end_cfg": {"profile": self.cfg.get("end_profile", "rustig"), "delay": self.cfg.get("end_delay", 10),
@@ -1407,6 +1428,51 @@ class Hub:
                     "photos": len(self.album), "update": self.update_state(),
                     "notice": sp_notice.notice.get(self.version(), "hub"),
                     "urls": [f"http://{a}:{self.port}/" for a in lan_addresses()]}
+
+    # ---------- Home Assistant controls the Hub ----------
+    # What a rest_command may do: only things that show or play something, no settings, no accounts, no PIN. Each one
+    # is the dashboard's own action. {name: (action, body)}; a game's name is in sp_party's HA_GAMES.
+    HA_DO = {
+        "welkomstshow": ("party", {"welcome_play": True}), "rad_draaien": ("rad", {}), "pubquiz_vraag": ("trivia", {}),
+        "nooit_vraag": ("nooit", {}), "volgende_speler": ("wod", {}), "tussenstand": ("winner", {"kind": "stand"}),
+        "winnaar": ("winner", {"kind": "winner"}), "melding": ("notice", {}), "melding_weg": ("notice-clear", {}),
+        "pauze": ("break", {"minutes": 10}), "pauze_stoppen": ("break-clear", {}), "volgend_nummer": ("media", {"cmd": "next"}),
+        "muziek_pauze": ("media", {"cmd": "pause"}), "muziek_aan": ("media", {"cmd": "play"}), "versiering": ("party", {}),
+    }
+    HA_NEEDS = {"rad_draaien": "rad", "pubquiz_vraag": "trivia", "nooit_vraag": "nooit", "volgende_speler": "wod"}
+    HA_FIELDS = {"melding": ("text", "style", "seconds"), "pauze": ("minutes", "title"), "pubquiz_vraag": ("text",),
+                 "nooit_vraag": ("text",), "versiering": ("decor",)}
+
+    def ha_ok(self, key):
+        return secrets.compare_digest(str(key).encode(), self.cfg["ha_key"].encode())
+
+    def ha_do(self, what, body):
+        """One thing from HA_DO, or a game on or off (spel_aan, spel_uit with "game")."""
+        b = body if isinstance(body, dict) else {}
+        if what in ("spel_aan", "spel_uit"):
+            game = next((g for g, name in self.party.HA_GAMES.items() if name == b.get("game")), None)
+            if not game:
+                return 400, {"error": "Onbekend spel. Kies uit: " + ", ".join(self.party.HA_GAMES.values()) + "."}
+            code, out = self.admin(game, {"on": what == "spel_aan"})
+        elif what in self.HA_DO:
+            action, fixed = self.HA_DO[what]
+            if what == "versiering" and b.get("decor") not in DECORS:
+                return 400, {"error": "Onbekende versiering. Kies uit: " + ", ".join(DECORS) + "."}
+            game = self.HA_NEEDS.get(what)
+            if game and game not in self.party.games_on():   # the button also starts the game
+                self.admin(game, {"on": True})
+                if game in ("trivia", "nooit") and not b.get("text"):
+                    return 200, {"ok": True}   # switched on, it asks its first question by itself
+            code, out = self.admin(action, {**fixed, **{k: b[k] for k in self.HA_FIELDS.get(what, ()) if k in b}})
+        else:
+            return 404, {"error": "Onbekend. Kies uit: spel_aan, spel_uit, " + ", ".join(self.HA_DO) + "."}
+        return code, ({"ok": True} if code == 200 else out)   # never the dashboard's state: this key may not read it
+
+    def ha_yaml(self):
+        """For the dashboard: what goes in Home Assistant's configuration.yaml, with this Hub's address and key."""
+        return (f"rest_command:\n  feestdisplay:\n    url: \"http://{lan_addresses()[0]}:{self.port}/api/ha/{{{{ doe }}}}\"\n"
+                f"    method: post\n    content_type: application/json\n    headers:\n      X-FeestDisplay-Key: \"{self.cfg['ha_key']}\"\n"
+                "    payload: \"{{ (data | default({})) | to_json }}\"\n")
 
     def admin(self, action, body):
         b = body if isinstance(body, dict) else {}
@@ -1769,8 +1835,14 @@ class Hub:
                 self.notice = {"id": secrets.token_hex(4), "text": text, "style": style, "secs": secs,
                                "until": self.now_ms() + secs * 1000 if secs else 0, "targets": targets, "at": time.time()}
                 return 200, {}
+            if action == "ha-key":   # a new key: the rest_command with the old one stops working
+                self.cfg["ha_key"] = secrets.token_urlsafe(18)
+                self._save()
+                return 200, {"yaml": self.ha_yaml()}
             if action == "sound-test":
-                self.sound_test = {"id": secrets.token_hex(4), "at": time.time()}
+                name = str(b.get("name", "ding"))   # which sound: the screen reads it after the ":"
+                self.sound_test = {"id": secrets.token_hex(4) + ":" + (name if name.isalpha() and len(name) < 12 else "ding"),
+                                   "at": time.time()}
                 return 200, {}
             if action == "notice-clear":
                 self.notice = None
@@ -2000,6 +2072,7 @@ def home_origin(origin):
 class HubHandler(http.server.BaseHTTPRequestHandler):
     server_version = "FeestDisplayHub/1"
     STATIC = {"/": ("dashboard.html", "text/html; charset=utf-8"),
+              "/app": ("app.html", "text/html; charset=utf-8"),   # the Hub on your phone: the QR code in the dashboard
               "/qr.js": ("qr.js", "text/javascript; charset=utf-8"),
               "/icons.js": ("icons.js", "text/javascript; charset=utf-8"),
               "/gsap.js": ("gsap.min.js", "text/javascript; charset=utf-8"),   # animations: guest page, dashboard
@@ -2176,6 +2249,10 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
         if url.path == "/api/setup":
             return self._send(200, {"needed": self.hub.needs_pin(), "hub": self.hub.cfg["name"],
                                     "here": self.hub.setup_allowed(self.client_address[0])})
+        if url.path == "/api/admin/wait":
+            if not self.hub.pin_ok(self.headers.get("X-SpotiParty-Pin", ""), self.client_address[0]):
+                return self._send(401, {"error": "PIN klopt niet."})
+            return self._send(200, self.hub.waiting())
         if url.path == "/api/admin/state":
             if self.hub.needs_pin():
                 return self._send(401, {"error": "Kies eerst een PIN.", "setup": True})
@@ -2223,6 +2300,16 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             if body is None:
                 return self._send(400, {"error": "json"})
             return self._send(*self.hub.dj_action(url.path[len("/api/dj/"):], body))
+        if url.path.startswith("/api/ha/"):   # Home Assistant's rest_command; a header of our own, as for the DJ
+            if not self.hub.ha_ok(self.headers.get("X-FeestDisplay-Key", "")):
+                return self._send(401, {"error": "De sleutel klopt niet. Kopieer de regels opnieuw uit het dashboard."})
+            body = self._body(4096)
+            if body is None:
+                return self._send(400, {"error": "json"})
+            try:
+                return self._send(*self.hub.ha_do(url.path[len("/api/ha/"):], body))
+            except (TypeError, ValueError):
+                return self._send(400, {"error": "Ongeldige invoer."})
         if not url.path.startswith("/api/admin/") and url.path != "/api/setup":
             return self._send(404, {"error": "niet gevonden"})
         # Same-origin, or a page on the home network (the Hub card in Home Assistant): a page elsewhere on the web

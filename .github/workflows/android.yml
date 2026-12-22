@@ -1,3 +1,5 @@
+# Also checks that the FeestDisplay Hub app for phones (android/hub) compiles. Its release APK is NOT made here: only
+# the maintainer's Mac has the key that every version must be signed with.
 # Builds the Android TV apps (FeestDisplay and Lyrics) to check they compile; the APKs appear under the run's
 # Artifacts. Both are signed with this run's debug key: install them together, or build your own (docs: Android TV).
 name: Android TV apps
@@ -26,7 +28,12 @@ jobs:
       - name: Build Lyrics
         working-directory: android/lyrics
         run: for i in 1 2 3; do timeout 10m ./gradlew --no-daemon assembleRelease && exit 0; echo "Try $i failed"; sleep 20; done; exit 1
+      - name: Check that the Hub app builds
+        working-directory: android/hub
+        run: for i in 1 2 3; do timeout 10m ./gradlew --no-daemon assembleRelease && exit 0; echo "Try $i failed"; sleep 20; done; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: FeestDisplay-android-tv
-          path: android/*/app/build/outputs/apk/release/*.apk
+          path: |
+            android/feestdisplay/app/build/outputs/apk/release/*.apk
+            android/lyrics/app/build/outputs/apk/release/*.apk

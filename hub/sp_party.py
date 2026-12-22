@@ -438,6 +438,7 @@ class Party:
         self.req_now = None   # the request that plays now: {id, voter, name, title, artist, at}, until the song changes
         self.notes = []                      # guests' messages as the DJ page shows them: {id, name, text, at, only}
         self.req_last = {}                   # voter -> when they last asked for one
+        self.ha_new = []                     # what guests sent since the last look, as events: [(type, data)]
         # A playlist for "Stem het volgende nummer" and bingo
         self.pool = []                       # [{id, uri, title, artist}]
         self.pool_name = ""
@@ -1162,6 +1163,8 @@ class Party:
         self.msg_last[voter] = now
         self.msg_count += 1
         m = {"id": secrets.token_hex(4), "voter": voter, "name": name, "text": text, "photo": photo, "at": now}
+        if not only_dj:   # wait: the host still has to approve it
+            self._ha("bericht", name=name, text=text, photo=bool(photo), wait=not self.cfg.get("msg_auto"))
         if text:
             self.notes = (self.notes + [{**{k: m[k] for k in ("id", "name", "text", "at")}, "only": only_dj}])[-NOTES_MAX:]
         if only_dj:
@@ -1235,6 +1238,7 @@ class Party:
                           "title": _clean(track.get("title", ""), 80), "artist": _clean(track.get("artist", ""), 80),
                           "art": str(track.get("art", ""))[:300], "at": now, "votes": set(), "state": "wait"})
         self.reqs = self.reqs[-REQ_KEEP:]
+        self._ha("verzoek", name=name, title=self.reqs[-1]["title"], artist=self.reqs[-1]["artist"])
         return {"ok": True, "msg": f"Aangevraagd. De {who} kijkt ernaar."}
 
     def wish_vote(self, voter: str, req_id: str) -> dict:
@@ -1389,6 +1393,80 @@ class Party:
         return {"ok": True, "msg": f"Bingo! Je bent nummer {rank}: +{pts} punten.", "pts": total}
 
     # ---------- what screens, phones and the dashboard see ----------
+    # ---------- Home Assistant: what happens in the games and what guests send, as events ----------
+    HA_GAMES = {"quiz": "raad_het_nummer", "year": "raad_het_jaar", "buzz": "snelle_ronde", "nooit": "ik_heb_nog_nooit",
+                "trivia": "pubquiz", "wod": "waarheid_of_durven", "rad": "rad_van_fortuin", "bingo": "bingo"}
+
+    def _ha(self, kind, **data):
+        self.ha_new = (self.ha_new + [(kind, data)])[-50:]
+
+    def ha_state(self, now) -> dict:
+        """A snapshot of the games: a change between two looks (one a second) is an event, see ha_events."""
+        # A round with a clock: (its id, is the time up). Off, or no round: None.
+        clock = lambda on, r: (r["id"], now >= r["until"]) if on and r else None
+        d, w, z, n = self.rad, self.wod, self.buzz, self.next
+        return {"games": self.games_on(), "quiz": clock(self.quiz_on, self.round), "year": clock(self.year_on, self.yround),
+                "nooit": clock(self.nooit_on, self.nooit), "trivia": clock(self.trivia_on, self.trivia),
+                "rad": (d["id"], now >= d["land"]) if self.rad_on and d else None,
+                "rules": [r["id"] for r in self.rad_rules],
+                "wod": (w["id"], bool(w["done"])) if self.wod_on and w else None,
+                "buzz": (z["id"], (z["who"] or {}).get("voter", ""), bool(z["ok"])) if self.buzz_on and z else None,
+                "next": (n["id"], n["queued"] is not None) if self.next_on and n else None,
+                "leader": self.top(1)[0][0] if self.scores else "", "req_now": (self.req_now or {}).get("id", "")}
+
+    def ha_events(self, was: dict, now: dict) -> list:
+        """[(type, data)] for what changed, with what the guests sent in between first."""
+        out, self.ha_new = self.ha_new, []
+        G = self.HA_GAMES
+        out += [("spel_uit", {"game": G[g]}) for g in was["games"] if g not in now["games"]]
+        out += [("spel_aan", {"game": G[g]}) for g in now["games"] if g not in was["games"]]
+        new = lambda k: now[k] and (not was[k] or was[k][0] != now[k][0])       # another round than before
+        # Its time is up now. Only for a round seen before: a question that is just replaced has no result.
+        up = lambda k: now[k] and now[k][1] and was[k] and was[k][0] == now[k][0] and not was[k][1]
+        for k in ("quiz", "year", "nooit", "trivia"):
+            if new(k):
+                q = {"nooit": self.nooit, "trivia": self.trivia}.get(k)
+                out.append(("vraag", {"game": G[k], "question": ("Ik heb nog nooit " if k == "nooit" else "") + q["q"] if q else ""}))
+        if up("quiz"):
+            r = self.round
+            out.append(("uitslag", {"game": G["quiz"], "answer": r["title"], "artist": r["artist"],
+                                    "right": sum(1 for g in r["guesses"].values() if g["part"] == "title")}))
+        if up("year"):
+            out.append(("uitslag", {"game": G["year"], "answer": self.yround["year"], "answers": len(self.yround["guesses"])}))
+        if up("nooit"):
+            r = self._nooit_result()
+            out.append(("uitslag", {"game": G["nooit"], "question": "Ik heb nog nooit " + self.nooit["q"], "percent": r["pct"], "answers": r["n"]}))
+        if up("trivia"):
+            t = self.trivia
+            out.append(("uitslag", {"game": G["trivia"], "question": t["q"], "answer": self._trivia_right() or "", "answers": len(t["answers"]),
+                                    "right": sum(1 for a in t["answers"].values() if self._trivia_ok(a))}))
+        if new("rad"):
+            out.append(("rad_draait", {}))
+        if up("rad"):
+            label, what = self.rad["outs"][self.rad["oi"]][:2]
+            out.append(("rad_uitslag", {"name": self.rad["name"], "outcome": label, "text": what}))
+        out += [("rad_regel", {"name": r["name"], "text": r["text"]}) for r in self.rad_rules if r["id"] not in was["rules"]]
+        if new("wod"):
+            out.append(("aan_de_beurt", {"game": G["wod"], "name": self.wod["name"]}))
+        if up("wod"):
+            out.append(("uitslag", {"game": G["wod"], "name": self.wod["name"], "done": self.wod["done"]["ok"]}))
+        a, b = was["buzz"], now["buzz"]
+        if b and b[1] and (not a or a[:2] != b[:2]):
+            out.append(("buzzer", {"name": self.buzz["who"]["name"]}))
+        if b and b[2] and a and a[0] == b[0] and not a[2]:
+            out.append(("uitslag", {"game": G["buzz"], "name": self.buzz["ok"]["name"], "answer": self.buzz["title"]}))
+        if new("next"):
+            out.append(("stemmen_begint", {}))
+        if up("next"):
+            t = self.next["options"][self.next["queued"]]
+            out.append(("stemmen_gekozen", {"title": t["title"], "artist": t["artist"]}))
+        if now["leader"] and was["leader"] and now["leader"] != was["leader"]:   # not for the evening's first points
+            out.append(("koploper", {"name": now["leader"]}))
+        if now["req_now"] and now["req_now"] != was["req_now"]:
+            q = self.req_now
+            out.append(("verzoek_speelt", {"name": q["name"], "title": q["title"], "artist": q["artist"]}))
+        return out
+
     def screen(self, now_ms: int):
         out, now = {}, now_ms / 1000
         if self.req_now:

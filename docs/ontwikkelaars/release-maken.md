@@ -152,3 +152,13 @@ Kan de updater iets niet zelf (een nieuwe naam, een nieuwe handtekening, een and
 Haal het bericht weg (`"notices": []`) als het niet meer nodig is. Test eerst met `python3 tools/test_notice.py`.
 
 De Android TV-app zit niet in de release: die bouwt iedereen zelf. Het scherm op de tv komt van de Hub, dus een nieuwe release van de Hub is meteen een update van elke tv. De workflow **Android TV apps** bouwt ze wel als controle; de APK's staan dan onder **Artifacts**. Zie [Stap 2: De apps bouwen](../android-tv/stap-2-bouwen.md).
+
+## De Hub-app voor Android
+
+De app in `android/hub` hoort wel bij elke release, als `FeestDisplay-Hub.apk`. Elke versie moet met dezelfde sleutel ondertekend zijn, anders weigert Android de update. Die sleutel staat alleen op de Mac van de maker, dus de APK bouw je daar, na het verhogen van `desktop/sp_version.py`:
+
+```bash
+cd android/hub && ./gradlew assembleRelease
+```
+
+Zet `app/build/outputs/apk/release/app-release.apk` als `FeestDisplay-Hub.apk` bij de release. De workflow controleert alleen of de app bouwt.

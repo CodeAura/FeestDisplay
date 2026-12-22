@@ -1,11 +1,31 @@
 {
-  "version": "5.4.4",
-  "title": "Welkom op het feest",
-  "lead": "Een welkomstshow op de schermen laat nieuwe gasten zien hoe ze meedoen, met jouw huisregels erbij.",
+  "version": "5.5.0",
+  "title": "De Hub op je telefoon",
+  "lead": "Een eigen app voor Android met meldingen van gasten, geluiden die bij de feestdag passen, en Home Assistant kan nu ook je feest bedienen.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "smartphone",
+          "Hub-app voor Android",
+          "Scan de QR-code bij Instellingen. Je krijgt een melding bij elk verzoeknummer, bericht en elke foto, en keurt het daar meteen goed."
+        ],
+        [
+          "volume-2",
+          "Geluiden per feestdag",
+          "Met kerst arrenbellen en Jingle Bells voor de winnaar, op Koningsdag trompetten. Bij Geluid testen kies je welk geluid je hoort."
+        ],
+        [
+          "house",
+          "Home Assistant bedient je feest",
+          "Draai het rad, start een spel of toon de welkomstshow met een knop. Kopieer de regels bij Lampen."
+        ],
+        [
+          "bell",
+          "Meer events",
+          "Home Assistant hoort nu ook over verzoeknummers, vragen, uitslagen, het rad en een nieuwe koploper."
+        ],
         [
           "music",
           "De muziek blijft in beeld",
@@ -20,31 +40,6 @@
           "tv",
           "Rustig opstarten",
           "Tijdens het opstartscherm staan het logo en de wifi-balk er niet meer overheen, en de welkomstshow wacht tot het opstartscherm weg is."
-        ],
-        [
-          "circle-check",
-          "Welkomstshow komt altijd in beeld",
-          "Schermen herladen zichzelf na een update, het dashboard zegt welk scherm hem nog niet kan tonen, en de show speelt ook zonder spellen of met minder beweging."
-        ],
-        [
-          "sparkles",
-          "Welkomstshow",
-          "Welkom, hoe je meedoet, wat er vanavond aanstaat, de wifi en je huisregels. Bij het eerste nummer, na een Party Break of met één knop."
-        ],
-        [
-          "timer",
-          "Op een vast moment",
-          "Laat de show elke 10 minuten tot elke 3 uur terugkomen voor wie later binnenkomt. Nooit tijdens een spel, een melding of een pauze."
-        ],
-        [
-          "house",
-          "Huisregels",
-          "Typ hooguit vijf regels bij Gasten, zoals Schoenen uit of Roken in de tuin. Ze staan in de welkomstshow."
-        ],
-        [
-          "tv",
-          "Op elk scherm",
-          "De onthulling en de welkomstshow passen nu ook op staande, kleine en ultrabrede schermen."
         ]
       ]
     },
@@ -61,7 +56,7 @@
     }
   ],
   "link": {
-    "label": "Naar de welkomstshow",
-    "page": "sfeer"
+    "label": "Naar de app",
+    "page": "hub"
   }
 }

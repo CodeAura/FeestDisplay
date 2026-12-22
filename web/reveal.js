@@ -221,6 +221,11 @@ const Reveal = (() => {
       tl.add(() => {
         const [box, dtl] = demo(gs);
         slot.replaceChildren(box);
+        // Never wider or taller than its half of the screen: on a laptop, a 4:3 or a small screen it gets smaller
+        // instead of running into the text or the bars. offset*: the layout, whatever the animation does meanwhile.
+        const wide = Math.max(box.offsetWidth, ...[...box.querySelectorAll("*")].map(e => e.offsetWidth || 0));
+        const fit = Math.min(1, slot.clientWidth / wide, slot.clientHeight / box.offsetHeight);
+        if (fit < 1) gs.set(box, { scale: fit, transformOrigin: "50% 50%" });
         num.textContent = `${String(i + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
         h2.innerHTML = words(title);
         p.textContent = line;

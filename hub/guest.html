@@ -58,6 +58,7 @@
   body:has(#greveal) :is(.decor-logo, .help) { visibility: hidden; }   /* the logo and ? sit above the garland, not above the reveal */
   #greveal { position: fixed; inset: 0; z-index: 45; background: var(--bg); overflow: hidden; display: grid;
     grid-template-rows: auto 1fr auto; padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); user-select: none; }
+  body:has(#decor-lights) #greveal { padding-top: 36px; }   /* the bars and Overslaan hang clear of the garland */
   #greveal .spot { position: absolute; left: 50%; top: 38%; width: 160vmax; height: 160vmax; transform: translate(-50%, -50%);
     background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%); pointer-events: none; }
   #greveal .top { position: relative; display: flex; gap: 8px; align-items: center; }
@@ -66,7 +67,7 @@
   #greveal .bars i b { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
   #greveal .skip { flex: none; width: auto; margin: 0; background: transparent; border: 0; color: #ffffffb3; padding: 8px 0 8px 8px; font-size: 14px; }
   #greveal .stage { position: relative; display: grid; place-items: center; min-height: 0; }
-  #greveal .scene { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; text-align: center; }
+  #greveal .scene { position: absolute; inset: 0; display: grid; grid-auto-rows: max-content; place-content: center; justify-items: center; gap: 20px; text-align: center; }
   #greveal .mark { width: 120px; height: auto; }
   #greveal .wave { position: absolute; left: 50%; top: 50%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax;
     border-radius: 50%; border: 2px solid var(--accent); opacity: 0; pointer-events: none; }
@@ -562,7 +563,7 @@ function phoneSounds(s) {
 function render() {
   const s = state;
   if (typeof Decor !== "undefined") Decor.set(s.decor || "");   // Christmas, New Year (decor.js)
-  if (typeof Sound !== "undefined") Sound.configure({ on: s.tap !== false, vol: 60 });
+  if (typeof Sound !== "undefined") { Sound.configure({ on: s.tap !== false, vol: 60 }); Sound.setTheme(s.decor || ""); }
   phoneSounds(s);
   $("hub").textContent = s.host || s.hub ? "Feest bij " + (s.host || s.hub) : "";
   $("song").innerHTML = s.song ? `${esc(s.song.title)}<small>${esc(s.song.artist)}</small>`
@@ -1237,7 +1238,7 @@ function revealList(s) {
     : [k, title, games.length === 1 ? `Doe mee met ${games[0]}.` : `Doe mee met ${games.slice(0, -1).join(", ")} en ${games[games.length - 1]}.`]);
 }
 let REVEAL = [];
-const SLIDE = 2.2;   // seconds per thing
+const SLIDE = 2.2, OUT = .18;   // seconds per thing, and for the last one to leave
 function revealDemo(kind, gs) {
   const d = document.createElement("div"), tl = gs.timeline();
   d.className = "demo";
@@ -1339,15 +1340,23 @@ function revealStart(newGuest) {
     sc.innerHTML = `<div class="num">${String(i + 1).padStart(2, "0")} / ${String(REVEAL.length).padStart(2, "0")}</div>`;
     sc.append(demo);
     sc.insertAdjacentHTML("beforeend", `<h2>${esc(title)}</h2><p>${esc(text)}</p>`);
-    const old = stage.firstElementChild;
-    if (old) gs.to(old, { x: -40, opacity: 0, duration: .25, ease: "power2.in", onComplete: () => old.remove() });
+    // One scene at a time: whatever is still leaving goes at once (someone taps fast), the current one leaves first,
+    // and only then the new one comes in. Two scenes share the same spot, so together they are unreadable.
+    const old = stage.lastElementChild;
+    [...stage.children].forEach(c => { if (c !== old) { gs.killTweensOf(c); c.remove(); } });
+    if (old) gs.to(old, { x: -40, opacity: 0, duration: OUT, ease: "power2.in", overwrite: true, onComplete: () => old.remove() });
     stage.append(sc);
-    tl = gs.timeline()
+    // Too tall for this phone (a low screen, five long house rules): smaller, so it stays clear of the bars and the hint
+    const kids = [...sc.children], tall = kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top;
+    const room = stage.clientHeight - 24;
+    if (tall > room) gs.set(sc, { scale: Math.max(.5, room / tall) });
+    const dur = kind === "rules" ? Math.min(6, 1.5 + .9 * (REVEAL[i][3] || []).length) : SLIDE;   // time to read them
+    tl = gs.timeline({ delay: old ? OUT : 0 })
       .from(sc, { x: 40, opacity: 0, duration: .35, ease: "power3.out" })
       .from(sc.querySelectorAll("h2, p"), { y: 14, opacity: 0, duration: .4, ease: "power3.out", stagger: .06 }, .1)
       .add(dtl, .15)
-      .fromTo(bars[i], { scaleX: 0 }, { scaleX: 1, duration: SLIDE, ease: "none" }, 0)
-      .call(() => show(i + 1), null, SLIDE);
+      .fromTo(bars[i], { scaleX: 0 }, { scaleX: 1, duration: dur, ease: "none" }, 0)
+      .call(() => show(i + 1), null, dur);
   };
   el.querySelector(".skip").onclick = e => { e.stopPropagation(); finish(); };
   stage.onclick = el.querySelector(".hint").onclick = () => { if (!done) show(at + 1); };

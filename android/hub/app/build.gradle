@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The app has the version of the whole project: desktop/sp_version.py, "5.5.0" -> versionCode 50500.
+def version = (file("$rootDir/../../desktop/sp_version.py").text =~ /VERSION = "(\d+)\.(\d+)\.(\d+)"/)
+if (!version.find()) throw new GradleException('No VERSION in desktop/sp_version.py')
+def (major, minor, patch) = [version.group(1) as int, version.group(2) as int, version.group(3) as int]
+
+// Every release has to be signed with the same key, or Android refuses the update. The key is only on the
+// maintainer's Mac: ~/.spotiparty/hub-app.properties (storeFile, storePassword, keyAlias, keyPassword).
+// Without it (GitHub, another computer) the build uses the debug key: fine to try, never to publish.
+def keyFile = new File(System.getProperty('user.home'), '.spotiparty/hub-app.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'io.github.codeaura.feestdisplay.hub'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.codeaura.feestdisplay.hub'
+        minSdk 26
+        targetSdk 34
+        versionCode major * 10000 + minor * 100 + patch
+        versionName "$major.$minor.$patch"
+    }
+
+    signingConfigs {
+        if (!key.isEmpty()) {
+            release {
+                storeFile file(key.storeFile)
+                storePassword key.storePassword
+                keyAlias key.keyAlias
+                keyPassword key.keyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig key.isEmpty() ? signingConfigs.debug : signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // No libraries in the APK.
+}
