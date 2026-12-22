@@ -34,7 +34,7 @@ Open daarna het dashboard op `http://<adres-van-die-computer>:8770`, ook op je t
 * **Desktop-app:** dat kan alleen op de computer waar FeestDisplay draait, via **Hub instellen** in het venster. Tot er een PIN is, kan het feestscherm nog niet open. Opent iemand het dashboard eerst op een telefoon, dan staat daar dat de PIN op die computer gekozen moet worden. Zo kan niemand anders op je wifi je voor zijn met een eigen PIN.
 * **Raspberry Pi en server:** die hebben geen eigen scherm, dus daar kies je de PIN vanaf elk apparaat in je netwerk. Doe dat meteen na het installeren.
 * **Een oudere Hub** met een PIN die hij zelf bedacht (de desktop-app of een Raspberry Pi van vóór 3.6.0): na het inloggen vraagt het dashboard één keer om een eigen PIN. Kies er een (twee keer invullen) of klik op **Huidige PIN houden**.
-* **Later wijzigen** doe je bij **Hub**: vul de nieuwe PIN twee keer in en klik op **Opslaan**.
+* **Later wijzigen** doe je bij **Instellingen**, onder **Naam en PIN**, bij **PIN wijzigen**: vul de nieuwe PIN twee keer in en klik op **Opslaan**.
 
 ## Hoe het dashboard is ingedeeld
 
@@ -45,11 +45,11 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 | Pagina | Wat erop staat |
 | --- | --- |
 | **Overzicht** | **Wacht op jou** (verzoeknummers en berichten om goed te keuren); wat er speelt, met knoppen voor vorige, afspelen/pauze en volgende; de schermen, gasten, berichten en foto's in cijfers; de **Schermen**; snelle knoppen naar elke pagina; **De avond in cijfers** (grafieken van de gasten en de gedraaide nummers per minuut, de meest gedraaide artiesten en de punten per gast) en **Aan de slag** |
-| **Muziek** | Muziek bedienen, Spotify Jam, Gasten kiezen mee (verzoeknummers en Stem het volgende nummer) en Skip-stemmen |
+| **Muziek** | Muziek bedienen, Spotify Jam, Verzoeknummers, Stem het volgende nummer en Skip-stemmen |
 | **Spellen** | Alle feestspellen, bingo en de stand van de avond |
-| **Gasten** | De gastenpagina (met de QR-code), Berichten & foto's, Gasten-wifi en Huisregels |
-| **Scherm & sfeer** | Welkomstshow, Scherm & songtekst, Melding op het scherm, Decoratie, Geluid en Lampen |
-| **Pauze & afsluiten** | Korte pauze, Afsluiten en de Party Break |
+| **Gasten** | De gastenpagina (met de QR-code), Berichten, Foto's en slideshow, Gasten-wifi en Huisregels |
+| **Scherm & sfeer** | Welkomstshow, Scherm & songtekst, Melding op het scherm, Decoratie, Geluid, Lampen en Home Assistant |
+| **Pauze & afsluiten** | Korte pauze, Afsluiten en Party Break; wat er loopt, staat bovenaan |
 | **Instellingen** | De naam van de hub, de naam van de host (gasten zien "Feest bij" met die naam), PIN, updates, of de schermen na een update de nieuwe spellen één keer laten zien, en de back-up |
 
 **Wacht op jou** staat bovenaan het overzicht zodra een gast een nummer aanvraagt of een bericht stuurt dat je moet goedkeuren. Keur het daar meteen goed of wijs het af. Bij elk nieuw verzoek klinkt een zacht belletje (uit te zetten met **Belletje bij iets nieuws**), en de titel van het tabblad toont hoeveel er wachten.
@@ -120,17 +120,19 @@ De Hub wisselt nooit zelf: alleen jij kiest welk account actief is. Speelt er op
 Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; er komt geen tweede bij. Verloopt de koppeling van één account, dan verdwijnt alleen dat account uit de rij.
 * **⬇️ Update beschikbaar** (alleen bij een Hub op een server): staat er een nieuwe versie klaar, dan verschijnt er een venster over het dashboard, net als "Wat is er nieuw". Kies **Bijwerken naar …** of **Later** (dan zie je het bij je volgende bezoek weer). Zelf kijken kan onder **Hub → Controleren op updates**.
 * **🎉 Spellen**: elk spel heeft een eigen kaart met een kleine demo, een korte uitleg en een knop **Starten**. Het spel dat loopt, staat bovenaan met **Nu bezig**. Eigen vragen, Automatisch en de volledige uitleg staan onder **Uitleg en instellen**. Daaronder staan de _Stand van de avond_ en de afspeellijst voor de spellen. Zie [Feestspellen](feestspellen.md).
-* **💬 Berichten & foto's**: berichtjes van gasten (met of zonder goedkeuring, met of zonder foto) en het fotoalbum met slideshow. Met **Bericht sturen** zet je zelf een bericht in de wachtrij, zonder goedkeuring en met jouw naam als host erbij (of de naam van de Hub als je geen naam hebt ingevuld).
+* **💬 Berichten** en **Foto's en slideshow**: berichtjes van gasten (met of zonder goedkeuring, met of zonder foto) en het fotoalbum met slideshow. Met **Bericht sturen** zet je zelf een bericht in de wachtrij, zonder goedkeuring en met jouw naam als host erbij (of de naam van de Hub als je geen naam hebt ingevuld).
 * **📺 Scherm & songtekst**: hoeveel komende nummers de schermen tonen, songteksten aan of uit, en **Songtekst later tonen**.
 * **👎 Skip-stemmen**: gasten stemmen om het nummer over te slaan; kies hoeveel stemmen er nodig zijn of laat het automatisch.
-* **✨ Decoratie**: feestversiering op de schermen en de gastenpagina, vanzelf op de feestdagen of zelf gekozen. Met **Voorbeeld** zie je in het dashboard hoe het eruitziet. Zie [Decoratie](feestspellen.md).
+* **✨ Decoratie**: feestversiering op de schermen en de gastenpagina, vanzelf op de feestdagen of zelf gekozen. Met **Groot voorbeeld** zie je in het dashboard hoe het eruitziet. Zie [Decoratie](feestspellen.md).
 * **Geluid**: korte geluidjes op het scherm bij een melding, bingo, de winnaar van de avond, het Rad van fortuin, de snelle ronde en het aftellen naar middernacht. Bij de spellen klinkt een korte tune als een vraag in beeld komt, een plopje bij elk antwoord dat binnenkomt, tikken in de laatste vijf seconden, een toeter als de tijd om is en een roffel bij het antwoord. Bij Waarheid of durven hoor je of iemand het deed of oversloeg. Verder klinkt er een zacht "swoosh" bij een bericht van een gast, een belletje bij een nieuwe regel van het rad, een juichje als het rad op Iedereen of Regel landt, een roffel bij de tussenstand, een kort loopje als er een nieuwe koploper is, tikjes terwijl het percentage van Ik heb nog nooit… optelt, een geluid als de gasten het volgende nummer hebben gekozen, een rustige toon bij de pauze en een vrolijke als het feest verdergaat, een afsluiter bij het bedankscherm, een kort loopje als een verzoeknummer van een gast begint, en een klap en "swoosh" in de onthulling na een update. Staat er versiering voor een feestdag aan, dan klinken de grote momenten in de stijl van die dag: een melding, een vraag, tijd om, de uitslag, een goed antwoord, het rad, bingo en de winnaar. Met kerst hoor je arrenbellen, klokjes en een stukje Jingle Bells bij de winnaar, met oud en nieuw knetterend vuurwerk, op Koningsdag trompetten en een trom, met carnaval een toeter en een grote trom, met halloween een vals orgel, en op een verjaardag feesttoeters. Op de telefoon van een gast klinkt een duidelijk geluid met een trilling als het rad op hem landt of hij bij Waarheid of durven aan de beurt is, een vrolijk tikje bij een goed antwoord en een zacht tikje bij een fout, een belletje als zijn verzoeknummer in de wachtrij staat, en een geluid met een trilling als zijn verzoeknummer gaat spelen. Je kiest het volume en welk scherm het geluid speelt (met meerdere schermen in huis is één scherm het rustigst). Met **Muziek even zachter** zet de Hub Spotify een paar seconden zachter zodat iedereen het hoort; bij een melding op **Belangrijk** gaat de muziek 5 seconden bijna stil. Gasten krijgen een tikje en, op Android, een korte trilling als ze iets aantikken. Bij **Welk geluid wil je testen?** kies je een moment; met **Geluid testen** hoor je het meteen op het scherm. De FeestDisplay-app op de computer en de Android TV-app spelen het geluid meteen. Een scherm in een gewone browser of in de kaart in Home Assistant speelt pas geluid na één klik of toets op dat scherm; tot dan staat daar even "Klik of druk op een toets voor geluid".
 * **💡 Lampen** (met Home Assistant): je lampen doen mee met het feest. Zie [Lampen via Home Assistant](#lampen-via-home-assistant).
 * **💬 Melding**: kies een stijl (gewoon, feest, belangrijk), hoe lang hij blijft staan en op welke schermen.
 * **⏸️ Korte pauze**: kies het aantal minuten en eventueel een eigen tekst. Met **+5 min** verleng je, met **Stoppen** haal je de klok weg. Staat **Muziek pauzeren, en na afloop weer aanzetten** aan (standaard), dan doet de Hub dat via je Spotify-account.
 * **⏳ Afsluiten en Party Break**: rond het feest af met een bedankscherm, of zet het langer stil. Zie [Afsluiten en Party Break](#afsluiten-en-party-break).
 * **📶 Gasten-wifi**: netwerknaam en wachtwoord, en **QR-code op de schermen tonen**. Gebruik een apart gastennetwerk: iedereen die het scherm ziet, kan het wachtwoord lezen.
-* **⚙️ Hub**: de naam van de Hub, een eigen PIN en een [back-up](#back-up).
+* **⚙️ Instellingen**: de Hub op je telefoon, de naam van de host en de Hub, je PIN, updates en een [back-up](#back-up).
+
+Op de kaarten voor een melding, de welkomstshow, de songtekst, de decoratie en de pauzes staat een klein tv-scherm. Dat laat meteen zien wat de schermen tonen met wat je invult. De volledige uitleg van een kaart zit achter **Uitleg**.
 
 ## Afsluiten en Party Break
 
@@ -138,7 +140,7 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 
 ### Afsluiten
 
-Kies in de kaart **Afsluiten en Party Break** hoe het feest eindigt:
+Kies in de kaart **Afsluiten** hoe het feest eindigt:
 
 * **Rustig afronden**: na het laatste nummer fadet de muziek in 20 seconden uit (via je Spotify-account, als het apparaat dat toestaat) en gaan de lampen naar warm wit. Na de **Vertraging na afloop** (0 tot 60 minuten, met de schuif) gaan de lampen terug naar hoe ze voor het feest waren.
 * **Direct afsluiten**: na het laatste nummer stopt de muziek meteen en gaan de lampen meteen terug.
@@ -153,7 +155,7 @@ Klik op **Afsluiten**. Met **Nu bedanken** sla je het wachten op het laatste num
 
 Het **bedankscherm** staat op alle schermen: "Bedankt voor een geweldige avond! We gaan langzaam afronden.", met "Bedankt namens" de host als je op de pagina Hub een naam voor de host hebt ingevuld, met de winnaar van de avond, het aantal gespeelde nummers, de meest gespeelde artiest, het aantal berichten en foto's, de beste bingospeler, en QR-codes naar het fotoalbum en de afspeellijst (die waar de muziek vandaan komt, of anders die van de spellen). Met **Weghalen** gaat het weg; nog niet teruggezette lampen gaan dan ook terug.
 
-**Automatische eindtijd**: vul een tijd in en klik **Opslaan**. Vanaf die tijd (tot 6 uur later) staat bovenaan het dashboard de vraag of je wilt afsluiten of een Party Break plannen. Het is alleen een voorstel: FeestDisplay doet nooit zelf iets. **Later** verbergt de vraag voor die avond.
+**Herinner mij om**: vul een tijd in en klik **Opslaan**. Vanaf die tijd (tot 6 uur later) staat bovenaan het dashboard de vraag of je wilt afsluiten of een Party Break plannen. Het is alleen een voorstel: FeestDisplay doet nooit zelf iets. **Later** verbergt de vraag voor die avond.
 
 ### Party Break
 
@@ -274,7 +276,7 @@ Wat de Hub stuurt zie je in Home Assistant bij **Ontwikkelhulpmiddelen → Event
 
 Andersom kan ook: met een knop, een automatisering of je stem start je dingen op de Hub.
 
-1. Open in de kaart **Lampen** het blok **Regels voor configuration.yaml** en klik op **Regels kopiëren**.
+1. Open in de kaart **Home Assistant** het blok **Regels voor configuration.yaml** en klik op **Regels kopiëren**.
 2. Plak ze in `configuration.yaml` van Home Assistant. Staat daar al `rest_command:`, plak dan alleen het deel vanaf `feestdisplay:` eronder.
 3. Herstart Home Assistant.
 4. Gebruik in een automatisering, script of knop de actie `rest_command.feestdisplay`. Bij `doe` zet je wat er moet gebeuren.
@@ -319,7 +321,7 @@ Doen er nog geen gasten mee met het rad, dan draait het niet. Home Assistant kri
 
 ## Back-up
 
-Onder **Hub** bewaar je alles van je Hub in één bestand, en zet je het terug op dezelfde of op een nieuwe Hub (een nieuwe pc, een andere Raspberry Pi).
+Bij **Instellingen**, onder **Back-up**, bewaar je alles van je Hub in één bestand, en zet je het terug op dezelfde of op een nieuwe Hub (een nieuwe pc, een andere Raspberry Pi).
 
 * **Back-up downloaden** geeft een zip met je instellingen (`hub.json`: de naam, de gasten-wifi, je Spotify-accounts, de lampen en de spelinstellingen) en het fotoalbum (`fotos/`).
 * **De PIN zit er niet in.** Elke Hub houdt zijn eigen PIN: kies op een nieuwe Hub eerst een PIN, log in en zet dan de back-up terug.

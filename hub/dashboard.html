@@ -42,8 +42,8 @@
   /* A service's own logo, on a tile in our sage green (see icons.js) */
   .ic.logo { box-sizing: border-box; width: auto; height: 36px; padding: 6px; border-radius: 10px; background: #a1cca5; vertical-align: middle; }
   .brand { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font-weight: 600; color: #fff; }
-  #s-lights p code { word-break: normal; overflow-wrap: anywhere; }
-  #s-lights details.pick > p { padding: 0 12px; }
+  #s-ha code { word-break: normal; overflow-wrap: anywhere; }
+  #s-ha details.pick > p { padding: 0 12px; }
   .yaml { margin: 0 12px 8px; padding: 12px; border-radius: 10px; background: #0b120d; border: 1px solid var(--line); color: #d7e3d8;
     font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow-x: auto; }
   .player button { display: inline-grid; place-items: center; }
@@ -92,13 +92,15 @@
   /* Overzicht: quick buttons to every page, and the evening in charts. */
   #p-quick { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin-bottom: 16px;
     background: var(--line); padding: 0; overflow: hidden; }
-  #p-quick button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 12px 16px;
+  #p-quick button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 16px; padding: 16px;
     border-radius: 0; background: var(--card); text-align: left; transition: background .15s; }
   #p-quick button:hover { background: #18241a; }
   #p-quick b { font-size: 14px; font-weight: 600; }
-  #p-quick span { grid-column: 1; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #p-quick .ic { grid-column: 2; grid-row: 1 / 3; width: 16px; height: 16px; color: var(--muted); transition: transform .15s, color .15s; }
-  #p-quick button:hover .ic { color: var(--accent); transform: translateX(3px); }
+  #p-quick b { grid-column: 2; } #p-quick .live-now { color: var(--accent); }
+  #p-quick span { grid-column: 2; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #p-quick .ic { grid-column: 3; grid-row: 1 / 3; width: 16px; height: 16px; color: var(--muted); transition: transform .15s, color .15s; }
+  #p-quick .ic:first-child { grid-column: 1; width: 20px; height: 20px; color: var(--accent); }
+  #p-quick button:hover .ic:last-child { color: var(--accent); transform: translateX(3px); }
   #p-charts { margin-bottom: 16px; }
   .charts { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); background: var(--line);
     margin: 4px -20px -16px; border-top: 1px solid var(--line); }
@@ -128,11 +130,60 @@
   @media (prefers-reduced-motion: reduce) { .chart.first * { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; } }
 
   section.wide { margin-bottom: 16px; }
-  .cards { display: grid; gap: 16px; align-items: start; grid-template-columns: minmax(0, 1fr); }
-  /* Each page: its cards side by side, as many as fit; Spellen over the full width. */
-  .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
-  .side { display: contents; }
-  #s-party { grid-column: 1 / -1; }
+  /* Each page: two columns of cards, each its own height, so there are no holes. One column on a phone. */
+  .cards { display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+  .col { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  #end-live .live { margin-bottom: 16px; background: var(--card); }
+  .cards h3 { margin: 20px 0 4px; font-size: 15px; font-weight: 600; }
+  .cards .msg:empty { min-height: 0; margin: 0; }
+  #up-cur:empty { display: none; }
+  .hint { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
+  .todo { margin: 8px 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+  .todo li { margin: 4px 0; } .todo b { color: #fff; font-weight: 500; }
+  .more { margin-top: 8px; }
+  .more summary { padding: 8px 0; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .more summary:hover, .more[open] summary { color: #fff; }
+  .more > p { font-size: 14px; }
+  .bigqr { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+  .bigqr > div { flex: 1 1 200px; min-width: 0; } .bigqr p:first-child { margin-top: 0; }
+  #guest-qr, #app-qr { width: 168px; height: 168px; flex: none; background: #fff; border-radius: 10px; padding: 8px; display: block; }
+  .np { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+  .np img { width: 72px; height: 72px; border-radius: 8px; object-fit: cover; flex: none; }
+  .np > div { min-width: 0; flex: 1; }
+  .np b, .np span, .np small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np b { font-size: 17px; font-weight: 600; } .np span { color: #ffffffc7; } .np small { color: var(--muted); font-size: 13px; }
+  /* A small tv on top of a card: what the screens will show with what you fill in below (see TV in the script). */
+  .show { margin: -16px -20px 16px; padding: 16px; background: #070c08; border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--line); }
+  .show .tv, .show .scene { width: min(100%, 340px); margin: 0 auto; }
+  .tv { container-type: inline-size; position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; border: 1px solid #ffffff2b;
+    background: linear-gradient(#1a271d, #101a12); color: #fff; line-height: 1.25; }
+  .tv > div { position: absolute; inset: 0; font-size: 4.2cqw; }
+  .tv .np-l { position: absolute; left: 6cqw; top: 6cqw; width: 34cqw; }
+  .tv .art { width: 14cqw; height: 14cqw; border-radius: 1.6cqw; background: #6d9272 center/cover; margin-bottom: 1.4cqw; }
+  .tv .np-l b, .tv .np-l span, .tv .next span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tv .np-l span, .tv .next { color: #ffffffa6; font-size: 3.3cqw; }
+  .tv .pb { height: .9cqw; border-radius: 1cqw; margin: 1.4cqw 0; background: linear-gradient(90deg, var(--accent) 45%, #ffffff2b 45%); }
+  .tv .next i { font-style: normal; color: var(--accent); }
+  .tv .ly { position: absolute; left: 47cqw; right: 5cqw; top: 12cqw; font-size: 4.6cqw; font-weight: 600; color: #ffffff59; }
+  .tv .ly p { margin: 0 0 2.4cqw; color: inherit; font-size: inherit; } .tv .ly .cur { color: #fff; }
+  .tv .ly .sung { color: var(--accent); }
+  .tv .wave { position: absolute; left: 50cqw; top: 20cqw; width: 42cqw; }
+  .tv .qr { position: absolute; right: 4cqw; bottom: 4cqw; display: flex; align-items: center; gap: 2cqw; padding: 1.6cqw 2.4cqw 1.6cqw 1.6cqw; border-radius: 2cqw;
+    background: #16211ae6; font-size: 3.2cqw; font-weight: 600; }
+  .tv .code { width: 9cqw; height: 9cqw; flex: none; border-radius: 1cqw; border: 1cqw solid #fff; color: #0a110b;
+    background: conic-gradient(currentColor 25%, #fff 0 50%, currentColor 0 75%, #fff 0) 0 0 / 2.4cqw 2.4cqw; }
+  .tv .veil { position: absolute; inset: 0; display: grid; place-items: center; background: #070c08b8; }
+  .tv .card { max-width: 84cqw; padding: 4cqw 7cqw; border-radius: 4cqw; background: #1b281ef2; text-align: center; }
+  .tv .card small { display: block; color: var(--accent); font-size: 3.3cqw; font-weight: 600; }
+  .tv .card b { display: block; font-size: 7cqw; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; } .tv .card b.long { font-size: 4.4cqw; }
+  .tv .card .clock { font-size: 16cqw; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tv .card span { display: block; color: #ffffffb8; font-size: 3.6cqw; margin-top: 1cqw; }
+  .tv .party { background: #3b543f; } .tv .alert { box-shadow: 0 0 0 .6cqw #ff6b6b; } .tv .alert small { color: #ff8d8d; }
+  .tv .slide { display: grid; place-content: center; justify-items: center; gap: 1.6cqw; text-align: center; padding: 5cqw; opacity: 0; transition: opacity .4s; }
+  .tv .slide.on { opacity: 1; }
+  .tv .slide b { font-size: 7.4cqw; font-weight: 600; line-height: 1.15; } .tv .slide small { color: var(--accent); font-size: 3.8cqw; font-weight: 600; }
+  .tv .slide .code { width: 19cqw; height: 19cqw; } .tv .slide ol { margin: 0; padding-left: 5cqw; text-align: left; }
+  .tv .sky { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* Spellen: a card for each game with a small demo of it. The one that is on comes first, over the full width. */
   .games { display: grid; gap: 16px; align-items: start; margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
   .gm.game { margin: 0; padding: 0; display: grid; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0d150e; }
@@ -336,10 +387,10 @@
   .player { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 14px 0 6px; }
   .player button { width: 56px; height: 56px; border-radius: 50%; font-size: 22px; padding: 0; }
   .player button.big { width: 72px; height: 72px; font-size: 30px; background: var(--accent); color: #000; }
+  @media (max-width: 420px) { .player { gap: 8px; } .player button { width: 48px; height: 48px; } .player button.big { width: 64px; height: 64px; } }
   .nowplaying { text-align: center; color: #fff; min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: #a1cca522; color: var(--accent); }
   .screen .err { font-size: 12px; color: var(--err); }
-  #guest-qr { width: 140px; height: 140px; background: #fff; border-radius: 10px; padding: 6px; display: block; }
   #q-top li { padding: 2px 0; } #q-top li b { float: right; }
   /* Header: the page's title, and Uitleg (the tour) */
   header .help { flex: 0 0 auto !important; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
@@ -564,6 +615,14 @@
     <div class="msg" id="wait-msg"></div>
   </section>
 
+  <section class="wide" id="start" hidden>
+    <h2><i data-icon="rocket"></i>Aan de slag <small id="start-count"></small>
+      <button class="x" id="start-wiz" title="Open de startwizard">Startwizard</button>
+      <button class="x" id="start-hide" title="Verbergen">Verbergen</button></h2>
+    <div class="bar"><div id="start-bar" style="width:0"></div></div>
+    <div class="steps" id="start-steps"></div>
+  </section>
+
   <div class="kpis" id="kpis">
     <div class="kpi now"><img id="k-art" alt="" hidden><div class="t"><span>Nu speelt</span><b id="k-song">…</b><span id="k-artist"></span></div>
       <div class="mini" id="k-player" hidden>
@@ -577,116 +636,17 @@
     <div class="kpi"><div class="n" id="k-photos">0</div><div class="l"><i data-icon="images"></i>Foto's in het album</div></div>
   </div>
 
+  <section class="wide" id="p-quick" aria-label="Snel naar"></section>
   <section class="wide" id="s-screens">
     <h2><i data-icon="monitor"></i>Schermen <small id="count"></small>
       <button class="x" id="forget-off" hidden title="Haal alle schermen weg die nu offline zijn">Offline vergeten</button></h2>
     <div id="screens"><p class="empty">Nog geen schermen. Open FeestDisplay op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p></div>
   </section>
-
-  <section class="wide" id="p-quick" aria-label="Snel naar"></section>
-
   <section class="wide" id="p-charts">
     <h2>De avond in cijfers <small id="ch-since"></small></h2>
     <div class="charts" id="charts"></div>
   </section>
-
-  <section class="wide" id="start" hidden>
-    <h2><i data-icon="rocket"></i>Aan de slag <small id="start-count"></small>
-      <button class="x" id="start-wiz" title="Open de startwizard">Startwizard</button>
-      <button class="x" id="start-hide" title="Verbergen">Verbergen</button></h2>
-    <div class="bar"><div id="start-bar" style="width:0"></div></div>
-    <div class="steps" id="start-steps"></div>
-  </section>
-
-  <div class="cards">
-  <section id="s-music">
-    <h2><i data-icon="music"></i>Muziek bedienen <small id="m-acct"></small></h2>
-    <div class="live" id="m-src"><span id="m-src-logo"></span><div><b></b><span></span></div><button id="m-src-change">Wijzigen</button></div>
-    <div id="m-dj" hidden>
-      <div class="nowplaying" id="m-dj-song"></div>
-      <p id="m-dj-text"></p>
-      <div class="msg" id="m-dj-msg"></div>
-      <div class="djpage">
-        <canvas id="dj-qr" width="220" height="220" role="img" aria-label="QR-code naar de DJ-pagina"></canvas>
-        <div><b>Pagina voor de DJ</b>
-          <p>Hier ziet de DJ alle verzoeken, stemmen en berichten van gasten, met de toonsoort en het tempo. De DJ heeft geen PIN
-            nodig: geef deze link alleen aan de DJ.</p>
-          <div class="row"><a class="btn go" id="dj-open" target="_blank" rel="noopener">Openen</a><button id="dj-copy">Link kopiëren</button><button id="dj-renew">Nieuwe link</button></div>
-          <div class="msg" id="dj-page-msg"></div></div>
-      </div>
-    </div>
-    <div id="m-linked" hidden>
-      <div class="accts" id="m-accts" aria-label="Spotify-accounts"></div>
-      <div class="nowplaying" id="m-song"></div>
-      <p class="nowplaying" id="m-device" style="color:var(--muted);font-size:13px"></p>
-      <div class="player">
-        <button data-cmd="volume_down" title="Zachter"><i data-icon="volume-1"></i></button>
-        <button data-cmd="previous" title="Vorige"><i data-icon="skip-back"></i></button>
-        <button data-cmd="toggle" class="big" id="m-toggle" title="Afspelen of pauzeren"><i data-icon="play"></i></button>
-        <button data-cmd="next" title="Volgende"><i data-icon="skip-forward"></i></button>
-        <button data-cmd="volume_up" title="Harder"><i data-icon="volume-2"></i></button>
-      </div>
-      <div class="msg" id="m-msg"></div>
-      <p>Bedient je Spotify-account, op welk apparaat het ook speelt. De pauzeknop pauzeert hier ook.
-        <a href="#" id="sp-unlink" style="color:var(--muted)">Dit account ontkoppelen</a></p>
-    </div>
-    <div id="m-unlinked" hidden>
-      <p id="sp-intro">Koppel je Spotify-account aan de Hub (Spotify Premium nodig). Eenmalig, met je eigen Spotify-app:</p>
-      <p id="sp-intro-add" hidden>Nog een account koppelen. Zet dat account eerst in je Spotify-app onder
-        <b>User Management</b> (zolang je app in Development Mode staat, mogen er vijf in). Log daarna hieronder in met
-        dat account; zit je browser nog op een ander account, log daar dan eerst uit bij Spotify.
-        <a href="#" id="sp-cancel" style="color:var(--muted)">Annuleren</a></p>
-      <ol style="color:var(--muted);font-size:14px;padding-left:20px;margin:6px 0">
-        <li>Zet in je app op <b>developer.spotify.com/dashboard</b> bij <b>Redirect URIs</b> ook:<br><code id="sp-redirect"></code></li>
-        <li>Plak de <b>Client ID</b> hieronder en log in.</li>
-      </ol>
-      <label for="sp-client">Client ID</label>
-      <input id="sp-client" autocomplete="off" spellcheck="false" placeholder="32 tekens">
-      <div class="row"><button class="go" id="sp-login">Inloggen bij Spotify</button></div>
-      <div id="sp-paste" hidden>
-        <p>Kom je na het inloggen op een pagina die niet opent (<b>127.0.0.1</b>)? Kopieer dat hele adres uit de
-          adresbalk en plak het hier.</p>
-        <input id="sp-url" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:8770/spotify/callback?code=...">
-        <div class="row"><button class="go" id="sp-finish">Koppelen</button></div>
-      </div>
-      <div class="msg" id="sp-msg"></div>
-    </div>
-  </section>
-  <section id="s-jam" class="no-dj">
-    <h2><i data-icon="users"></i>Spotify Jam</h2>
-    <div class="jam-alert" id="j-alert" hidden><i data-icon="circle-help"></i><span id="j-alert-text"></span></div>
-    <div class="wifi">
-      <div>
-        <p>Plak de link van je Jam: alle schermen tonen dan dezelfde QR-code. De Hub onthoudt de link zolang hij werkt.</p>
-        <label for="j-link">Jam-link</label>
-        <input id="j-link" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://spotify.link/...">
-        <div class="row"><button class="go" id="j-save">Op alle schermen</button><button id="j-clear">Weghalen</button></div>
-        <div class="msg" id="j-msg"></div>
-      </div>
-      <canvas id="jam-qr" width="280" height="280" title="De Jam-code op de schermen"></canvas>
-    </div>
-    <p>In Spotify: Jam starten, <b>Gasten mogen afspelen bedienen</b> uit, dan <b>Uitnodigen → Link kopiëren</b>.</p>
-  </section>
-  <section id="s-requests">
-    <h2><i data-icon="list-music"></i>Gasten kiezen mee</h2>
-    <div>
-      <h3 style="margin:0 0 4px;font-size:15px">Verzoeknummers</h3>
-      <label class="check"><input type="checkbox" id="rq-on"> Gasten mogen een nummer aanvragen</label>
-      <p>Gasten zonder Spotify zoeken op de gastenpagina een nummer en vragen het aan. Keur je het goed, dan zet de Hub het
-        in de wachtrij van het gekoppelde account. In DJ Mode gaan verzoeken naar de DJ-pagina (bij Muziek); hier kun je ook kiezen.</p>
-      <div class="msgs" id="rq-list"></div>
-      <div class="msg" id="rq-msg"></div>
-    </div>
-    <div class="gm no-dj">
-      <h3 style="margin:0 0 4px;font-size:15px">Stem het volgende nummer</h3>
-      <p>Gasten kiezen uit drie nummers uit de afspeellijst en hebben daar 20 seconden voor. Daarna zet de Hub de winnaar in
-        de wachtrij. Wie op de winnaar stemde, krijgt 10 punten.</p>
-      <div class="live-box" id="nx-live"></div>
-      <div class="row"><button class="go" id="nx-toggle">Starten</button></div>
-      <div class="msg" id="nx-msg"></div>
-    </div>
-  </section>
-  <section id="s-party">
+  <section class="wide" id="s-party">
     <h2><i data-icon="party-popper"></i>Spellen <small id="p-live"></small></h2>
     <p>Kies een spel en klik op Starten. Gasten spelen mee op hun telefoon met de <a href="#gasten" data-p="gasten" style="color:var(--accent)">QR-code</a>
       die op het scherm staat. Er loopt één spel tegelijk: start je een ander, dan stopt het vorige.</p>
@@ -898,87 +858,124 @@
     </div>
     </div>
   </section>
-  <section id="s-guestpage">
-    <h2><i data-icon="smartphone"></i>Gastenpagina</h2>
-    <div>
+  <div class="wide" id="end-live"></div>
+  <div class="cards">
+  <div class="col">
+  <section id="s-music">
+    <h2><i data-icon="music"></i>Muziek bedienen <small id="m-acct"></small></h2>
+    <div class="live" id="m-src"><span id="m-src-logo"></span><div><b></b><span></span></div><button id="m-src-change">Wijzigen</button></div>
+    <div id="m-dj" hidden>
+      <div class="nowplaying" id="m-dj-song"></div>
+      <p id="m-dj-text"></p>
+      <div class="msg" id="m-dj-msg"></div>
+      <div class="djpage">
+        <canvas id="dj-qr" width="220" height="220" role="img" aria-label="QR-code naar de DJ-pagina"></canvas>
+        <div><b>Pagina voor de DJ</b>
+          <p>Hier ziet de DJ alle verzoeken, stemmen en berichten van gasten, met de toonsoort en het tempo. De DJ heeft geen PIN
+            nodig: geef deze link alleen aan de DJ.</p>
+          <div class="row"><a class="btn go" id="dj-open" target="_blank" rel="noopener">Openen</a><button id="dj-copy">Link kopiëren</button><button id="dj-renew">Nieuwe link</button></div>
+          <div class="msg" id="dj-page-msg"></div></div>
+      </div>
+    </div>
+    <div id="m-linked" hidden>
+      <div class="accts" id="m-accts" aria-label="Spotify-accounts"></div>
+      <div class="np"><img id="m-art" alt="" hidden><div><b id="m-song"></b><span id="m-artist"></span><small id="m-device"></small></div></div>
+      <div class="player">
+        <button data-cmd="volume_down" title="Zachter"><i data-icon="volume-1"></i></button>
+        <button data-cmd="previous" title="Vorige"><i data-icon="skip-back"></i></button>
+        <button data-cmd="toggle" class="big" id="m-toggle" title="Afspelen of pauzeren"><i data-icon="play"></i></button>
+        <button data-cmd="next" title="Volgende"><i data-icon="skip-forward"></i></button>
+        <button data-cmd="volume_up" title="Harder"><i data-icon="volume-2"></i></button>
+      </div>
+      <div class="msg" id="m-msg"></div>
+      <details class="more"><summary>Over dit account</summary>
+        <p>De knoppen bedienen je Spotify-account, op welk apparaat het ook speelt.</p>
+        <p><a href="#" id="sp-unlink" style="color:var(--accent)">Dit account ontkoppelen</a></p>
+    </details>
+    </div>
+    <div id="m-unlinked" hidden>
+      <p id="sp-intro">Koppel je Spotify-account aan de Hub (Spotify Premium nodig). Eenmalig, met je eigen Spotify-app:</p>
+      <p id="sp-intro-add" hidden>Nog een account koppelen. Zet dat account eerst in je Spotify-app onder
+        <b>User Management</b> (zolang je app in Development Mode staat, mogen er vijf in). Log daarna hieronder in met
+        dat account; zit je browser nog op een ander account, log daar dan eerst uit bij Spotify.
+        <a href="#" id="sp-cancel" style="color:var(--muted)">Annuleren</a></p>
+      <ol style="color:var(--muted);font-size:14px;padding-left:20px;margin:6px 0">
+        <li>Zet in je app op <b>developer.spotify.com/dashboard</b> bij <b>Redirect URIs</b> ook:<br><code id="sp-redirect"></code></li>
+        <li>Plak de <b>Client ID</b> hieronder en log in.</li>
+      </ol>
+      <label for="sp-client">Client ID</label>
+      <input id="sp-client" autocomplete="off" spellcheck="false" placeholder="32 tekens">
+      <div class="row"><button class="go" id="sp-login">Inloggen bij Spotify</button></div>
+      <div id="sp-paste" hidden>
+        <p>Kom je na het inloggen op een pagina die niet opent (<b>127.0.0.1</b>)? Kopieer dat hele adres uit de
+          adresbalk en plak het hier.</p>
+        <input id="sp-url" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:8770/spotify/callback?code=...">
+        <div class="row"><button class="go" id="sp-finish">Koppelen</button></div>
+      </div>
+      <div class="msg" id="sp-msg"></div>
+    </div>
+  </section>
+  <section id="s-jam" class="no-dj">
+    <h2><i data-icon="users"></i>Spotify Jam</h2>
+    <div class="jam-alert" id="j-alert" hidden><i data-icon="circle-help"></i><span id="j-alert-text"></span></div>
     <div class="wifi">
       <div>
-        <p>Hier doen je gasten mee: spellen, verzoeknummers, berichten en foto's. Ze scannen de QR-code op het scherm (of
-          hiernaast) en moeten op hetzelfde wifi-netwerk zitten als de Hub.</p>
+        <p>Gasten met Spotify scannen de code en zetten zelf nummers in de wachtrij.</p>
+        <label for="j-link">Jam-link</label>
+        <input id="j-link" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://spotify.link/...">
+        <div class="row"><button class="go" id="j-save">Op alle schermen</button><button id="j-clear">Weghalen</button></div>
+        <div class="msg" id="j-msg"></div>
       </div>
-      <div style="flex:0 0 auto;text-align:center">
-        <canvas id="guest-qr" width="280" height="280" title="De gastenpagina"></canvas>
-        <p style="font-size:12px;margin-top:6px"><a id="guest-link" target="_blank" rel="noopener" style="color:var(--muted)"></a></p>
+      <canvas id="jam-qr" width="280" height="280" title="De Jam-code op de schermen"></canvas>
+    </div>
+    <details class="more"><summary>Hoe kom ik aan de link?</summary>
+      <ol class="todo"><li>Start in Spotify een Jam.</li><li>Zet <b>Gasten mogen afspelen bedienen</b> uit.</li><li>Kies <b>Uitnodigen</b> en dan <b>Link kopiëren</b>.</li><li>Plak de link hierboven. De Hub onthoudt hem zolang hij werkt.</li></ol>
+    </details>
+  </section>
+  <section id="s-guestpage">
+    <h2><i data-icon="smartphone"></i>Gastenpagina</h2>
+    <div class="bigqr">
+      <canvas id="guest-qr" width="280" height="280" title="De gastenpagina"></canvas>
+      <div>
+        <p>Hier doen je gasten mee met spellen, verzoeknummers, berichten en foto's.</p>
+        <ol class="todo"><li>Verbind met hetzelfde wifi als de Hub.</li><li>Scan de code, hier of op het scherm.</li><li>Vul een naam in en doe mee.</li></ol>
+        <p><a id="guest-link" target="_blank" rel="noopener" style="color:var(--accent);overflow-wrap:anywhere"></a></p>
       </div>
     </div>
+  </section>
+  <section id="s-wifi">
+    <h2><i data-icon="wifi"></i>Gasten-wifi</h2>
+    <p>Gasten verbinden met één scan. Gebruik een apart <b>gastennetwerk</b>: iedereen die het scherm ziet, kan het wachtwoord lezen.</p>
+    <div class="wifi">
+      <div>
+        <label for="w-ssid">Netwerknaam (SSID)</label>
+        <input id="w-ssid" maxlength="32" autocomplete="off">
+        <label for="w-pass">Wachtwoord</label>
+        <input id="w-pass" maxlength="63" autocomplete="off">
+        <label class="check"><input type="checkbox" id="w-show"> QR-code op de schermen tonen</label>
+        <details class="more"><summary>Meer opties</summary>
+        <label for="w-sec">Beveiliging</label>
+        <select id="w-sec"><option value="WPA">WPA/WPA2/WPA3</option><option value="WEP">WEP</option><option value="nopass">Geen wachtwoord</option></select>
+        <label class="check"><input type="checkbox" id="w-hidden"> Verborgen netwerk</label>
+    </details>
+        <div class="row"><button class="go" id="w-save">Opslaan</button></div>
+        <div class="msg" id="w-msg"></div>
+      </div>
+      <canvas id="wifi-qr" width="320" height="320" title="Scan om te verbinden"></canvas>
     </div>
   </section>
-  <section id="s-msgs">
-      <h2><i data-icon="message-square-text"></i>Berichten &amp; foto's</h2>
-      <label class="check"><input type="checkbox" id="ms-on"> Gasten mogen een berichtje sturen</label>
-      <label class="check"><input type="checkbox" id="ms-auto"> Zonder goedkeuring: meteen op het scherm</label>
-      <label class="check"><input type="checkbox" id="ms-photos"> Gasten mogen een foto meesturen</label>
-      <p>Een bericht staat 10 seconden boven de songtekst, daarna komt het volgende; gasten zien op hun telefoon hoeveel er
-        voor ze in de wachtrij staan. Foto's komen in het <a href="/album" target="_blank" style="color:var(--accent)">fotoalbum</a>,
-        waar jij ze kunt verwijderen. Een gast ziet daar alleen zijn eigen foto's.</p>
-      <div class="live-box" id="ms-queue"></div>
-      <label class="check"><input type="checkbox" id="ms-show"> Fotoalbum als slideshow op de schermen tijdens een pauze</label>
-      <div class="row"><button id="ms-now"><i data-icon="images"></i> Slideshow nu tonen</button></div>
-      <label for="ms-day">Welke dag in de slideshow</label>
-      <div class="row"><select id="ms-day"><option value="">Alle dagen</option></select>
-        <a id="ms-day-view" href="/album" target="_blank" style="color:var(--accent);align-self:center">Bekijk in het fotoalbum</a></div>
-      <p style="color:var(--muted);font-size:13px;margin:4px 0 8px"><span id="ms-count"></span> De slideshow komt in beeld als de muziek gepauzeerd is of tijdens een pauze, of als je hem hier zelf aanzet. Gasten kunnen dan op de gastenpagina ook alle foto's bekijken en downloaden. Staan foto's uit, dan is er geen slideshow.</p>
-      <label for="hm-text">Bericht van jou als host</label>
-      <div class="row"><input id="hm-text" maxlength="80" placeholder="Bijv. Over 10 minuten taart!" style="flex:1;min-width:0">
-        <button class="go" id="hm-send">Bericht sturen</button></div>
-      <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Gaat zonder goedkeuring meteen in de wachtrij, met jouw naam als host erbij.</p>
-      <div class="row"><button id="ph-pick"><i data-icon="images"></i> Foto toevoegen aan het album</button>
-        <input type="file" id="ph-file" accept="image/*" hidden></div>
-      <div class="crop" id="ph-crop" hidden>
-        <canvas id="ph-canvas" aria-label="De foto: sleep om te verschuiven"></canvas>
-        <label class="zoom">Sleep de foto · zoom <input type="range" id="ph-zoom" min="1" max="3" step="0.01" value="1" aria-label="Inzoomen"></label>
-        <label for="ph-text">Berichtje bij de foto (mag leeg)</label>
-        <input id="ph-text" maxlength="80" placeholder="Bijv. Proost op de jarige!">
-        <div class="row"><button class="go" id="ph-add">In het fotoalbum</button><button id="ph-flip"><i data-icon="flip-horizontal-2"></i> Spiegelen</button><button id="ph-cancel">Annuleren</button></div>
-      </div>
-      <div class="msgs" id="ms-list"></div>
-      <div class="msg" id="ms-msg"></div>
-    </section>
-  <section id="s-screen">
-    <h2><i data-icon="tv"></i>Scherm &amp; songtekst</h2>
-    <p>Wat de schermen naast het nummer laten zien.</p>
-    <label for="p-upnext">Komende nummers op het scherm</label>
-    <select id="p-upnext">
-      <option value="0">Geen</option><option value="1">1 (alleen "Hierna")</option>
-      <option value="3">3</option>
-    </select>
-    <label class="check"><input type="checkbox" id="p-lyrics"> Songteksten op de schermen</label>
-    <label class="check"><input type="checkbox" id="p-karaoke"> Karaoke: elk woord licht op als het gezongen wordt</label>
-    <label class="check"><input type="checkbox" id="p-clean"> Alleen de muziek: geen QR-codes, berichten of spelletjes in beeld, alleen het nummer, de songtekst en Hierna</label>
-    <label for="p-lyric">Songtekst later tonen</label>
-    <select id="p-lyric">
-      <option value="0">Niet</option><option value="500">0,5 seconde</option><option value="1000">1 seconde</option>
-      <option value="1500">1,5 seconde</option><option value="2000">2 seconden</option><option value="3000">3 seconden</option>
-    </select>
-    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Loopt de tekst voor op wat je hoort? Spotify meldt de plek in het nummer iets eerder dan je speaker hem laat horen.</p>
-    <div class="row"><button class="go" id="p-save">Opslaan</button></div>
-    <div class="msg" id="p-msg"></div>
-  </section>
-  <section id="s-welcome">
-    <h2><i data-icon="sparkles"></i>Welkomstshow</h2>
-    <p>Een korte show op de schermen voor het begin van het feest: welkom, hoe gasten meedoen, wat er vanavond aanstaat, de wifi en je huisregels.</p>
-    <label for="wl-text">Je eigen welkomsttekst</label>
-    <input id="wl-text" maxlength="120" placeholder="Bijv. Welkom op Tims 30e">
-    <label class="check"><input type="checkbox" id="wl-auto"> Vanzelf tonen bij het eerste nummer van de dag en na een Party Break</label>
-    <label for="wl-every">Ook op een vast moment, voor wie later binnenkomt</label>
-    <div class="autorow"><input type="range" id="wl-every" min="0" max="180" step="10" value="0" aria-describedby="wl-every-v"><output id="wl-every-v">Uit</output></div>
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Alleen als er muziek speelt, en nooit tijdens een spel, een melding of een pauze: dan wacht de show tot dat voorbij is.</p>
-    <div class="row"><button class="go" id="wl-play">Nu tonen op de schermen</button><button id="wl-save">Opslaan</button></div>
-    <div class="msg" id="wl-msg"></div>
+  <section id="s-rules">
+    <h2><i data-icon="house"></i>Huisregels</h2>
+    <p>Ze staan op de gastenpagina en in de welkomstshow. Zet elke regel op een eigen regel, hooguit vijf.</p>
+    <textarea id="hr-text" maxlength="320" placeholder="Schoenen uit&#10;Roken in de tuin&#10;Taxi om 01:00"></textarea>
+    <div class="row"><button class="go" id="hr-save">Opslaan</button></div>
+    <div class="msg" id="hr-msg"></div>
   </section>
   <section id="s-notice">
+    <div class="show" aria-hidden="true"><div class="tv" data-tv="notice"></div></div>
     <h2><i data-icon="message-square-text"></i>Melding op het scherm</h2>
     <div id="notice-live"></div>
+    <p>Groot in beeld, over alles heen.</p>
     <label for="n-text">Bericht</label>
     <textarea id="n-text" maxlength="280" placeholder="Bijv. De pizza's zijn er!"></textarea>
     <div class="row">
@@ -995,87 +992,70 @@
     <div class="row"><button class="go" id="n-send">Op het scherm zetten</button></div>
     <div class="msg" id="n-msg"></div>
   </section>
-  <div class="side">
-  <section id="s-skip">
-    <h2><i data-icon="thumbs-down"></i>Skip-stemmen <small id="v-live"></small></h2>
-    <p>Gasten stemmen op hun telefoon om het nummer over te slaan. Zijn er genoeg stemmen, dan slaat de Hub het over.
-      In DJ Mode slaat de Hub niets over: de DJ ziet de stemmen op de DJ-pagina.</p>
-    <label class="check"><input type="checkbox" id="p-vote"> Gasten mogen stemmen om over te slaan</label>
-    <label class="check"><input type="checkbox" id="p-auto"> Stemmen nodig automatisch: meer dan de helft van de gasten met de gastenpagina open</label>
-    <div class="row" id="p-need-row"><label>Stemmen nodig<input id="p-need" type="number" min="1" max="50" value="3" inputmode="numeric"></label></div>
-    <div class="row"><button class="go" id="v-save">Opslaan</button></div>
-    <div class="msg" id="v-msg"></div>
-  </section>
-  <section id="s-decor">
-    <h2><i data-icon="sparkles"></i>Decoratie <small id="d-live"></small></h2>
-    <p>Feestversiering op de schermen en de gastenpagina: een slinger bovenaan, iets in de lucht en een hoedje op het logo.</p>
-    <label for="p-decor">Welke decoratie?</label>
-    <select id="p-decor">
-      <option value="auto">Automatisch (op de feestdagen)</option><option value="kerst">Kerst</option>
-      <option value="oudnieuw">Oud &amp; nieuw</option><option value="koningsdag">Koningsdag</option>
-      <option value="carnaval">Carnaval</option><option value="halloween">Halloween</option>
-      <option value="verjaardag">Verjaardag</option><option value="off">Geen</option>
-    </select>
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Automatisch: carnaval (zaterdag tot en met dinsdag voor Aswoensdag),
-      Koningsdag (en de avond ervoor), Halloween (24 tot en met 31 oktober), kerst (19 tot en met 27 december) en oud &amp; nieuw
-      (28 december tot en met 2 januari, met om 23:59 het aftellen naar middernacht).</p>
-    <div class="row"><button class="go" id="d-save">Opslaan</button><button id="d-preview">Voorbeeld</button></div>
-    <div class="msg" id="d-msg"></div>
+  <section id="s-welcome">
+    <div class="show" aria-hidden="true"><div class="tv" data-tv="welcome"></div></div>
+    <h2><i data-icon="sparkles"></i>Welkomstshow</h2>
+    <p>Een korte show op alle schermen, zodat gasten meteen weten hoe ze meedoen.</p>
+    <label for="wl-text">Je eigen welkomsttekst</label>
+    <input id="wl-text" maxlength="120" placeholder="Bijv. Welkom op Tims 30e">
+    <label for="wl-every">Ook op een vast moment, voor wie later binnenkomt</label>
+    <div class="autorow"><input type="range" id="wl-every" min="0" max="180" step="10" value="0" aria-describedby="wl-every-v"><output id="wl-every-v">Uit</output></div>
+    <p class="hint">Alleen als er muziek speelt, en nooit tijdens een spel, een melding of een pauze: dan wacht de show tot dat voorbij is.</p>
+    <label class="check"><input type="checkbox" id="wl-auto"> Vanzelf tonen bij het eerste nummer van de dag en na een Party Break</label>
+    <div class="row"><button class="go" id="wl-play">Nu tonen op de schermen</button><button id="wl-save">Opslaan</button></div>
+    <div class="msg" id="wl-msg"></div>
   </section>
   <section id="s-sound">
     <h2><i data-icon="volume-2"></i>Geluid</h2>
-    <p>Korte geluidjes bij de momenten die iedereen moet meekrijgen. De muziek blijft uit je speaker komen.</p>
-    <label class="check"><input type="checkbox" id="snd-on"> Geluid op het scherm: een belletje bij meldingen, bingo, de winnaar, het rad, de snelle ronde en middernacht</label>
-    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Staat er een versiering aan, dan klinken de geluiden als die dag: arrenbellen met kerst, trompetten met Koningsdag.</p>
+    <p>Korte geluidjes op het scherm bij meldingen, spellen en de winnaar.</p>
+    <label class="check"><input type="checkbox" id="snd-on"> Geluid op het scherm</label>
     <label for="snd-vol">Volume <b id="snd-vol-v"></b></label>
     <input id="snd-vol" type="range" min="5" max="100" step="5" value="50" style="padding:0;border:0;background:none">
     <label for="snd-screen">Welk scherm speelt het geluid?</label>
     <select id="snd-screen"><option value="">Alle schermen</option></select>
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Met meerdere schermen in huis kies je er één, anders hoor je het uit elke kamer net niet tegelijk.
-      De app en de Android TV-app spelen het meteen; een scherm in een gewone browser pas na één klik of toets op dat scherm.</p>
-    <label class="check"><input type="checkbox" id="snd-duck"> Muziek even zachter bij meldingen en grote momenten. Bij Belangrijk 5 seconden bijna stil.</label>
-    <label class="check"><input type="checkbox" id="snd-tap"> Een tikje en een korte trilling op de telefoon van gasten als ze iets aantikken</label>
-    <label for="snd-which">Welk geluid wil je testen?</label>
-    <select id="snd-which"><option value="ding">Melding</option><option value="newgame">Nieuw spel</option><option value="question">Vraag in beeld</option><option value="timeup">Tijd om</option>
+    <label class="check"><input type="checkbox" id="snd-duck"> Muziek even zachter bij meldingen en grote momenten</label>
+    <label class="check"><input type="checkbox" id="snd-tap"> Een tikje en trilling op de telefoon van gasten</label>
+    <div class="row"><button class="go" id="snd-save">Opslaan</button></div>
+    <div class="msg" id="snd-msg"></div>
+    <label for="snd-which">Luister hoe het klinkt</label>
+    <div class="row"><select id="snd-which" style="flex:1 1 160px;margin:0"><option value="ding">Melding</option><option value="newgame">Nieuw spel</option><option value="question">Vraag in beeld</option><option value="timeup">Tijd om</option>
       <option value="reveal">Uitslag</option><option value="yes">Goed antwoord</option><option value="clack">Het rad stopt</option>
       <option value="bingo">Bingo</option><option value="leader">Nieuwe koploper</option><option value="fanfare">Winnaar</option></select>
-    <div class="row"><button class="go" id="snd-save">Opslaan</button><button id="snd-test">Geluid testen</button></div>
-    <div class="msg" id="snd-msg"></div>
+      <button id="snd-test">Geluid testen</button></div>
+    <details class="more"><summary>Uitleg</summary>
+      <p><b>Meerdere schermen?</b> Kies er één, anders hoor je het uit elke kamer net niet tegelijk.</p>
+      <p><b>In een gewone browser</b> hoor je pas geluid na één klik of toets op dat scherm. De app en de Android TV-app spelen het meteen.</p>
+      <p><b>Met een versiering aan</b> klinken de geluiden als die dag: arrenbellen met kerst, trompetten met Koningsdag.</p>
+      <p><b>Muziek zachter:</b> bij een melding op Belangrijk is de muziek 5 seconden bijna stil.</p>
+    </details>
   </section>
-  <section id="s-lights">
-    <h2><i data-icon="lightbulb"></i>Lampen <small id="l-live"></small></h2>
-    <div class="brand"><i data-icon="logo-homeassistant"></i>Home Assistant</div>
-    <p>Met Home Assistant krijgen je lampen de kleur van de albumhoes. Ze dimmen bij pauze en knipperen bij bingo, de winnaar, middernacht en meldingen.</p>
-    <label for="l-url">Adres van Home Assistant</label>
-    <input id="l-url" placeholder="http://homeassistant.local:8123" autocomplete="off">
-    <label for="l-token">Token (in je profiel, onder Beveiliging: Langlevende toegangstoken)</label>
-    <input id="l-token" type="password" autocomplete="new-password">
-    <div class="row"><button id="l-fetch">Lampen ophalen</button></div>
-    <div id="l-list"></div>
-    <label for="l-bright">Helderheid <b id="l-bright-v"></b></label>
-    <input id="l-bright" type="range" min="5" max="100" step="5" value="80" style="padding:0;border:0;background:none;accent-color:var(--accent)">
-    <label class="check"><input type="checkbox" id="l-slow"> Trage lampen: 5 seconden tussen het knipperen</label>
-    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Voor ledstrips die achterlopen: ze knipperen dan rustiger, en krijgen pas 5 seconden na het knipperen hun kleur terug.</p>
-    <div class="row"><button class="go" id="l-on">Aan</button><button id="l-off">Uit</button></div>
-    <div class="msg" id="l-msg"></div>
-    <label style="margin-top:18px">Events voor je eigen automatiseringen</label>
+  <section id="s-ha">
+    <h2>Home Assistant</h2>
+    <p>Voor je eigen automatiseringen. Werkt met het adres en de token die je bij Lampen invult.</p>
+    <h3>Home Assistant luistert mee</h3>
     <label class="check"><input type="checkbox" id="l-events"> Vertel Home Assistant wat er op het feest gebeurt</label>
-    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">De Hub stuurt het event <code>feestdisplay</code> met een <code>type</code>, zoals <code>verzoek</code>, <code>vraag</code>, <code>rad_uitslag</code>, <code>bingo</code> of <code>winnaar</code>. De hele lijst staat in de handleiding. Daarmee maak je in Home Assistant je eigen automatiseringen, bijvoorbeeld een discobal aan bij de winnaar. Werkt met hetzelfde adres en dezelfde token, ook zonder lampen. <span id="l-ev-last"></span></p>
+    <p>Laat bijvoorbeeld een discobal draaien bij de winnaar. <span id="l-ev-last"></span></p>
     <div class="row"><button id="l-ev-test">Test sturen</button></div>
     <div class="msg" id="l-ev-msg"></div>
-    <label style="margin-top:18px">De Hub bedienen vanuit Home Assistant</label>
-    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Start de welkomstshow, draai het rad of zet een spel aan met een knop, een automatisering of je stem. Plak deze regels in <code>configuration.yaml</code> en herstart Home Assistant. Gebruik daarna de actie <code>rest_command.feestdisplay</code>, bijvoorbeeld met <code>doe: welkomstshow</code>.</p>
+    <details class="more"><summary>Welke events zijn er?</summary>
+      <p>De Hub stuurt het event <code>feestdisplay</code> met een <code>type</code>, zoals <code>verzoek</code>, <code>vraag</code>, <code>rad_uitslag</code>, <code>bingo</code> of <code>winnaar</code>. De hele lijst staat in de handleiding. Het werkt ook zonder lampen.</p>
+    </details>
+    <h3>Home Assistant bedient de Hub</h3>
+    <p>Start de welkomstshow, draai het rad of zet een spel aan met een knop, een automatisering of je stem.</p>
+    <ol class="todo"><li>Kopieer de regels en plak ze in <code>configuration.yaml</code>.</li><li>Herstart Home Assistant.</li>
+      <li>Gebruik de actie <code>rest_command.feestdisplay</code>, bijvoorbeeld met <code>doe: welkomstshow</code>.</li></ol>
     <details class="pick"><summary><span>Regels voor configuration.yaml</span></summary>
       <pre class="yaml" id="l-yaml" tabindex="0"></pre>
-      <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">In de regels staat een eigen sleutel, niet je PIN. Home Assistant kan er alleen mee starten en stoppen: niet bij je accounts, je PIN of de gegevens van gasten.</p>
+      <p class="hint">In de regels staat een eigen sleutel, niet je PIN. Home Assistant kan er alleen mee starten en stoppen: niet bij je accounts, je PIN of de gegevens van gasten.</p>
     </details>
     <div class="row"><button id="l-yaml-copy">Regels kopiëren</button><button id="l-key">Nieuwe sleutel</button></div>
     <div class="msg" id="l-yaml-msg"></div>
   </section>
   <section id="s-break">
+    <div class="show" aria-hidden="true"><div class="tv" data-tv="break"></div></div>
     <h2><i data-icon="coffee"></i>Korte pauze</h2>
     <div id="break-live"></div>
-    <p>Zet een aftelklok op de schermen. Als de tijd om is, staat er dat het feest verdergaat.</p>
+    <p>Een aftelklok op de schermen, voor een speech of het eten.</p>
     <label>Hoeveel minuten?</label>
     <div class="chips" id="b-chips">
       <button data-m="5">5</button><button data-m="10" class="on">10</button><button data-m="15">15</button>
@@ -1092,13 +1072,13 @@
     <div class="msg" id="b-msg"></div>
   </section>
   <section id="s-end">
-    <h2><i data-icon="hourglass"></i>Afsluiten en Party Break</h2>
-    <div id="end-live"></div>
-    <label>Afsluiten</label>
+    <h2><i data-icon="hourglass"></i>Afsluiten</h2>
+    <p>Rond het feest af met een bedankscherm op alle schermen.</p>
+    <label>Hoe eindigt het?</label>
     <div class="chips" id="e-profile">
       <button data-v="rustig" class="on">Rustig afronden</button><button data-v="direct">Direct afsluiten</button>
     </div>
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px" id="e-profile-help"></p>
+    <p class="hint" id="e-profile-help"></p>
     <label for="e-delay">Vertraging na afloop <b id="e-delay-v"></b></label>
     <input id="e-delay" type="range" min="0" max="60" step="5" value="10" style="padding:0;border:0;background:none;accent-color:var(--accent)">
     <label for="e-last">Laatste nummer</label>
@@ -1107,23 +1087,190 @@
       <option value="vote">Gasten stemmen op het laatste nummer</option>
       <option value="none">Geen: meteen het bedankscherm</option>
     </select>
-    <label for="e-at">Automatische eindtijd</label>
+    <label for="e-at">Herinner mij om</label>
     <input id="e-at" type="time">
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Op die tijd stelt het dashboard voor om af te sluiten of een Party Break te plannen. Het gebeurt nooit vanzelf.</p>
+    <p class="hint">Op die tijd stelt het dashboard voor om af te sluiten of een Party Break te plannen. Het gebeurt nooit vanzelf.</p>
     <div class="row"><button class="go" id="e-start">Afsluiten</button><button id="e-save">Opslaan</button></div>
     <div class="msg" id="e-msg"></div>
-    <label style="margin-top:18px">Party Break (langer dan een uur)</label>
+  </section>
+  <section id="s-phone">
+    <h2><i data-icon="smartphone"></i>De Hub op je telefoon</h2>
+    <div id="app-get">
+      <div class="bigqr">
+        <canvas id="app-qr" width="440" height="440"></canvas>
+        <div>
+          <p>Scan de code met je telefoon, op hetzelfde wifi als de Hub.</p>
+          <ul class="todo"><li><b>Android:</b> installeer de app. Je krijgt een melding bij elk verzoek en bericht.</li>
+            <li><b>iPhone:</b> zet het dashboard op je beginscherm.</li></ul>
+          <div class="row"><a class="btn" id="app-open" style="flex:none" target="_blank" rel="noopener">Pagina openen</a></div>
+        </div>
+      </div>
+      <label>Dit dashboard op een ander apparaat</label>
+      <p id="urls"></p>
+    </div>
+    <div id="app-in" hidden>
+      <label style="margin-top:0">FeestDisplay Hub-app <span id="app-ver"></span></label>
+      <p>Verzoeknummers, berichten en foto's van gasten komen als melding op deze telefoon, zolang je ingelogd bent.</p>
+      <div class="row"><a class="btn" href="feestdisplay-app:notifications">Meldingen instellen</a><a class="btn" href="feestdisplay-app:switch">Andere Hub kiezen</a><a class="btn" href="feestdisplay-app:update">Zoeken naar updates</a></div>
+    </div>
+  </section>
+  <section id="s-update">
+    <h2><i data-icon="download"></i>Updates</h2>
+    <div class="row" id="up-line" hidden style="margin-top:0"><span id="up-cur" style="color:var(--muted)"></span><button id="up-check">Controleren op updates</button></div>
+    <div class="msg" id="up-check-msg"></div>
+    <label class="check"><input type="checkbox" id="h-news"> Laat mij na een update zien wat er nieuw is</label>
+    <label class="check"><input type="checkbox" id="h-reveal"> Laat nieuwe spellen één keer op de schermen zien</label>
+    <div class="msg" id="h-reveal-msg"></div>
+  </section>
+  </div>
+  <div class="col">
+  <section id="s-requests">
+    <h2><i data-icon="list-music"></i>Verzoeknummers</h2>
+    <p>Gasten zoeken op hun telefoon een nummer en vragen het aan. Jij keurt het goed of af.</p>
+    <label class="check"><input type="checkbox" id="rq-on"> Gasten mogen een nummer aanvragen</label>
+    <div class="msgs" id="rq-list"></div>
+    <div class="msg" id="rq-msg"></div>
+    <details class="more"><summary>Uitleg</summary>
+      <p>Keur je een nummer goed, dan zet de Hub het in de wachtrij van het gekoppelde account. Gasten hebben zelf geen Spotify nodig.
+        In DJ Mode gaan verzoeken naar de DJ-pagina; hier kun je dan ook kiezen.</p>
+    </details>
+  </section>
+  <section id="s-next" class="no-dj">
+    <div class="show flat" aria-hidden="true"><div class="scene"><svg viewBox="0 0 320 180"><text class="m" x="24" y="28">Wat wordt het volgende nummer?</text><rect class="box" x="24" y="40" width="272" height="38" rx="8"/><rect class="t-fill" x="24" y="40" width="210" height="38" rx="8" fill="#5d7f62"/><text x="38" y="64">Zomeravond</text><rect class="box" x="24" y="84" width="272" height="38" rx="8"/><rect class="t-fill" x="24" y="84" width="110" height="38" rx="8" fill="#33493a"/><text x="38" y="108">Neonlicht</text><rect class="box" x="24" y="128" width="272" height="38" rx="8"/><rect class="t-fill" x="24" y="128" width="64" height="38" rx="8" fill="#33493a"/><text x="38" y="152">Laatste trein</text><g class="t-4"><rect x="216" y="48" width="70" height="22" rx="11" fill="#0a110b"/><text class="c a" x="251" y="64" style="font-size:12px">Wint</text></g></svg></div></div>
+    <h2><i data-icon="vote"></i>Stem het volgende nummer</h2>
+    <p>Gasten kiezen uit drie nummers. De winnaar komt in de wachtrij.</p>
+    <div class="live-box" id="nx-live"></div>
+    <div class="row"><button class="go" id="nx-toggle">Starten</button></div>
+    <div class="msg" id="nx-msg"></div>
+    <details class="more"><summary>Uitleg</summary>
+      <p>Gasten hebben 20 seconden om te kiezen. Wie op de winnaar stemde, krijgt 10 punten. De nummers komen uit de
+        <a href="#spellen" data-p="spellen" style="color:var(--accent)">afspeellijst voor de spellen</a>.</p>
+    </details>
+  </section>
+  <section id="s-skip">
+    <h2><i data-icon="thumbs-down"></i>Skip-stemmen <small id="v-live"></small></h2>
+    <p>Vinden genoeg gasten er niets aan, dan slaat de Hub het nummer over.</p>
+    <label class="check"><input type="checkbox" id="p-vote"> Gasten mogen stemmen om over te slaan</label>
+    <label class="check"><input type="checkbox" id="p-auto"> Automatisch: meer dan de helft van de gasten moet het willen</label>
+    <div class="row" id="p-need-row"><label>Stemmen nodig<input id="p-need" type="number" min="1" max="50" value="3" inputmode="numeric"></label></div>
+    <div class="row"><button class="go" id="v-save">Opslaan</button></div>
+    <div class="msg" id="v-msg"></div>
+    <details class="more"><summary>Uitleg</summary>
+      <p>De Hub telt gasten die de gastenpagina open hebben. In DJ Mode slaat de Hub niets over: de DJ ziet de stemmen op de DJ-pagina.</p>
+    </details>
+  </section>
+  <section id="s-msgs">
+    <h2><i data-icon="message-square-text"></i>Berichten</h2>
+    <p>Berichtjes van gasten staan 10 seconden op het scherm, boven de songtekst.</p>
+    <label class="check"><input type="checkbox" id="ms-on"> Gasten mogen een berichtje sturen</label>
+    <label class="check"><input type="checkbox" id="ms-auto"> Zonder goedkeuring: meteen op het scherm</label>
+    <div class="live-box" id="ms-queue"></div>
+    <div class="msgs" id="ms-list"></div>
+    <label for="hm-text">Bericht van jou als host</label>
+    <div class="row"><input id="hm-text" maxlength="80" placeholder="Bijv. Over 10 minuten taart!" style="flex:1;min-width:0">
+      <button class="go" id="hm-send">Bericht sturen</button></div>
+    <div class="msg" id="ms-msg"></div>
+    <details class="more"><summary>Uitleg</summary>
+      <p>Berichten komen na elkaar in beeld; gasten zien op hun telefoon hoeveel er voor ze in de wachtrij staan. Jouw eigen bericht gaat
+        zonder goedkeuring in de wachtrij, met jouw naam als host erbij.</p>
+    </details>
+  </section>
+  <section id="s-photos">
+    <h2><i data-icon="camera"></i>Foto's en slideshow</h2>
+    <p><span id="ms-count"></span> <a href="/album" target="_blank" style="color:var(--accent)">Fotoalbum openen</a></p>
+    <label class="check"><input type="checkbox" id="ms-photos"> Gasten mogen een foto meesturen</label>
+    <label class="check"><input type="checkbox" id="ms-show"> Slideshow op de schermen tijdens een pauze</label>
+    <label for="ms-day">Welke dag in de slideshow</label>
+    <div class="row"><select id="ms-day" style="flex:1 1 180px;margin:0"><option value="">Alle dagen</option></select>
+      <a id="ms-day-view" href="/album" target="_blank" style="color:var(--accent);flex:0 0 auto">Bekijken</a></div>
+    <div class="row"><button id="ms-now"><i data-icon="images"></i> Slideshow nu tonen</button>
+      <button id="ph-pick"><i data-icon="plus"></i> Foto toevoegen</button>
+      <input type="file" id="ph-file" accept="image/*" hidden></div>
+      <div class="crop" id="ph-crop" hidden>
+        <canvas id="ph-canvas" aria-label="De foto: sleep om te verschuiven"></canvas>
+        <label class="zoom">Sleep de foto · zoom <input type="range" id="ph-zoom" min="1" max="3" step="0.01" value="1" aria-label="Inzoomen"></label>
+        <label for="ph-text">Berichtje bij de foto (mag leeg)</label>
+        <input id="ph-text" maxlength="80" placeholder="Bijv. Proost op de jarige!">
+        <div class="row"><button class="go" id="ph-add">In het fotoalbum</button><button id="ph-flip"><i data-icon="flip-horizontal-2"></i> Spiegelen</button><button id="ph-cancel">Annuleren</button></div>
+      </div>
+    <div class="msg" id="ph-msg"></div>
+    <details class="more"><summary>Uitleg</summary>
+      <p>Elke foto komt in het fotoalbum, waar jij ze kunt verwijderen. Een gast ziet daar alleen zijn eigen foto's. Loopt de slideshow, dan
+        kunnen gasten alle foto's bekijken en downloaden.</p>
+      <p>De slideshow komt in beeld als de muziek gepauzeerd is, tijdens een pauze, of als je hem zelf aanzet. Staan foto's uit, dan is er geen slideshow.</p>
+    </details>
+  </section>
+  <section id="s-screen">
+    <div class="show" aria-hidden="true"><div class="tv" data-tv="song"></div></div>
+    <h2><i data-icon="tv"></i>Scherm &amp; songtekst</h2>
+    <p>Het voorbeeld beweegt mee met wat je kiest. Klik op Opslaan om het op de schermen te zetten.</p>
+    <label for="p-upnext">Komende nummers op het scherm</label>
+    <select id="p-upnext">
+      <option value="0">Geen</option><option value="1">1 (alleen "Hierna")</option>
+      <option value="3">3</option>
+    </select>
+    <label class="check"><input type="checkbox" id="p-lyrics"> Songteksten op de schermen</label>
+    <label class="check"><input type="checkbox" id="p-karaoke"> Karaoke: elk woord licht op als het gezongen wordt</label>
+    <label class="check"><input type="checkbox" id="p-clean"> Alleen de muziek: geen QR-codes, berichten of spellen in beeld</label>
+    <details class="more"><summary>Loopt de songtekst voor?</summary>
+    <label for="p-lyric">Songtekst later tonen</label>
+    <select id="p-lyric">
+      <option value="0">Niet</option><option value="500">0,5 seconde</option><option value="1000">1 seconde</option>
+      <option value="1500">1,5 seconde</option><option value="2000">2 seconden</option><option value="3000">3 seconden</option>
+    </select>
+    <p class="hint">Loopt de tekst voor op wat je hoort? Spotify meldt de plek in het nummer iets eerder dan je speaker hem laat horen.</p>
+    </details>
+    <div class="row"><button class="go" id="p-save">Opslaan</button></div>
+    <div class="msg" id="p-msg"></div>
+  </section>
+  <section id="s-decor">
+    <div class="show" aria-hidden="true"><div class="tv" data-tv="decor"></div></div>
+    <h2><i data-icon="sparkles"></i>Decoratie <small id="d-live"></small></h2>
+    <p>Een slinger, iets in de lucht en een hoedje op het logo, op de schermen en de gastenpagina.</p>
+    <label for="p-decor">Welke decoratie?</label>
+    <select id="p-decor">
+      <option value="auto">Automatisch (op de feestdagen)</option><option value="kerst">Kerst</option>
+      <option value="oudnieuw">Oud &amp; nieuw</option><option value="koningsdag">Koningsdag</option>
+      <option value="carnaval">Carnaval</option><option value="halloween">Halloween</option>
+      <option value="verjaardag">Verjaardag</option><option value="off">Geen</option>
+    </select>
+    <div class="row"><button class="go" id="d-save">Opslaan</button><button id="d-preview">Groot voorbeeld</button></div>
+    <div class="msg" id="d-msg"></div>
+    <details class="more"><summary>Wanneer komt Automatisch?</summary>
+      <ul class="todo"><li><b>Carnaval:</b> zaterdag tot en met dinsdag voor Aswoensdag</li><li><b>Koningsdag:</b> ook de avond ervoor</li>
+        <li><b>Halloween:</b> 24 tot en met 31 oktober</li><li><b>Kerst:</b> 19 tot en met 27 december</li>
+        <li><b>Oud &amp; nieuw:</b> 28 december tot en met 2 januari, met om 23:59 het aftellen</li></ul>
+    </details>
+  </section>
+  <section id="s-lights">
+    <h2><i data-icon="lightbulb"></i>Lampen <small id="l-live"></small></h2>
+    <div class="brand"><i data-icon="logo-homeassistant"></i>Home Assistant</div>
+    <p>Je lampen krijgen de kleur van de albumhoes, dimmen bij een pauze en knipperen bij bingo, de winnaar en meldingen.</p>
+    <label for="l-url">Adres van Home Assistant</label>
+    <input id="l-url" placeholder="http://homeassistant.local:8123" autocomplete="off">
+    <label for="l-token">Token <span style="color:var(--muted)">(in Home Assistant: je profiel, Beveiliging, Langlevende toegangstoken)</span></label>
+    <input id="l-token" type="password" autocomplete="new-password">
+    <div class="row"><button id="l-fetch">Lampen ophalen</button></div>
+    <div id="l-list"></div>
+    <label for="l-bright">Helderheid <b id="l-bright-v"></b></label>
+    <input id="l-bright" type="range" min="5" max="100" step="5" value="80" style="padding:0;border:0;background:none;accent-color:var(--accent)">
+    <label class="check"><input type="checkbox" id="l-slow"> Trage lampen: 5 seconden tussen het knipperen</label>
+    <p class="hint">Voor ledstrips die achterlopen: ze knipperen dan rustiger, en krijgen pas 5 seconden na het knipperen hun kleur terug.</p>
+    <div class="row"><button class="go" id="l-on">Aan</button><button id="l-off">Uit</button></div>
+    <div class="msg" id="l-msg"></div>
+  </section>
+  <section id="s-pb">
+    <div class="show" aria-hidden="true"><div class="tv" data-tv="pb"></div></div>
+    <h2><i data-icon="timer"></i>Party Break</h2>
+    <p>Voor een lange pauze, bijvoorbeeld als iedereen naar het café gaat.</p>
     <label for="g-title">Titel</label>
     <input id="g-title" maxlength="80" placeholder="We zijn bij het Veerhuys, tot half 3">
-    <label for="g-text">Tweede tekst</label>
+    <label for="g-text">Tweede regel</label>
     <input id="g-text" maxlength="160" placeholder="Neem je jas mee!">
-    <label for="g-resume">Feest gaat verder om</label>
-    <input id="g-resume" type="time">
     <label for="g-in">Party Break begint over <b id="g-in-v"></b></label>
     <input id="g-in" type="range" min="0" max="60" step="5" value="15" style="padding:0;border:0;background:none;accent-color:var(--accent)">
-    <label for="g-at">Of begint om</label>
-    <input id="g-at" type="time">
-    <p style="color:var(--muted);font-size:13px;margin:4px 0 0">De tijd is een schatting: de Party Break begint nooit vanzelf. Op 0 begint hij meteen. Anders zeggen de schermen "Party Break rond 21:30" (eerst even, en dan weer in de laatste 15 minuten) en start jij hem zelf hierboven met Laatste nummer of Nu Party Break, ook als het later wordt.</p>
+    <div class="row"><label>Of begint om<input id="g-at" type="time"></label>
+      <label>Feest gaat verder om<input id="g-resume" type="time"></label></div>
     <label for="g-last">Laatste nummer voor de Party Break</label>
     <select id="g-last">
       <option value="now">Het nummer dat dan speelt is het laatste</option>
@@ -1131,76 +1278,41 @@
       <option value="none">Geen: meteen pauzeren</option>
     </select>
     <label class="check"><input type="checkbox" id="g-music" checked> Muziek uitfaden en pauzeren</label>
-    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Net als bij afsluiten eerst een afronding: het laatste nummer. Daarna tonen de schermen "Party Break" met het aantal nummers, de tussenstand en een QR-code naar de foto's. De lampen gaan naar warm wit. Het feest gaat alleen verder als jij hier op Feest gaat verder drukt.</p>
     <div class="row"><button class="go" id="g-start">Party Break starten</button></div>
     <div class="msg" id="g-msg"></div>
-  </section>
-  <section id="s-wifi">
-    <h2><i data-icon="wifi"></i>Gasten-wifi</h2>
-    <div class="wifi">
-      <div>
-        <label for="w-ssid">Netwerknaam (SSID)</label>
-        <input id="w-ssid" maxlength="32" autocomplete="off">
-        <label for="w-pass">Wachtwoord</label>
-        <input id="w-pass" maxlength="63" autocomplete="off">
-        <label for="w-sec">Beveiliging</label>
-        <select id="w-sec"><option value="WPA">WPA/WPA2/WPA3</option><option value="WEP">WEP</option><option value="nopass">Geen wachtwoord</option></select>
-        <label class="check"><input type="checkbox" id="w-hidden"> Verborgen netwerk</label>
-        <label class="check"><input type="checkbox" id="w-show"> QR-code op de schermen tonen</label>
-        <div class="row"><button class="go" id="w-save">Opslaan</button></div>
-        <div class="msg" id="w-msg"></div>
-      </div>
-      <canvas id="wifi-qr" width="320" height="320" title="Scan om te verbinden"></canvas>
-    </div>
-    <p>Gebruik een apart <b>gastennetwerk</b>: iedereen die het scherm ziet, kan dit wachtwoord lezen.</p>
-  </section>
-  <section id="s-rules">
-    <h2><i data-icon="house"></i>Huisregels</h2>
-    <p>Een paar regels voor je gasten, zoals "Schoenen uit" of "Roken in de tuin". Ze staan in de welkomstshow op de schermen. Eén regel per regel, hooguit vijf.</p>
-    <textarea id="hr-text" maxlength="320" placeholder="Schoenen uit&#10;Roken in de tuin&#10;Taxi om 01:00"></textarea>
-    <div class="row"><button id="hr-save">Opslaan</button></div>
-    <div class="msg" id="hr-msg"></div>
+    <details class="more"><summary>Wat gebeurt er precies?</summary>
+      <ol class="todo"><li><b>Plannen:</b> de schermen zeggen bijvoorbeeld "Party Break rond 21:30". De tijd is een schatting: er begint nooit iets vanzelf. Op 0 minuten begint hij meteen.</li>
+        <li><b>Starten:</b> bovenaan deze pagina kies je <b>Laatste nummer</b> of <b>Nu Party Break</b>, ook als het later wordt.</li>
+        <li><b>Party Break:</b> de schermen tonen het aantal nummers, de tussenstand en een QR-code naar de foto's. De lampen gaan naar warm wit.</li>
+        <li><b>Verder:</b> het feest gaat pas door als jij op <b>Feest gaat verder</b> klikt.</li></ol>
+    </details>
   </section>
   <section id="s-hub">
-    <h2><i data-icon="settings"></i>Hub</h2>
-    <div id="app-get">
-      <label>De Hub op je telefoon</label>
-      <div class="djpage" style="margin-top:0;padding-top:0;border-top:0">
-        <canvas id="app-qr" width="440" height="440"></canvas>
-        <div>
-          <p>Scan de code met je telefoon, op hetzelfde wifi als de Hub. Op Android installeer je de app: dan krijg je een melding als een gast een nummer aanvraagt of een bericht stuurt. Op een iPhone zet je het dashboard op je beginscherm.</p>
-          <div class="row"><a class="btn" id="app-open" style="flex:none" target="_blank" rel="noopener">Pagina openen</a></div>
-        </div>
-      </div>
-      <p>Of open dit dashboard zelf op een ander apparaat:</p>
-      <p id="urls"></p>
-    </div>
-    <div id="app-in" hidden>
-      <label>FeestDisplay Hub-app <span id="app-ver"></span></label>
-      <p>Verzoeknummers, berichten en foto's van gasten komen als melding op deze telefoon, zolang je ingelogd bent.</p>
-      <div class="row"><a class="btn" href="feestdisplay-app:notifications">Meldingen instellen</a><a class="btn" href="feestdisplay-app:switch">Andere Hub kiezen</a><a class="btn" href="feestdisplay-app:update">Zoeken naar updates</a></div>
-    </div>
-    <label for="h-name">Naam van deze hub</label>
-    <input id="h-name" maxlength="40">
+    <h2><i data-icon="house"></i>Naam en PIN</h2>
     <label for="h-host">Naam van de host</label>
     <input id="h-host" maxlength="40" placeholder="Bijv. Sanne">
-    <p style="color:var(--muted);font-size:13px;margin:4px 0 0">Gasten zien op hun telefoon en in het fotoalbum "Feest bij" met deze naam. Leeg: de naam van de hub.</p>
+    <p class="hint">Gasten zien "Feest bij" met deze naam. Leeg: de naam van de hub.</p>
+    <label for="h-name">Naam van deze hub</label>
+    <input id="h-name" maxlength="40">
+    <details class="more"><summary>PIN wijzigen</summary>
     <label for="h-pin">Nieuwe PIN (4–12 cijfers)</label>
     <input id="h-pin" inputmode="numeric" maxlength="12" autocomplete="new-password" type="password">
     <label for="h-pin2">Nieuwe PIN nog een keer</label>
     <input id="h-pin2" inputmode="numeric" maxlength="12" autocomplete="new-password" type="password">
-    <div class="row"><button id="h-save">Opslaan</button><button id="h-logout">Uitloggen</button></div>
+    </details>
+    <div class="row"><button class="go" id="h-save">Opslaan</button><button id="h-logout">Uitloggen</button></div>
     <div class="msg" id="h-msg"></div>
-    <label class="check"><input type="checkbox" id="h-news"> Laat na een update zien wat er nieuw is</label>
-    <label class="check"><input type="checkbox" id="h-reveal"> Na een update de nieuwe spellen één keer op de schermen laten zien</label>
-    <div class="msg" id="h-reveal-msg"></div>
-    <div class="row" id="up-line" hidden><span id="up-cur" style="color:var(--muted)"></span><button id="up-check">Controleren op updates</button></div>
-    <div class="msg" id="up-check-msg"></div>
-    <label>Back-up</label>
-    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Eén bestand met je instellingen, de gasten-wifi, je Spotify-accounts, de lampen en alle foto's. Zet het terug op deze of een nieuwe Hub. De PIN zit er niet in: elke Hub houdt zijn eigen PIN. <b>Houd het bestand geheim</b>: met de wachtwoorden en sleutels erin kan iemand je Spotify en je lampen bedienen.</p>
+  </section>
+  <section id="s-backup">
+    <h2><i data-icon="lock"></i>Back-up</h2>
+    <p>Al je instellingen, accounts en foto's in één bestand. Zet het terug op deze of een nieuwe Hub.</p>
+    <p><b>Houd het bestand geheim:</b> met de wachtwoorden en sleutels erin kan iemand je Spotify en je lampen bedienen.</p>
     <div class="row"><button id="bk-down">Back-up downloaden</button><button id="bk-up">Back-up terugzetten</button></div>
     <input type="file" id="bk-file" accept=".zip,application/zip" hidden>
     <div class="msg" id="bk-msg"></div>
+    <details class="more"><summary>Wat zit erin?</summary>
+      <p>Je instellingen, de gasten-wifi, je Spotify-accounts, de lampen en alle foto's. De PIN zit er niet in: elke Hub houdt zijn eigen PIN.</p>
+    </details>
   </section>
   </div>
   </div>
@@ -1547,6 +1659,23 @@ function renderKpis(s) {
   kpi("k-msgs", pa.msg_queue || 0);
   kpi("k-photos", s.photos || 0);
 }
+/** The buttons on Overzicht: what goes on at each page right now, or else what you find there. */
+function renderQuick(s) {
+  const pa = s.party || {}, n = (k, one, more) => `${k} ${k === 1 ? one : more}`;
+  const game = Object.values(GAMES).find(g => pa[g[2]]), reqs = (pa.reqs || []).length, here = pa.guests_here || 0;
+  const now = {
+    muziek: reqs ? n(reqs, "verzoeknummer wacht", "verzoeknummers wachten") : "",
+    spellen: game ? `${game[1]} is bezig` : "",
+    gasten: (pa.msgs || []).length ? n(pa.msgs.length, "bericht wacht", "berichten wachten") : here ? n(here, "gast doet mee", "gasten doen mee") : "",
+    sfeer: s.notice ? "Er staat een melding op het scherm" : DECOR_NAMES[s.decor_now] ? `Versiering: ${DECOR_NAMES[s.decor_now]}` : "",
+    pauze: s.brk ? "Er loopt een pauze" : s.end ? (s.end.kind !== "pause" ? "Het feest wordt afgesloten" : s.end.phase === "soon" ? "Party Break gepland" : "Party Break") : "",
+  };
+  for (const pg of PAGES.slice(1)) {
+    const el = $("qk-" + pg.id);
+    el.textContent = now[pg.id] || pg.text;
+    el.classList.toggle("live-now", !!now[pg.id]);
+  }
+}
 // The first time: the strip and the cards come in one after another. Lenis makes scrolling (and the header's links)
 // glide; the wheel and touch still feel native.
 let revealed = false;
@@ -1554,7 +1683,7 @@ function reveal() {
   if (revealed || !motion) return;
   revealed = true;
   const t = [gsap.from("#kpis .kpi", { y: 24, opacity: 0, duration: .6, ease: "power3.out", stagger: .06, clearProps: "transform,opacity" }),
-    gsap.from("main > section:not([hidden]), .cards > section, .side > section", { y: 36, opacity: 0, duration: .7,
+    gsap.from("main > section:not([hidden]), .col > section", { y: 36, opacity: 0, duration: .7,
       ease: "power3.out", stagger: .07, delay: .15, clearProps: "transform,opacity" })];
   // A tab in the background barely runs animations: never leave the cards invisible.
   setTimeout(() => t.forEach(x => x.progress(1)), 2500);
@@ -1566,23 +1695,23 @@ if (motion && window.Lenis) {
 
 // ---------- Pages: the sidebar, one page at a time, and the quick buttons on Overzicht ----------
 const PAGES = [
-  { id: "overzicht", title: "Overzicht", icon: "house", els: ["s-wait", "start", "kpis", "s-screens", "p-quick", "p-charts"] },
-  { id: "muziek", title: "Muziek", icon: "music", text: "Afspelen, Spotify, de Jam, verzoeknummers en stemmen",
-    els: ["s-music", "s-jam", "s-requests", "s-skip"] },
-  { id: "spellen", title: "Spellen", icon: "party-popper", text: "Alle spellen, bingo en de stand van de avond",
+  { id: "overzicht", title: "Overzicht", icon: "house", els: ["s-wait", "start", "kpis", "p-quick", "s-screens", "p-charts"] },
+  { id: "muziek", title: "Muziek", icon: "music", text: "Afspelen, Jam en verzoeken",
+    els: ["s-music", "s-jam", "s-requests", "s-next", "s-skip"] },
+  { id: "spellen", title: "Spellen", icon: "party-popper", text: "Alle spellen en de stand",
     els: ["s-party"] },
-  { id: "gasten", title: "Gasten", icon: "smartphone", text: "De gastenpagina, berichten, foto's en de gasten-wifi",
-    els: ["s-guestpage", "s-msgs", "s-wifi", "s-rules"] },
-  { id: "sfeer", title: "Scherm & sfeer", icon: "tv", text: "Songtekst, meldingen, versiering, geluid en lampen",
-    els: ["s-welcome", "s-screen", "s-notice", "s-decor", "s-sound", "s-lights"] },
-  { id: "pauze", title: "Pauze & afsluiten", icon: "coffee", text: "Een korte pauze, de Party Break en het bedankscherm",
-    els: ["s-break", "s-end"] },
-  { id: "hub", title: "Instellingen", icon: "settings", text: "Naam, host, PIN, updates en de back-up", els: ["s-hub"] },
+  { id: "gasten", title: "Gasten", icon: "smartphone", text: "Berichten, foto's en wifi",
+    els: ["s-guestpage", "s-msgs", "s-photos", "s-wifi", "s-rules"] },
+  { id: "sfeer", title: "Scherm & sfeer", icon: "tv", text: "Meldingen, versiering, geluid",
+    els: ["s-welcome", "s-screen", "s-notice", "s-decor", "s-sound", "s-lights", "s-ha"] },
+  { id: "pauze", title: "Pauze & afsluiten", icon: "coffee", text: "Korte pauze en bedankscherm",
+    els: ["end-live", "s-break", "s-end", "s-pb"] },
+  { id: "hub", title: "Instellingen", icon: "settings", text: "App, naam, PIN en back-up", els: ["s-phone", "s-hub", "s-update", "s-backup"] },
 ];
 const pageOf = {};
 PAGES.forEach(pg => pg.els.forEach(id => { $(id).dataset.page = pg.id; pageOf[id] = pg.id; }));
 $("side-pages").innerHTML = PAGES.map(pg => `<button data-p="${pg.id}">${Icon.svg(pg.icon)}<span>${pg.title}</span><span class="dot" id="dot-${pg.id}"></span></button>`).join("");
-$("p-quick").innerHTML = PAGES.slice(1).map(pg => `<button data-p="${pg.id}"><b>${pg.title}</b><span>${pg.text}</span>${Icon.svg("arrow-right")}</button>`).join("");
+$("p-quick").innerHTML = PAGES.slice(1).map(pg => `<button data-p="${pg.id}">${Icon.svg(pg.icon)}<b>${pg.title}</b><span id="qk-${pg.id}">${pg.text}</span>${Icon.svg("arrow-right")}</button>`).join("");
 let page = "";
 function setPage(id, { scroll = true } = {}) {
   const pg = PAGES.find(x => x.id === id) || PAGES[0];
@@ -1590,6 +1719,8 @@ function setPage(id, { scroll = true } = {}) {
   page = pg.id;
   document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("pg-on", el.dataset.page === page));
   document.querySelectorAll("#side-pages button").forEach(b => b.classList.toggle("on", b.dataset.p === page));
+  const bar = $("side"), tab = bar.querySelector("button.on");   // on a phone: the bar scrolls along to this page
+  if (tab) bar.scrollLeft += tab.getBoundingClientRect().left - (innerWidth - tab.offsetWidth) / 2;
   $("page-title").textContent = pg.title;
   if (location.hash.slice(1) !== page) history.replaceState(null, "", "#" + page);
   if (scroll) window.hubLenis ? window.hubLenis.scrollTo(0, { immediate: true }) : scrollTo(0, 0);
@@ -1717,6 +1848,7 @@ function renderNotice(n) {
 function render() {
   const s = state;
   renderKpis(s);
+  renderQuick(s);
   renderCharts(s);
   renderDots(s);
   renderUpdate(s.update);
@@ -1802,10 +1934,79 @@ function render() {
     $("l-events").checked = s.lights.events !== false;
     paintWifi();
   }
+  TV.paint();
 }
 
 // The party lights (Home Assistant): the list of lights, what is on, the last error.
 let lightsPicked = null;   // the ticked lights, kept while the dashboard refreshes
+/** The small tvs on the cards: a sketch of what the screens show with what is filled in now, saved or not. */
+const TV = (() => {
+  const val = id => $(id).value.trim(), on = id => $(id).checked;
+  const code = '<div class="code"></div>';
+  const wave = `<svg class="wave" viewBox="0 0 100 30"><path d="M0 15C10 0 15 0 25 15S40 30 50 15 65 0 75 15 90 30 100 15" fill="none" stroke="#a1cca5" stroke-width="2" stroke-linecap="round"/></svg>`;
+  function song({ n = 3, lyrics = true, karaoke = false, clean = false } = {}) {
+    const p = (state && playerOf(state)) || {}, art = /^https:\/\/[^"'()\s]+$/.test(p.art || "") ? ` style="background-image:url('${esc(p.art)}')"` : "";
+    const next = ["Neonlicht", "Laatste trein", "Nog één dans"].slice(0, n);
+    return `<div><div class="np-l"><div class="art"${art}></div><b>${esc(p.title || "Zomeravond")}</b><span>${esc(p.artist || "De Voorbeelden")}</span>
+      <div class="pb"></div>${next.length ? `<div class="next"><i>Hierna</i>${next.map(t => `<span>${t}</span>`).join("")}</div>` : ""}</div>
+      ${lyrics ? `<div class="ly"><p>De regel van net</p><p class="cur">${karaoke ? '<span class="sung">Deze regel</span> zing je nu' : "Deze regel zing je nu"}</p><p>En deze komt zo</p></div>` : wave}
+      ${clean ? "" : `<div class="qr">${code}Doe mee</div>`}</div>`;
+  }
+  const over = (cls, html) => `${song()}<div class="veil"><div class="card ${cls}">${html}</div></div>`;
+  function decor() {
+    const v = $("p-decor").value, th = Decor.THEMES[v === "auto" ? state && state.decor_now : v];
+    if (!th) return song();
+    let g = "", sky = "";
+    for (let i = 0; i < 16; i++) {
+      const c = th.colors[i % th.colors.length], x = 5 + i * 10, y = 5 + 5 * Math.sin((i % 5) / 4 * Math.PI);
+      g += th.garland === "flags" ? `<path d="M${x - 4} ${y}h8l-4 9z" fill="${c}"/>` : `<circle cx="${x}" cy="${y + 4}" r="2.6" fill="${c}"/>`;
+    }
+    for (let i = 0; i < 26; i++) {
+      const c = th.sky === "snow" ? "#fff" : th.colors[i % th.colors.length], x = (i * 61) % 157, y = 18 + (i * 37) % 70;
+      sky += th.sky === "balloons" ? (i % 4 ? "" : `<ellipse cx="${x}" cy="${y}" rx="4" ry="5" fill="${c}"/><path d="M${x} ${y + 5}v8" stroke="#ffffff80" stroke-width=".5"/>`)
+        : th.sky === "confetti" ? `<rect x="${x}" y="${y}" width="2.4" height="1.4" fill="${c}" transform="rotate(${i * 40} ${x} ${y})"/>`
+        : th.sky === "fireworks" ? (i % 7 ? "" : [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M${x} ${y - 3}v-6" stroke="${c}" stroke-linecap="round" transform="rotate(${a} ${x} ${y})"/>`).join(""))
+        : `<circle cx="${x}" cy="${y}" r="${.6 + i % 3 * .35}" fill="${c}" opacity=".8"/>`;
+    }
+    return `${song()}<div><svg class="sky" viewBox="0 0 160 90"><path d="${[0, 1, 2, 3].map(k => `M${k * 50 - 5} 5q25 11 50 0`).join("")}" fill="none" stroke="#ffffff66" stroke-width=".6"/>${g}${sky}</svg></div>`;
+  }
+  function welcome() {
+    const host = val("h-host"), text = val("wl-text"), rules = val("hr-text").split("\n").map(r => r.trim()).filter(Boolean).slice(0, 5);
+    const slides = [
+      host || !text ? `<small>Welkom${host ? " bij" : ""}</small><b>${esc(host || "Fijn dat je er bent")}</b>${text ? `<span>${esc(text)}</span>` : ""}` : `<b>${esc(text)}</b>`,
+      `<small>Zo doe je mee</small>${code}<span>Scan, vul je naam in en doe mee</span>`,
+      `<small>Vanavond</small><b>Dit staat aan</b><span>Spellen, verzoeknummers en berichten</span>`,
+      on("w-show") && val("w-ssid") ? `<small>Geen wifi?</small>${code}<span>${esc(val("w-ssid"))}</span>` : "",
+      rules.length ? `<small>Huisregels</small><ol>${rules.map(r => `<li>${esc(r)}</li>`).join("")}</ol>` : "",
+    ].filter(Boolean);
+    return slides.map((h, i) => `<div class="slide${i ? "" : " on"}">${h}</div>`).join("");
+  }
+  const DRAW = {
+    song: () => song({ n: +$("p-upnext").value, lyrics: on("p-lyrics"), karaoke: on("p-karaoke"), clean: on("p-clean") }),
+    notice: () => { const st = $("n-style").value, t = val("n-text") || "De pizza's zijn er!";
+      return over(st, `<small>${{ info: "Mededeling", party: "Feest", alert: "Belangrijk" }[st]}</small><b class="${t.length > 50 ? "long" : ""}">${esc(t)}</b>`); },
+    break: () => over("", `<small>${esc(val("b-title") || "Pauze")}</small><b class="clock">${esc(String(+$("b-min").value || 0))}:00</b><span>We gaan zo verder</span>`),
+    pb: () => over("", `<small>Party Break</small><b class="${val("g-title").length > 40 ? "long" : ""}">${esc(val("g-title") || "We zijn zo terug")}</b>${val("g-text") ? `<span>${esc(val("g-text"))}</span>` : ""}${$("g-resume").value ? `<span>Het feest gaat verder om ${esc($("g-resume").value)}</span>` : ""}`),
+    decor, welcome,
+  };
+  const last = {};
+  function paint() {
+    if (!formsFilled) return;
+    document.querySelectorAll(".tv[data-tv]").forEach(el => {
+      const k = el.dataset.tv, html = DRAW[k]();
+      if (last[k] !== html) { last[k] = html; el.innerHTML = html; }
+    });
+  }
+  ["input", "change", "click"].forEach(t => document.addEventListener(t, () => setTimeout(paint)));
+  if (motion) setInterval(() => {   // the welcome show goes through its slides
+    const el = document.querySelector('.tv[data-tv="welcome"]'), sl = [...el.children];
+    if (el.offsetParent === null || document.hidden || sl.length < 2) return;
+    const i = sl.findIndex(x => x.classList.contains("on"));
+    sl[i].classList.remove("on"); sl[(i + 1) % sl.length].classList.add("on");
+  }, 2800);
+  return { paint };
+})();
+
 function renderLights(l) {
   if (!l) return;
   lightsPicked = lightsPicked || l.ids;
@@ -2047,7 +2248,11 @@ function renderPlayer() {
   const p = sp.player;
   const act = (sp.accounts || []).find(a => a.active);
   $("m-acct").textContent = sp.linked ? (act && act.name ? act.name : "Spotify-account") : "";
-  $("m-song").textContent = !p ? "…" : p.title ? p.title + (p.artist ? " – " + p.artist : "") : "Er speelt niets";
+  $("m-song").textContent = !p ? "…" : p.title || "Er speelt niets";
+  $("m-artist").textContent = (p && p.title && p.artist) || "";
+  const art = p && p.title && /^https:\/\//.test(p.art || "") ? p.art : "";
+  if ($("m-art").getAttribute("src") !== art) $("m-art").src = art;
+  $("m-art").hidden = !art;
   $("m-device").textContent = p && p.device ? "op " + p.device + (p.volume != null ? ` · volume ${p.volume}%` : "") : "";
   $("m-toggle").innerHTML = $("k-toggle").innerHTML = Icon.svg(p && p.playing ? "pause" : "play");
   $("k-player").hidden = !sp.linked;
@@ -2333,31 +2538,31 @@ $("ms-on").onchange = async e => {
   catch (err) { msg("ms-msg", err.message, true); }
 };
 $("ms-photos").onchange = async e => {
-  try { await api("messages", { photos: e.target.checked }); msg("ms-msg", e.target.checked ? "Gasten kunnen weer een foto meesturen." : "Foto's sturen staat uit."); refresh(); }
-  catch (err) { msg("ms-msg", err.message, true); }
+  try { await api("messages", { photos: e.target.checked }); msg("ph-msg", e.target.checked ? "Gasten kunnen weer een foto meesturen." : "Foto's sturen staat uit."); refresh(); }
+  catch (err) { msg("ph-msg", err.message, true); }
 };
 $("ms-show").onchange = async e => {
   const on = e.target.checked;
   try {
     await api("messages", { album_show: on ? "pause" : "off" });
-    msg("ms-msg", on ? "Het fotoalbum komt op de schermen als de muziek stilstaat of tijdens een pauze." : "Geen slideshow meer bij een pauze.");
+    msg("ph-msg", on ? "Het fotoalbum komt op de schermen als de muziek stilstaat of tijdens een pauze." : "Geen slideshow meer bij een pauze.");
     refresh();
-  } catch (err) { msg("ms-msg", err.message, true); }
+  } catch (err) { msg("ph-msg", err.message, true); }
 };
 $("ms-day").onchange = async e => {
   try {
     await api("messages", { album_day: e.target.value });
-    msg("ms-msg", e.target.value ? "De slideshow toont de foto's van " + e.target.selectedOptions[0].text.split(" · ")[0] + "." : "De slideshow toont alle foto's.");
+    msg("ph-msg", e.target.value ? "De slideshow toont de foto's van " + e.target.selectedOptions[0].text.split(" · ")[0] + "." : "De slideshow toont alle foto's.");
     refresh();
-  } catch (err) { msg("ms-msg", err.message, true); }
+  } catch (err) { msg("ph-msg", err.message, true); }
 };
 $("ms-now").onclick = async () => {
   const on = !$("ms-now").classList.contains("bad");
   try {
     await api("messages", { album_now: on });
-    msg("ms-msg", on ? "De slideshow staat nu op de schermen." : "De slideshow is gestopt.");
+    msg("ph-msg", on ? "De slideshow staat nu op de schermen." : "De slideshow is gestopt.");
     refresh();
-  } catch (err) { msg("ms-msg", err.message, true); }
+  } catch (err) { msg("ph-msg", err.message, true); }
 };
 $("rq-on").onchange = async e => {
   try { await api("requests", { on: e.target.checked }); msg("rq-msg", e.target.checked ? "Gasten kunnen nu nummers aanvragen." : ""); refresh(); }
@@ -2403,8 +2608,8 @@ $("ph-file").onchange = async e => {
     phShot = c;
     const cw = Math.min(c.width, c.height * 4 / 3);
     phCrop = { z: 1, x: (c.width - cw) / 2, y: (c.height - cw * 3 / 4) * .3 };   // standing: the upper part
-    $("ph-zoom").value = 1; $("ph-crop").hidden = false; phDraw(); msg("ms-msg", "");
-  } catch { phClose(); msg("ms-msg", "Die foto kan deze browser niet openen. Probeer een andere.", true); }
+    $("ph-zoom").value = 1; $("ph-crop").hidden = false; phDraw(); msg("ph-msg", "");
+  } catch { phClose(); msg("ph-msg", "Die foto kan deze browser niet openen. Probeer een andere.", true); }
 };
 $("ph-zoom").oninput = e => {   // zoom around the middle of what you see
   const [cw, ch] = phSize(), mx = phCrop.x + cw / 2, my = phCrop.y + ch / 2;
@@ -2448,8 +2653,8 @@ $("ph-add").onclick = async () => {
   try {
     const d = await api("photo-add", { photo: $("ph-canvas").toDataURL("image/jpeg", 0.85), text: $("ph-text").value });
     phClose(); refresh();
-    msg("ms-msg", "De foto staat in het fotoalbum en " + (d.wait ? `komt na ${d.wait} ${d.wait === 1 ? "bericht" : "berichten"} op de schermen.` : "staat nu op de schermen."));
-  } catch (err) { msg("ms-msg", err.message, true); }
+    msg("ph-msg", "De foto staat in het fotoalbum en " + (d.wait ? `komt na ${d.wait} ${d.wait === 1 ? "bericht" : "berichten"} op de schermen.` : "staat nu op de schermen."));
+  } catch (err) { msg("ph-msg", err.message, true); }
   btn.disabled = false;
 };
 $("up-later").onclick = () => {
@@ -3179,18 +3384,19 @@ const Tour = (() => {
       text: `<p>Zet een bericht groot op de schermen, zoals <i>"De pizza's zijn er!"</i>. Kies een stijl, hoe lang en op welke schermen.</p>` },
     { el: "s-party", title: "Spellen", icon: "party-popper",
       text: `<p>De spellen voor je gasten. Ze doen mee op hun telefoon via de QR-code op het scherm.</p>
-        <ul><li><b>Raad het nummer</b>: een muziekquiz.</li><li><b>Raad het jaar</b> en <b>Snelle ronde</b>: bij elk nummer, zonder afspeellijst.</li><li><b>Stem het volgende nummer</b> en <b>Muziekbingo</b>: kies eerst een afspeellijst.</li>
+        <ul><li><b>Raad het nummer</b>: een muziekquiz.</li><li><b>Raad het jaar</b> en <b>Snelle ronde</b>: bij elk nummer, zonder afspeellijst.</li><li><b>Muziekbingo</b>: kies eerst een afspeellijst.</li>
         <li><b>Stand van de avond</b>: zet aan het eind de winnaar groot in beeld.</li></ul>` },
-    { el: "s-msgs", title: "Berichten & foto's", icon: "message-square-text",
-      text: `<p>Gasten sturen een berichtje, eventueel met een foto. Jij keurt ze goed voor ze op het scherm komen, of zet ze meteen door.</p>
-        <p style="margin-top:8px">Foto's komen in het fotoalbum: zet het als slideshow op de schermen, of voeg zelf een foto toe.</p>` },
+    { el: "s-msgs", title: "Berichten", icon: "message-square-text",
+      text: `<p>Gasten sturen een berichtje, eventueel met een foto. Jij keurt ze goed voor ze op het scherm komen, of zet ze meteen door.</p>` },
+    { el: "s-photos", title: "Foto's en slideshow", icon: "camera",
+      text: `<p>Foto's van gasten komen in het fotoalbum. Zet het als slideshow op de schermen, of voeg zelf een foto toe.</p>` },
     { el: "s-screen", title: "Scherm & songtekst", icon: "tv",
       text: `<p>Hoeveel komende nummers de schermen tonen, of er songteksten op staan, en of de songtekst wat later moet komen als hij voorloopt op je speakers.</p>` },
     { el: "s-skip", title: "Skip-stemmen", icon: "thumbs-down",
       text: `<p>Laat gasten stemmen om het nummer over te slaan. Kies hoeveel stemmen er nodig zijn, of laat de Hub dat uitrekenen.</p>` },
     { el: "s-decor", title: "Decoratie", icon: "sparkles",
       text: `<p>Feestversiering op de schermen en de gastenpagina: kerst, oud &amp; nieuw (met het aftellen naar middernacht), Koningsdag, carnaval, Halloween of een verjaardag.</p>
-        <p style="margin-top:8px">Op <b>Automatisch</b> komt de versiering vanzelf op de feestdagen. Met <b>Voorbeeld</b> zie je hier hoe het eruitziet.</p>` },
+        <p style="margin-top:8px">Op <b>Automatisch</b> komt de versiering vanzelf op de feestdagen. Met <b>Groot voorbeeld</b> zie je hier hoe het eruitziet.</p>` },
     { el: "s-sound", title: "Geluid", icon: "volume-2",
       text: `<p>Korte geluidjes op het scherm: een belletje bij een melding, een loopje bij bingo, een fanfare voor de winnaar, het tikkende rad en het aftellen naar middernacht.</p>
         <p style="margin-top:8px">Met <b>Muziek even zachter</b> zet de Hub Spotify een paar seconden zachter zodat iedereen het hoort; bij een melding op <b>Belangrijk</b> 5 seconden bijna stil. Dat werkt als de Hub de muziek bedient, niet in DJ Mode.</p>` },
@@ -3199,12 +3405,14 @@ const Tour = (() => {
         <p style="margin-top:8px">Met <b>Uit</b> staan ze weer precies zoals voor het feest.</p>` },
     { el: "s-break", title: "Korte pauze", icon: "coffee",
       text: `<p>Een aftelklok op de schermen, bijvoorbeeld voor een speech of het eten. De muziek kan vanzelf pauzeren en daarna weer verder gaan.</p>` },
-    { el: "s-end", title: "Afsluiten en Party Break", icon: "hourglass",
-      text: `<p>Rond het feest af met een bedankscherm op alle schermen, of zet het feest langer stil (bijvoorbeeld als iedereen naar het café gaat). Een eindtijd is alleen een voorstel: het gebeurt nooit vanzelf.</p>` },
+    { el: "s-end", title: "Afsluiten", icon: "hourglass",
+      text: `<p>Rond het feest af met een bedankscherm op alle schermen. Een eindtijd is alleen een herinnering: het gebeurt nooit vanzelf.</p>` },
+    { el: "s-pb", title: "Party Break", icon: "timer",
+      text: `<p>Zet het feest langer stil, bijvoorbeeld als iedereen naar het café gaat. Jij start hem en jij laat het feest weer verdergaan.</p>` },
     { el: "s-wifi", title: "Gasten-wifi", icon: "wifi",
       text: `<p>Vul je wifi in en zet <b>QR-code op de schermen tonen</b> aan: gasten verbinden dan met één scan. Gebruik liefst een apart gastennetwerk.</p>` },
-    { el: "s-hub", title: "De Hub", icon: "settings",
-      text: `<p>Het adres van dit dashboard: open het ook op je telefoon met dezelfde PIN. Hier verander je de naam van de Hub en de PIN.</p>` },
+    { el: "s-phone", title: "De Hub op je telefoon", icon: "smartphone",
+      text: `<p>Open dit dashboard ook op je telefoon met dezelfde PIN. Op Android is er een app met meldingen. Op deze pagina verander je ook de naam en de PIN.</p>` },
     { el: "tour-open", title: "Klaar", icon: "circle-check",
       text: `<p>Dat was alles. Wil je de uitleg later nog eens zien? Klik dan op <b>Uitleg</b>.</p>` },
   ];

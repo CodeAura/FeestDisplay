@@ -205,7 +205,7 @@ De afspeellijst moet minstens 16 nummers hebben. **Bingo stoppen** haalt de kaar
 
 ## Verzoeknummers
 
-Zet **Gasten mogen een nummer aanvragen** aan (bij **Muziek**, onder **Gasten kiezen mee**; standaard uit). Gasten zonder Spotify-account zoeken op de gastenpagina een nummer op titel of artiest en tikken het aan. Het verzoek komt bij jou in het dashboard, en op de Hub-kaart in Home Assistant: met **In de wachtrij** zet de Hub het in de wachtrij van het gekoppelde Spotify-account, met **Nee** wijs je het af. De gast ziet op zijn telefoon of zijn nummer nog wacht, in de wachtrij staat of niet gekozen is.
+Zet **Gasten mogen een nummer aanvragen** aan (bij **Muziek**, onder **Verzoeknummers**; standaard uit). Gasten zonder Spotify-account zoeken op de gastenpagina een nummer op titel of artiest en tikken het aan. Het verzoek komt bij jou in het dashboard, en op de Hub-kaart in Home Assistant: met **In de wachtrij** zet de Hub het in de wachtrij van het gekoppelde Spotify-account, met **Nee** wijs je het af. De gast ziet op zijn telefoon of zijn nummer nog wacht, in de wachtrij staat of niet gekozen is.
 
 Gaat een aangevraagd nummer spelen, dan staat onder de artiest op de schermen **Aangevraagd door** met de naam van de gast. Eerst groot, met een kort geluid, daarna klein tot het volgende nummer. Op de telefoon van die gast staat **Jouw nummer speelt nu**, met een geluid en, op Android, een trilling. De andere gasten zien bij **Nu speelt** van wie het nummer is. In DJ Mode werkt het ook, zodra de DJ het verzoek draait.
 

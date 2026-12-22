@@ -1,11 +1,26 @@
 {
-  "version": "5.6.1",
-  "title": "Spellen in één oogopslag",
-  "lead": "De pagina Spellen is vernieuwd: je ziet per spel een kleine demo en meteen wat er loopt.",
+  "version": "5.7.0",
+  "title": "Een overzichtelijke Hub",
+  "lead": "Alle pagina's van het dashboard zijn vernieuwd: minder tekst, één onderwerp per kaart, en je ziet vooraf wat er op de tv komt.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "tv",
+          "Zie het vooraf",
+          "Bij een melding, de welkomstshow, de songtekst, de decoratie en de pauzes laat een klein tv-scherm zien wat er in beeld komt terwijl je typt."
+        ],
+        [
+          "house",
+          "Wat gebeurt er nu",
+          "De knoppen op Overzicht laten zien wat er op elke pagina loopt, zoals een spel, een verzoeknummer of de versiering."
+        ],
+        [
+          "timer",
+          "Party Break apart",
+          "De Party Break heeft een eigen kaart. Wat loopt of gepland is, staat bovenaan bij Pauze & afsluiten."
+        ],
         [
           "party-popper",
           "Spellen in één oogopslag",
@@ -39,7 +54,7 @@
         [
           "house",
           "Home Assistant bedient je feest",
-          "Draai het rad, start een spel of toon de welkomstshow met een knop. Kopieer de regels bij Lampen."
+          "Draai het rad, start een spel of toon de welkomstshow met een knop. Kopieer de regels bij Home Assistant."
         ],
         [
           "bell",
@@ -76,7 +91,7 @@
     }
   ],
   "link": {
-    "label": "Naar Spellen",
-    "page": "spellen"
+    "label": "Naar Scherm & sfeer",
+    "page": "sfeer"
   }
 }

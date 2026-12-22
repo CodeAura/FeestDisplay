@@ -379,5 +379,5 @@ const Decor = (() => {
 
   if (forced) set(forced);
   if (preview) newyear(true);
-  return { set, newyear };
+  return { set, newyear, THEMES };
 })();
