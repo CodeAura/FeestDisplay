@@ -2064,26 +2064,42 @@ class Hub:
         self.httpd.daemon_threads = True
         threading.Thread(target=self.httpd.serve_forever, daemon=True, name="hub-http").start()
         threading.Thread(target=self._spotify_loop, daemon=True, name="hub-spotify-now").start()
-        try:
-            self.udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            self.udp.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            self.udp.bind(("0.0.0.0", DISCOVERY_PORT))
-            threading.Thread(target=self._discovery, daemon=True, name="hub-udp").start()
-        except OSError as e:
-            print(f"FeestDisplay Hub: discovery off ({e}); screens need the hub address.", file=sys.stderr)
-            self.udp = None
+        self.found_on = True
+        if not self._udp_open():
+            print("FeestDisplay Hub: port 8771 is taken; trying again until screens can find this Hub.", file=sys.stderr)
+        threading.Thread(target=self._discovery, daemon=True, name="hub-udp").start()
         return self
 
+    def _udp_open(self) -> bool:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            s.bind(("0.0.0.0", DISCOVERY_PORT))
+        except OSError:
+            s.close()
+            return False
+        self.udp = s
+        return True
+
     def _discovery(self):
-        while self.udp:
+        """Answers screens that look for a Hub, for as long as the Hub runs: a port that was still taken at the start (an
+        update that lets go late) or an error from the network (Windows reports a screen that left) must not end it."""
+        while self.found_on:
+            u = self.udp
+            if u is None:
+                time.sleep(5)
+                if self.found_on:
+                    self._udp_open()
+                continue
             try:
-                data, addr = self.udp.recvfrom(256)
+                data, addr = u.recvfrom(256)
             except OSError:
-                return
+                time.sleep(0.2)
+                continue
             if data.strip() == b"SPOTIPARTY_HUB?":
                 reply = f"SPOTIPARTY_HUB {self.port} {self.cfg['name']}".encode()[:200]
                 try:
-                    self.udp.sendto(reply, addr)
+                    u.sendto(reply, addr)
                 except OSError:
                     pass
 
@@ -2091,6 +2107,7 @@ class Hub:
         if self.httpd:
             self.httpd.shutdown()
             self.httpd.server_close()
+        self.found_on = False
         if self.udp:
             u, self.udp = self.udp, None
             u.close()

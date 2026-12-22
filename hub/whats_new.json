@@ -1,11 +1,21 @@
 {
-  "version": "5.9.0",
-  "title": "Een mooier Overzicht",
-  "lead": "Zie in één oogopslag wat er speelt en wat er bezig is, met de knoppen die je tijdens een feest nodig hebt.",
+  "version": "5.9.1",
+  "title": "Schermen vinden je Hub",
+  "lead": "Schermen zoeken beter naar de Hub, en in de app op je computer kies je zelf welke Hub je gebruikt.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "wifi",
+          "Beter zoeken",
+          "Schermen vinden je Hub ook als het wifi hapert of als hij een nieuw adres kreeg."
+        ],
+        [
+          "monitor",
+          "Hubs op je netwerk",
+          "In de app voor Windows, Mac en Linux zie je alle Hubs en kies je er een."
+        ],
         [
           "music",
           "Nu speelt",

@@ -22,6 +22,7 @@ import android.webkit.WebViewClient;
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * FeestDisplay on Android TV: the same screen as the web app, loaded from the FeestDisplay Hub
@@ -48,6 +49,7 @@ public class MainActivity extends Activity {
     /** "http://host:port" of the Hub the screen comes from; null while on the start page. */
     private volatile String hub;
     private int misses;
+    private final AtomicBoolean busy = new AtomicBoolean();
     private boolean started;
 
     private final Runnable check = new Runnable() {
@@ -56,7 +58,11 @@ public class MainActivity extends Activity {
             main.removeCallbacks(this);
             if (!started) return;
             String h = hub;
-            net.execute(() -> {
+            if (!busy.compareAndSet(false, true)) {   // still searching: don't let the searches pile up
+                main.postDelayed(this, 5_000);
+                return;
+            }
+            net.execute(() -> { try {
                 if (h == null) {
                     // Still searching: try again (the typed address first, then a broadcast).
                     String found = HubFinder.find(prefs);
@@ -73,7 +79,7 @@ public class MainActivity extends Activity {
                         else if (!found.equals(h)) open(found);
                     });
                 }
-            });
+            } finally { busy.set(false); } });
             main.postDelayed(this, hub == null ? 5_000 : CHECK_MS);
         }
     };
@@ -191,7 +197,7 @@ public class MainActivity extends Activity {
     private void useHub(String address) {
         main.post(() -> {
             String a = HubFinder.normalize(address);
-            prefs.edit().putString("hub", a == null ? "" : a).apply();
+            prefs.edit().putString("hub", a == null ? "" : a).remove("hub_name").apply();   // the host's own choice: any name
             if (a != null) open(a);
             else showStart("");
         });

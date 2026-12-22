@@ -9,12 +9,14 @@ Run from source with:  python desktop/feestdisplay_app.py
 The address stays the same on every start (Spotify only accepts the exact redirect address
 http://127.0.0.1:8769/index.html), and it listens on this computer only.
 """
+import concurrent.futures
 import functools
 import http.server
 import json
 import os
 import pathlib
 import platform
+import re
 import shutil
 import socket
 import subprocess
@@ -70,6 +72,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import feestdisplay_hub  # noqa: E402
 import sp_tray  # noqa: E402
 import sp_window  # noqa: E402
+import sp_find  # noqa: E402
 import sp_update  # noqa: E402
 import sp_notice  # noqa: E402
 from sp_version import VERSION  # noqa: E402
@@ -88,6 +91,16 @@ def flatpak_profile(app: str) -> pathlib.Path:
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.split("?")[0] != "/hub-address":
+            return super().do_GET()
+        body = json.dumps({"hub": REMOTE.addr if REMOTE else ""}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()
@@ -164,32 +177,67 @@ def load_role() -> dict:
         return {}
 
 
-def save_role(role: str, hub: str = "") -> None:
-    role_file().write_text(json.dumps({"role": role, "hub": hub}), "utf-8")
+def save_role(role: str, hub: str = "", name: str = "", chosen: bool = False) -> None:
+    """chosen: the host picked this in the window; without it, an own Hub that was never set up keeps looking."""
+    role_file().write_text(json.dumps({"role": role, "hub": hub, "name": name, "chosen": chosen}), "utf-8")
 
 
-def discover(timeout: float = 1.6):
-    """A FeestDisplay Hub elsewhere on the network: ("ip:port", name), or None. Same broadcast the TV uses."""
+def own_pin() -> bool:
+    """This computer's own Hub was set up (it has a PIN): then it is the Hub, also when others are around."""
     try:
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-            s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-            s.settimeout(timeout)
-            s.sendto(b"SPOTIPARTY_HUB?", ("255.255.255.255", feestdisplay_hub.DISCOVERY_PORT))
-            data, addr = s.recvfrom(256)
-    except OSError:
-        return None
-    parts = data.decode("utf-8", "replace").split(" ", 2)
-    if len(parts) < 2 or parts[0] != "SPOTIPARTY_HUB" or not parts[1].strip().isdigit():
-        return None
-    return f"{addr[0]}:{int(parts[1])}", (parts[2] if len(parts) > 2 else addr[0])
+        return bool(json.loads((data_dir() / "hub.json").read_text("utf-8")).get("pin"))
+    except (OSError, ValueError, AttributeError):
+        return False
 
 
-def hub_name(addr: str) -> str:
-    try:
-        with urllib.request.urlopen(f"http://{addr}/api/ping", timeout=1.5) as r:
-            return json.load(r).get("hub", addr)
-    except (OSError, ValueError):
-        return ""
+class Remote:
+    """The Hub this computer is a screen of. It may move (a new address from the router) while the app runs: watch() looks
+    for it again, and the screen's page asks this app where it went (/hub-address)."""
+    LOST_S = 300   # gone this long: a Hub with another name will do too
+
+    def __init__(self, addr: str, name: str = "", chosen: bool = False):
+        self.addr, self.name, self.chosen = addr, name, chosen   # chosen: picked in the window, so never another one
+        self.answers = True
+
+    def use(self, addr: str, name: str) -> None:
+        """The host picks another Hub: an open screen follows within ten seconds."""
+        self.addr, self.name, self.chosen, self.answers = addr, name, True, True
+        self.save()
+
+    def save(self) -> None:
+        save_role("screen", self.addr, self.name, self.chosen)
+
+    def watch(self, every: float = 15.0):
+        misses, lost, scanned = 0, 0.0, 0.0
+        while True:
+            time.sleep(every)
+            at = self.addr
+            name = sp_find.ping(at, 3)
+            if at != self.addr:   # another one was picked meanwhile
+                misses, lost = 0, 0.0
+                continue
+            if name:
+                misses, lost, self.answers = 0, 0.0, True
+                if name != self.name:
+                    self.name = name
+                    self.save()
+                continue
+            now = time.monotonic()
+            misses, lost = misses + 1, lost or now
+            if misses < 3:
+                continue
+            self.answers = False
+            deep = now - scanned > 60
+            if deep:
+                scanned = now
+            found = sp_find.find("", self.name, others=not self.chosen and now - lost > self.LOST_S, deep=deep)
+            if found and at == self.addr:
+                self.addr, self.name = found
+                self.save()
+                misses, lost, self.answers = 0, 0.0, True
+
+
+REMOTE = None   # the Remote, when this computer is a screen
 
 
 # fs=1: the screen asks to go full screen at the start (one click or F), in a browser that can't be told to.
@@ -197,6 +245,9 @@ SCREEN_URL = URL + "?fs=1"   # with &hub=... when this PC is a screen of another
 
 
 def open_window():
+    global SCREEN_URL
+    if REMOTE:   # where the Hub is now
+        SCREEN_URL = f"{URL}?" + urllib.parse.urlencode({"fs": "1", "hub": REMOTE.addr, "name": platform.node() or "PC"})
     browser = find_browser()
     if browser:
         # A profile of its own: the Spotify login and settings stay with FeestDisplay, apart from your normal browser.
@@ -384,7 +435,7 @@ def port_owner(port: int) -> str:
 
 
 def main():
-    global SCREEN_URL
+    global SCREEN_URL, REMOTE
     updated = "--updated" in sys.argv   # started again by the updater
     if already_running():
         if not updated:
@@ -402,19 +453,22 @@ def main():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
-    # One Hub for the whole network. Chosen once and kept: a second PC never starts a Hub of its own just
-    # because the real one happens to be off.
+    # One Hub for the whole network. This computer is the Hub when the host said so or set its own Hub up (a PIN).
+    # Otherwise it looks for one at every start: missing the real Hub once (wifi not up yet, a server that restarts) must
+    # not make this computer a second Hub for good.
     cfg = load_role()
-    remote = None   # "ip:port" of the Hub this PC is a screen of
-    if cfg.get("role") != "hub":
-        found = discover()
+    if not (cfg.get("role") == "hub" and (cfg.get("chosen") or own_pin())) and not (not cfg.get("role") and own_pin()):
+        saved, name = (cfg.get("hub") or "", cfg.get("name") or "") if cfg.get("role") == "screen" else ("", "")
+        chosen = bool(saved and cfg.get("chosen"))
+        found = sp_find.find(saved, name, others=not name)
         if found:
-            remote = found[0]
-            save_role("screen", remote)
-        elif cfg.get("role") == "screen" and cfg.get("hub"):
-            remote = cfg["hub"]   # the Hub is off for now: wait for it, don't become a second one
-        else:
-            save_role("hub")
+            REMOTE = Remote(*found, chosen)
+            REMOTE.save()
+        elif saved:
+            REMOTE = Remote(saved, name, chosen)   # the Hub is off for now: wait for it, don't become a second one
+        if REMOTE:
+            threading.Thread(target=REMOTE.watch, daemon=True, name="hub-watch").start()
+    remote = REMOTE.addr if REMOTE else None   # "ip:port" of the Hub this computer is a screen of
     hub, hub_busy = None, None
     if remote:
         SCREEN_URL = f"{URL}?" + urllib.parse.urlencode({"fs": "1", "hub": remote, "name": platform.node() or "PC"})
@@ -459,18 +513,45 @@ def main():
         threading.Thread(target=run, daemon=True, name="music").start()
 
     def switch(role):
-        save_role(role)
+        save_role(role, chosen=role == "hub")
         return ("Opgeslagen. Sluit FeestDisplay en start hem opnieuw." if role == "hub" else
                 "Opgeslagen. Bij de volgende start zoekt FeestDisplay de Hub op het netwerk.")
 
-    dash = (f"http://127.0.0.1:{hub.port}/" if hub else f"http://{remote}/") if (hub or remote) else ""
-    remote_label = (hub_name(remote) or remote) if remote else ""   # once: hub_name waits for the network
+    def find_hubs():
+        """For the list in the window: every Hub that answers a broadcast or a knock, this computer's own included."""
+        with concurrent.futures.ThreadPoolExecutor(2) as ex:
+            a, b = ex.submit(sp_find.broadcast), ex.submit(sp_find.scan)
+            hubs = {**b.result(), **a.result()}
+        if REMOTE and REMOTE.addr not in hubs and (n := sp_find.ping(REMOTE.addr)):
+            hubs[REMOTE.addr] = n   # an address typed in, on another network
+        mine = {f"{ip}:{hub.port}" for ip in sp_find.own_addresses()} if hub else set()
+        return [(at, n, f"Draait op {THIS}" if at in mine else "In gebruik" if REMOTE and at == REMOTE.addr else "")
+                for at, n in sorted(hubs.items(), key=lambda h: h[1].lower())]
+
+    def use_hub(text):
+        at = re.sub(r"^https?://", "", text.strip(), flags=re.I).split("/")[0]
+        at = at if ":" in at else f"{at}:{feestdisplay_hub.PORT}"
+        name = sp_find.ping(at, 3) if re.fullmatch(r"[A-Za-z0-9.-]+:\d{1,5}", at) else ""
+        if not name:
+            return False, "Op dat adres antwoordt geen Hub. Klopt het, en staat de Hub aan?"
+        if REMOTE:
+            REMOTE.use(at, name)
+            return True, f"Verbonden met {name}. Een scherm dat openstaat, gaat vanzelf mee."
+        save_role("screen", at, name, True)
+        return True, f"Opgeslagen. Sluit FeestDisplay en start hem opnieuw: dan is {THIS} een scherm van {name}."
+
+    def dash() -> str:
+        return f"http://127.0.0.1:{hub.port}/" if hub else f"http://{REMOTE.addr}/" if REMOTE else ""
+
+    remote_label = (REMOTE.name or remote) if remote else ""
     ctx = sp_window.Context()
     ctx.font, ctx.mono, ctx.art_dir, ctx.version, ctx.this = font, MONO, art, VERSION, THIS
     ctx.hub, ctx.remote, ctx.remote_label, ctx.hub_busy = hub, remote or "", remote_label, hub_busy
     ctx.hub_port, ctx.stop, ctx.music, ctx.switch_role = feestdisplay_hub.PORT, stop, music, switch
+    ctx.find_hubs, ctx.use_hub = find_hubs, use_hub
+    ctx.remote_now = lambda: (REMOTE.addr, REMOTE.name, REMOTE.answers)
     ctx.open_screen = lambda: open_screen()
-    ctx.open_dashboard = (lambda: open_url(dash)) if dash else None
+    ctx.open_dashboard = (lambda: open_url(dash())) if dash() else None
     win = sp_window.Window(root, ctx)
     root.protocol("WM_DELETE_WINDOW", stop)
 
@@ -512,14 +593,14 @@ def main():
                       ("Volume hoger", lambda: music("volume_up"), ok),
                       ("Volume lager", lambda: music("volume_down"), ok)]
         elif remote:
-            items.append((f"Scherm van de Hub {remote_label}", None, False))
+            items.append((f"Scherm van de Hub {REMOTE.name or REMOTE.addr}", None, False))
         if setting_up():
-            items += [None, ("Hub instellen (kies je PIN)", lambda: open_url(dash), True),
+            items += [None, ("Hub instellen (kies je PIN)", lambda: open_url(dash()), True),
                       ("Scherm openen", open_screen, False)]
         else:
             items += [None, ("Scherm openen", open_screen, True)]
-        if dash and not setting_up():
-            items.append(("Dashboard openen", lambda: open_url(dash), True))
+        if dash() and not setting_up():
+            items.append(("Dashboard openen", lambda: open_url(dash()), True))
         items += [("Venster van FeestDisplay tonen", show_window, True), None, ("FeestDisplay stoppen", stop, True)]
         return items
 

@@ -108,7 +108,9 @@ Zie ook [Spotify koppelen](hub-dashboard.md).
 * **Android TV:** de app vindt de Hub vanzelf als die in hetzelfde netwerk staat.
 * **Een browser, smart-tv of tablet:** open `http://<server>:8770/scherm/`. Een naam geef je mee met
   `?name=Keuken`.
-* **Windows- en Mac-app, Raspberry Pi en Home Assistant:** vul bij **Hub** het adres van de server in, bijvoorbeeld
+* **Windows- en Mac-app:** de app vindt de Hub vanzelf. Staan er meer Hubs op je netwerk, of vindt hij de goede niet?
+  Klik in het venster van FeestDisplay op **Hubs op je netwerk bekijken** en kies er een, of typ daar het adres.
+* **Raspberry Pi en Home Assistant:** vul bij **Hub** het adres van de server in, bijvoorbeeld
   `http://192.168.1.10:8770`.
 
 ## Hub van voor 5.0

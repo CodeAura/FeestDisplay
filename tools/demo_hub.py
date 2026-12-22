@@ -296,6 +296,7 @@ def main():
                    "found": [{"id": "light.keuken", "name": "Keuken"}, {"id": "light.staande_lamp", "name": "Staande lamp"},
                              {"id": "light.woonkamer", "name": "Woonkamer"}], "bright": 70, "on": False}}), "utf-8")
     H.sp_spotify.Spotify = FakeSpotify
+    H.DISCOVERY_PORT = 0   # any free port: real screens on this network must never find the demo
     H.lan_addresses = lambda: ["192.168.1.20"]   # the screenshots don't show your own address
     H.sp_lights.Lights.fire = lambda *a, **k: None   # there is no Home Assistant
     hub = H.Hub(a.data, ROOT / "web", a.port).start()

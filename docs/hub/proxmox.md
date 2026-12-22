@@ -128,7 +128,7 @@ gevallen vanzelf.
 | _de container komt niet op internet_ | De container kreeg geen adres of geen DNS. Kijk of DHCP werkt op die brug, of geef een vast adres met `--ip` en `--gw`. |
 | _de netwerkbrug vmbr0 bestaat niet_ | Kies je brug met `--bridge` (zie **System → Network** in Proxmox). |
 | _container 120 bestaat al_ | Kies een ander nummer met `--ctid`, of laat de optie weg. |
-| De tv vindt de Hub niet | Staan de tv en de container in hetzelfde netwerk (zelfde VLAN)? De tv zoekt de Hub met een broadcast op UDP-poort 8771. Lukt het niet, vul het adres van de Hub dan zelf in op de tv. |
+| De tv vindt de Hub niet | Staan de tv en de container in hetzelfde netwerk (zelfde VLAN)? De tv zoekt met een broadcast op UDP-poort 8771, en probeert daarna alle adressen in zijn eigen netwerk op poort 8770. Lukt het niet, vul het adres van de Hub dan zelf in op de tv. |
 | Er staat een firewall aan in Proxmox | Zet in de container (of in **Datacenter → Firewall**) poort 8770/tcp en 8771/udp open. |
 
 Liever een gewone VM of een andere Linux-server? Zie [Hub op een Linux-server](linux-server.md).

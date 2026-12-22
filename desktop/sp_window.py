@@ -42,6 +42,9 @@ class Context:
     stop = None
     music = None            # music(cmd): play, pause, next, previous, volume_up, volume_down
     switch_role = None      # switch_role("hub" | "") -> the message to show
+    find_hubs = None        # find_hubs() -> [(address, name, note)]; takes a few seconds, so not on the window's thread
+    use_hub = None          # use_hub(address) -> (ok, the message to show); asks that Hub first, so not there either
+    remote_now = None       # remote_now() -> (address, name, answers) of the Hub this computer is a screen of
 
 
 def rounded(canvas, x0, y0, x1, y1, r, **kw):
@@ -186,21 +189,26 @@ class Window:
         pill.create_text(25, 12, text=pill_text, fill=dot, font=pf, anchor="w")
         pill.pack(side="right")
 
+        # What the list of Hubs takes the place of while it is open
+        self.page = tk.Frame(root, bg=BG)
+        self.page.pack(fill="x")
+        self.hubs = None
+
         # ---------- now playing (only when this computer is the Hub) ----------
         if ctx.hub:
-            self.now = Card(root)
+            self.now = Card(self.page)
             self.now.pack(pady=(16, 0))
             self._now_card(self.now.inner)
         else:
             self.now = None
 
         # ---------- the Hub ----------
-        hubcard = Card(root)
+        hubcard = Card(self.page)
         hubcard.pack(pady=(12, 0))
         self._hub_card(hubcard.inner)
 
         # ---------- buttons ----------
-        row = tk.Frame(root, bg=BG)
+        row = tk.Frame(self.page, bg=BG)
         row.pack(fill="x", pady=(16, 0))
         big = f(11, "bold")
         half = (WIDTH - 10) // 2 if ctx.open_dashboard else WIDTH
@@ -227,13 +235,13 @@ class Window:
                  font=f(9)).pack(side="left")
         if ctx.stop:
             link(foot, "Stoppen", ctx.stop, f(9, "bold")).pack(side="right")
-        if ctx.switch_role and (ctx.hub or ctx.remote):
-            role = ("hub", f"Maak {ctx.this} de Hub") if ctx.remote else \
-                ("", "Een Hub op een andere computer gebruiken")
-            link(root, role[1], lambda: self.note(ctx.switch_role(role[0])), f(9), fg=DIM).pack(anchor="w", pady=(6, 0))
+        if ctx.remote and ctx.switch_role:
+            link(root, f"Maak {ctx.this} de Hub", lambda: self.note(ctx.switch_role("hub")), f(9), fg=DIM).pack(anchor="w", pady=(6, 0))
 
         if self.now:
             self._tick()
+        if ctx.remote and ctx.remote_now:
+            self._remote_tick()
 
     # ---------- parts ----------
     def _now_card(self, box):
@@ -274,6 +282,12 @@ class Window:
 
     def _hub_card(self, box):
         ctx, f = self.ctx, self.ctx.font
+        self._hub_text(box)
+        if ctx.find_hubs:
+            link(box, "Hubs op je netwerk bekijken", self.show_hubs, f(10, "bold"), fg=MINT, bg=CARD).pack(anchor="w", pady=(12, 0))
+
+    def _hub_text(self, box):
+        ctx, f = self.ctx, self.ctx.font
         if ctx.hub:
             tk.Label(box, text=f"HUB OP {ctx.this.upper()}", fg=DIM, bg=CARD, font=f(8, "bold")).pack(anchor="w")
             url = ctx.hub.admin_state()["urls"][0]
@@ -307,8 +321,10 @@ class Window:
                      fg=TEXT, bg=CARD, font=f(10), wraplength=WIDTH - 40, justify="left").pack(anchor="w", pady=(8, 0))
         elif ctx.remote:
             tk.Label(box, text="SCHERM VAN DE HUB", fg=DIM, bg=CARD, font=f(8, "bold")).pack(anchor="w")
-            tk.Label(box, text=ctx.remote_label or ctx.remote, fg=TEXT, bg=CARD, font=f(13, "bold")).pack(anchor="w",
-                                                                                                         pady=(6, 0))
+            self.remote_name = tk.Label(box, text=ctx.remote_label or ctx.remote, fg=TEXT, bg=CARD, font=f(13, "bold"))
+            self.remote_name.pack(anchor="w", pady=(6, 0))
+            self.remote_state = tk.Label(box, text=ctx.remote, fg=MUTED, bg=CARD, font=f(10))
+            self.remote_state.pack(anchor="w")
             tk.Label(box, text="Het dashboard en de PIN staan op die computer. Is de Hub uit, dan wacht het scherm "
                                "tot hij terug is.", fg=MUTED, bg=CARD, font=f(10), wraplength=WIDTH - 40,
                      justify="left").pack(anchor="w", pady=(6, 0))
@@ -316,7 +332,25 @@ class Window:
             tk.Label(box, text="Alleen het scherm: geen Hub op het netwerk.", fg=MUTED, bg=CARD,
                      font=f(10)).pack(anchor="w")
 
+    def show_hubs(self):
+        if not self.hubs:
+            self.page.pack_forget()
+            self.hubs = HubList(self)
+            self.hubs.top.pack(fill="x", pady=(16, 0), before=self.slot)
+
+    def hide_hubs(self):
+        if self.hubs:
+            self.hubs.top.destroy()
+            self.hubs = None
+            self.page.pack(fill="x", before=self.slot)
+
     # ---------- live ----------
+    def _remote_tick(self):
+        addr, name, answers = self.ctx.remote_now()
+        self.remote_name.config(text=name or addr)
+        self.remote_state.config(text=addr if answers else f"{addr} antwoordt niet. We zoeken door.", fg=MUTED if answers else ERR)
+        self.root.after(1000, self._remote_tick)
+
     def _tick(self):
         hub = self.ctx.hub
         p = hub.spotify.player if hub.spotify.linked() else None
@@ -410,3 +444,100 @@ class Window:
 
     def note(self, text, error=False):
         self._note.config(text=text or "", fg=ERR if error else MINT)
+
+
+class HubList:
+    """Every Hub on the network, to pick one, in the place of the window's own page; or type an address when it is not in
+    the list."""
+
+    def __init__(self, win):
+        self.win, self.ctx, f = win, win.ctx, win.ctx.font
+        self.done = []   # what the threads found; only the window's own thread draws
+        self.top = top = tk.Frame(win.root, bg=BG)
+        link(top, "‹ Terug", win.hide_hubs, f(10, "bold"), fg=MINT).pack(anchor="w", pady=(0, 10))
+        tk.Label(top, text="Hubs op je netwerk", fg=TEXT, bg=BG, font=f(14, "bold")).pack(anchor="w")
+        tk.Label(top, text=f"Kies van welke Hub {self.ctx.this} een scherm is.", fg=MUTED, bg=BG, font=f(10)).pack(anchor="w", pady=(2, 0))
+        self.rows = tk.Frame(top, bg=BG)
+        self.rows.pack(fill="x", pady=(12, 0))
+        self.note = tk.Label(top, text="", fg=MINT, bg=BG, font=f(10), wraplength=WIDTH, justify="left")
+        self.note.pack(anchor="w", pady=(8, 0))
+        self.again = link(top, "Opnieuw zoeken", self.search, f(10, "bold"), fg=MINT)
+        self.again.pack(anchor="w", pady=(4, 0))
+        tk.Label(top, text="Staat hij er niet bij? Typ het adres uit het dashboard, bij Instellingen.", fg=MUTED, bg=BG,
+                 font=f(10), wraplength=WIDTH, justify="left").pack(anchor="w", pady=(16, 6))
+        row = tk.Frame(top, bg=BG)
+        row.pack(fill="x")
+        self.entry = tk.Entry(row, bg=CARD2, fg=TEXT, insertbackground=TEXT, relief="flat", highlightthickness=1,
+                              highlightbackground=LINE, highlightcolor=MINT, font=f(11), width=26)
+        self.entry.pack(side="left", ipady=7, fill="x", expand=True, padx=(0, 10))
+        self.entry.bind("<Return>", lambda e: self.use(self.entry.get()))
+        Button(row, "Gebruiken", lambda: self.use(self.entry.get()), f(10, "bold"), bg=BG).pack(side="right")
+        self.busy = False
+        self.search()
+        self._tick()
+
+    def _run(self, job, then):
+        """A job that waits for the network, on a thread of its own; then(result) draws it."""
+        if self.busy:
+            return
+        self.busy = True
+
+        def run():
+            try:
+                out = job()
+            except Exception as e:  # noqa: BLE001  (never leave the window waiting)
+                out = e
+            self.done.append((then, out))
+        threading.Thread(target=run, daemon=True, name="hub-list").start()
+
+    def _tick(self):
+        if not self.top.winfo_exists():
+            return
+        while self.done:
+            then, out = self.done.pop(0)
+            self.busy = False
+            then(out)
+        self.top.after(100, self._tick)
+
+    def say(self, text, error=False):
+        self.note.config(text=text, fg=ERR if error else MINT)
+
+    def search(self):
+        if not self.busy:
+            self.say("Zoeken op je netwerk…")
+            self._run(self.ctx.find_hubs, self.show)
+
+    def show(self, hubs):
+        for w in self.rows.winfo_children():
+            w.destroy()
+        f = self.ctx.font
+        if isinstance(hubs, Exception) or not hubs:
+            self.say(f"Geen Hub gevonden. Staat hij aan, en zit {self.ctx.this} op hetzelfde netwerk?", error=True)
+            return
+        self.say("1 Hub gevonden." if len(hubs) == 1 else f"{len(hubs)} Hubs gevonden.")
+        for addr, name, note in hubs:
+            card = Card(self.rows, pad=12, radius=14)
+            card.pack(pady=(0, 8))
+            text = tk.Frame(card.inner, bg=CARD)
+            text.pack(side="left", fill="x", expand=True)
+            tk.Label(text, text=name if len(name) < 31 else name[:29] + "…", fg=TEXT, bg=CARD, font=f(12, "bold")).pack(anchor="w")
+            tk.Label(text, text=addr, fg=MUTED, bg=CARD, font=f(10)).pack(anchor="w")
+            if note:
+                tk.Label(card.inner, text=note, fg=MINT, bg=CARD, font=f(10, "bold")).pack(side="right")
+            else:
+                Button(card.inner, "Gebruiken", lambda a=addr: self.use(a), f(10, "bold"), bg=CARD, padx=14, pady=7).pack(side="right")
+
+    def use(self, addr):
+        addr = addr.strip()
+        if not addr:
+            self.entry.focus_set()
+            return
+        if not self.busy:
+            self.say("Verbinden…")
+            self._run(lambda: self.ctx.use_hub(addr), self.used)
+
+    def used(self, out):
+        ok, text = out if isinstance(out, tuple) else (False, "Dat lukte niet. Probeer het nog eens.")
+        self.say(text, error=not ok)
+        if ok:
+            self.top.after(1500, self.search)

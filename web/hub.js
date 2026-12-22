@@ -29,8 +29,9 @@ const Hub = (() => {
   }
   function name() { return params.get("name") || store.get("screen_name") || defaultName(); }
 
+  let moved = "";   // the desktop app found the Hub at another address, or the host picked another one there
   function base() {
-    let u = params.get("hub") || store.get("hub_url");
+    let u = moved || params.get("hub") || store.get("hub_url");
     // Opened from a hub (http://<hub>:8770/scherm/): that hub.
     if (!u && /^https?:$/.test(location.protocol) && location.pathname.startsWith("/scherm/")) u = location.origin;
     if (!u && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) u = "http://127.0.0.1:8770";
@@ -47,7 +48,11 @@ const Hub = (() => {
     if (why !== null) el.querySelector("small").textContent = why;
   }
 
+  let polls = 0;
   async function poll() {
+    if (location.port === "8769" && params.get("hub") && polls++ % 5 === 4) {   // the desktop app knows where the Hub is now
+      try { moved = (await (await fetch("/hub-address", { cache: "no-store" })).json()).hub || moved; } catch {}
+    }
     const b = base();
     if (!b) { apply(null); status = ""; hubDown("Geen Hub-adres ingesteld: druk op S (of het tandwiel) en vul het in bij Hub."); return; }
     if (location.protocol === "https:" && b.startsWith("http:")) {
@@ -80,7 +85,7 @@ const Hub = (() => {
       if (++fails >= 3) {
         apply(null);
         status = `Geen Hub gevonden op ${b}.`;
-        hubDown(`${b.replace(/^https?:\/\//, "")} antwoordt niet. Staat FeestDisplay aan op de Hub-pc?`);
+        hubDown(`${b.replace(/^https?:\/\//, "")} antwoordt niet. We zoeken door. Staat de Hub aan?`);
       }
     }
   }
