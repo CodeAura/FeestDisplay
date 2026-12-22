@@ -1,11 +1,16 @@
 {
-  "version": "5.8.1",
+  "version": "5.8.2",
   "title": "Huisregels die meedenken",
   "lead": "Tik je huisregels aan, geef ze een tijd en zet ze met één knop op de tv. En je kunt woorden nu dik of schuin maken.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "smartphone",
+          "Logo op je beginscherm",
+          "Zet je het dashboard of de gastenpagina op het beginscherm van je telefoon, dan krijgt het nu het FeestDisplay-logo. Stond het er al? Verwijder het en zet het er opnieuw op."
+        ],
         [
           "volume-2",
           "Elke feestdag klinkt anders",

@@ -24,4 +24,4 @@ Bij elke nieuwe versie van FeestDisplay hoort een nieuwe versie van de app. De a
 
 ## iPhone
 
-Voor de iPhone is er geen app. Open het dashboard in Safari, tik op de deelknop en kies **Zet op beginscherm**. Meldingen op een iPhone kunnen wel via Home Assistant, zie [Events voor je eigen automatiseringen](hub-dashboard.md#events-voor-je-eigen-automatiseringen).
+Voor de iPhone is er geen app. Open het dashboard in Safari, tik op de deelknop en kies **Zet op beginscherm**. Het krijgt het FeestDisplay-logo met de naam **Feest Hub** en opent zonder adresbalk, als een app. De eerste keer vul je nog één keer je PIN in. Stond het dashboard er al zonder logo? Verwijder het dan en zet het er opnieuw op. Meldingen op een iPhone kunnen wel via Home Assistant, zie [Events voor je eigen automatiseringen](hub-dashboard.md#events-voor-je-eigen-automatiseringen).

@@ -2133,6 +2133,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
               "/lenis.js": ("lenis.min.js", "text/javascript; charset=utf-8"),   # the dashboard's smooth scrolling
               "/sound.js": ("sound.js", "text/javascript; charset=utf-8"),   # the guest page's tap under a finger
               "/decor.js": ("decor.js", "text/javascript; charset=utf-8"),   # seasonal decoration: Christmas, New Year, King's Day and more
+              "/apple-touch-icon.png": ("apple-touch-icon.png", "image/png"),   # the logo on a phone's home screen
               "/whats_new.json": ("whats_new.json", "application/json; charset=utf-8")}   # the dashboard's "Wat is er nieuw"
     SCREEN_FILES = {"index.html": "text/html; charset=utf-8", "party.js": "text/javascript; charset=utf-8",
                     "hub.js": "text/javascript; charset=utf-8", "qr.js": "text/javascript; charset=utf-8",
