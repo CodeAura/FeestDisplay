@@ -56,9 +56,17 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 
 Het **statuslampje** rechtsboven zegt of alles werkt: groen is **Alles werkt**, oranje of rood als Spotify niet gekoppeld is of niet reageert, of als een scherm offline is gegaan. Klik erop: per probleem staat er wat je moet doen, met een knop naar de goede plek.
 
-De **welkomstshow** (Scherm & sfeer) is een korte show van ongeveer 25 seconden op alle schermen, voor het begin van het feest. Eerst "Welkom bij" met de naam van de host en je eigen welkomsttekst, dan **Zo doe je mee** met een grote QR-code naar de gastenpagina, **Vanavond** met wat er aanstaat, **Geen wifi?** als je de gasten-wifi op de schermen laat zien, en je **Huisregels** (pagina Gasten, hooguit vijf). Wat je niet hebt ingevuld, slaat de show over. Start hem met **Nu tonen op de schermen**, of laat hem vanzelf starten: bij het eerste nummer van de dag en zodra een Party Break voorbij is. Met het schuifje **Ook op een vast moment** komt hij daarnaast per 10 minuten in te stellen terug, van elke 10 minuten tot elke 3 uur, voor wie later binnenkomt. De show start vanzelf alleen als er muziek speelt, en nooit tijdens een spel, een melding of een pauze: dan wacht hij tot dat voorbij is. Dat geldt ook voor het eerste nummer en na een Party Break. Met "Alleen de muziek" aan speelt hij niet.
+De **welkomstshow** (Scherm & sfeer) is een korte show van ongeveer 25 seconden op alle schermen, voor het begin van het feest. Eerst "Welkom bij" met de naam van de host en je eigen welkomsttekst, dan **Zo doe je mee** met een grote QR-code naar de gastenpagina, **Vanavond** met wat er aanstaat, **Geen wifi?** als je de gasten-wifi op de schermen laat zien, en je **Huisregels** (pagina Gasten, vijf tegelijk). Wat je niet hebt ingevuld, slaat de show over. Start hem met **Nu tonen op de schermen**, of laat hem vanzelf starten: bij het eerste nummer van de dag en zodra een Party Break voorbij is. Met het schuifje **Ook op een vast moment** komt hij daarnaast per 10 minuten in te stellen terug, van elke 10 minuten tot elke 3 uur, voor wie later binnenkomt. De show start vanzelf alleen als er muziek speelt, en nooit tijdens een spel, een melding of een pauze: dan wacht hij tot dat voorbij is. Dat geldt ook voor het eerste nummer en na een Party Break. Met "Alleen de muziek" aan speelt hij niet.
 
-De **huisregels** staan ook op de gastenpagina: als blok onder Vanavond aan, en als laatste stap van "Dit kun jij vanavond" wanneer een gast de pagina opent.
+De **huisregels** (pagina Gasten) staan ook op de gastenpagina: als blok onder Vanavond aan, en als laatste stap van "Dit kun jij vanavond" wanneer een gast de pagina opent.
+
+* Tik een kant-en-klare regel aan, zoals **Schoenen uit** of **Roken doen we buiten**, of typ er zelf een. Alles wordt meteen opgeslagen.
+* Elke regel krijgt een icoon dat bij de woorden past. Tik op het icoon om een ander te kiezen.
+* Zet twee sterretjes om een woord om het dik te maken (`**buiten**`), of één voor schuin (`*buiten*`). Dat werkt overal waar jij of een gast zelf tekst typt die anderen zien: meldingen, berichten, foto's, de welkomstshow, pauzes en eigen vragen.
+* Versleep de puntjes om de volgorde te veranderen.
+* Er kunnen vijf regels tegelijk **aan** staan. In totaal bewaart de Hub er twaalf, ook voor een volgend feest.
+* Met **Nu tonen** staat een regel meteen 20 seconden groot op alle schermen.
+* Vul je bij **Op de tv om** een tijd in, bijvoorbeeld 23:00 bij "Ramen dicht", dan komt de regel om die tijd vanzelf op de schermen, één keer per avond. Alleen als er muziek speelt, en niet midden in een spelronde, melding of pauze: dan wacht hij, hooguit een half uur. De Hub gebruikt de klok van het apparaat waar hij op draait.
 
 Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten. De grafieken vullen zich vanzelf, elke minuut een punt (tot 12 uur terug); **Nieuw feest** begint ze opnieuw.
 

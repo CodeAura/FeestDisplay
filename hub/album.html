@@ -67,6 +67,7 @@
   <div id="days"></div>
   <div id="grid"></div>
 </main>
+<script src="/icons.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -109,7 +110,7 @@ function grid() {
     f.innerHTML = `<a target="_blank"><img loading="lazy" alt=""></a><figcaption><b></b><span></span></figcaption>`;
     f.querySelector("a").href = f.querySelector("img").src = `/foto/${p.id}.jpg`;
     f.querySelector("b").textContent = p.name;
-    f.querySelector("span").textContent = p.text || "";
+    f.querySelector("span").innerHTML = Icon.rich(p.text || "");
     if (pin) {
       const b = document.createElement("button");
       b.className = "del"; b.textContent = "Verwijderen";

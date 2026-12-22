@@ -152,6 +152,28 @@
   .np > div { min-width: 0; flex: 1; }
   .np b, .np span, .np small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .np b { font-size: 17px; font-weight: 600; } .np span { color: #ffffffc7; } .np small { color: var(--muted); font-size: 13px; }
+  /* Huisregels: a row per rule; under the words the time, on/off and Nu tonen */
+  #hr-presets { margin-top: 12px; } #hr-presets:empty { display: none; }
+  #hr-presets button { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+  #hr-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+  #hr-list li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px; border-radius: 10px;
+    background: #ffffff0a; border: 1px solid var(--line); }
+  #hr-list li.drag { border-color: var(--accent); background: #1b281e; }
+  #hr-list li.off input[data-f="text"], #hr-list li.off .ric { opacity: .5; }
+  #hr-list button { padding: 8px; } #hr-list input { margin: 0; }
+  #hr-list .grip { background: none; color: var(--muted); cursor: grab; touch-action: none; padding: 8px 2px; }
+  #hr-list .ric { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--accent); }
+  #hr-list .ric .ic { width: 18px; height: 18px; } #hr-list .del { background: none; color: var(--muted); } #hr-list .del:hover { color: #fff; }
+  #hr-list .sub { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 13px; color: var(--muted); }
+  #hr-list .sub label { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; }
+  #hr-list .sub input[type="time"] { width: auto; padding: 4px 8px; font-size: 13px; }
+  #hr-list .sub button { margin-left: auto; padding: 6px 12px; font-size: 13px; }
+  @media (max-width: 480px) {
+    #hr-list li { gap: 6px 4px; } #hr-list input[data-f="text"] { font-size: 14px; padding: 8px; } #hr-list .ric { width: 32px; height: 32px; padding: 0; }
+    #hr-list .sub { grid-column: 1 / -1; gap: 8px 10px; } #hr-list .sub .tv-at { display: none; } #hr-list .del { padding: 6px; }
+  }
+  #hr-list .icons { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+  #hr-list .icons button { width: 36px; height: 36px; display: grid; place-items: center; background: none; } #hr-list .icons button.on { background: #26352a; color: var(--accent); }
   /* A small tv on top of a card: what the screens will show with what you fill in below (see TV in the script). */
   .show { margin: -16px -20px 16px; padding: 16px; background: #070c08; border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--line); }
   .show .tv, .show .scene { width: min(100%, 340px); margin: 0 auto; }
@@ -176,13 +198,14 @@
   .tv .card { max-width: 84cqw; padding: 4cqw 7cqw; border-radius: 4cqw; background: #1b281ef2; text-align: center; }
   .tv .card small { display: block; color: var(--accent); font-size: 3.3cqw; font-weight: 600; }
   .tv .card b { display: block; font-size: 7cqw; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; } .tv .card b.long { font-size: 4.4cqw; }
+  .tv :is(.card, .slide) b:has(strong) { font-weight: 400; } .tv strong { font-weight: 700; }
   .tv .card .clock { font-size: 16cqw; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .tv .card span { display: block; color: #ffffffb8; font-size: 3.6cqw; margin-top: 1cqw; }
   .tv .party { background: #3b543f; } .tv .alert { box-shadow: 0 0 0 .6cqw #ff6b6b; } .tv .alert small { color: #ff8d8d; }
   .tv .slide { display: grid; place-content: center; justify-items: center; gap: 1.6cqw; text-align: center; padding: 5cqw; opacity: 0; transition: opacity .4s; }
   .tv .slide.on { opacity: 1; }
   .tv .slide b { font-size: 7.4cqw; font-weight: 600; line-height: 1.15; } .tv .slide small { color: var(--accent); font-size: 3.8cqw; font-weight: 600; }
-  .tv .slide .code { width: 19cqw; height: 19cqw; } .tv .slide ol { margin: 0; padding-left: 5cqw; text-align: left; }
+  .tv .slide .code { width: 19cqw; height: 19cqw; } .tv .rl p { display: flex; align-items: center; gap: 2cqw; margin: 0 0 1cqw; color: #fff; font-size: 4.2cqw; text-align: left; }
   .tv .sky { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* Spellen: a card for each game with a small demo of it. The one that is on comes first, over the full width. */
   .games { display: grid; gap: 16px; align-items: start; margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
@@ -964,18 +987,11 @@
       <canvas id="wifi-qr" width="320" height="320" title="Scan om te verbinden"></canvas>
     </div>
   </section>
-  <section id="s-rules">
-    <h2><i data-icon="house"></i>Huisregels</h2>
-    <p>Ze staan op de gastenpagina en in de welkomstshow. Zet elke regel op een eigen regel, hooguit vijf.</p>
-    <textarea id="hr-text" maxlength="320" placeholder="Schoenen uit&#10;Roken in de tuin&#10;Taxi om 01:00"></textarea>
-    <div class="row"><button class="go" id="hr-save">Opslaan</button></div>
-    <div class="msg" id="hr-msg"></div>
-  </section>
   <section id="s-notice">
     <div class="show" aria-hidden="true"><div class="tv" data-tv="notice"></div></div>
     <h2><i data-icon="message-square-text"></i>Melding op het scherm</h2>
     <div id="notice-live"></div>
-    <p>Groot in beeld, over alles heen.</p>
+    <p>Groot in beeld, over alles heen. Met **sterretjes** maak je woorden dik.</p>
     <label for="n-text">Bericht</label>
     <textarea id="n-text" maxlength="280" placeholder="Bijv. De pizza's zijn er!"></textarea>
     <div class="row">
@@ -1198,6 +1214,22 @@
       <p>Elke foto komt in het fotoalbum, waar jij ze kunt verwijderen. Een gast ziet daar alleen zijn eigen foto's. Loopt de slideshow, dan
         kunnen gasten alle foto's bekijken en downloaden.</p>
       <p>De slideshow komt in beeld als de muziek gepauzeerd is, tijdens een pauze, of als je hem zelf aanzet. Staan foto's uit, dan is er geen slideshow.</p>
+    </details>
+  </section>
+  <section id="s-rules">
+    <h2><i data-icon="house"></i>Huisregels</h2>
+    <p>Ze staan op de gastenpagina en in de welkomstshow. Tik een regel aan of typ er zelf een.</p>
+    <div class="chips" id="hr-presets"></div>
+    <div class="row"><input id="hr-new" maxlength="60" autocomplete="off" style="flex:1 1 200px;margin:0" placeholder="Eigen regel. Bijv. Handdoeken liggen in de gang" aria-label="Eigen regel">
+      <button class="go" id="hr-add">Toevoegen</button></div>
+    <ul id="hr-list"></ul>
+    <div class="msg" id="hr-msg" role="status"></div>
+    <details class="more"><summary>Uitleg</summary>
+      <p><b>Tijd:</b> vul je een tijd in, dan komt de regel om die tijd vanzelf 20 seconden groot op de schermen. Alleen als er muziek speelt,
+        en niet midden in een spelronde, melding of pauze: dan wacht hij, hooguit een half uur.</p>
+      <p><b>Aan en uit:</b> er kunnen vijf regels tegelijk aan. Een regel die uit staat, blijft bewaard voor een volgend feest.</p>
+      <p><b>Dikke letters:</b> zet twee sterretjes om een woord, zoals **buiten**. Met één sterretje wordt het schuin.</p>
+      <p><b>Volgorde:</b> versleep de puntjes, of gebruik de pijltjes omhoog en omlaag op je toetsenbord. Tik op het icoon om een ander te kiezen.</p>
     </details>
   </section>
   <section id="s-screen">
@@ -1883,7 +1915,7 @@ function render() {
     </div>`).join("") : `<p class="empty">Nog geen schermen. Open FeestDisplay op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p>`;
 
   const n = s.notice;
-  $("notice-live").innerHTML = n ? `<div class="live"><div><b>Staat nu op het scherm</b>${esc(n.text)}
+  $("notice-live").innerHTML = n ? `<div class="live"><div><b>Staat nu op het scherm</b>${Icon.rich(n.text)}
       <p>${n.until ? "nog " + mmss(n.until - Date.now() - offset) : "tot je hem weghaalt"}</p></div>
       <button class="bad" id="n-clear">Weghalen</button></div>` : "";
   if (n) $("n-clear").onclick = () => api("notice-clear", {}).then(refresh).catch(e => msg("n-msg", e.message, true));
@@ -1909,7 +1941,7 @@ function render() {
     $("wl-auto").checked = pa.welcome_auto !== false;
     $("wl-every").value = String(pa.welcome_every || 0);
     $("wl-every-v").textContent = everyText(pa.welcome_every || 0);
-    $("hr-text").value = (pa.house_rules || []).join("\n");
+    Rules.fill(pa.house_rules || []);
     $("p-clean").checked = !!pa.clean;
     $("snd-on").checked = pa.sound_on !== false;
     $("snd-vol").value = String(pa.sound_vol ?? 50);
@@ -1971,22 +2003,22 @@ const TV = (() => {
     return `${song()}<div><svg class="sky" viewBox="0 0 160 90"><path d="${[0, 1, 2, 3].map(k => `M${k * 50 - 5} 5q25 11 50 0`).join("")}" fill="none" stroke="#ffffff66" stroke-width=".6"/>${g}${sky}</svg></div>`;
   }
   function welcome() {
-    const host = val("h-host"), text = val("wl-text"), rules = val("hr-text").split("\n").map(r => r.trim()).filter(Boolean).slice(0, 5);
+    const host = val("h-host"), text = val("wl-text"), rules = Rules.on();
     const slides = [
-      host || !text ? `<small>Welkom${host ? " bij" : ""}</small><b>${esc(host || "Fijn dat je er bent")}</b>${text ? `<span>${esc(text)}</span>` : ""}` : `<b>${esc(text)}</b>`,
+      host || !text ? `<small>Welkom${host ? " bij" : ""}</small><b>${esc(host || "Fijn dat je er bent")}</b>${text ? `<span>${Icon.rich(text)}</span>` : ""}` : `<b>${Icon.rich(text)}</b>`,
       `<small>Zo doe je mee</small>${code}<span>Scan, vul je naam in en doe mee</span>`,
       `<small>Vanavond</small><b>Dit staat aan</b><span>Spellen, verzoeknummers en berichten</span>`,
       on("w-show") && val("w-ssid") ? `<small>Geen wifi?</small>${code}<span>${esc(val("w-ssid"))}</span>` : "",
-      rules.length ? `<small>Huisregels</small><ol>${rules.map(r => `<li>${esc(r)}</li>`).join("")}</ol>` : "",
+      rules.length ? `<small>Huisregels</small><div class="rl">${rules.map(r => `<p>${Icon.svg(r.ic)}<span>${Icon.rich(r.text)}</span></p>`).join("")}</div>` : "",
     ].filter(Boolean);
     return slides.map((h, i) => `<div class="slide${i ? "" : " on"}">${h}</div>`).join("");
   }
   const DRAW = {
     song: () => song({ n: +$("p-upnext").value, lyrics: on("p-lyrics"), karaoke: on("p-karaoke"), clean: on("p-clean") }),
     notice: () => { const st = $("n-style").value, t = val("n-text") || "De pizza's zijn er!";
-      return over(st, `<small>${{ info: "Mededeling", party: "Feest", alert: "Belangrijk" }[st]}</small><b class="${t.length > 50 ? "long" : ""}">${esc(t)}</b>`); },
-    break: () => over("", `<small>${esc(val("b-title") || "Pauze")}</small><b class="clock">${esc(String(+$("b-min").value || 0))}:00</b><span>We gaan zo verder</span>`),
-    pb: () => over("", `<small>Party Break</small><b class="${val("g-title").length > 40 ? "long" : ""}">${esc(val("g-title") || "We zijn zo terug")}</b>${val("g-text") ? `<span>${esc(val("g-text"))}</span>` : ""}${$("g-resume").value ? `<span>Het feest gaat verder om ${esc($("g-resume").value)}</span>` : ""}`),
+      return over(st, `<small>${{ info: "Mededeling", party: "Feest", alert: "Belangrijk" }[st]}</small><b class="${Icon.plain(t).length > 50 ? "long" : ""}">${Icon.rich(t)}</b>`); },
+    break: () => over("", `<small>${Icon.rich(val("b-title") || "Pauze")}</small><b class="clock">${esc(String(+$("b-min").value || 0))}:00</b><span>We gaan zo verder</span>`),
+    pb: () => over("", `<small>Party Break</small><b class="${val("g-title").length > 40 ? "long" : ""}">${Icon.rich(val("g-title") || "We zijn zo terug")}</b>${val("g-text") ? `<span>${Icon.rich(val("g-text"))}</span>` : ""}${$("g-resume").value ? `<span>Het feest gaat verder om ${esc($("g-resume").value)}</span>` : ""}`),
     decor, welcome,
   };
   const last = {};
@@ -2377,21 +2409,21 @@ function renderParty() {
   const radRules = pa.rad_on ? pa.rad_rules || [] : [], radKey = JSON.stringify(radRules);
   if ($("rd-rules").dataset.key !== radKey) {
     $("rd-rules").dataset.key = radKey;
-    $("rd-rules").innerHTML = radRules.map(r => `<div class="m"><div><small>Regel van ${esc(r.name)}</small><br>${esc(r.text)}</div>
+    $("rd-rules").innerHTML = radRules.map(r => `<div class="m"><div><small>Regel van ${esc(r.name)}</small><br>${Icon.rich(r.text)}</div>
       <button data-del="${esc(r.id)}">Weg</button></div>`).join("");
   }
   $("no-toggle").textContent = pa.nooit_on ? "Stoppen" : "Starten";
   $("no-toggle").className = pa.nooit_on ? "bad" : "go";
   $("no-ask").hidden = !pa.nooit_on;
   const no = pa.nooit, nr = no && no.result;
-  $("no-live").innerHTML = !no ? "" : `Ik heb nog nooit <b>${esc(no.q)}</b><br>` + (no.open ? `${no.n} ${no.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
+  $("no-live").innerHTML = !no ? "" : `Ik heb nog nooit <b>${Icon.rich(no.q)}</b><br>` + (no.open ? `${no.n} ${no.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
     : nr.pct === null ? `Te weinig antwoorden (${nr.n}) voor een percentage.` : `<b>${nr.pct}%</b> deed het wel (${nr.did} van ${nr.n}).`) + nextAt(pa.nooit_next, "Volgende vraag");
   if (document.activeElement !== $("no-auto")) { $("no-auto").value = String(pa.nooit_auto || 0); autoLabel("no"); }
   $("tv-toggle").textContent = pa.trivia_on ? "Stoppen" : "Starten";
   $("tv-toggle").className = pa.trivia_on ? "bad" : "go";
   $("tv-ask").hidden = !pa.trivia_on;
   const tv = pa.trivia;
-  $("tv-live").innerHTML = !tv ? "" : `<b>${esc(tv.q)}</b>${tv.right ? ` Antwoord: <b>${esc(tv.right)}</b>` : ""}<br>` + (tv.open ? `${tv.n} ${tv.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
+  $("tv-live").innerHTML = !tv ? "" : `<b>${Icon.rich(tv.q)}</b>${tv.right ? ` Antwoord: <b>${esc(tv.right)}</b>` : ""}<br>` + (tv.open ? `${tv.n} ${tv.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
     : !tv.answers.length ? "Niemand heeft geantwoord." : tv.answers.map(a => `${a.ok ? "✓ " : ""}${esc(a.text)} (${a.n})`).join(" · ")) + nextAt(pa.trivia_next, "Volgende vraag");
   if (document.activeElement !== $("tv-auto")) { $("tv-auto").value = String(pa.trivia_auto || 0); autoLabel("tv"); }
 
@@ -2411,13 +2443,13 @@ function renderParty() {
     : wd.done !== null ? ` <b>${esc(wd.name)}</b>: ${wd.done ? "gedaan" : "overgeslagen"}.`
     : !wd.live ? ` <b>${esc(wd.name)}</b> koos niet op tijd.`
     : !wd.choice ? ` <b>${esc(wd.name)}</b> kiest nu waarheid of durven.`
-    : `<br><b>${esc(wd.name)}</b> · ${wd.choice === "truth" ? "Waarheid" : "Durven"}: ${esc(wd.text)}`) + (pa.wod_on ? nextAt(pa.wod_next, "Volgende speler") : "");
+    : `<br><b>${esc(wd.name)}</b> · ${wd.choice === "truth" ? "Waarheid" : "Durven"}: ${Icon.rich(wd.text)}`) + (pa.wod_on ? nextAt(pa.wod_next, "Volgende speler") : "");
   if (document.activeElement !== $("wd-auto")) { $("wd-auto").value = String(pa.wod_auto || 0); autoLabel("wd"); }
   $("wd-ok").hidden = $("wd-no").hidden = !(wd && wd.live && wd.choice);
   const rown = pa.rad_own || [], rownKey = JSON.stringify(rown);
   if ($("rd-own-list").dataset.key !== rownKey) {
     $("rd-own-list").dataset.key = rownKey;
-    $("rd-own-list").innerHTML = rown.map(o => `<div class="m"><div><small>${esc(o.label)}</small><br>${esc(o.what)}</div>
+    $("rd-own-list").innerHTML = rown.map(o => `<div class="m"><div><small>${Icon.rich(o.label)}</small><br>${Icon.rich(o.what)}</div>
       <button data-del="${esc(o.id)}">Weg</button></div>`).join("");
   }
   if (document.activeElement !== $("rd-only")) $("rd-only").checked = !!pa.rad_own_only;
@@ -2483,7 +2515,7 @@ function renderParty() {
   const msgs = pa.msgs || [], mkey = JSON.stringify(msgs.map(m => m.id));
   if ($("ms-list").dataset.key !== mkey) {
     $("ms-list").dataset.key = mkey;
-    $("ms-list").innerHTML = msgs.map(m => `<div class="m">${m.photo ? `<a href="/foto/${esc(m.photo)}.jpg" target="_blank"><img class="thumb" src="/foto/${esc(m.photo)}.jpg" alt=""></a>` : ""}<div><b>${esc(m.name)}</b>: ${esc(m.text)}</div>
+    $("ms-list").innerHTML = msgs.map(m => `<div class="m">${m.photo ? `<a href="/foto/${esc(m.photo)}.jpg" target="_blank"><img class="thumb" src="/foto/${esc(m.photo)}.jpg" alt=""></a>` : ""}<div><b>${esc(m.name)}</b>: ${Icon.rich(m.text)}</div>
       <button class="go" data-ok="1" data-id="${esc(m.id)}">Op het scherm</button><button data-ok="0" data-id="${esc(m.id)}">Weg</button></div>`).join("")
       || (pa.msg_on ? "<p>Nog geen berichten.</p>" : "");
   }
@@ -2761,13 +2793,104 @@ $("wl-play").onclick = async () => {
       (old.length ? ` ${old.join(", ")} nog niet: die app moet zich eerst bijwerken naar 5.4.` : ""));
   } catch (err) { msg("wl-msg", err.message, true); }
 };
-$("hr-save").onclick = async () => {
-  const rules = $("hr-text").value.split("\n").map(r => r.trim()).filter(Boolean);
-  try {
-    await api("party", { house_rules: rules });
-    msg("hr-msg", rules.length > 5 ? "Opgeslagen. Alleen de eerste vijf staan in de welkomstshow." : rules.length ? "Opgeslagen." : "De huisregels zijn leeg: de welkomstshow slaat ze over.");
-  } catch (err) { msg("hr-msg", err.message, true); }
-};
+/** Huisregels: a list that saves itself. What counts is in the Hub (hub/sp_rules.py): it also picks the icon from the words. */
+const Rules = (() => {
+  const MAX = 12, SHOW = 5;
+  const ICONS = ["footprints", "cigarette", "volume-1", "moon", "door-closed", "wine", "recycle", "paw-print", "car", "camera", "house", "users", "megaphone"];
+  const NAMES = ["schoenen", "roken", "zachter", "nacht", "deur", "glas", "afval", "huisdier", "auto", "camera", "huis", "mensen", "megafoon"];
+  const PRESETS = [["footprints", "Schoenen uit"], ["cigarette", "Roken doen we buiten"], ["volume-1", "Muziek zachter", "23:00"], ["moon", "Ramen dicht, de buren slapen", "23:00"],
+    ["door-closed", "Boven is privé"], ["recycle", "Glas in de glasbak"], ["wine", "Zet je glas op een onderzetter"], ["paw-print", "Huisdieren niet voeren"], ["car", "Drank op? Neem een taxi"]];
+  let list = [], picking = "";
+  const live = () => list.filter(r => r.on);
+  function draw() {
+    $("hr-list").innerHTML = list.map(r => `<li data-id="${r.id}" class="${r.on ? "" : "off"}">
+      <button class="grip" title="Verslepen" aria-label="${esc(r.text)} verplaatsen">${Icon.svg("grip-vertical")}</button>
+      <button class="ric" title="Ander icoon" aria-label="Icoon kiezen" aria-expanded="${picking === r.id}">${Icon.svg(r.ic)}</button>
+      <input data-f="text" maxlength="60" value="${esc(r.text)}" aria-label="Regel"><button class="del" title="Verwijderen" aria-label="${esc(r.text)} verwijderen">${Icon.svg("x")}</button>
+      ${picking === r.id ? `<div class="icons">${ICONS.map((n, i) => `<button data-ic="${n}" class="${n === r.ic ? "on" : ""}" title="${NAMES[i]}" aria-label="${NAMES[i]}">${Icon.svg(n)}</button>`).join("")}</div>` : ""}
+      <div class="sub"><label><input type="checkbox" data-f="on"${r.on ? " checked" : ""}> Aan</label>
+        <label><span><span class="tv-at">Op de tv </span>om</span> <input type="time" title="Zo laat komt de regel op de tv" data-f="at" value="${r.at}"></label><button class="now">Nu tonen</button></div></li>`).join("");
+    const have = new Set(list.map(r => r.text.toLowerCase()));
+    $("hr-presets").innerHTML = list.length >= MAX ? "" : PRESETS.map(([ic, text, at], i) => have.has(text.toLowerCase()) ? "" :
+      `<button data-i="${i}">${Icon.svg(ic)}${text}${at ? ` · ${at}` : ""}</button>`).join("");
+  }
+  async function save(done) {
+    draw();
+    try {
+      await api("party", { house_rules: list });
+      await refresh();
+      list = state.party.house_rules;   // with the ids and icons the Hub chose
+      if (!$("hr-list").contains(document.activeElement)) draw();
+      else list.forEach(r => { const b = $("hr-list").querySelector(`[data-id="${r.id}"] .ric`); if (b) b.innerHTML = Icon.svg(r.ic); });
+      TV.paint();
+      msg("hr-msg", done);
+    } catch (err) { msg("hr-msg", err.message, true); }
+  }
+  function add(rule) {
+    if (!rule.text) return msg("hr-msg", "Typ eerst een regel.", true);
+    if (list.length >= MAX) return msg("hr-msg", `Er passen ${MAX} regels in de lijst. Haal er eerst een weg.`, true);
+    const on = live().length < SHOW;
+    list.push({ id: Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, "0")).join(""), icon: "", ic: "megaphone", at: "", ...rule, on });
+    save(on ? "Toegevoegd." : "Toegevoegd, maar nog uit: er staan er al vijf aan.");
+  }
+  $("hr-presets").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const [ic, text, at] = PRESETS[+b.dataset.i];
+    add({ text, icon: ic, ic, at: at || "" });
+  };
+  $("hr-add").onclick = () => { const text = $("hr-new").value.trim(); if (text) $("hr-new").value = ""; add({ text }); };
+  $("hr-new").onkeydown = e => { if (e.key === "Enter") $("hr-add").click(); };
+  const of = e => { const li = e.target.closest("li"); return li && list.find(r => r.id === li.dataset.id); };
+  $("hr-list").onchange = e => {
+    const r = of(e), f = e.target.dataset.f; if (!r || !f) return;
+    if (f === "on") {
+      if (e.target.checked && live().length >= SHOW) { e.target.checked = false; return msg("hr-msg", "Er kunnen er vijf tegelijk aan. Zet er eerst een uit.", true); }
+      r.on = e.target.checked;
+    } else if (f === "text") {
+      const t = e.target.value.trim();
+      if (!t) { e.target.value = r.text; return; }
+      r.text = t;
+    } else r.at = e.target.value;
+    save(f === "at" ? (r.at ? `Komt om ${r.at} op de schermen als er dan muziek speelt.` : "Deze regel heeft geen tijd meer.") : "Opgeslagen.");
+  };
+  $("hr-list").onclick = async e => {
+    const r = of(e), b = e.target.closest("button"); if (!r || !b) return;
+    if (b.dataset.ic) { r.icon = r.ic = b.dataset.ic; picking = ""; save("Opgeslagen."); }
+    else if (b.classList.contains("ric")) { picking = picking === r.id ? "" : r.id; draw(); }
+    else if (b.classList.contains("del")) { list = list.filter(x => x !== r); save("Weggehaald."); }
+    else if (b.classList.contains("now")) {
+      try { await api("rule-show", { id: r.id }); msg("hr-msg", `"${Icon.plain(r.text)}" staat 20 seconden op de schermen.`); refresh(); } catch (err) { msg("hr-msg", err.message, true); }
+    }
+  };
+  function order() {
+    const ids = [...$("hr-list").children].map(li => li.dataset.id);
+    if (ids.join() === list.map(r => r.id).join()) return;
+    list.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    save("Volgorde opgeslagen.");
+  }
+  $("hr-list").onpointerdown = e => {
+    if (!e.target.closest(".grip")) return;
+    e.preventDefault();
+    const li = e.target.closest("li");
+    li.classList.add("drag");
+    const move = ev => {
+      const up = li.previousElementSibling, down = li.nextElementSibling, mid = x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; };
+      if (up && ev.clientY < mid(up)) up.before(li); else if (down && ev.clientY > mid(down)) down.after(li);
+    };
+    const end = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end); li.classList.remove("drag"); order(); };
+    addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
+  };
+  $("hr-list").onkeydown = e => {
+    if (!e.target.closest(".grip") || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    const li = e.target.closest("li"), id = li.dataset.id, to = e.key === "ArrowUp" ? li.previousElementSibling : li.nextElementSibling;
+    if (!to) return;
+    e.key === "ArrowUp" ? to.before(li) : to.after(li);
+    order();
+    $("hr-list").querySelector(`[data-id="${id}"] .grip`).focus();
+  };
+  return { fill(r) { list = r; draw(); }, on: live };
+})();
 $("h-reveal").onchange = async e => {   // for every screen, so it lives in the Hub, and saves straight away
   try {
     await api("party", { reveal_on: e.target.checked });
@@ -3074,7 +3197,7 @@ function renderBreak() {
   if (!b) { $("break-live").innerHTML = ""; return; }
   const left = b.until - Date.now() - offset;
   if (!$("b-clock")) {
-    $("break-live").innerHTML = `<div class="live"><div><b>${esc(b.title)}</b><span class="clock" id="b-clock"></span></div>
+    $("break-live").innerHTML = `<div class="live"><div><b>${Icon.rich(b.title)}</b><span class="clock" id="b-clock"></span></div>
       <button id="b-more">+5 min</button><button class="bad" id="b-stop">Stoppen</button></div>`;
     $("b-more").onclick = () => api("break-extend", { minutes: 5 }).then(refresh).catch(e => msg("b-msg", e.message, true));
     $("b-stop").onclick = () => api("break-clear", {}).then(refresh).catch(e => msg("b-msg", e.message, true));
@@ -3219,7 +3342,7 @@ const Wait = (() => {
       ...(pa.reqs || []).map(r => ({ kind: "request", id: r.id, icon: "list-music", label: "Verzoeknummer",
         html: `<b>${esc(r.title)}</b> <small>${esc(r.artist)}</small><br><small>van ${esc(r.name)}</small>`, yes: dj ? "Straks" : "In de wachtrij", no: "Nee" })),
       ...(pa.msgs || []).map(m => ({ kind: "message", id: m.id, icon: m.photo ? "" : "message-square-text", photo: m.photo, label: m.photo ? "Foto" : "Bericht",
-        html: `<b>${esc(m.name)}</b>: ${esc(m.text)}`, yes: "Op het scherm", no: "Weg" })),
+        html: `<b>${esc(m.name)}</b>: ${Icon.rich(m.text)}`, yes: "Op het scherm", no: "Weg" })),
     ];
     const ids = items.map(x => x.kind + ":" + x.id);
     if (seen && bellOn() && ids.some(id => !seen.has(id))) bell();

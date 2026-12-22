@@ -150,7 +150,7 @@ const Hub = (() => {
       shoutId = m.id;
       sound("swoosh");
       sh.querySelector("b").textContent = m.name + (m.text && !m.photo ? ":" : "");   // with a photo the name stands above the words
-      sh.querySelector("span").textContent = m.text;
+      sh.querySelector("span").innerHTML = Icon.rich(m.text);
       // A photo with it: the pill grows into a card with the photo (from the Hub, like everything else here).
       const img = sh.querySelector("img");
       sh.classList.toggle("withphoto", !!m.photo);
@@ -221,8 +221,8 @@ const Hub = (() => {
     const rl = p && p.rules, rc = $("rules");
     rc.hidden = !(rl && rl.length);
     if (!rc.hidden) {
-      const t = rl.map(r => r.text).join(" · ");
-      if (rc.querySelector(".stat").textContent !== t) rc.querySelector(".stat").textContent = t;
+      const t = rl.map(r => Icon.rich(r.text)).join(" · "), st = rc.querySelector(".stat");
+      if (st.dataset.key !== t) { st.dataset.key = t; st.innerHTML = t; }
     }
     const y = p && p.year, yc = $("yeargame");
     yc.hidden = !(y && y.phase === "guess");
@@ -355,6 +355,13 @@ const Hub = (() => {
       e.append(text);
       card.append(e);
     };
+    /** The same with the host's or a guest's own words: **bold** and *italic* work. */
+    const addRich = (cls, text, icon) => {
+      add(cls, "", icon);
+      const s = document.createElement("span");
+      s.innerHTML = Icon.rich(text);
+      card.lastElementChild.append(s);
+    };
     if (q.phase === "guess") {
       add("q", "Raad het nummer", "mic-vocal");
       add("clock", "");
@@ -386,14 +393,14 @@ const Hub = (() => {
         }));
       } else {
         add("big", q.name);
-        add("sub", q.what, "sparkles");
+        addRich("sub", q.what, "sparkles");
         add("sub fris", "Alles mag ook met fris");
         if (Motion) Motion.from(card.querySelector(".big"), { scale: .4, opacity: 0, duration: .7, ease: "back.out(2)" });
       }
     } else if (q.phase.startsWith("nooit-")) {
       // Ik heb nog nooit…: the question with a clock, then how many did it (never who, unless they said so).
       add("q", "Ik heb nog nooit…", "hand");
-      add("qtext", q.q);
+      addRich("qtext", q.q);
       if (q.phase === "nooit-ask") {
         add("clock", "");
         add("sub", "Wel gedaan of nog nooit? Antwoord op je telefoon", "scan-line");
@@ -418,7 +425,7 @@ const Hub = (() => {
       // A question of the host's own has no options: everyone's typed answers, the most-given first.
       const mc = !!(q.options && q.options.length), letter = k => mc ? "ABCD"[k] : "";
       add("q", "PubQuiz", "circle-help");
-      add("qtext", q.q);
+      addRich("qtext", q.q);
       if (q.phase === "trivia-ask") {
         if (mc) {
           const grid = document.createElement("div");
@@ -464,7 +471,7 @@ const Hub = (() => {
       add("big", q.name);
       if (q.phase === "wod-choose") { add("sub", "Waarheid of durven? Kies op je telefoon", "smartphone"); add("clock", ""); }
       else if (q.phase === "wod-done") add("sub", q.ok ? "heeft het gedaan, +25 punten" : "slaat deze over", q.ok ? "circle-check" : "skip-forward");
-      else add("qtext", q.text);
+      else addRich("qtext", q.text);
     } else if (q.phase === "tek-choose") {
       add("q", "Tekenen en raden", "pencil");
       add("big", q.name);
@@ -547,7 +554,7 @@ const Hub = (() => {
     const seed = parseInt(String(q.id).slice(0, 6), 16) || 0;   // the same on every screen
     function ring(labels, target, ro, ri, cls, turns, max) {
       const n = labels.length, step = 360 / n, g = document.createElementNS(NS, "g");
-      labels.forEach((label, i) => {
+      labels.map(Icon.plain).forEach((label, i) => {
         const a0 = i * step, a1 = a0 + step, am = a0 + step / 2, big = step > 180 ? 1 : 0;
         const [x0, y0] = pt(ro, a0), [x1, y1] = pt(ro, a1), [x2, y2] = pt(ri, a1), [x3, y3] = pt(ri, a0);
         const path = document.createElementNS(NS, "path");
@@ -674,11 +681,11 @@ const Hub = (() => {
       box.dataset.id = n.id;
       const style = NOTICE[n.style] ? n.style : "info";
       box.className = style + " coverbg";
-      box.querySelector(".badge").innerHTML = Icon.svg(NOTICE[style][0]);
-      box.querySelector(".kind").textContent = NOTICE[style][1];
+      box.querySelector(".badge").innerHTML = Icon.svg(n.icon || NOTICE[style][0]);   // a house rule has its own icon and name
+      box.querySelector(".kind").textContent = n.label || NOTICE[style][1];
       const text = box.querySelector(".text");
-      text.textContent = n.text;
-      text.classList.toggle("long", n.text.length > 70);
+      text.innerHTML = Icon.rich(n.text);   // **bold** and *italic*; all else is escaped
+      text.classList.toggle("long", Icon.plain(n.text).length > 70);
       box.hidden = false;
     }
     const w = last && last.wifi, wc = $("wifi");
@@ -719,7 +726,7 @@ const Hub = (() => {
       Motion.fromTo(pill, { y: "-8cqh", opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "back.out(1.6)" });
     if (!pill.hidden) {
       pill.querySelector(".t").textContent = PILL[e.kind][0];
-      pill.querySelector("small").textContent = PILL[e.kind][1];
+      pill.querySelector("small").innerHTML = Icon.rich(PILL[e.kind][1]);
     }
     const full = e && (e.kind === "thanks" || e.kind === "pause");
     const kind = full ? e.kind : "";
@@ -736,8 +743,8 @@ const Hub = (() => {
     const pause = e.kind === "pause", card = box.querySelector(".card");
     card.querySelector(".kind > :first-child").outerHTML = Icon.svg(pause ? "coffee" : "party-popper");
     card.querySelector(".kind span").textContent = pause ? "Party Break" : "Bedankt voor een geweldige avond";
-    card.querySelector(".title").textContent = pause ? e.title : "We gaan langzaam afronden.";
-    card.querySelector(".text").textContent = pause ? e.text || "" : e.host ? `Bedankt namens ${e.host}` : "";
+    card.querySelector(".title").innerHTML = Icon.rich(pause ? e.title : "We gaan langzaam afronden.");
+    card.querySelector(".text").innerHTML = Icon.rich(pause ? e.text || "" : e.host ? `Bedankt namens ${e.host}` : "");
     card.querySelector(".resume").textContent = pause && e.resume ? `Feest gaat verder om: ${e.resume}` : "";
     const stats = [];
     const add = (icon, big, small, wide) => stats.push([icon, big, small, wide]);
@@ -841,7 +848,7 @@ const Hub = (() => {
     f.querySelector("i").textContent = at ? at.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" })
       + " · " + at.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "";
     f.querySelector("b").textContent = p.name || "Gast";
-    f.querySelector("span").textContent = p.text ? ": " + p.text : "";
+    f.querySelector("span").innerHTML = p.text ? ": " + Icon.rich(p.text) : "";
     box.querySelector(".bg").style.backgroundImage = `url("${src}")`;
     const count = $("slidetop").querySelector(".count");
     count.textContent = `Fotoalbum${albumDay ? " · " + albumDay : ""} · ${slideI + 1} van ${album.length}`;
@@ -954,7 +961,7 @@ const Hub = (() => {
     }
     if (!sb.hidden) {
       const left = b.until - (Date.now() + offset);
-      sb.querySelector("span").textContent = left > 0 ? `${b.title} · ${mmss(left)}` : "We gaan weer verder";
+      sb.querySelector("span").innerHTML = left > 0 ? `${Icon.rich(b.title)} · ${mmss(left)}` : "We gaan weer verder";
     }
     if (!b) { el.hidden = true; return; }
     const left = b.until - (Date.now() + offset), total = b.minutes * 60000;
@@ -965,7 +972,7 @@ const Hub = (() => {
       t.dataset.state = state;
       t.innerHTML = Icon.svg(left > 0 ? "coffee" : "party-popper") + "<span></span>";
     }
-    t.querySelector("span").textContent = left > 0 ? b.title : "We gaan weer verder";
+    t.querySelector("span").innerHTML = left > 0 ? Icon.rich(b.title) : "We gaan weer verder";
     el.querySelector(".clock").textContent = left > 0 ? mmss(left) : "0:00";
     el.querySelector(".sub").textContent = left > 0 ? "De muziek gaat zo weer verder" : "";
     el.querySelector(".ring > div").style.width = `${Math.max(0, Math.min(100, left / total * 100))}%`;

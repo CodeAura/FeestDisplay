@@ -1,11 +1,26 @@
 {
-  "version": "5.7.0",
-  "title": "Een overzichtelijke Hub",
-  "lead": "Alle pagina's van het dashboard zijn vernieuwd: minder tekst, één onderwerp per kaart, en je ziet vooraf wat er op de tv komt.",
+  "version": "5.8.0",
+  "title": "Huisregels die meedenken",
+  "lead": "Tik je huisregels aan, geef ze een tijd en zet ze met één knop op de tv. En je kunt woorden nu dik of schuin maken.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "house",
+          "Huisregels aantikken",
+          "Kies kant-en-klare regels of typ er zelf een. Elke regel krijgt een icoon, en je kunt ze verslepen, aanpassen of uitzetten."
+        ],
+        [
+          "timer",
+          "Een regel op tijd",
+          "Vul 23:00 in bij \"Ramen dicht\" en de regel komt dan vanzelf op de tv. Met Nu tonen zet je hem er meteen op."
+        ],
+        [
+          "sparkles",
+          "Dikke en schuine letters",
+          "Typ **dik** of *schuin* in huisregels, meldingen, berichten, pauzes en eigen vragen."
+        ],
         [
           "tv",
           "Zie het vooraf",
@@ -91,7 +106,7 @@
     }
   ],
   "link": {
-    "label": "Naar Scherm & sfeer",
-    "page": "sfeer"
+    "label": "Naar Gasten",
+    "page": "gasten"
   }
 }

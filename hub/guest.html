@@ -118,6 +118,12 @@
   /* Vanavond aan: everything the host switched on, as chips that take you there (no icons). */
   ol.rules { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: r; display: grid; gap: 8px; }
   ol.rules li { counter-increment: r; display: flex; gap: 10px; align-items: baseline; font-size: 16px; line-height: 1.4; }
+  .qtext:has(strong) { font-weight: 400; } .qtext strong { font-weight: 700; }
+  ol.rules li i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; align-self: flex-start;
+    background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+  ol.rules li i svg { width: 16px; height: 16px; color: inherit; }
+  ol.rules li i + span { padding-top: 3px; min-width: 0; overflow-wrap: anywhere; }
+  ol.rules li:has(i)::before { display: none; }
   ol.rules li::before { content: counter(r); flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid;
     place-items: center; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
   .chips { display: grid; gap: 1px; margin: 12px -20px -16px; background: var(--line); border-top: 1px solid var(--line);
@@ -733,7 +739,7 @@ function render() {
   if (s.nooit_on) {
     const r = s.nooit;
     if (r && r.id !== nooitId) { nooitId = r.id; msg("nooit-msg", ""); }
-    let h = !r ? "<p>Wacht op de eerste vraag.</p>" : `<div class="qtext"><small>Ik heb nog nooit…</small>${esc(r.q)}</div>`;
+    let h = !r ? "<p>Wacht op de eerste vraag.</p>" : `<div class="qtext"><small>Ik heb nog nooit…</small>${Icon.rich(r.q)}</div>`;
     if (r && r.open) h += `<p>Nog ${r.left} ${r.left === 1 ? "seconde" : "seconden"} om te antwoorden.</p>`;
     else if (r && r.result) {
       const x = r.result;
@@ -753,7 +759,7 @@ function render() {
   if (s.trivia_on) {
     const r = s.trivia, mc = !!(r && r.options && r.options.length), has = r && r.mine !== null && r.mine !== undefined;
     if (r && r.id !== triviaId) { triviaId = r.id; msg("trivia-msg", ""); $("trivia-in").value = mc || !has ? "" : r.mine; }
-    let h = !r ? "<p>Wacht op de eerste vraag.</p>" : `<div class="qtext"><small>De vraag</small>${esc(r.q)}</div>`;
+    let h = !r ? "<p>Wacht op de eerste vraag.</p>" : `<div class="qtext"><small>De vraag</small>${Icon.rich(r.q)}</div>`;
     if (r && r.open) h += `<p>Nog ${r.left} ${r.left === 1 ? "seconde" : "seconden"} om te ${mc ? "kiezen" : "antwoorden"}.</p>`;
     else if (r && r.result) {
       if (r.right) h += `<div class="pct"><b>${esc(r.right)}</b><span>${r.mine_ok === true ? (r.points ? `Goed, +${r.points} punten` : "Goed") : r.mine_ok === false ? "Helaas, fout" : "is het antwoord"}</span></div>`;
@@ -779,11 +785,11 @@ function render() {
     $("rad-round").innerHTML = !s.rad_in ? "<p>Zet het vinkje aan om op het rad te komen. Alles mag ook met fris.</p>"
       : !d ? "<p>Je staat op het rad. Wacht tot de host draait.</p>"
       : d.spinning ? "<p>Het rad draait, kijk op het scherm</p>"
-      : d.me ? `<div class="qtext"><small>Jij bent de klos</small>${esc(d.what)}</div>`
-      : `<p><b>${esc(d.name)}</b>: ${esc(d.what)}</p>`;
+      : d.me ? `<div class="qtext"><small>Jij bent de klos</small>${Icon.rich(d.what)}</div>`
+      : `<p><b>${esc(d.name)}</b>: ${Icon.rich(d.what)}</p>`;
     $("rad-rule-box").hidden = !(d && d.rule);
     setNext("rad", s.rad_next);
-    $("rad-rules").innerHTML = (s.rules || []).map(r => `<li>${esc(r.text)} <small>regel van ${esc(r.name)}</small></li>`).join("");
+    $("rad-rules").innerHTML = (s.rules || []).map(r => `<li>${Icon.rich(r.text)} <small>regel van ${esc(r.name)}</small></li>`).join("");
   }
 
   $("wod").hidden = !s.wod_on;
@@ -798,7 +804,7 @@ function render() {
       : w.done !== null ? `<p>${w.me ? "Jij" : esc(w.name)}: ${w.done ? "gedaan, goed zo." : "overgeslagen."} Wacht op de volgende speler.</p>`
       : !w.live ? "<p>Wacht op de volgende speler.</p>"
       : !w.choice ? (w.me ? `<div class="qtext">Jij bent aan de beurt</div><p>Kies binnen ${w.left} seconden.</p>` : `<p><b>${esc(w.name)}</b> kiest nu waarheid of durven.</p>`)
-      : `<div class="qtext"><small>${kind}${w.me ? "" : " voor " + esc(w.name)}</small>${esc(w.text)}</div>` + (w.me ? "<p>De host zegt of het gelukt is.</p>" : "");
+      : `<div class="qtext"><small>${kind}${w.me ? "" : " voor " + esc(w.name)}</small>${Icon.rich(w.text)}</div>` + (w.me ? "<p>De host zegt of het gelukt is.</p>" : "");
     $("wod-pick").hidden = !(w && w.me && w.live && !w.choice);
     $("wod-swap").hidden = !(w && w.me && w.live && w.choice && !w.swapped);
   }
@@ -898,14 +904,17 @@ function renderMe(s) {
 }
 /** Vanavond aan: a chip for everything the host switched on, with what it does right now; lit when it needs you. */
 let tileKeys = "";
-/** The host's house rules, as a short numbered list under Vanavond aan. */
+/** The host's house rules, as a short list with icons under Vanavond aan. */
+let ruleIcons = [];
+const ruleItems = r => r.map((x, i) => `<li>${ruleIcons[i] ? `<i>${Icon.svg(ruleIcons[i])}</i>` : ""}<span>${Icon.rich(x)}</span></li>`).join("");
 let rulesKey = "";
 function renderRules(s) {
-  const r = Array.isArray(s.rules) ? s.rules.filter(Boolean) : [], key = JSON.stringify(r);
+  const r = Array.isArray(s.rules) ? s.rules.filter(Boolean) : [], key = JSON.stringify([r, s.rule_icons]);
   if (key === rulesKey) return;
+  ruleIcons = s.rule_icons || [];
   rulesKey = key;
   $("rules").hidden = !r.length;
-  $("rules-list").innerHTML = r.map(x => `<li>${esc(x)}</li>`).join("");
+  $("rules-list").innerHTML = ruleItems(r);
 }
 function renderTonight(s) {
   const r = s.round, n = s.next, t = [];
@@ -1425,6 +1434,7 @@ const GAMES = [["quiz_on", "Raad het nummer"], ["year_on", "Raad het jaar"], ["b
 function revealList(s) {
   const games = GAMES.filter(([k]) => s[k]).map(([, name]) => name);
   const rules = Array.isArray(s.rules) ? s.rules.filter(Boolean) : [];
+  ruleIcons = s.rule_icons || [];
   const on = { vote: s.next_on, req: s.req_on, msg: s.msg_on, games: games.length, rad: s.rad_on, photos: s.msg_on && s.photos_on !== false,
     rules: rules.length };
   return REVEAL_ALL.filter(([k]) => on[k]).map(([k, title, text]) => k === "rules" ? [k, title, "Zo blijft het voor iedereen een leuk feest.", rules]
@@ -1475,7 +1485,7 @@ function revealDemo(kind, gs) {
   } else if (kind === "rules") {
     const r = (REVEAL.find(x => x[0] === "rules") || [])[3] || [];
     d.classList.add("rd");
-    d.innerHTML = `<ol class="rules">${r.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
+    d.innerHTML = `<ol class="rules">${ruleItems(r)}</ol>`;
     tl.from(d.querySelectorAll("li"), { x: 30, opacity: 0, duration: .4, ease: "power3.out", stagger: .15 });
   } else {
     d.innerHTML = [["-14", "#6d8f71", "-40px"], ["6", "#b98c5a", "0px"], ["-4", "var(--accent)", "40px"]].map(([r, c, x]) =>

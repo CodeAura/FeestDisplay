@@ -130,9 +130,9 @@ const Reveal = (() => {
         return [box, tl];
       };
     },
-    rules(rules) {
+    rules(rules, icons = []) {
       return gs => {
-        const box = el("div", "demo rules", rules.map((r, i) => `<div class="rule"><b>${i + 1}</b><span>${esc(r)}</span></div>`).join(""));
+        const box = el("div", "demo rules", rules.map((r, i) => `<div class="rule"><b>${icons[i] ? Icon.svg(icons[i]) : i + 1}</b><span>${Icon.rich(r)}</span></div>`).join(""));
         const tl = gs.timeline().from(box.children, { x: -30, opacity: 0, duration: .55, ease: "power3.out", stagger: .2 });
         return [box, tl];
       };
@@ -158,13 +158,13 @@ const Reveal = (() => {
     const on = TONIGHT.filter(([k]) => has[k]).slice(0, 8).map(([, icon, name]) => [icon, name]);
     if (on.length) items.push([WELCOME.tonight(on), "Vanavond", "Dit staat aan op de gastenpagina. Kijk er gerust vaker, er komt vanavond nog meer bij."]);
     if (d.wifi && d.wifi.ssid) items.push([WELCOME.wifi(d.wifi), "Geen wifi?", "Scan de code of typ het wachtwoord over, dan doe je ook zonder bereik mee."]);
-    if ((w.rules || []).length) items.push([WELCOME.rules(w.rules), "Huisregels", w.host ? `Van ${w.host}, met liefde.` : "Even een paar afspraken voor vanavond."]);
+    if ((w.rules || []).length) items.push([WELCOME.rules(w.rules, w.rule_icons), "Huisregels", w.host ? `Van ${w.host}, met liefde.` : "Even een paar afspraken voor vanavond."]);
     // Nothing to fill the slides with (no guest page, wifi or rules): then only the welcome itself and the end
     const who = w.host || "";   // the host's name from the dashboard; without it "Welkom op het feest"
     play(gs, {
       // "Welkom bij Sanne" with the host's own line under it; without a host name the line itself is the big one
-      intro: `<div class="eyebrow">Welkom${who ? " bij" : ""}</div><div class="ver name"><span class="new">${esc(who || w.text || "op het feest")}</span></div>` +
-        (who && w.text ? `<div class="lead">${esc(w.text)}</div>` : ""),
+      intro: `<div class="eyebrow">Welkom${who ? " bij" : ""}</div><div class="ver name"><span class="new">${who ? esc(who) : Icon.rich(w.text || "op het feest")}</span></div>` +
+        (who && w.text ? `<div class="lead">${Icon.rich(w.text)}</div>` : ""),
       items, show: 5, seen: "", outro: ["Veel plezier vanavond", d.guest ? "Scan de QR-code op het scherm en doe mee" : ""],
     });
   }

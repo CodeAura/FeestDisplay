@@ -142,6 +142,7 @@
     </div>
   </div>
 </main>
+<script src="/icons.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -210,7 +211,7 @@ function render() {
   if (s.votes) put("skip", `<h2>Ander nummer?</h2><p><b>${s.votes[0]} van ${s.votes[1]}</b> ${s.votes[0] >= s.votes[1] ? "Genoeg gasten willen een ander nummer." : "stemmen om over te slaan."} Jij beslist.</p>`);
 
   $("note-n").textContent = s.notes.length ? " " + s.notes.length : "";
-  put("notes", s.notes.map(m => `<div class="n"><div><small>${esc(m.name)}, ${ago(m.ago)}${m.only ? " · alleen voor jou" : ""}</small><p>${esc(m.text)}</p></div>
+  put("notes", s.notes.map(m => `<div class="n"><div><small>${esc(m.name)}, ${ago(m.ago)}${m.only ? " · alleen voor jou" : ""}</small><p>${Icon.rich(m.text)}</p></div>
       <button data-note="${esc(m.id)}" aria-label="Bericht van ${esc(m.name)} weghalen">Gelezen</button></div>`).join("")
     || `<p class="empty">${s.msg_on ? "Nog geen berichten." : "Berichten staan uit. De host zet ze aan in het dashboard, bij Gasten."}</p>`);
 }

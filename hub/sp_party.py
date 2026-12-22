@@ -30,6 +30,8 @@ import secrets
 import time
 import unicodedata
 
+import sp_rules
+
 QUIZ_GUESS_S = 15      # title, cover and lyrics stay hidden this long after a song starts
 QUIZ_REVEAL_S = 8      # then the answer and the top 5, this long
 MAX_TRIES = 3          # wrong guesses per round per phone
@@ -1777,7 +1779,7 @@ class Party:
                "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
                "photos_on": bool(self.cfg.get("photos_on", True)), "msg_queue": self.msg_queue(voter),
                "req_on": bool(self.cfg.get("req_on")),
-               "rules": [str(x) for x in (self.cfg.get("house_rules") or [])][:5],   # the host's house rules
+               **sp_rules.lines(sp_rules.clean(self.cfg.get("house_rules"))),   # the host's house rules, with their icons
                "wishes": [{"id": r["id"], "title": r["title"], "artist": r["artist"], "votes": len(r["votes"]) + 1,
                            "mine": voter in r["votes"]} for r in self.wishes() if r["voter"] != voter][:WISH_SHOW],
                "reqs": [{"title": r["title"], "artist": r["artist"], "state": r["state"], "votes": len(r["votes"]) + 1}
@@ -1866,7 +1868,7 @@ class Party:
         b = self.bingo
         return {"upnext": self.cfg.get("upnext", 3), "lyric_delay": self.cfg.get("lyric_delay", 0), "decor": self.cfg.get("decor", "auto"),
                 "lyrics_on": self.cfg.get("lyrics_on", True), "reveal_on": self.cfg.get("reveal_on", True),
-                "welcome_text": self.cfg.get("welcome_text", ""), "house_rules": self.cfg.get("house_rules", []),
+                "welcome_text": self.cfg.get("welcome_text", ""), "house_rules": [{**r, "ic": sp_rules.icon(r)} for r in sp_rules.clean(self.cfg.get("house_rules"))],
                 "welcome_auto": self.cfg.get("welcome_auto", True), "welcome_every": self.cfg.get("welcome_every", 0), "clean": bool(self.cfg.get("clean")),
                 "sound_on": self.cfg.get("sound_on", True), "sound_vol": self.cfg.get("sound_vol", 50),
                 "sound_screen": self.cfg.get("sound_screen", ""), "duck_on": self.cfg.get("duck_on", True),

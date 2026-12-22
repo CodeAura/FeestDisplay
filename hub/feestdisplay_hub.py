@@ -44,6 +44,7 @@ import sp_spotify  # noqa: E402
 import sp_party  # noqa: E402
 import sp_lights  # noqa: E402
 import sp_notice  # noqa: E402
+import sp_rules  # noqa: E402
 
 PORT = 8770
 DISCOVERY_PORT = 8771
@@ -391,6 +392,7 @@ class Hub:
                     busy = bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
                         bool(self.brk and not self.brk.get("resumed")) or bool(self.end)
                     self.party.games_auto(busy)
+                    self._rules_tick(busy)
                     # The welcome show by itself: asked for (first song, after a Party Break), or every so many minutes
                     # (per 10) for the guests who came later. Only with music on, and never during a game, a notice,
                     # a pause or the end: then it waits until all of that is over.
@@ -406,6 +408,25 @@ class Hub:
                 self.loop_err = {"at": time.time(), "text": f"{type(e).__name__}: {e}"[:200]}
                 traceback.print_exc()
             time.sleep(1)
+
+    def _show_rule(self, rule):
+        """A house rule as a notice on every screen, for 20 seconds."""
+        self.notice = {"id": secrets.token_hex(4), "text": rule["text"], "style": "info", "secs": 20, "label": "Huisregel",
+                       "icon": sp_rules.icon(rule), "until": self.now_ms() + 20000, "targets": [], "at": time.time()}
+
+    def _rules_tick(self, busy):
+        """A house rule with a time, e.g. 23:00 "Ramen dicht": it comes by itself, once an evening. Only while there is a
+        party (music on), and it waits for a notice, a pause or a round of a game to be over."""
+        rules = self.cfg.get("house_rules")
+        pl = self.src.player
+        if not rules or busy or not (pl and pl.get("playing")):
+            return
+        shown = self.cfg.setdefault("rules_shown", {})
+        rule = sp_rules.due(sp_rules.clean(rules), shown, time.localtime(), time.time())
+        if rule and not self.party._screen_busy(time.time()):
+            shown[rule["id"]] = [rule["at"], time.time()]
+            self._save()
+            self._show_rule(rule)
 
     def _loop_error(self):
         """An error in the every-second loop in the last minute, in words for the status light; else ""."""
@@ -557,6 +578,7 @@ class Hub:
                 pl = self.src.player or {}
                 out.append(("nummer", {"title": pl.get("title", ""), "artist": pl.get("artist", "")}))
             out += p.ha_events(was["party"], now["party"])
+            out = [(k, {f: sp_rules.plain(v) if isinstance(v, str) and k != "nummer" else v for f, v in d.items()}) for k, d in out]
         for kind, data in out:   # outside the lock: Home Assistant is called in the background
             self.lights.fire(kind, data)
 
@@ -1279,7 +1301,7 @@ class Hub:
                                   "nooit": self.party.nooit_on, "trivia": self.party.trivia_on,
                                   "wod": self.party.wod_on, "rad": self.party.rad_on, "tek": self.party.tek_on})
             out["welcome"] = {"at": self.welcome_at, "text": self.cfg.get("welcome_text", ""), "host": self.cfg.get("host", ""),
-                              "rules": self.cfg.get("house_rules", [])} if self.now_ms() - self.welcome_at < 90000 else None
+                              **sp_rules.lines(sp_rules.clean(self.cfg.get("house_rules")))} if self.now_ms() - self.welcome_at < 90000 else None
             e = self.end
             warm = bool(e and e["phase"] in ("on", "thanks") and not e.get("done"))
             moment = self._moment(out["newyear"])
@@ -1408,7 +1430,7 @@ class Hub:
                      "text": f"{r['title']} van {r['artist']}" if r["artist"] else r["title"], "yes": yes, "no": "Nee"}
                     for r in self.party.reqs if r["state"] == "wait"]
             msgs = [{"kind": "message", "id": m["id"], "title": f"{m['name']} stuurt een " + ("foto" if m.get("photo") else "bericht"),
-                     "text": m["text"], "photo": m.get("photo", ""), "yes": "Op het scherm", "no": "Weg"} for m in self.party.msgs]
+                     "text": sp_rules.plain(m["text"]), "photo": m.get("photo", ""), "yes": "Op het scherm", "no": "Weg"} for m in self.party.msgs]
             return {"items": reqs + msgs}
 
     def admin_state(self):
@@ -1642,8 +1664,9 @@ class Hub:
                 if "welcome_text" in b:
                     self.cfg["welcome_text"] = " ".join(str(b["welcome_text"] or "").split())[:120]
                 if "house_rules" in b:
-                    rules = b["house_rules"] if isinstance(b["house_rules"], list) else str(b["house_rules"] or "").splitlines()
-                    self.cfg["house_rules"] = [r for r in (" ".join(str(x).split())[:60] for x in rules) if r][:5]
+                    old, new = sp_rules.clean(self.cfg.get("house_rules")), sp_rules.clean(b["house_rules"])
+                    sp_rules.just_set(old, new, self.cfg.setdefault("rules_shown", {}), time.localtime(), time.time())
+                    self.cfg["house_rules"] = new
                 if "welcome_auto" in b:
                     self.cfg["welcome_auto"] = bool(b["welcome_auto"])
                 if "welcome_every" in b:   # minutes, per 10 minutes: 0 (off) to 3 hours
@@ -1868,6 +1891,12 @@ class Hub:
                 name = str(b.get("name", "ding"))   # which sound: the screen reads it after the ":"
                 self.sound_test = {"id": secrets.token_hex(4) + ":" + (name if name.isalpha() and len(name) < 12 else "ding"),
                                    "at": time.time()}
+                return 200, {}
+            if action == "rule-show":   # a house rule on the screens right now
+                rule = next((r for r in sp_rules.clean(self.cfg.get("house_rules")) if r["id"] == str(b.get("id", ""))), None)
+                if not rule:
+                    return 404, {"error": "Deze regel bestaat niet meer. Ververs de pagina."}
+                self._show_rule(rule)
                 return 200, {}
             if action == "notice-clear":
                 self.notice = None
