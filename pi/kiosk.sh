@@ -17,6 +17,10 @@ BROWSER="$(command -v chromium-browser || command -v chromium || true)"
 [ -n "$BROWSER" ] || { echo "Chromium niet gevonden: sudo apt install chromium-browser" >&2; exit 1; }
 
 # A profile of its own, so the Spotify login and settings survive a reboot and stay apart from normal browsing.
-exec "$BROWSER" --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble \
+# After an update install.sh closes the browser: then open again, with the new files. Closed by yourself: stay closed.
+BUILD="$(dirname "$0")/build"
+WAS="$(cat "$BUILD" 2>/dev/null || true)"
+"$BROWSER" --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble \
   --check-for-update-interval=31536000 --password-store=basic \
-  --user-data-dir="$HOME/.config/feestdisplay-browser" "$URL"
+  --user-data-dir="$HOME/.config/feestdisplay-browser" "$URL" || true
+[ "$(cat "$BUILD" 2>/dev/null || true)" = "$WAS" ] || exec "$0" "$@"

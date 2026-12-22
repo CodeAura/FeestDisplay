@@ -95,7 +95,7 @@ Of je de uitleg al hebt gezien, onthoudt elke browser zelf: op je telefoon zie j
 Bij **Overzicht → Schermen** staat bij elk scherm de schakelaar **Lichte stand**. Dat scherm gebruikt dan zuinigere effecten: glas zonder live vervaging, minder vlokken, en lampjes die in groepjes knipperen. Alles blijft zichtbaar en het beeld loopt veel soepeler.
 
 * Op **Android TV** staat hij vanzelf aan.
-* Een ander scherm zet hem zelf aan als het een tijdje te traag is.
+* Een ander scherm, ook de kaart in Home Assistant, zet hem zelf aan als het een tijdje te traag is, en onthoudt dat een week.
 * Kies je zelf aan of uit, dan onthoudt de Hub dat voor dat scherm.
 
 ## Schermen koppelen
@@ -134,7 +134,7 @@ Draaien jij en je huisgenoot of partner allebei muziek? Koppel dan meerdere acco
 De Hub wisselt nooit zelf: alleen jij kiest welk account actief is. Speelt er op een ander account muziek, dan verandert er op de schermen niets tot je in het dashboard op dat account tikt.
 
 Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; er komt geen tweede bij. Verloopt de koppeling van één account, dan verdwijnt alleen dat account uit de rij.
-* **⬇️ Update beschikbaar** (alleen bij een Hub op een server): staat er een nieuwe versie klaar, dan verschijnt er een venster over het dashboard, net als "Wat is er nieuw". Kies **Bijwerken naar …** of **Later** (dan zie je het bij je volgende bezoek weer). Zelf kijken kan onder **Hub → Controleren op updates**.
+* **⬇️ Update beschikbaar** (alleen bij een Hub op een server of Raspberry Pi): staat er een nieuwe versie klaar, dan verschijnt er een venster over het dashboard, net als "Wat is er nieuw". Kies **Bijwerken naar …** of **Later** (dan zie je het bij je volgende bezoek weer). Zelf kijken kan onder **Hub → Controleren op updates**.
 * **🎉 Spellen**: elk spel heeft een eigen kaart met een kleine demo, een korte uitleg en een knop **Starten**. Het spel dat loopt, staat bovenaan met **Nu bezig**. Eigen vragen, Automatisch en de volledige uitleg staan onder **Uitleg en instellen**. Daaronder staan de _Stand van de avond_ en de afspeellijst voor de spellen. Zie [Feestspellen](feestspellen.md).
 * **💬 Berichten** en **Foto's en slideshow**: berichtjes van gasten (met of zonder goedkeuring, met of zonder foto) en het fotoalbum met slideshow. Met **Bericht sturen** zet je zelf een bericht in de wachtrij, zonder goedkeuring en met jouw naam als host erbij (of de naam van de Hub als je geen naam hebt ingevuld).
 * **📺 Scherm & songtekst**: hoeveel komende nummers de schermen tonen, songteksten aan of uit, en **Songtekst later tonen**.

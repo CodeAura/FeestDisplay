@@ -1408,7 +1408,7 @@ class Hub:
         return self._latest_tag
 
     def updater(self):
-        """Is something watching update-now? The systemd path unit (server/install.sh, Proxmox) or the Docker
+        """Is something watching update-now? The systemd path unit (server/install.sh, pi/install.sh, Proxmox) or the Docker
         updater container (SPOTIPARTY_UPDATES=1 in server/docker-compose.yml)."""
         return any(p.exists() for p in self.UPDATE_PATH_UNITS) or os.environ.get("SPOTIPARTY_UPDATES") == "1"
 

@@ -1,11 +1,21 @@
 {
-  "version": "5.9.4",
-  "title": "Vloeiender op je tv",
-  "lead": "Het scherm loopt veel soepeler op Android TV, met een lichte stand die je per scherm aan of uit zet.",
+  "version": "5.9.5",
+  "title": "Vanzelf bij, en overal vloeiend",
+  "lead": "Een Raspberry Pi werkt zichzelf voortaan bij, en de kaart in Home Assistant heeft nu ook een lichte stand.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "download",
+          "Raspberry Pi werkt zichzelf bij",
+          "Elke nacht, als er geen muziek speelt. Is de Pi je Hub, dan kan het ook met de knop bij Instellingen."
+        ],
+        [
+          "house",
+          "Lichte stand in Home Assistant",
+          "Voor een wandtablet die hapert. Vanzelf, met lite: true in de kaart, of met één tik in de Hub-kaart."
+        ],
         [
           "sparkles",
           "Lichte stand",

@@ -92,6 +92,7 @@ netwerk mag de Hub bedienen; een website op internet niet.
 | Geen Jam-code, meldingen of pauze | Vul `hub:` in de kaart in. Druk in de kaart op **S**: onder **Hub** staat of hij verbonden is. |
 | _"Geen Hub gevonden op …"_ | Staat FeestDisplay aan op de Hub-pc? Klopt het IP-adres in `hub:`? |
 | _"Deze pagina draait via https://, de Hub via http://"_ | Open je dashboard thuis via `http://` (bijvoorbeeld `http://homeassistant.local:8123`). Een https-pagina, zoals via Nabu Casa, mag de Hub op `http://` niet bereiken. |
+| De kaart hapert op je tablet | Zet `lite: true` in de kaart, zie [Hapert je tablet?](kaart-toevoegen.md#hapert-je-tablet). |
 | De kaart is klein, niet volledig scherm | Zet `fullscreen: true` in de kaart. |
 | Na een update verandert er niets | Herlaad met **Ctrl+F5**, en kijk bij **Bronnen** dat er maar één `feestdisplay-card.js` staat. |
 

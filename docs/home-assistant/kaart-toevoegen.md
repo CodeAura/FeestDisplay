@@ -41,6 +41,16 @@ Klik op **Opslaan** en **Gereed**. Zet muziek aan: je ziet de hoes, de titel, de
 {% endstep %}
 {% endstepper %}
 
+## Hapert je tablet?
+
+Een oudere wandtablet kan moeite hebben met de effecten. De **lichte stand** toont hetzelfde scherm met zuinigere effecten. De kaart zet hem na ongeveer een minuut zelf aan als het beeld te traag is, en onthoudt dat een week. Zelf kiezen kan ook:
+
+* **In de kaart:** zet er `lite: true` bij (of `lite: false` voor altijd alle effecten).
+* **In de FeestDisplay Hub-kaart:** tik onder **Lichte stand** op de naam van het scherm.
+* **In het Hub-dashboard:** bij **Overzicht → Schermen**.
+
+Wat je in de Hub kiest, gaat voor op `lite:` in de kaart.
+
 ## Waarom het Hub-adres?
 
 De tv en de pc-app vinden de Hub zelf op het netwerk. Een webpagina in Home Assistant mag dat niet, dus vertel je de kaart waar de Hub staat met `hub:`. Via de Hub krijgt de kaart:

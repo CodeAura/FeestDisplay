@@ -10,6 +10,7 @@
 //   fullscreen: true                    # over the whole Home Assistant window
 //   hub: http://192.168.1.20:8770       # optional: notices, break and Wi-Fi from the FeestDisplay Hub
 //   name: Woonkamer-tablet              # optional: this screen's name in the hub
+//   lite: true                          # optional: cheaper effects for a slow tablet (else it finds out itself)
 //   height: 480px                       # card height when not full screen
 const BASE = new URL(".", import.meta.url).pathname.replace(/\/$/, "");
 // The screen itself, inlined by tools/build_ha.py for the HACS / one-file version (null in web/: then the card
@@ -34,6 +35,7 @@ class FeestDisplayCard extends HTMLElement {
     if (c.entity) q.set("entity", c.entity);
     if (c.hub) q.set("hub", c.hub);
     if (c.name) q.set("name", c.name);
+    if (typeof c.lite === "boolean") q.set("lite", c.lite ? "1" : "0");
     return q.toString();
   }
 
@@ -279,6 +281,7 @@ class FeestDisplayHubCard extends HTMLElement {
         ${toggle("karaoke", "Karaoke", s.party.karaoke)}
         ${toggle("clean", "Alleen de muziek", s.party.clean)}
       </div>
+      ${this._lite(s)}
 
       <h4>Foto's en lampen</h4>
       <div class="chips">
@@ -288,6 +291,13 @@ class FeestDisplayHubCard extends HTMLElement {
 
       ${this._err ? `<p class="err">${hubEsc(this._err)}</p>` : this._note ? `<p class="ok">${hubEsc(this._note)}</p>` : ""}
       <a class="dash" href="${hubEsc(this._hub)}/" target="_blank" rel="noopener">Open het hele dashboard</a>`;
+  }
+
+  /** The light mode per screen that is on (an older screen can't: it says nothing about it). */
+  _lite(s) {
+    const can = (s.screens || []).filter((x) => x.online && typeof x.lite === "boolean");
+    return can.length ? `<h4>Lichte stand</h4><p class="st">Zuinigere effecten voor een scherm dat hapert.</p><div class="chips">${can.map((x) =>
+      `<button class="chip ${x.lite ? "on" : ""}" aria-pressed="${x.lite}" data-a="lite" data-id="${hubEsc(x.id)}" data-on="${x.lite ? 0 : 1}">${hubEsc(x.name)}</button>`).join("")}</div>` : "";
   }
 
   /** What the game that is on is doing now, its "Automatisch" choice, and the buttons it needs (as in the dashboard). */
@@ -437,6 +447,7 @@ class FeestDisplayHubCard extends HTMLElement {
     if (a === "message") return this._do("message", { id: b.dataset.id, ok: on }, on ? "Staat in de wachtrij voor het scherm." : "Weggehaald.");
     if (a === "lyrics") return this._do("party", { lyrics_on: on }, on ? "De songtekst staat op de schermen." : "Geen songtekst op de schermen.");
     if (a === "karaoke") return this._do("party", { karaoke: on }, on ? "Karaoke staat aan." : "Karaoke staat uit.");
+    if (a === "lite") return this._do("screen", { id: b.dataset.id, lite: on }, on ? "De lichte stand staat aan." : "De lichte stand staat uit.");
     if (a === "clean") return this._do("party", { clean: on }, on ? "Alleen de muziek: geen QR-codes op de schermen." : "De QR-codes staan weer op de schermen.");
     if (a === "end-later") return this._do("end-later", {}, "Vanavond vraagt hij het niet meer.");
     if (a === "bigpause-go") return this._do("bigpause-go", {}, "Dit is het laatste nummer voor de Party Break.");

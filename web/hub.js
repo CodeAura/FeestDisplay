@@ -49,23 +49,27 @@ const Hub = (() => {
   }
 
   // The light mode: the same screen with cheaper effects (body.lite). The host's choice for this screen; without one a tv
-  // always has it, and another screen when it turns out to draw fewer than 24 frames a second three times in a row.
-  let wantLite = null, slow = 0;
+  // always has it, and another screen when it turns out to draw fewer than 24 frames a second three times in a row (kept
+  // for a week: a wall tablet opens its dashboard often). The Home Assistant card can say it too (lite: true or false).
+  const cardLite = { 1: true, 0: false }[params.get("lite")];
+  let wantLite = null, slow = Date.now() - (+store.get("slow_at") || 0) < 7 * 864e5 ? 3 : 0;
+  const chosen = () => wantLite ?? cardLite ?? (kind() === "tv" || null);
   function setLite() {
-    const was = document.body.classList.contains("lite"), is = wantLite === null ? kind() === "tv" || slow >= 3 : wantLite;
+    const was = document.body.classList.contains("lite"), is = chosen() ?? slow >= 3;
     if (is === was) return;
     document.body.classList.toggle("lite", is);
     if (last && typeof shownArt !== "undefined" && shownArt) showArt(shownArt);   // the cover behind, for the new mode
   }
   setLite();
   function measure() {
-    if (wantLite !== null || kind() === "tv" || slow >= 3 || document.hidden) return;
+    if (chosen() !== null || slow >= 3 || document.hidden) return;
     let n = 0, t0 = 0;
     const f = (t) => {
       if (document.hidden) return;
       t0 = t0 || t;
       if (t - t0 < 3000) { n++; requestAnimationFrame(f); return; }
       slow = n / (t - t0) * 1000 < 24 ? slow + 1 : 0;
+      if (slow >= 3) store.set("slow_at", String(Date.now()));
       setLite();
     };
     requestAnimationFrame(f);

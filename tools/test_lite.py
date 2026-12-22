@@ -3,6 +3,7 @@
     python3 tools/test_lite.py
 """
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -27,4 +28,5 @@ with tempfile.TemporaryDirectory() as d:
     assert pick(id="pc-een", name="Bar") == 200 and shown("pc-een") is True                      # a new name keeps it
     assert json.loads((pathlib.Path(d) / "hub.json").read_text())["lite"] == {"tv-een": False, "pc-een": True}
     assert pick(id="pc-een", forget=True) == 200 and poll("pc-een", lite="0")["lite"] is None
-print("ok  lichte stand")
+print("ok  lichte stand", flush=True)
+os._exit(0)   # the Hub's own look on the internet may still be busy: Python crashes when it ends in the middle of that

@@ -29,7 +29,11 @@ Na de herstart opent FeestDisplay vanzelf. Het script toont het adres van het da
 | Alleen een scherm, Hub elders | `sudo ./pi/install.sh --hub 192.168.1.20` |
 | Alleen de Hub (Pi zonder scherm) | `sudo ./pi/install.sh --no-screen` |
 | Een eigen naam in het dashboard | `sudo ./pi/install.sh --name "Keuken"` |
+| Geen automatische updates | `sudo ./pi/install.sh --no-auto-update` |
+| Weer de standaard (scherm + Hub) | `sudo ./pi/install.sh --reset` |
 | Verwijderen | `sudo ./pi/install.sh --uninstall` |
+
+De Pi onthoudt je keuzes. Draai je het script later nog eens zonder opties, dan blijven ze zoals ze waren.
 
 ## Instellen
 
@@ -49,8 +53,27 @@ Op het scherm zelf hoef je meestal niets in te stellen. Wil je een Home Assistan
 | Scherm (webserver op `127.0.0.1:8769`) | dienst `feestdisplay-web` |
 | Hub (dashboard op `:8770`) | dienst `feestdisplay-hub`, instellingen in `/var/lib/feestdisplay` |
 | Chromium op volledig scherm | `~/.config/autostart/feestdisplay.desktop` |
+| Je keuzes bij het installeren | `/etc/feestdisplay-pi.conf` |
+| Automatische updates | timer `feestdisplay-update`, en het commando `feestdisplay-update` |
 
-Bijwerken: haal de nieuwe versie op (`git pull` in de FeestDisplay-map) en draai `sudo ./pi/install.sh` opnieuw. Je instellingen blijven bewaard.
+## Bijwerken
+
+Vanzelf: elke nacht rond 04:30 kijkt de Pi of er een nieuwe versie is. Speelt er muziek, dan wacht hij tot de volgende nacht. Na het bijwerken opent het scherm vanzelf opnieuw, en je instellingen blijven bewaard.
+
+Meteen bijwerken kan ook:
+
+* **Is de Pi de Hub?** Klik in het dashboard bij **Instellingen** op **Controleren op updates**.
+* **Is de Pi alleen een scherm?** Typ op de Pi:
+
+```bash
+sudo feestdisplay-update --now
+```
+
+{% hint style="info" %}
+Staat er nog versie 5.9.4 of ouder op je Pi? Doe het dan nog één keer met de hand: `git pull` in de FeestDisplay-map, dan `sudo ./pi/install.sh` en `sudo reboot`. Opties zijn niet nodig, het script neemt je oude keuzes over. Daarna gaat het vanzelf.
+{% endhint %}
+
+Heb je zelf bestanden in de FeestDisplay-map aangepast, dan werkt de Pi niet bij, zodat je wijzigingen niet verdwijnen. Het logboek zie je met `journalctl -u feestdisplay-update`.
 
 ## Hub van voor 5.0
 
