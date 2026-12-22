@@ -1,11 +1,16 @@
 {
-  "version": "5.8.0",
+  "version": "5.8.1",
   "title": "Huisregels die meedenken",
   "lead": "Tik je huisregels aan, geef ze een tijd en zet ze met één knop op de tv. En je kunt woorden nu dik of schuin maken.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "volume-2",
+          "Elke feestdag klinkt anders",
+          "De geluiden passen nu duidelijk bij de decoratie: arrenbellen en Jingle Bells met kerst, vuurwerk met oud en nieuw. Kies je een decoratie, dan hoor je hem meteen."
+        ],
         [
           "house",
           "Huisregels aantikken",

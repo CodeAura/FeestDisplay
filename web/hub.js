@@ -137,7 +137,7 @@ const Hub = (() => {
     answered = n;
   }
   // Sounds only for what happens while the screen is on: not for a bingo or a notice already there when it opens.
-  let heard = false, soundTest = null;
+  let heard = false, soundTest = null, decorWas = null;
   const sound = name => { if (heard && typeof Sound !== "undefined") Sound.play(name); };
   const soundDo = (fn, ...a) => { if (heard && typeof Sound !== "undefined") Sound[fn](...a); };   // count, ladder
   let rulesN = -1, leaderWas = null, queuedKey = "", endKind = "", brkKey = "";
@@ -646,7 +646,11 @@ const Hub = (() => {
     applyMusic(d && d.music);
     if (typeof Decor !== "undefined") {   // Christmas, New Year and more, and the countdown to midnight (decor.js)
       Decor.set(d && d.decor || "");
-      if (typeof Sound !== "undefined") Sound.setTheme(d && d.decor || "");   // a notice sounds like the holiday
+      if (d && typeof Sound !== "undefined") {   // the moments sound like the holiday; a new decoration is heard at once
+        Sound.setTheme(d.decor || "");
+        if (decorWas !== null && decorWas !== (d.decor || "")) sound("decor");
+        decorWas = d.decor || "";
+      }
       Decor.newyear(d && d.newyear || null);
     }
     // DJ Mode: the music comes from VirtualDJ on the DJ's computer.

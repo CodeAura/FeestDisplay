@@ -128,6 +128,7 @@ const Sound = (() => {
       for (let i = 0; i < 9; i++) noise(c, i * 0.045, 0.035, 0.25 + i * 0.04, 260);
       [N.C6, N.E6, N.G6].forEach(f => tone(c, f, 0.42, 1.3, 0.2, "bell", "triangle"));
     },
+    decor: () => {},   // only a holiday has a sound for its decoration
     // Buzz! open: go.
     // The host starts a game: two calls and a bright chord, so the room looks up.
     newgame: c => { [0, 0.16].forEach(t => tone(c, N.G5, t, 0.14, 0.32, "bell", "triangle")); noise(c, 0.3, 0.1, 0.5, 600);
@@ -171,67 +172,54 @@ const Sound = (() => {
     turn: c => [N.E6, N.G6, N.C7].forEach((f, i) => tone(c, f, i * 0.1, i === 2 ? 0.7 : 0.18, 0.34, "bell", "triangle")),
   };
 
-  // On a holiday the notice sounds like the decoration: the same short moment, in that day's sound.
-  const DINGS = {
-    // Kerst: sleigh bells shake, then the two notes ring on a bell.
-    kerst: c => {
-      for (let i = 0; i < 8; i++) { noise(c, i * 0.05, 0.06, 0.28, 6000 + (i % 2) * 1200); tone(c, 2637 + (i % 3) * 330, i * 0.05, 0.1, 0.05); }
-      tone(c, N.E6, 0.42, 1.1, 0.28); tone(c, N.B5 * 2, 0.56, 1.4, 0.22);
-    },
-    // Oud en nieuw: a rocket whistles up and bursts, with a crackle.
-    oudnieuw: c => {
-      sweep(c, 0, 0.55, 0.3, 900, 4200); noise(c, 0.55, 0.3, 0.8, 600);
-      for (let i = 0; i < 7; i++) noise(c, 0.62 + i * 0.05 + Math.random() * 0.03, 0.03, 0.3, 3600);
-      tone(c, N.G6, 0.6, 0.9, 0.12);
-    },
-    // Koningsdag: a short brass call, up a fourth.
-    koningsdag: c => { tone(c, N.G5, 0, 0.16, 0.24, "soft", "sawtooth"); tone(c, N.C6, 0.15, 0.6, 0.24, "soft", "sawtooth"); },
-    // Carnaval: toot toot.
-    carnaval: c => { tone(c, 466, 0, 0.14, 0.26, "soft", "square"); tone(c, 466, 0.19, 0.34, 0.26, "soft", "square"); },
-    // Halloween: two low notes a tritone apart, slow, over a breath of air.
-    halloween: c => { sweep(c, 0, 0.9, 0.16, 250, 800); tone(c, 330, 0, 1, 0.26, "soft", "triangle"); tone(c, 233, 0.35, 1.4, 0.26, "soft", "triangle"); },
-    // Verjaardag: a party blower, three buzzy notes up and a puff.
-    verjaardag: c => {
-      [N.C5, N.E5, N.G5].forEach((f, i) => tone(c, f, i * 0.06, i === 2 ? 0.5 : 0.12, 0.22, "soft", "square"));
-      noise(c, 0.18, 0.3, 0.2, 2400);
-    },
-  };
-
-  // And so do the big moments. A day has an instrument (v), a percussion (hit), four notes going up (up), two going
-  // down (time's up) and a tune for the winner, as [note, start, length] in beats. Notes are MIDI numbers (C5 = 72).
+  // On a holiday the moments sound like the decoration. A day has an instrument (v), a percussion (hit), four notes going
+  // up (up), two going down (time's up) and a tune: whole for the winner, its first notes for a notice (motif) and a new
+  // game (call). The hit is about as loud as the notes: under music it is what makes the day recognisable. The tune is
+  // written as [note, start, length] in beats. Notes are MIDI numbers (C5 = 72).
   // The tunes are all free of rights: Jingle Bells (1857), Auld Lang Syne, the Wilhelmus, Happy Birthday (1893), Bach.
   const F = m => 440 * Math.pow(2, (m - 69) / 12);
-  const sleigh = (c, t, g = 1, n = 5) => { for (let i = 0; i < n; i++) { noise(c, t + i * 0.05, 0.06, 0.26 * g, 6000 + (i % 2) * 1200); tone(c, 2637 + (i % 3) * 330, t + i * 0.05, 0.1, 0.04 * g); } };
-  const crackle = (c, t, g = 1, n = 6) => { for (let i = 0; i < n; i++) noise(c, t + i * 0.05 + Math.random() * 0.03, 0.03, 0.3 * g, 3600); };
+  const sleigh = (c, t, g = 1, n = 5) => { for (let i = 0; i < n; i++) { const at = t + i * 0.085, k = g * (i % 2 ? 0.6 : 1); noise(c, at, 0.07, 1.5 * k, 5200); [2637, 3322, 4186].forEach(f => tone(c, f, at, 0.13, 0.13 * k)); } };
+  const crackle = (c, t, g = 1, n = 6) => { noise(c, t, 0.3, 0.8 * g, 600); for (let i = 0; i < n; i++) noise(c, t + i * 0.05 + Math.random() * 0.03, 0.04, 0.9 * g, 2600); };
   const drum = (c, t, g = 1) => { noise(c, t, 0.14, 0.7 * g, 170); tone(c, 92, t, 0.2, 0.3 * g, "soft"); };
   const DAYS = {
     // Small bells (a struck bar rings at 2.76 times its note too), and sleigh bells for the drum.
     kerst: { v: (c, f, t, len, g) => { tone(c, f, t, len + 0.5, g); tone(c, f * 2.76, t, 0.22, g * 0.22); }, hit: sleigh,
-      up: [84, 88, 91, 96], down: [83, 79], beat: 0.16,
+      up: [84, 88, 91, 96], down: [83, 79], beat: 0.16, motif: 3, call: 6,
       tune: [[88, 0, 1], [88, 1, 1], [88, 2, 2], [88, 4, 1], [88, 5, 1], [88, 6, 2], [88, 8, 1], [91, 9, 1], [84, 10, 1.5], [86, 11.5, 0.5], [88, 12, 4]] },
     // A bright chime with fireworks crackling behind it.
     oudnieuw: { v: (c, f, t, len, g) => { tone(c, f, t, len + 0.3, g); tone(c, f * 1.005, t, len, g * 0.5, "bell", "triangle"); }, hit: crackle,
-      up: [77, 81, 84, 89], down: [77, 72], beat: 0.2,
+      up: [77, 81, 84, 89], down: [77, 72], beat: 0.2, motif: 4, call: 5,
       tune: [[72, 0, 1], [77, 1, 1.5], [77, 2.5, 0.5], [77, 3, 1], [81, 4, 1], [79, 5, 1.5], [77, 6.5, 0.5], [79, 7, 1], [81, 8, 3]] },
     // A brass band with a drum.
-    koningsdag: { v: (c, f, t, len, g) => { tone(c, f, t, len, g * 0.6, "soft", "sawtooth"); tone(c, f / 2, t, len, g * 0.35, "soft", "triangle"); }, hit: drum,
-      up: [67, 71, 74, 79], down: [74, 67], beat: 0.24,
+    koningsdag: { v: (c, f, t, len, g) => { tone(c, f, t, len, g * 1.1, "soft", "sawtooth"); tone(c, f / 2, t, len, g * 0.7, "soft", "triangle"); }, hit: drum,
+      up: [67, 71, 74, 79], down: [74, 67], beat: 0.24, motif: 3, call: 6,
       tune: [[74, 0, 1], [79, 1, 1], [79, 2, 1], [81, 3, 1], [81, 4, 1], [83, 5, 3]] },
     // A toy horn and a big drum.
-    carnaval: { v: (c, f, t, len, g) => { tone(c, f, t, len, g * 0.55, "soft", "square"); tone(c, f * 1.01, t, len, g * 0.3, "soft", "sawtooth"); }, hit: drum,
-      up: [67, 72, 76, 79], down: [70, 64], beat: 0.15,
+    carnaval: { v: (c, f, t, len, g) => { tone(c, f, t, len, g * 0.8, "soft", "square"); tone(c, f * 1.01, t, len, g * 0.45, "soft", "sawtooth"); }, hit: drum,
+      up: [67, 72, 76, 79], down: [70, 64], beat: 0.15, motif: 4, call: 6,
       tune: [[67, 0, 1], [72, 1, 1], [76, 2, 1], [79, 3, 2], [76, 5, 1], [79, 6, 4]] },
     // A hollow organ, a little out of tune, and a breath of wind.
-    halloween: { v: (c, f, t, len, g) => { tone(c, f, t, len + 0.15, g * 0.7, "soft", "triangle"); tone(c, f * 1.012, t, len + 0.15, g * 0.4, "soft", "sawtooth"); }, hit: (c, t, g = 1) => sweep(c, t, 0.5, 0.35 * g, 900, 220),
-      up: [62, 65, 68, 74], down: [65, 59], beat: 0.13,
+    halloween: { v: (c, f, t, len, g) => { tone(c, f, t, len + 0.15, g, "soft", "triangle"); tone(c, f * 1.012, t, len + 0.15, g * 0.6, "soft", "sawtooth"); }, hit: (c, t, g = 1) => sweep(c, t, 0.5, 0.35 * g, 900, 220),
+      up: [62, 65, 68, 74], down: [65, 59], beat: 0.13, motif: 3, call: 9,
       tune: [[81, 0, 0.6], [79, 0.8, 0.6], [81, 1.6, 4], [79, 6.5, 0.8], [77, 7.3, 0.8], [76, 8.1, 0.8], [74, 8.9, 0.8], [73, 9.7, 2], [74, 12, 4]] },
     // A party blower and a pop.
-    verjaardag: { v: (c, f, t, len, g) => { tone(c, f, t, len, g * 0.4, "soft", "square"); tone(c, f * 2, t, len + 0.2, g * 0.4); }, hit: (c, t, g = 1) => { noise(c, t, 0.05, 0.9 * g, 1500); noise(c, t + 0.05, 0.25, 0.2 * g, 5200); },
-      up: [72, 76, 79, 84], down: [72, 67], beat: 0.24,
+    verjaardag: { v: (c, f, t, len, g) => { tone(c, f, t, len, g * 0.65, "soft", "square"); tone(c, f * 2, t, len + 0.2, g * 0.6); }, hit: (c, t, g = 1) => { noise(c, t, 0.05, 0.9 * g, 1500); noise(c, t + 0.05, 0.25, 0.2 * g, 5200); },
+      up: [72, 76, 79, 84], down: [72, 67], beat: 0.24, motif: 4, call: 6,
       tune: [[79, 0, 0.75], [79, 0.75, 0.25], [81, 1, 1], [79, 2, 1], [84, 3, 1], [83, 4, 2.5]] },
   };
   /** The day's version of a moment, or undefined: then it sounds as always (ticks, a tap, a wrong answer). */
+  const tune = (c, d, n, t = 0, g = 0.3) => {   // the first n notes of the day's tune
+    d.tune.slice(0, n).forEach(([m, at, len]) => d.v(c, F(m), t + at * d.beat, len * d.beat * 0.92, g));
+    return t + (d.tune[n - 1][1] + d.tune[n - 1][2]) * d.beat;
+  };
   const DAY = {
+    ding: (c, d) => { d.hit(c, 0); tune(c, d, d.motif, 0.12); },
+    decor: (c, d) => { d.hit(c, 0); d.hit(c, tune(c, d, d.call, 0.12) - 0.1, 0.7); },   // the decoration goes up
+    alert: (c, d) => { [0, 0.5].forEach(t => { d.hit(c, t); d.v(c, F(d.up[3]), t, 0.2, 0.34); d.v(c, F(d.up[1]), t + 0.2, 0.26, 0.34); }); },
+    swoosh: (c, d) => { d.hit(c, 0, 0.6); d.v(c, F(d.up[3]), 0.2, 0.5, 0.2); },
+    rule: (c, d) => { d.v(c, F(d.up[3]), 0, 0.2, 0.24); d.v(c, F(d.up[2]), 0.14, 0.5, 0.24); d.hit(c, 0.14, 0.6); },
+    roll: (c, d) => { for (let i = 0; i < 18; i++) noise(c, i * 0.04, 0.03, 0.18 + i * 0.025, 240); d.hit(c, 0.74); d.v(c, F(d.up[3]), 0.76, 0.8, 0.28); },
+    pause: (c, d) => { d.hit(c, 0, 0.6); [2, 1, 0].forEach((k, i) => d.v(c, F(d.up[k]), i * 0.2, i === 2 ? 0.9 : 0.25, 0.24)); },
     question: (c, d) => { d.hit(c, 0); d.up.slice(1).forEach((m, i) => d.v(c, F(m), 0.04 + i * 0.1, i === 2 ? 0.7 : 0.2, 0.28)); },
     reveal: (c, d) => { for (let i = 0; i < 9; i++) noise(c, i * 0.045, 0.035, 0.2 + i * 0.03, 260); d.hit(c, 0.42); d.up.slice(1).forEach(m => d.v(c, F(m), 0.42, 1, 0.18)); },
     yes: (c, d) => d.up.forEach((m, i) => d.v(c, F(m), i * 0.08, i === 3 ? 0.7 : 0.16, 0.26)),
@@ -241,7 +229,7 @@ const Sound = (() => {
     clack: (c, d) => { noise(c, 0, 0.12, 0.9, 900); d.hit(c, 0.05, 0.7); d.v(c, F(d.up[2]), 0.08, 0.6, 0.22); },
     leader: (c, d) => { d.up.slice(0, 3).forEach((m, i) => d.v(c, F(m), i * 0.07, 0.14, 0.22)); [0.22, 0.38].forEach((t, i) => d.v(c, F(d.up[3]), t, i ? 0.7 : 0.12, 0.26)); },
     resume: (c, d) => { d.hit(c, 0); d.up.forEach((m, i) => d.v(c, F(m), i * 0.1, i === 3 ? 0.9 : 0.2, 0.26)); d.hit(c, 0.45, 0.7); },
-    newgame: (c, d) => { [0, 0.16].forEach(t => { d.hit(c, t, 0.7); d.v(c, F(d.up[0]), t, 0.13, 0.28); }); d.up.slice(1).forEach(m => d.v(c, F(m), 0.34, 0.9, 0.2)); d.hit(c, 0.34); },
+    newgame: (c, d) => { d.hit(c, 0); const end = tune(c, d, d.call, 0.05); d.up.slice(1).forEach(m => d.v(c, F(m), end, 0.8, 0.2)); d.hit(c, end); },
     request: (c, d) => { d.up.forEach((m, i) => d.v(c, F(m), i * 0.09, 0.25, 0.2)); d.v(c, F(d.up[2]), 0.42, 0.9, 0.2); },
     fanfare: (c, d) => {
       d.tune.forEach(([m, at, len]) => d.v(c, F(m), at * d.beat, len * d.beat * 0.92, 0.28));
@@ -270,8 +258,7 @@ const Sound = (() => {
     const c = ready();
     if (!c) return;
     const d = DAYS[theme];
-    if (d && name === "ding") DINGS[theme](c);
-    else if (d && DAY[name]) DAY[name](c, d);
+    if (d && DAY[name]) DAY[name](c, d);
     else SOUNDS[name](c);
   }
   /** The decoration on the screens (decor.js): the moments then sound like that day. "" for the usual sounds. */
