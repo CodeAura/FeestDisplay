@@ -130,6 +130,11 @@ const Decor = (() => {
     const tilt = (x) => { const t = (x % sw) / sw; return Math.atan(sag * 4 * (1 - 2 * t) / sw) * 180 / Math.PI; };
     let wire = `M0 ${top}`;
     for (let i = 0; i < segs; i++) wire += ` Q${(i + .5) * sw} ${top + 2 * sag} ${(i + 1) * sw} ${top}`;
+    // The screen's logo lies on the garland, on a card (index.html): what hangs there is marked, and hidden while the
+    // logo shows, so no bulb or flag is cut in half. Measured from the logo's own CSS, as it may be hidden right now.
+    const logo = document.getElementById("brandmark"), u = W / r.width, vh = innerHeight / 100, pad = flags ? 15 : 9;
+    const from = (innerWidth * .035 - 1.7 * vh - r.left) * u - pad, to = (innerWidth * .035 + (3 * 4.46 + 2) * vh - r.left) * u + pad;
+    const at = (x) => logo && x > from && x < to ? ' class="behind"' : "";
     let defs = "", items = "";
     th.colors.forEach((c, i) => {
       defs += `<radialGradient id="dg${i}"><stop offset="0" stop-color="${c}" stop-opacity=".6"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
@@ -137,12 +142,12 @@ const Decor = (() => {
     for (let s = 0, n = 0; s < segs; s++) for (let k = 0; k < per; k++, n++) {
       const x = (s + (k + .5) / per) * sw, ci = n % th.colors.length, c = th.colors[ci];
       if (flags) {   // a pennant: the far half a shade darker, a pale fold along the string
-        items += `<g transform="translate(${x.toFixed(1)} ${y(x).toFixed(1)}) rotate(${tilt(x).toFixed(1)})"><g class="f">`
+        items += `<g${at(x)} transform="translate(${x.toFixed(1)} ${y(x).toFixed(1)}) rotate(${tilt(x).toFixed(1)})"><g class="f">`
           + `<path d="M-14 0 L14 0 L0 32 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`
           + `<path d="M0 0 L14 0 L0 32 Z" fill="#000" opacity=".16"/>`
           + `<rect x="-15" y="-1.5" width="30" height="4" rx="2" fill="#fff" opacity=".28"/></g></g>`;
       } else {       // a bulb: a dark socket, coloured glass with a highlight, a soft glow behind
-        items += `<g transform="translate(${x.toFixed(1)} ${(y(x) - 1).toFixed(1)}) rotate(${(tilt(x) * .6).toFixed(1)})"><g class="b">`
+        items += `<g${at(x)} transform="translate(${x.toFixed(1)} ${(y(x) - 1).toFixed(1)}) rotate(${(tilt(x) * .6).toFixed(1)})"><g class="b">`
           + `<circle class="glow" cx="0" cy="19" r="15" fill="url(#dg${ci})"/>`
           + `<path d="M0 7 C6 9 7.6 16 6.2 22 C4.8 28 -4.8 28 -6.2 22 C-7.6 16 -6 9 0 7 Z" fill="${c}"/>`
           + `<ellipse cx="-2.3" cy="15" rx="1.5" ry="4" fill="#fff" opacity=".55"/>`
@@ -158,7 +163,7 @@ const Decor = (() => {
       + (flags ? "" : `<path d="${wire}" fill="none" stroke="#2f4733" stroke-width="1" stroke-dasharray="5 4" transform="translate(0 .8)"/>`)
       + items;
   }
-  let redraw = null, tw = 0;
+  let redraw = null, watch = null, tw = 0;
   const lite = () => document.body.classList.contains("lite");   // the light mode for slow screens (hub.js)
   setInterval(() => {
     const svg = !calm && lite() && document.querySelector("#decor-lights.lights");
@@ -303,7 +308,8 @@ const Decor = (() => {
     unsky = null;
     document.querySelectorAll("#decor-lights, #decor-sky, .decor-hat").forEach((e) => e.remove());
     if (redraw) removeEventListener("resize", redraw);
-    redraw = null;
+    if (watch) watch.disconnect();
+    redraw = watch = null;
     for (const k in THEMES) document.body.classList.remove("decor-" + k);
   }
 
@@ -345,6 +351,8 @@ const Decor = (() => {
       host.insertAdjacentHTML("beforeend", th.hat);
     }
     redraw();
+    // Its place changes too, not only the window: edge to edge while the logo is away. Drawn again, so nothing stretches.
+    if (window.ResizeObserver) { watch = new ResizeObserver(redraw); watch.observe(document.getElementById("decor-lights")); }
     unsky = sky(th);
   }
 

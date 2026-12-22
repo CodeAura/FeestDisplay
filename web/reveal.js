@@ -165,7 +165,7 @@ const Reveal = (() => {
       // "Welkom bij Sanne" with the host's own line under it; without a host name the line itself is the big one
       intro: `<div class="eyebrow">Welkom${who ? " bij" : ""}</div><div class="ver name"><span class="new">${who ? esc(who) : Icon.rich(w.text || "op het feest")}</span></div>` +
         (who && w.text ? `<div class="lead">${Icon.rich(w.text)}</div>` : ""),
-      items, show: 5, seen: "", outro: ["Veel plezier vanavond", d.guest ? "Scan de QR-code op het scherm en doe mee" : ""],
+      items, show: 5, seen: "", day: true, outro: ["Veel plezier vanavond", d.guest ? "Scan de QR-code op het scherm en doe mee" : ""],
     });
   }
 
@@ -208,7 +208,7 @@ const Reveal = (() => {
       .from(root.querySelectorAll(".wave"), { scale: .2, opacity: 1, duration: 1.2, ease: "power2.out", stagger: .15 }, .8)
       .to(root.querySelectorAll(".wave"), { opacity: 0, duration: .9, ease: "power1.in", stagger: .15 }, 1)
       .fromTo(mark, { y: 0 }, { y: "1.4cqh", duration: .1, yoyo: true, repeat: 1, ease: "power1.out" }, .8)
-      .call(() => sound("land"), null, .78);
+      .call(() => sound(show.day ? "welcome" : "land"), null, .78);   // day: the welcome show sounds like the decoration
     if (svg && svg.querySelector(".px")) tl.from(svg.querySelector(".px"), { scale: 0, transformOrigin: "50% 50%", duration: .7, ease: "elastic.out(1, .35)" }, .9);
     // The version rolls over: the old one slides up and away, the new one comes up from below.
     tl.from($(".eyebrow"), { y: "3cqh", opacity: 0, duration: .5, ease: "power3.out" }, 1.2)
@@ -219,7 +219,7 @@ const Reveal = (() => {
     tl
       // The logo goes to the corner, the intro leaves: the stage is free for the new things.
       .to($(".intro"), { y: "-6cqh", opacity: 0, duration: .5, ease: "power2.in" }, 3)
-      .to(mark, { left: "6cqw", top: "7cqh", width: "8cqmin", duration: .8, ease: "power3.inOut" }, 3.05)
+      .to(mark, { left: "6cqw", top: document.getElementById("decor-lights") ? "15cqh" : "7cqh", width: "8cqmin", duration: .8, ease: "power3.inOut" }, 3.05)
       .to($(".spot"), { opacity: .45, duration: .8 }, 3.05)
       .to($(".prog"), { opacity: 1, duration: .5 }, 3.4);
 
@@ -228,6 +228,7 @@ const Reveal = (() => {
       const bar = root.querySelectorAll(".prog b")[i];
       tl.add(() => {
         const [box, dtl] = demo(gs);
+        if (show.day) sound("card");
         slot.replaceChildren(box);
         // Never wider or taller than its half of the screen: on a laptop, a 4:3 or a small screen it gets smaller
         // instead of running into the text or the bars. offset*: the layout, whatever the animation does meanwhile.
@@ -250,7 +251,7 @@ const Reveal = (() => {
     });
 
     // The end: the logo comes back to the middle, one line, and the party screen appears.
-    tl.add(() => slot.replaceChildren(), at)
+    tl.add(() => { slot.replaceChildren(); if (show.day) sound("bye"); }, at)
       .to([$(".prog"), $(".stage")], { opacity: 0, duration: .4 }, at)
       .to(mark, { left: "50%", top: "40%", width: "22cqmin", duration: .8, ease: "power3.inOut" }, at)
       .to($(".spot"), { opacity: 1, duration: .8 }, at)

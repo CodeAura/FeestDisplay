@@ -270,9 +270,13 @@
     filter: drop-shadow(0 .3cqh 1.2cqh #0008); }
   #brandmark img { display: block; height: 3cqh; width: auto; }   /* the white logo with the name, as in the docs */
   /* The decoration (garland, snow, confetti: decor.js, z-index 8998 to 9000) passes behind the logo and the wifi bar.
-     The garland starts just right of the logo, as if tied to it, and the logo wears the theme's hat. */
+     The garland hangs from edge to edge, and the logo wears the theme's hat. */
   #brandmark, #wifi, .pilltop { z-index: 9001; }   /* above the garland (decor.js) */
-  body #decor-lights { left: calc(3.5cqw + 15cqh); right: 0; width: calc(100% - 3.5cqw - 15cqh); }   /* body: wins from decor.js, loaded later */
+  /* The logo lies on the garland, on a card of its own: a layer behind it, so the logo and its hat stay where they are. */
+  body:has(#decor-lights) #brandmark::before { content: ""; position: absolute; z-index: -1; inset: -1.35cqh -2cqh -1.35cqh -1.7cqh; border-radius: 99px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, #101812), #101812); box-shadow: inset 0 0 0 1px #ffffff24; }
+  body:has(#decor-lights) #brandmark { opacity: 1; }
+  body:not(.idle, :has(#reveal), :has(#splash:not(.gone)), :has(:is(#notice, #ending, #pause, #slides, #ident):not([hidden]))) #decor-lights .behind { display: none; }
   /* The garland runs to the right edge, so the wifi bar hangs just under it instead of covering its end. */
   body:has(#decor-lights):not(:has(.pilltop:not([hidden]))) #wifi { top: calc(9vmin + 1.5cqh); }
   body.idle #brandmark, body:has(:is(#notice, #ending, #pause, #slides, #ident):not([hidden])) #brandmark { display: none; }

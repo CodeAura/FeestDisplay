@@ -39,6 +39,8 @@
     background: var(--bg); min-height: 100vh; }
   main { max-width: 480px; margin: 0 auto; display: grid; gap: 12px; }
   header { padding: 4px 0 8px; position: relative; }
+  /* Decorated: the header hangs just under the garland (decor.js: 9vmin high, the last tenths of it empty), so nothing hangs over the logo, its hat or the ? */
+  body:has(#decor-lights) header { margin-top: max(0px, calc(7.4vmin - 13px)); }
   /* Uitleg: the button that plays the tour again. */
   .help { position: absolute; top: 0; right: 0; z-index: 9001; width: 40px; height: 40px; padding: 0; border-radius: 12px;
     display: grid; place-items: center; background: transparent; border: 1px solid var(--line); }

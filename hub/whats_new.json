@@ -1,11 +1,21 @@
 {
-  "version": "5.9.8",
-  "title": "Mooier beeld op de Raspberry Pi 3",
-  "lead": "De achtergrond is weer vloeiend op een oudere Raspberry Pi, en het vertaalbalkje is nu echt weg.",
+  "version": "5.9.9",
+  "title": "De welkomstshow klinkt als je feest",
+  "lead": "Met versiering aan hoor je het thema nu ook in de welkomstshow, en de slinger hangt van rand tot rand.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "party-popper",
+          "Welkomstshow met themageluid",
+          "Arrenbellen met kerst, vuurwerk met oud en nieuw, feesttoeters op een verjaardag. De show volgt je keuze bij Decoratie."
+        ],
+        [
+          "sparkles",
+          "Slinger van rand tot rand",
+          "De lampjes en vlaggetjes lopen over het hele scherm, met het logo in een eigen kaartje. Op de telefoon van gasten hangen ze netjes boven het logo."
+        ],
         [
           "download",
           "Raspberry Pi werkt zichzelf bij",

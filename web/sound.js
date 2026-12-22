@@ -163,6 +163,10 @@ const Sound = (() => {
     // The update reveal: the logo lands (a deep thump, a shimmer), and every new game slides in on a whoosh.
     land: c => { noise(c, 0, 0.35, 1, 120); tone(c, 65, 0, 0.6, 0.45, "soft"); [N.C6, N.G6, N.C7].forEach((f, i) => tone(c, f, 0.1 + i * 0.05, 1.4, 0.12)); },
     slide: c => sweep(c, 0, 0.35, 0.25, 600, 2600),
+    // The welcome show: the logo lands as in the reveal. Its slides and its end only sound on a holiday (see DAY).
+    welcome: c => SOUNDS.land(c),
+    card: () => {},
+    bye: () => {},
     // A guest's request starts: a warm run up and a bell on top, a little "this one is for you".
     request: c => {
       [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(c, f, i * 0.08, 0.3, 0.22, "bell", "triangle"));
@@ -237,6 +241,10 @@ const Sound = (() => {
       d.hit(c, 0, 0.7); d.hit(c, end); d.hit(c, end + 0.3, 0.6);
     },
   };
+  // The welcome show: the logo lands and the day's tune starts, every slide gets a small accent, the whole tune closes it.
+  DAY.welcome = (c, d) => { noise(c, 0, 0.35, 1, 120); tone(c, 65, 0, 0.6, 0.45, "soft"); d.hit(c, 0.12); d.hit(c, tune(c, d, d.call, 0.35) - 0.1, 0.7); };
+  DAY.card = (c, d) => { d.hit(c, 0, 0.28); d.v(c, F(d.up[1]), 0.1, 0.16, 0.16); d.v(c, F(d.up[3]), 0.24, 0.5, 0.16); };
+  DAY.bye = DAY.fanfare;
   DAY.outro = DAY.fanfare;   // the thank-you screen closes the evening with the day's tune
 
   /** Air that rises: filtered noise whose filter sweeps from f0 to f1. */
