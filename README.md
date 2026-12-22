@@ -230,8 +230,7 @@ heet zo met opzet: daarmee blijven installaties en automatiseringen van vóór 5
 
 ## Herkomst en licentie
 
-FeestDisplay begon als add-on voor de [CleanYourTV](https://github.com/Gathin23/cleanyourtv)-launcher; de pakketnamen
-(`io.github.cleanyourtv.*`) zijn daarom hetzelfde gebleven.
+FeestDisplay begon als add-on voor de [CleanYourTV](https://github.com/Gathin23/cleanyourtv)-launcher.
 
 FeestDisplay heeft niets te maken met Spotify AB of VirtualDJ. De merknamen zijn van hun eigenaars.
 

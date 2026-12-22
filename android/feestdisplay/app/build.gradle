@@ -2,16 +2,39 @@ plugins {
     id 'com.android.application'
 }
 
+// The app has the version of the whole project: desktop/sp_version.py, "5.5.0" -> versionCode 50500.
+def version = (file("$rootDir/../../desktop/sp_version.py").text =~ /VERSION = "(\d+)\.(\d+)\.(\d+)"/)
+if (!version.find()) throw new GradleException('No VERSION in desktop/sp_version.py')
+def (major, minor, patch) = [version.group(1) as int, version.group(2) as int, version.group(3) as int]
+
+// The same key as the Hub app (android/hub). Every release has to be signed with the same key, or Android refuses the update. The key is only on the
+// maintainer's Mac: ~/.spotiparty/hub-app.properties (storeFile, storePassword, keyAlias, keyPassword).
+// Without it (GitHub, another computer) the build uses the debug key: fine to try, never to publish.
+def keyFile = new File(System.getProperty('user.home'), '.spotiparty/hub-app.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
 android {
-    namespace 'io.github.cleanyourtv.partymode'
+    namespace 'io.github.codeaura.feestdisplay.tv'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'io.github.cleanyourtv.partymode'
+        applicationId 'io.github.codeaura.feestdisplay.tv'
         minSdk 26
         targetSdk 34
-        versionCode 3
-        versionName '3.0'
+        versionCode major * 10000 + minor * 100 + patch
+        versionName "$major.$minor.$patch"
+    }
+
+    signingConfigs {
+        if (!key.isEmpty()) {
+            release {
+                storeFile file(key.storeFile)
+                storePassword key.storePassword
+                keyAlias key.keyAlias
+                keyPassword key.keyPassword
+            }
+        }
     }
 
     buildTypes {
@@ -19,8 +42,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // Sideloaded over ADB, never published: signed with the debug key, like the launcher.
-            signingConfig signingConfigs.debug
+            signingConfig key.isEmpty() ? signingConfigs.debug : signingConfigs.release
         }
     }
 

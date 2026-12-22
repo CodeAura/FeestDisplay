@@ -1,5 +1,5 @@
 {
-  "version": "5.9.2",
+  "version": "5.9.3",
   "title": "Schermen vinden je Hub",
   "lead": "Schermen zoeken beter naar de Hub, en in de app op je computer kies je zelf welke Hub je gebruikt.",
   "sections": [
@@ -15,6 +15,11 @@
           "monitor",
           "Hubs op je netwerk",
           "In de app voor Windows, Mac en Linux zie je alle Hubs en kies je er een."
+        ],
+        [
+          "tv",
+          "Tv-app downloaden",
+          "De app voor Android TV staat nu klaar bij elke release. Je hoeft hem niet meer zelf te bouwen."
         ],
         [
           "music",

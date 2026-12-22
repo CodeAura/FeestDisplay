@@ -11,26 +11,24 @@ Meestal hoeft dat niet: het scherm komt van de Hub en is dus altijd zo nieuw als
 
 
 1. Zet op de tv **foutopsporing** weer even aan (zie [stap 1](stap-1-debuggen.md)).
-2. Haal de nieuwste code op en bouw opnieuw, **op dezelfde PC als de eerste keer**:
-
-```bash
-cd FeestDisplay
-git pull
-cd android/feestdisplay && ./gradlew assembleRelease
-cd ../..
-```
-
-3. Installeer over de oude versie heen. Je instellingen (naam en Hub-adres) blijven bewaard:
+2. Download de nieuwste [FeestDisplay-TV.apk](https://github.com/CodeAura/FeestDisplay/releases/latest/download/FeestDisplay-TV.apk) op je PC.
+3. Installeer hem over de oude versie heen, in de map waar het bestand staat. Je instellingen (naam en Hub-adres) blijven bewaard:
 
 ```bash
 adb connect 192.168.1.50
-adb install -r android/feestdisplay/app/build/outputs/apk/release/app-release.apk
+adb install -r FeestDisplay-TV.apk
 ```
 
 4. Zet foutopsporing weer uit.
 
 {% hint style="warning" %}
-**Andere PC?** Bouw je op een andere PC dan de eerste keer, dan heeft de nieuwe versie een andere sleutel. Android weigert dan de update met `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Verwijder in dat geval eerst de app (zie hieronder) en installeer ze opnieuw. Je moet daarna ook de toegang uit [stap 4](stap-4-toegang-geven.md) opnieuw instellen. De tv vindt de Hub daarna vanzelf weer.
+**Had je de tv-app van vóór 5.9.3?** Die heet voor Android anders, dus de nieuwe komt er los naast te staan. Verwijder de oude één keer:
+
+```bash
+adb uninstall io.github.cleanyourtv.partymode
+```
+
+Geef de nieuwe daarna toegang ([stap 4](stap-4-toegang-geven.md)) en kies de naam van het scherm opnieuw. Latere versies zet je er gewoon overheen.
 {% endhint %}
 
 ## Verwijderen
@@ -42,7 +40,7 @@ Ga naar **Instellingen → Apps**, kies **FeestDisplay** en dan **Verwijderen**.
 
 {% tab title="Via ADB" %}
 ```bash
-adb uninstall io.github.cleanyourtv.partymode
+adb uninstall io.github.codeaura.feestdisplay.tv
 ```
 {% endtab %}
 {% endtabs %}

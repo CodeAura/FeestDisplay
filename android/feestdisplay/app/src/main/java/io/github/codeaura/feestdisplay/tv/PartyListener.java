@@ -1,4 +1,4 @@
-package io.github.cleanyourtv.partymode;
+package io.github.codeaura.feestdisplay.tv;
 
 import android.content.ComponentName;
 import android.content.Intent;

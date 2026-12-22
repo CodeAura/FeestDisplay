@@ -1,4 +1,4 @@
-# Also checks that the FeestDisplay Hub app for phones (android/hub) compiles. Its release APK is NOT made here: only
+# Also checks that the FeestDisplay Hub app for phones (android/hub) compiles. The release APKs are NOT made here: only
 # the maintainer's Mac has the key that every version must be signed with.
 # Builds the Android TV apps (FeestDisplay and Lyrics) to check they compile; the APKs appear under the run's
 # Artifacts. Both are signed with this run's debug key: install them together, or build your own (docs: Android TV).

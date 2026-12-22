@@ -6,7 +6,7 @@
   * [Een Spotify Jam starten](aan-de-slag/spotify-jam.md)
 * [Android TV](android-tv/README.md)
   * [Stap 1: Debuggen aanzetten](android-tv/stap-1-debuggen.md)
-  * [Stap 2: De apps bouwen](android-tv/stap-2-bouwen.md)
+  * [Stap 2: De app downloaden](android-tv/stap-2-bouwen.md)
   * [Stap 3: Installeren met ADB](android-tv/stap-3-installeren.md)
   * [Stap 4: Toegang geven](android-tv/stap-4-toegang-geven.md)
   * [Stap 5: Openen en verbinden met de Hub](android-tv/stap-5-jam-koppelen.md)

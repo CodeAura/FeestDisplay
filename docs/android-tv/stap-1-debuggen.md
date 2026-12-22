@@ -38,4 +38,4 @@ Je vindt het onder **Instellingen → Netwerk en internet →** je wifi-netwerk.
 Zolang foutopsporing aan staat, kan elk apparaat in je netwerk vragen om de tv te bedienen (de tv vraagt wel eerst toestemming). Zet het na de installatie weer uit; dat staat ook in [stap 4](stap-4-toegang-geven.md).
 {% endhint %}
 
-Volgende: [Stap 2: De apps bouwen](stap-2-bouwen.md).
+Volgende: [Stap 2: De app downloaden](stap-2-bouwen.md).

@@ -27,22 +27,19 @@ Zie je deze schermen niet? Sommige tv's verstoppen ze. Gebruik dan het tabblad *
 Meldingstoegang geven (verplicht):
 
 ```bash
-adb shell cmd notification allow_listener io.github.cleanyourtv.partymode/io.github.cleanyourtv.partymode.PartyListener
+adb shell cmd notification allow_listener io.github.codeaura.feestdisplay.tv/io.github.codeaura.feestdisplay.tv.PartyListener
 ```
 
 Vanzelf openen toestaan (optioneel):
 
 ```bash
-adb shell appops set io.github.cleanyourtv.partymode SYSTEM_ALERT_WINDOW allow
+adb shell appops set io.github.codeaura.feestdisplay.tv SYSTEM_ALERT_WINDOW allow
 ```
 
 Beide commando's geven geen uitvoer als ze lukken.
 {% endtab %}
 {% endtabs %}
 
-{% hint style="info" %}
-**Waarom heten de apps `io.github.cleanyourtv`?** FeestDisplay begon als add-on voor de launcher [CleanYourTV](https://github.com/Gathin23/cleanyourtv). De pakketnamen zijn daarom gebleven.
-{% endhint %}
 
 ## Foutopsporing weer uitzetten
 

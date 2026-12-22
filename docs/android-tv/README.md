@@ -1,6 +1,6 @@
 ---
 description: >-
-  FeestDisplay bouwen en installeren op je Android TV of Google TV.
+  FeestDisplay installeren op je Android TV of Google TV.
 icon: tv
 ---
 
@@ -11,7 +11,7 @@ Op de tv toont FeestDisplay **hetzelfde scherm als de webapp**: de app laadt het
 Hub: werkt de Hub zichzelf bij, dan heeft de tv bij het volgende openen de nieuwe versie. De app zelf hoef je daarvoor
 niet opnieuw te installeren.
 
-De app staat niet in de Play Store. Je bouwt hem zelf op je PC en zet hem via ADB (Android Debug Bridge) op de tv.
+De app staat niet in de Play Store. Je downloadt hem op je PC en zet hem via ADB (Android Debug Bridge) op de tv.
 Reken op ongeveer een kwartier.
 
 ## Werkt het op mijn tv?
@@ -24,16 +24,15 @@ Sony, Philips, TCL en Hisense, en de NVIDIA Shield.
 |                                                |                                                                                            |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | **Een FeestDisplay Hub**                         | Op je pc, Mac, Raspberry Pi of [server](../hub/linux-server.md): het scherm komt daarvandaan |
-| **Een PC** (Windows, Mac of Linux)             | Om de app te bouwen en te installeren                                                      |
-| **JDK 17** en de **Android SDK** (platform 34) | Krijg je allebei als je [Android Studio](https://developer.android.com/studio) installeert |
-| **ADB**                                        | Zit in de Android SDK (_platform-tools_)                                                   |
+| **Een PC** (Windows, Mac of Linux)             | Om de app te downloaden en te installeren                                                   |
+| **ADB**                                        | Zit in de [platform-tools](https://developer.android.com/tools/releases/platform-tools) van Android |
 | **Hetzelfde netwerk**                          | Voor de tv en de Hub                                                                       |
 
 ## Het stappenplan in één oogopslag
 
 ```mermaid
 flowchart LR
-    S1[1. Debuggen aanzetten<br/>op de tv] --> S2[2. App bouwen<br/>op je PC]
+    S1[1. Debuggen aanzetten<br/>op de tv] --> S2[2. App downloaden<br/>op je PC]
     S2 --> S3[3. Installeren<br/>met ADB]
     S3 --> S4[4. Toegang geven]
     S4 --> S5[5. Openen en<br/>verbinden met de Hub]
