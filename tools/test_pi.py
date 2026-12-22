@@ -171,9 +171,13 @@ try:
             time.sleep(.05)
         assert what()
     (tmp / "meminfo").write_text("MemTotal:         926000 kB\n")   # a Pi 3
-    kiosk = subprocess.Popen([ROOT / "opt/feestdisplay/pi/kiosk.sh", "http://x/?a=Keuken%%20bar"], env={**env, "FEESTDISPLAY_MEMINFO": str(tmp / "meminfo")})
+    prefs = HOME / ".config/feestdisplay-browser/Default/Preferences"
+    prefs.parent.mkdir(parents=True)
+    prefs.write_text('{"translate": {"x": 1}, "van_mij": 2}')
+    kiosk = subprocess.Popen([ROOT / "opt/feestdisplay/pi/kiosk.sh", "http://x/?a=Keuken%%20bar"], env={**env, "HOME": str(HOME), "FEESTDISPLAY_MEMINFO": str(tmp / "meminfo")})
     until(lambda: opened() == 1)
-    assert "--autoplay-policy=no-user-gesture-required --enable-low-end-device-mode" in (tmp / "flags.log").read_text()
+    assert "--autoplay-policy=no-user-gesture-required --enable-low-end-device-mode --disable-rgba-4444-textures" in (tmp / "flags.log").read_text()
+    assert json.loads(prefs.read_text()) == {"translate": {"x": 1, "enabled": False}, "van_mij": 2}
     assert (tmp / "mode.log").read_text() == "--output HDMI-A-1 --mode 1280x720\n"
     time.sleep(1)
     release("9.4.0")

@@ -1,7 +1,7 @@
 {
-  "version": "5.9.7",
-  "title": "Beeld en geluid op de Raspberry Pi 3",
-  "lead": "FeestDisplay loopt nu ook op een oudere Raspberry Pi, en de geluiden van de spellen klinken daar vanzelf.",
+  "version": "5.9.8",
+  "title": "Mooier beeld op de Raspberry Pi 3",
+  "lead": "De achtergrond is weer vloeiend op een oudere Raspberry Pi, en het vertaalbalkje is nu echt weg.",
   "sections": [
     {
       "kind": "tiles",
@@ -9,7 +9,7 @@
         [
           "download",
           "Raspberry Pi werkt zichzelf bij",
-          "Elke nacht, als er geen muziek speelt. Is de Pi je Hub, dan kan het ook met de knop bij Instellingen. Een Pi 3 draait vanzelf in de lichte stand op 720p."
+          "Elke nacht, als er geen muziek speelt. Is de Pi je Hub, dan kan het ook met de knop bij Instellingen. Een Pi 3 draait vanzelf in de lichte stand op 720p, met een vloeiende achtergrond."
         ],
         [
           "house",
