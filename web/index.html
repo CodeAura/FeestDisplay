@@ -606,16 +606,19 @@
   /* The welcome show: the host's name instead of the version, their own line under it */
   #reveal .ver.name { height: auto; max-width: 90cqw; font-size: clamp(36px, 13cqmin, 160px); line-height: 1.1; }
   #reveal .ver.name span { overflow-wrap: anywhere; }
-  /* Co-hosts: everyone's initial in a round of their own colour, and a star behind a co-host's name. */
-  .hosts { display: inline-flex; justify-content: center; }
-  .hosts i { display: grid; place-items: center; width: 2.3em; height: 2.3em; margin-left: -.45em; border-radius: 50%; background: var(--c); color: #0a110b;
-    font-style: normal; font-weight: 600; line-height: 1; box-shadow: 0 0 0 .16em #0f1811; }
-  .hosts i:first-child { margin-left: 0; }
+  /* Helpers: under the host's name, each with their initial in a round of their own colour; a star behind their name elsewhere. */
+  .helpers { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5em 1.1em; font-weight: 500; line-height: 1.2; color: #fff; }
+  .helpers b { font-weight: 500; color: #ffffffa6; }
+  .helpers .ask { flex: 1 0 100%; }
+  .helpers span { display: inline-flex; align-items: center; gap: .45em; overflow-wrap: anywhere; }
+  .helpers i { flex: none; display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--c); color: #0a110b;
+    font-style: normal; font-weight: 600; line-height: 1; }
   .costar { display: inline-block; vertical-align: -.08em; margin-left: .28em; color: var(--accent); }
   .costar svg { display: block; width: .82em; height: .82em; fill: currentColor; }
-  #reveal .hosts { display: flex; font-size: clamp(16px, 4.4cqmin, 54px); margin: 1.4cqmin 0 .6cqmin; }
-  #reveal .ver.name.many { font-size: clamp(28px, 8.5cqmin, 104px); }
-  #ending .hosts { display: flex; font-size: clamp(14px, 2.4cqmin, 30px); margin: 0 0 .7em; }
+  /* With helpers the welcome is longer: logo and text a little higher, so the names stay clear of the bottom. */
+  #reveal:has(.helpers) :is(.mark, .intro) { margin-top: -11cqh; }
+  #reveal .helpers { max-width: 90cqw; margin: 3.4cqmin auto 0; font-size: clamp(14px, 3.4cqmin, 40px); }
+  #ending .helpers { margin: .8em 0 0; font-size: .85em; }
   #reveal .lead { margin: 2cqmin auto 0; max-width: 80cqw; font-size: clamp(15px, 4cqmin, 46px); color: #ffffffcc; }
   #reveal .qrc { padding: 2.4cqmin; border-radius: 3cqmin; background: #fff; border: .5cqmin solid var(--accent); }
   #reveal .qrc canvas { display: block; width: 100%; height: auto; }

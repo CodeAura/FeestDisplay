@@ -145,8 +145,12 @@ const Reveal = (() => {
     ["next", "vote", "Stem op het volgende nummer"], ["skip", "skip-forward", "Skip-stemmen"], ["msg", "message-square-text", "Berichten op het scherm"],
     ["photos", "camera", "Foto's delen"]];
 
-  /** The host and co-hosts as round initials; nothing without co-hosts. */
-  const hostRow = l => l && l.length ? `<div class="hosts">${l.map(h => `<i style="--c:${/^#[0-9a-f]{6}$/.test(h.c) ? h.c : "#a1cca5"}">${esc([...h.n][0].toUpperCase())}</i>`).join("")}</div>` : "";
+  /** The helpers by name, each with a round initial; "" without them. ask: tell guests they can go to them. */
+  const helperRow = (l, ask) => {
+    l = (l || []).filter(h => h.co);
+    return l.length ? `<div class="helpers"><b${ask ? ' class="ask"' : ""}>${ask ? `Hulp nodig? Je kunt ook bij de ${l.length > 1 ? "helpers" : "helper"} terecht` : l.length > 1 ? "Helpers" : "Helper"}</b>${l.map(h =>
+      `<span><i style="--c:${/^#[0-9a-f]{6}$/.test(h.c) ? h.c : "#a1cca5"}">${esc([...h.n][0].toUpperCase())}</i>${esc(h.n)}</span>`).join("")}</div>` : "";
+  };
 
   /** The welcome show: w from the Hub ({text, host, rules}), d the Hub's whole answer (guest page, what is on, wifi). */
   function welcome(gs, w, d) {
@@ -166,8 +170,8 @@ const Reveal = (() => {
     const who = w.host || "";   // the host's name from the dashboard; without it "Welkom op het feest"
     play(gs, {
       // "Welkom bij Sanne" with the host's own line under it; without a host name the line itself is the big one
-      intro: `<div class="eyebrow">Welkom${who ? " bij" : ""}</div>${hostRow(w.hosts)}<div class="ver name${(w.hosts || []).length ? " many" : ""}"><span class="new">${who ? esc(who) : Icon.rich(w.text || "op het feest")}</span></div>` +
-        (who && w.text ? `<div class="lead">${Icon.rich(w.text)}</div>` : ""),
+      intro: `<div class="eyebrow">Welkom${who ? " bij" : ""}</div><div class="ver name"><span class="new">${who ? esc(who) : Icon.rich(w.text || "op het feest")}</span></div>` +
+        (who && w.text ? `<div class="lead">${Icon.rich(w.text)}</div>` : "") + helperRow(w.hosts, true),
       items, show: 5, seen: "", day: true, outro: ["Veel plezier vanavond", d.guest ? "Scan de QR-code op het scherm en doe mee" : ""],
     });
   }
@@ -218,16 +222,18 @@ const Reveal = (() => {
       .from($(".ver"), { y: "4cqh", opacity: 0, duration: .5, ease: "power3.out" }, 1.25)
       .from($(".ver .new"), { yPercent: 110, duration: .6, ease: "back.out(1.6)" }, 2.1);
     if ($(".ver .old")) tl.to($(".ver .old"), { yPercent: -110, duration: .45, ease: "power3.in" }, 1.8);
-    if ($(".hosts")) tl.from(root.querySelectorAll(".hosts i"), { scale: 0, duration: .6, ease: "back.out(2.2)", stagger: .12 }, 1.5);
     if ($(".lead")) tl.from($(".lead"), { opacity: 0, y: 16, duration: .6, ease: "power3.out" }, 2.4);
+    if ($(".helpers")) tl.from($(".helpers"), { opacity: 0, y: 16, duration: .6, ease: "power3.out" }, 2.2)
+      .from(root.querySelectorAll(".helpers i"), { scale: 0, duration: .5, ease: "back.out(2.2)", stagger: .12 }, 2.3);
+    const go = $(".helpers") ? 5 : 3;   // names to read: the welcome stays two seconds longer
     tl
       // The logo goes to the corner, the intro leaves: the stage is free for the new things.
-      .to($(".intro"), { y: "-6cqh", opacity: 0, duration: .5, ease: "power2.in" }, 3)
-      .to(mark, { left: "6cqw", top: document.getElementById("decor-lights") ? "15cqh" : "7cqh", width: "8cqmin", duration: .8, ease: "power3.inOut" }, 3.05)
-      .to($(".spot"), { opacity: .45, duration: .8 }, 3.05)
-      .to($(".prog"), { opacity: 1, duration: .5 }, 3.4);
+      .to($(".intro"), { y: "-6cqh", opacity: 0, duration: .5, ease: "power2.in" }, go)
+      .to(mark, { left: "6cqw", top: document.getElementById("decor-lights") ? "15cqh" : "7cqh", width: "8cqmin", marginTop: 0, duration: .8, ease: "power3.inOut" }, go + .05)
+      .to($(".spot"), { opacity: .45, duration: .8 }, go + .05)
+      .to($(".prog"), { opacity: 1, duration: .5 }, go + .4);
 
-    let at = 3.6;
+    let at = go + .6;
     items.forEach(([demo, title, line], i) => {
       const bar = root.querySelectorAll(".prog b")[i];
       tl.add(() => {
@@ -288,5 +294,5 @@ const Reveal = (() => {
       });
     })();
   }
-  return { maybe, welcome, hostRow, ID };
+  return { maybe, welcome, helperRow, ID };
 })();

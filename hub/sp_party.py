@@ -574,7 +574,7 @@ class Party:
         return s["pts"]
 
     def top(self, n=5):
-        """[name, points], and a third item for a star behind the name: 1 a co-host, 2 the host."""
+        """[name, points], and a third item for a star behind the name: 1 a helper, 2 the host."""
         co = sp_hosts.stars(self.cfg)
         return [[s["name"], s["pts"]] + ([co[v]] if v in co else []) for v, s in sorted(self.scores.items(), key=lambda kv: -kv[1]["pts"])[:n]]
 
@@ -1771,7 +1771,7 @@ class Party:
         return out or None
 
     def guest(self, voter: str) -> dict:
-        sp_hosts.link(self.cfg, voter, self.names)   # a co-host who joins gets their star
+        sp_hosts.link(self.cfg, voter, self.names)   # a helper who joins gets their star
         r, now = self.round, time.time()
         g = (r or {}).get("guesses", {}).get(voter, {})
         out = {"vote_on": bool(self.cfg.get("vote_on")), "voted": voter in self.voters,

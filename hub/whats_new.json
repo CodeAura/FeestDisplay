@@ -1,25 +1,25 @@
 {
-  "version": "5.10.1",
-  "title": "De muziek staat weer bovenaan",
-  "lead": "De geluidjes op het scherm zijn zachter en gaan mee met het volume van Spotify.",
+  "version": "5.10.2",
+  "title": "Helpers",
+  "lead": "Co-hosts heten nu Helpers. Het feest is bij jou, en gasten zien bij wie ze terechtkunnen voor hulp.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "users",
+          "Helpers",
+          "Zet bij Instellingen aan dat je helpers hebt en typ hun namen. Ze staan onder jouw naam in de welkomstshow en op het bedankscherm, en op de gastenpagina zien gasten aan wie ze hulp kunnen vragen."
+        ],
         [
           "volume-2",
           "Geluid volgt Spotify",
           "Zet je Spotify zachter, dan worden de geluidjes op het scherm dat ook. Hoe hard ze zijn naast de muziek kies je bij Scherm & sfeer, onder Geluid."
         ],
         [
-          "users",
-          "Co-hosts",
-          "Zet bij Instellingen aan dat je co-hosts hebt en typ hun namen. Jullie staan samen in de welkomstshow, op het bedankscherm en op de gastenpagina."
-        ],
-        [
           "star",
           "Een ster achter je naam",
-          "Goud voor de host, groen voor co-hosts: bij berichten en in de stand. Hij komt vanzelf als je onder je eigen naam meedoet."
+          "Goud voor de host, groen voor helpers: bij berichten en in de stand. Hij komt vanzelf als je onder je eigen naam meedoet."
         ],
         [
           "party-popper",

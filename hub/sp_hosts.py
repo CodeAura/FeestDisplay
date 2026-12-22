@@ -1,10 +1,11 @@
-"""The hosts of the party: the host and up to four co-hosts, as everyone sees them.
+"""The host of the party and up to four helpers, as everyone sees them.
 
-A co-host is a name that stands beside the host's on the screens and the guest page. It gives no access: the dashboard
+The party is the host's; the helpers stand under that name on the screens and the guest page. In the settings and the
+Hub's answers they are still called "cohosts", their first name (5.10). Being one gives no access: the dashboard
 still asks for the PIN. The host appoints them in the dashboard; they don't need the guest page. Do they join there under
 that name, then the star follows by itself ("auto"), once: a second guest who types the same name doesn't get it, and
 with two of them at the start the host picks. That guest's phone (voter) stays in the Hub: no page gets to see it.
-The host has a star too, a gold one, in the same way and also without co-hosts.
+The host has a star too, a gold one, in the same way and also without helpers.
 """
 import hashlib
 import secrets
@@ -18,7 +19,7 @@ def _name(v):
 
 
 def clean(v) -> list:
-    """The co-hosts from hub.json or the dashboard, tidied: [{"id", "name", "voter", "auto"}]."""
+    """The helpers from hub.json or the dashboard, tidied: [{"id", "name", "voter", "auto"}]."""
     out, ids, names = [], set(), set()
     for c in v if isinstance(v, list) else []:
         c = c if isinstance(c, dict) else {"name": c}
@@ -34,32 +35,31 @@ def clean(v) -> list:
 
 
 def stored(cfg) -> list:
-    """The names in the dashboard, also while co-hosts are switched off."""
+    """The names in the dashboard, also while helpers are switched off."""
     return clean(cfg.get("cohosts"))
 
 
 def of(cfg) -> list:
-    """The co-hosts of this party: none while the host has the switch off (as it is until they turn it on)."""
+    """The helpers of this party: none while the host has the switch off (as it is until they turn it on)."""
     return stored(cfg) if cfg.get("cohosts_on") else []
 
 
-def joined(cfg) -> str:
-    """"Mike", "Mike & Sanne", "Mike, Sanne & Tim"; "" without a host's name and co-hosts."""
-    names = [n for n in [str(cfg.get("host") or "").strip()] + [c["name"] for c in of(cfg)] if n]
-    return " & ".join([", ".join(names[:-1])] * (len(names) > 1) + names[-1:])
+def host(cfg) -> str:
+    """Whose party it is; "" without a name."""
+    return str(cfg.get("host") or "").strip()
 
 
 def marks(cfg) -> list:
-    """Everyone with their colour, for the round initials. Empty without co-hosts: then nothing changes on the pages."""
-    cos, host = of(cfg), str(cfg.get("host") or "").strip()
+    """Everyone with their colour, for the round initials. Empty without helpers: then nothing changes on the pages."""
+    cos, h = of(cfg), host(cfg)
     if not cos:
         return []
-    return ([{"n": host, "c": COLORS[0], "co": False}] if host else []) + \
+    return ([{"n": h, "c": COLORS[0], "co": False}] if h else []) + \
         [{"n": c["name"], "c": COLORS[i + 1], "co": True} for i, c in enumerate(cos)]
 
 
 def _host(cfg):
-    """The host as a guest: the same kind of entry as a co-host. Another name in the dashboard starts over."""
+    """The host as a guest: the same kind of entry as a helper. Another name in the dashboard starts over."""
     name, d = _name(cfg.get("host")), cfg.get("host_star") or {}
     if not name:
         return None
@@ -72,7 +72,7 @@ def _all(cfg) -> list:
 
 
 def stars(cfg) -> dict:
-    """Whose name gets a star: {voter: 2 for the host (gold), 1 for a co-host}."""
+    """Whose name gets a star: {voter: 2 for the host (gold), 1 for a helper}."""
     return {c["voter"]: 2 if c["id"] == "host" else 1 for c in reversed(_all(cfg)) if c["voter"]}
 
 
@@ -88,7 +88,7 @@ def _same(c, names, taken) -> list:
 
 
 def link(cfg, voter, names):
-    """A guest's phone asks for its page: is this the host or a co-host, not linked to a phone yet? Then it is now."""
+    """A guest's phone asks for its page: is this the host or a helper, not linked to a phone yet? Then it is now."""
     name, taken = str(names.get(voter) or "").casefold(), stars(cfg)
     if not name or voter in taken:
         return
@@ -105,7 +105,7 @@ def key(voter) -> str:
 
 
 def admin(cfg, names, scores) -> list:
-    """For the dashboard: each co-host, whether they have the star, whether a guest's phone is linked to it, and the
+    """For the dashboard: each helper, whether they have the star, whether a guest's phone is linked to it, and the
     guests with that name to choose from, when the Hub can't tell or the star was taken away."""
     taken = {c["voter"] for c in stored(cfg) + _all(cfg) if c["voter"]}
     return [_row(c, COLORS[i + 1], taken, names, scores) for i, c in enumerate(stored(cfg))]
@@ -133,7 +133,7 @@ def update(cfg, b, names) -> str:
         if not name:
             return "Vul eerst een naam in."
         if len(cos) >= MAX:
-            return f"Je kunt hooguit {MAX} co-hosts toevoegen."
+            return f"Je kunt hooguit {MAX} helpers toevoegen."
         if name.casefold() in {c["name"].casefold() for c in cos} | {str(cfg.get("host") or "").strip().casefold()}:
             return f"{name} staat er al bij."
         cos.append({"id": "", "name": name, "voter": ""})
@@ -142,7 +142,7 @@ def update(cfg, b, names) -> str:
     elif "star" in b:
         c = next((c for c in cos + [_host(cfg)] if c and c["id"] == str(b["star"])), None)
         if not c:
-            return "Die co-host staat er niet meer bij."
+            return "Die helper staat er niet meer bij."
         want = str(b.get("key") or "")
         voter = next((v for v in names if key(v) == want), "")
         if want not in ("", "auto") and not voter:

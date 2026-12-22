@@ -727,7 +727,7 @@ class Hub:
                 out["title"] = e["title"]   # why the pause is: "We zijn bij het Veerhuys, tot half 3"
             return out
         out = dict(self.party.stats(), id=e["id"], kind="thanks" if e["kind"] == "end" else "pause", photos=len(self.album),
-                   host=sp_hosts.joined(self.cfg), hosts=sp_hosts.marks(self.cfg))
+                   host=sp_hosts.host(self.cfg), hosts=sp_hosts.marks(self.cfg))
         show = self.album and self.cfg.get("photos_on", True)
         out["album"] = f"http://{lan_addresses()[0]}:{self.port}/album?k={self.cfg['album_key']}" if show else ""
         out["playlist"] = (self.src.player or {}).get("playlist") or ("" if self.dj.on else self.cfg.get("pool_url", ""))
@@ -874,7 +874,7 @@ class Hub:
             if not self.dj.on:
                 out["wishes"] = []   # voting for each other's requests is for the DJ page
             out["hub"] = self.cfg["name"]
-            out["host"] = sp_hosts.joined(self.cfg)
+            out["host"] = sp_hosts.host(self.cfg)
             out["album"] = any(a.get("voter") == voter for a in self.album)   # guests see their own photos only
             # While the host shows the album on the screens (photos on), every guest may see and download all of it.
             show = (self.cfg.get("album_show", "off") != "off" or self.cfg.get("album_now")) and \
@@ -1304,7 +1304,7 @@ class Hub:
                                   "year": self.party.year_on, "buzz": self.party.buzz_on,
                                   "nooit": self.party.nooit_on, "trivia": self.party.trivia_on,
                                   "wod": self.party.wod_on, "rad": self.party.rad_on, "tek": self.party.tek_on})
-            out["welcome"] = {"at": self.welcome_at, "text": self.cfg.get("welcome_text", ""), "host": sp_hosts.joined(self.cfg),
+            out["welcome"] = {"at": self.welcome_at, "text": self.cfg.get("welcome_text", ""), "host": sp_hosts.host(self.cfg),
                               "hosts": sp_hosts.marks(self.cfg),
                               **sp_rules.lines(sp_rules.clean(self.cfg.get("house_rules")))} if self.now_ms() - self.welcome_at < 90000 else None
             e = self.end
@@ -2333,7 +2333,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                     return self._send(200, raw=self.hub.album_zip(), ctype="application/zip",
                                       headers={"Content-Disposition": 'attachment; filename="FeestDisplay-fotos.zip"'})
                 # The key goes to the host only: with it, the album page offers the download.
-                return self._send(200, {"hub": self.hub.cfg["name"], "host": sp_hosts.joined(self.hub.cfg), "album": photos, "all": everything,
+                return self._send(200, {"hub": self.hub.cfg["name"], "host": sp_hosts.host(self.hub.cfg), "album": photos, "all": everything,
                                         "k": self.hub.cfg["album_key"] if everything else ""})
         if url.path == "/api/guest":
             if not (self.hub.guest_ok(self.client_address[0]) and self.hub.guest_ok(self.client_address[0], q.get("voter", ""))):

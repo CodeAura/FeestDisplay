@@ -177,7 +177,7 @@ const Hub = (() => {
   let rulesN = -1, leaderWas = null, queuedKey = "", endKind = "", brkKey = "";
   /** A guest's message in the pill above the lyrics; the vote card under the song; bingo in a pill under Hierna. */
   let shoutId = "";
-  const star = lv => `<span class="costar${lv === 2 ? " gold" : ""}">${Icon.svg("star")}</span>`;   // 2: the host, 1: a co-host
+  const star = lv => `<span class="costar${lv === 2 ? " gold" : ""}">${Icon.svg("star")}</span>`;   // 2: the host, 1: a helper
   function applyGames(p) {
     const m = p && p.msg, sh = $("shout");
     if (!m) { sh.hidden = true; shoutId = ""; }
@@ -796,7 +796,7 @@ const Hub = (() => {
     card.querySelector(".kind span").textContent = pause ? "Party Break" : "Bedankt voor een geweldige avond";
     card.querySelector(".title").innerHTML = Icon.rich(pause ? e.title : "We gaan langzaam afronden.");
     card.querySelector(".text").innerHTML = Icon.rich(pause ? e.text || "" : e.host ? `Bedankt namens ${e.host}` : "");
-    if (!pause && typeof Reveal !== "undefined" && Reveal.hostRow) card.querySelector(".text").insertAdjacentHTML("afterbegin", Reveal.hostRow(e.hosts));
+    if (!pause && typeof Reveal !== "undefined" && Reveal.helperRow) card.querySelector(".text").insertAdjacentHTML("beforeend", Reveal.helperRow(e.hosts));
     card.querySelector(".resume").textContent = pause && e.resume ? `Feest gaat verder om: ${e.resume}` : "";
     const stats = [];
     const add = (icon, big, small, wide) => stats.push([icon, big, small, wide]);

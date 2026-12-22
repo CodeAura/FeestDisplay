@@ -121,7 +121,7 @@
     border-radius: 99px; background: #ffffff0f; border: 1px solid var(--line); }
   #me .can .ic { width: 14px; height: 14px; }
   /* Vanavond aan: everything the host switched on, as chips that take you there (no icons). */
-  /* Host and co-hosts: who to ask, each with a round initial in their own colour; a star behind a co-host's name */
+  /* Host and helpers: who to ask, each with a round initial in their own colour; a star behind a helper's name */
   .hosts { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
   .hosts div { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 16px; }
   .hosts i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c); color: #0a110b; font-style: normal; font-weight: 600; }
@@ -365,7 +365,8 @@ function splashIntro(gs, el, logo, hold, done) {
   </section>
 
   <section id="hosts" hidden>
-    <div class="eyebrow"><i data-icon="users"></i>Vragen? Zoek een van ons</div>
+    <div class="eyebrow"><i data-icon="users"></i>Hulp nodig?</div>
+    <p id="hosts-ask"></p>
     <div class="hosts" id="hosts-list"></div>
   </section>
 
@@ -624,15 +625,17 @@ function phoneSounds(s) {
   const fresh = Object.keys(keys).find(k => !(k in was));
   if (fresh) Sound.feel(...keys[fresh]);   // one per look: the most important comes first in the list above
 }
-const star = lv => `<span class="costar${lv === 2 ? " gold" : ""}" title="${lv === 2 ? "Host" : "Co-host"}">${Icon.svg("star")}</span>`;
-/** Host and co-hosts, only when there are co-hosts. */
+const star = lv => `<span class="costar${lv === 2 ? " gold" : ""}" title="${lv === 2 ? "Host" : "Helper"}">${Icon.svg("star")}</span>`;
+/** Host and helpers, only when there are helpers. */
 function renderHosts(s) {
   const l = Array.isArray(s.hosts) ? s.hosts : [], box = $("hosts"), key = JSON.stringify(l);
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   box.hidden = !l.length;
+  const names = l.filter(h => h.co).length, host = l.some(h => !h.co);
+  $("hosts-ask").textContent = `Je kunt ${host ? "ook " : ""}bij de ${names > 1 ? "helpers" : "helper"} terecht.`;
   $("hosts-list").innerHTML = l.map(h => `<div><i style="--c:${/^#[0-9a-f]{6}$/.test(h.c) ? h.c : "#a1cca5"}">${esc([...h.n][0].toUpperCase())}</i>` +
-    `<span>${esc(h.n)}${star(h.co ? 1 : 2)}<small>${h.co ? "Co-host" : "Host"}</small></span></div>`).join("");
+    `<span>${esc(h.n)}${star(h.co ? 1 : 2)}<small>${h.co ? "Helper" : "Host"}</small></span></div>`).join("");
 }
 function render() {
   const s = state;

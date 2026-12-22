@@ -50,13 +50,13 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 | **Gasten** | De gastenpagina (met de QR-code), Berichten, Foto's en slideshow, Gasten-wifi en Huisregels |
 | **Scherm & sfeer** | Welkomstshow, Scherm & songtekst, Melding op het scherm, Decoratie, Geluid, Lampen en Home Assistant |
 | **Pauze & afsluiten** | Korte pauze, Afsluiten en Party Break; wat er loopt, staat bovenaan |
-| **Instellingen** | De naam van de hub, de [host en co-hosts](#co-hosts) (gasten zien "Feest bij" met die namen), PIN, updates, of de schermen na een update de nieuwe spellen één keer laten zien, en de back-up |
+| **Instellingen** | De naam van de hub, de [host en helpers](#helpers) (gasten zien "Feest bij" met de naam van de host), PIN, updates, of de schermen na een update de nieuwe spellen één keer laten zien, en de back-up |
 
 **Wacht op jou** staat bovenaan het overzicht zodra een gast een nummer aanvraagt of een bericht stuurt dat je moet goedkeuren. Keur het daar meteen goed of wijs het af. Bij elk nieuw verzoek klinkt een zacht belletje (uit te zetten met **Belletje bij iets nieuws**), en de titel van het tabblad toont hoeveel er wachten.
 
 Het **statuslampje** rechtsboven zegt of alles werkt: groen is **Alles werkt**, oranje of rood als Spotify niet gekoppeld is of niet reageert, of als een scherm offline is gegaan. Klik erop: per probleem staat er wat je moet doen, met een knop naar de goede plek.
 
-De **welkomstshow** (Scherm & sfeer) is een korte show van ongeveer 25 seconden op alle schermen, voor het begin van het feest. Eerst "Welkom bij" met de naam van de host (en je [co-hosts](#co-hosts)) en je eigen welkomsttekst, dan **Zo doe je mee** met een grote QR-code naar de gastenpagina, **Vanavond** met wat er aanstaat, **Geen wifi?** als je de gasten-wifi op de schermen laat zien, en je **Huisregels** (pagina Gasten, vijf tegelijk). Wat je niet hebt ingevuld, slaat de show over. Start hem met **Nu tonen op de schermen**, of laat hem vanzelf starten: bij het eerste nummer van de dag en zodra een Party Break voorbij is. Met het schuifje **Ook op een vast moment** komt hij daarnaast per 10 minuten in te stellen terug, van elke 10 minuten tot elke 3 uur, voor wie later binnenkomt. De show start vanzelf alleen als er muziek speelt, en nooit tijdens een spel, een melding of een pauze: dan wacht hij tot dat voorbij is. Dat geldt ook voor het eerste nummer en na een Party Break. Met "Alleen de muziek" aan speelt hij niet.
+De **welkomstshow** (Scherm & sfeer) is een korte show van ongeveer 25 seconden op alle schermen, voor het begin van het feest. Eerst "Welkom bij" met de naam van de host, je eigen welkomsttekst en je [helpers](#helpers), dan **Zo doe je mee** met een grote QR-code naar de gastenpagina, **Vanavond** met wat er aanstaat, **Geen wifi?** als je de gasten-wifi op de schermen laat zien, en je **Huisregels** (pagina Gasten, vijf tegelijk). Wat je niet hebt ingevuld, slaat de show over. Start hem met **Nu tonen op de schermen**, of laat hem vanzelf starten: bij het eerste nummer van de dag en zodra een Party Break voorbij is. Met het schuifje **Ook op een vast moment** komt hij daarnaast per 10 minuten in te stellen terug, van elke 10 minuten tot elke 3 uur, voor wie later binnenkomt. De show start vanzelf alleen als er muziek speelt, en nooit tijdens een spel, een melding of een pauze: dan wacht hij tot dat voorbij is. Dat geldt ook voor het eerste nummer en na een Party Break. Met "Alleen de muziek" aan speelt hij niet.
 
 De **huisregels** (pagina Gasten) staan ook op de gastenpagina: als blok onder Vanavond aan, en als laatste stap van "Dit kun jij vanavond" wanneer een gast de pagina opent.
 
@@ -146,22 +146,21 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 * **⏸️ Korte pauze**: kies het aantal minuten en eventueel een eigen tekst. Met **+5 min** verleng je, met **Stoppen** haal je de klok weg. Staat **Muziek pauzeren, en na afloop weer aanzetten** aan (standaard), dan doet de Hub dat via je Spotify-account.
 * **⏳ Afsluiten en Party Break**: rond het feest af met een bedankscherm, of zet het langer stil. Zie [Afsluiten en Party Break](#afsluiten-en-party-break).
 * **📶 Gasten-wifi**: netwerknaam en wachtwoord, en **QR-code op de schermen tonen**. Gebruik een apart gastennetwerk: iedereen die het scherm ziet, kan het wachtwoord lezen.
-* **⚙️ Instellingen**: de Hub op je telefoon, de host en co-hosts, de naam van de Hub, je PIN, updates en een [back-up](#back-up).
+* **⚙️ Instellingen**: de Hub op je telefoon, de host en helpers, de naam van de Hub, je PIN, updates en een [back-up](#back-up).
 
 Op de kaarten voor een melding, de welkomstshow, de songtekst, de decoratie en de pauzes staat een klein tv-scherm. Dat laat meteen zien wat de schermen tonen met wat je invult. De volledige uitleg van een kaart zit achter **Uitleg**.
 
 
-### Co-hosts
+### Helpers
 
-Geef je het feest samen, of helpt iemand je? Zet bij **Instellingen → Host en co-hosts** het vinkje **Ik heb co-hosts** aan, typ een naam en klik op **Maak co-host**. Dat kan tot vier keer. Een co-host hoeft niet mee te doen op de gastenpagina. Zet je het weer uit, dan staat overal alleen jouw naam; de co-hosts blijven bewaard voor een volgend feest.
+Helpt iemand je op het feest? Zet bij **Instellingen → Host en helpers** het vinkje **Ik heb helpers** aan, typ een naam en klik op **Toevoegen**. Dat kan tot vier keer. Een helper hoeft niet mee te doen op de gastenpagina. Zet je het weer uit, dan staat overal alleen jouw naam; de helpers blijven bewaard voor een volgend feest.
 
-* **Op de schermen** staan jullie namen samen, elk met een eigen kleur: in de welkomstshow ("Welkom bij Mike, Sanne & Tim") en op het bedankscherm.
-* **Op de gastenpagina** staat **Vragen? Zoek een van ons**, zodat gasten weten bij wie ze terechtkunnen.
-* **Een ster** achter de naam van een co-host bij berichten en in de stand. Die komt vanzelf zodra je co-host onder dezelfde naam meedoet op de gastenpagina. Heten er meer gasten zo, dan kies je in het dashboard wie de ster krijgt. Heeft de verkeerde gast hem, klik dan op **Ster weg**, laat diegene een andere naam kiezen en klik op **Geef ster**.
+* **Op de schermen** is het feest bij jou, en staan je helpers er apart onder, elk met een eigen kleur: in de welkomstshow, met "Hulp nodig? Je kunt ook bij de helpers terecht", en op het bedankscherm.
+* **Op de gastenpagina** staat **Hulp nodig?** met dezelfde tip, jouw naam en die van je helpers.
+* **Een ster** achter de naam van een helper bij berichten en in de stand. Die komt vanzelf zodra je helper onder dezelfde naam meedoet op de gastenpagina. Heten er meer gasten zo, dan kies je in het dashboard wie de ster krijgt. Heeft de verkeerde gast hem, klik dan op **Ster weg**, laat diegene een andere naam kiezen en klik op **Geef ster**.
+* **De host** heeft een gouden ster, ook als er geen helpers zijn. Die komt vanzelf achter je naam als je onder je hostnaam meedoet op de gastenpagina.
 
-* **De host** heeft een gouden ster, ook als er geen co-hosts zijn. Die komt vanzelf achter je naam als je onder je hostnaam meedoet op de gastenpagina.
-
-Een co-host kan niets extra's bedienen. Voor het dashboard blijft je PIN nodig.
+Een helper kan niets extra's bedienen. Voor het dashboard blijft je PIN nodig.
 
 ## Afsluiten en Party Break
 

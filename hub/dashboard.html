@@ -349,7 +349,7 @@
   .crop .zoom { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; }
   .crop .zoom input { flex: 1; padding: 0; border: 0; background: none; accent-color: var(--accent); }
   .chips button { padding: 8px 12px; }
-  /* Co-hosts: the round initial in the colour the screens use, the star, and the buttons */
+  /* Helpers: the round initial in the colour the screens use, the star, and the buttons */
   .cohost { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
   #co-list { margin-top: 16px; }
   .cohost > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #0a110b; font-style: normal; font-weight: 600; }
@@ -1392,21 +1392,21 @@
     </details>
   </section>
   <section id="s-hosts">
-    <h2><i data-icon="users"></i>Host en co-hosts</h2>
+    <h2><i data-icon="users"></i>Host en helpers</h2>
     <label for="h-host">Naam van de host</label>
     <input id="h-host" maxlength="40" placeholder="Bijv. Sanne">
     <p class="hint">Gasten zien "Feest bij" met deze naam. Leeg: de naam van de hub.</p>
     <div id="host-row"></div>
-    <label class="check"><input type="checkbox" id="co-on"> Ik heb co-hosts</label>
-    <p class="hint" id="co-off">Geef je het feest samen of krijg je hulp? Dan staan jullie namen samen op de schermen en de gastenpagina.</p>
+    <label class="check"><input type="checkbox" id="co-on"> Ik heb helpers</label>
+    <p class="hint" id="co-off">Helpt iemand je op het feest? Zet dan hun namen onder die van jou op de schermen en de gastenpagina.</p>
     <div id="co-box" hidden>
     <div id="co-list"></div>
-    <label for="co-name">Co-host aanwijzen</label>
-    <form class="row" id="co-form"><input id="co-name" maxlength="24" placeholder="Bijv. Tim" autocomplete="off"><button class="go">Maak co-host</button></form>
+    <label for="co-name">Helper toevoegen</label>
+    <form class="row" id="co-form"><input id="co-name" maxlength="24" placeholder="Bijv. Tim" autocomplete="off"><button class="go">Toevoegen</button></form>
     <details class="more"><summary>Uitleg</summary>
-    <p class="hint">Co-hosts staan met jou op de schermen: in de welkomstshow en op het bedankscherm. Op de gastenpagina zien gasten bij wie ze terechtkunnen.
-      Meedoen op de gastenpagina hoeft niet. Doet een co-host daar wel mee onder dezelfde naam, dan komt er vanzelf een ster achter bij berichten en in de stand. Heten meer gasten zo, dan kies je hier wie de ster krijgt.
-      Een co-host kan niet in dit dashboard: daarvoor blijft je PIN nodig.</p></details>
+    <p class="hint">Het feest is bij jou. Je helpers staan er apart onder: in de welkomstshow en op het bedankscherm. Op de gastenpagina zien gasten aan wie ze hulp kunnen vragen.
+      Meedoen op de gastenpagina hoeft niet. Doet een helper daar wel mee onder dezelfde naam, dan komt er vanzelf een ster achter bij berichten en in de stand. Heten meer gasten zo, dan kies je hier wie de ster krijgt.
+      Een helper kan niet in dit dashboard: daarvoor blijft je PIN nodig.</p></details>
     </div>
     <p class="msg" id="co-msg"></p>
   </section>
@@ -2147,10 +2147,11 @@ const TV = (() => {
     return `${song()}<div><svg class="sky" viewBox="0 0 160 90"><path d="${[0, 1, 2, 3].map(k => `M${k * 50 - 5} 5q25 11 50 0`).join("")}" fill="none" stroke="#ffffff66" stroke-width=".6"/>${g}${sky}</svg></div>`;
   }
   function welcome() {
-    const all = [val("h-host"), ...((state && state.party && state.party.cohosts_on && state.party.cohosts) || []).map(c => c.name)].filter(Boolean);
-    const host = all.length > 1 ? all.slice(0, -1).join(", ") + " & " + all[all.length - 1] : all[0] || "", text = val("wl-text"), rules = Rules.on();
+    const help = ((state && state.party && state.party.cohosts_on && state.party.cohosts) || []).map(c => c.name);
+    const host = val("h-host"), text = val("wl-text"), rules = Rules.on();
+    const helpers = help.length ? `<span>${help.length > 1 ? "Helpers" : "Helper"}: ${esc(help.join(", "))}</span>` : "";
     const slides = [
-      host || !text ? `<small>Welkom${host ? " bij" : ""}</small><b>${esc(host || "Fijn dat je er bent")}</b>${text ? `<span>${Icon.rich(text)}</span>` : ""}` : `<b>${Icon.rich(text)}</b>`,
+      host || !text ? `<small>Welkom${host ? " bij" : ""}</small><b>${esc(host || "Fijn dat je er bent")}</b>${text ? `<span>${Icon.rich(text)}</span>` : ""}${helpers}` : `<b>${Icon.rich(text)}</b>${helpers}`,
       `<small>Zo doe je mee</small>${code}<span>Scan, vul je naam in en doe mee</span>`,
       `<small>Vanavond</small><b>Dit staat aan</b><span>Spellen, verzoeknummers en berichten</span>`,
       on("w-show") && val("w-ssid") ? `<small>Geen wifi?</small>${code}<span>${esc(val("w-ssid"))}</span>` : "",
@@ -3842,7 +3843,7 @@ $("w-save").onclick = async () => {
 $("h-host").onchange = async () => {
   try { await api("name", { name: state.name, host: $("h-host").value }); msg("co-msg", "Opgeslagen."); refresh(); } catch (e) { msg("co-msg", e.message, true); }
 };
-/** Co-hosts: a list that saves itself. Which guest gets the star is pointed out here (hub/sp_hosts.py). */
+/** Helpers: a list that saves itself. Which guest gets the star is pointed out here (hub/sp_hosts.py). */
 const Hosts = {
   key: "",
   render(pa) {
@@ -3854,7 +3855,7 @@ const Hosts = {
     $("co-off").hidden = !!pa.cohosts_on;
     const row = (c, what) => {
       const n = esc(c.name), ic = Icon.svg("star"), many = c.maybe.length > 1;
-      // The star comes with being a co-host. Only when the Hub can't tell which guest it is, the host picks.
+      // The star comes with being a helper. Only when the Hub can't tell which guest it is, the host picks.
       const give = many ? c.maybe.map(m => `<button data-star="${c.id}" data-key="${esc(m.key)}">${ic}${m.pts} punten</button>`).join("")
         : c.star ? "" : `<button data-star="${c.id}" data-key="${c.maybe.length ? esc(c.maybe[0].key) : "auto"}">${ic}Geef ster</button>`;
       const say = many ? `${c.maybe.length} gasten heten ${n}. Wie krijgt de ster? Kies op punten.`
@@ -3863,18 +3864,18 @@ const Hosts = {
         <div class="acts">${c.star && !many ? `<button data-star="${c.id}" data-key="">Ster weg</button>` : give}${what === "Host" ? "" : `<button data-del="${c.id}" aria-label="${n} weghalen">${Icon.svg("x")}</button>`}</div></div>`;
     };
     $("host-row").innerHTML = pa.host_star ? row(pa.host_star, "Host") : "";
-    $("co-list").innerHTML = l.map(c => row(c, "Co-host")).join("");
+    $("co-list").innerHTML = l.map(c => row(c, "Helper")).join("");
     $("co-form").hidden = l.length >= 4;
   },
   async send(body, done) {
     try { state.party = await api("cohosts", body); this.render(state.party); msg("co-msg", done); } catch (e) { msg("co-msg", e.message, true); }
   },
 };
-$("co-on").onchange = () => Hosts.send({ on: $("co-on").checked }, $("co-on").checked ? "Co-hosts staan aan." : "Co-hosts staan uit. De namen blijven bewaard.");
+$("co-on").onchange = () => Hosts.send({ on: $("co-on").checked }, $("co-on").checked ? "Helpers staan aan." : "Helpers staan uit. De namen blijven bewaard.");
 $("co-form").onsubmit = async ev => {
   ev.preventDefault();
   const n = $("co-name").value.trim();
-  await Hosts.send({ add: n }, `${n} is nu co-host.`);
+  await Hosts.send({ add: n }, `${n} is nu helper.`);
   if ((state.party.cohosts || []).some(c => c.name === n)) $("co-name").value = "";
 };
 $("host-row").onclick = $("co-list").onclick = ev => {
