@@ -1,5 +1,5 @@
 {
-  "version": "5.5.0",
+  "version": "5.5.1",
   "title": "De Hub op je telefoon",
   "lead": "Een eigen app voor Android met meldingen van gasten, geluiden die bij de feestdag passen, en Home Assistant kan nu ook je feest bedienen.",
   "sections": [
@@ -9,7 +9,7 @@
         [
           "smartphone",
           "Hub-app voor Android",
-          "Scan de QR-code bij Instellingen. Je krijgt een melding bij elk verzoeknummer, bericht en elke foto, en keurt het daar meteen goed."
+          "Scan de QR-code bij Instellingen. Je krijgt een melding bij elk verzoeknummer, bericht en elke foto, en keurt het daar meteen goed. Nieuwe versies meldt de app zelf."
         ],
         [
           "volume-2",

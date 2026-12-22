@@ -155,10 +155,16 @@ De Android TV-app zit niet in de release: die bouwt iedereen zelf. Het scherm op
 
 ## De Hub-app voor Android
 
-De app in `android/hub` hoort wel bij elke release, als `FeestDisplay-Hub.apk`. Elke versie moet met dezelfde sleutel ondertekend zijn, anders weigert Android de update. Die sleutel staat alleen op de Mac van de maker, dus de APK bouw je daar, na het verhogen van `desktop/sp_version.py`:
+De app in `android/hub` hoort wel bij elke release, als `FeestDisplay-Hub.apk`. Elke versie moet met dezelfde sleutel ondertekend zijn, anders weigert Android de update. Die sleutel staat alleen op de Mac van de maker (`~/.spotiparty`), dus de APK bouw je daar, na het verhogen van `desktop/sp_version.py`:
 
 ```bash
-cd android/hub && ./gradlew assembleRelease
+tools/release_hub_app.sh
 ```
 
-Zet `app/build/outputs/apk/release/app-release.apk` als `FeestDisplay-Hub.apk` bij de release. De workflow controleert alleen of de app bouwt.
+Dat bouwt de app en controleert de versie en de sleutel. Staat de release online, zet de app er dan bij:
+
+```bash
+tools/release_hub_app.sh publish
+```
+
+Doe dit bij elke release, ook als er in de app niets veranderde. De workflow controleert alleen of de app bouwt.

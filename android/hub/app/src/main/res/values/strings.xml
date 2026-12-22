@@ -3,4 +3,5 @@
     <string name="app_name">FeestDisplay Hub</string>
     <string name="channel_guests">Verzoeken en berichten van gasten</string>
     <string name="channel_link">Verbinding met de Hub</string>
+    <string name="channel_updates">Updates van de app</string>
 </resources>

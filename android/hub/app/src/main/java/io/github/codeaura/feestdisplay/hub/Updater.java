@@ -20,6 +20,8 @@ import java.security.MessageDigest;
  * asks you before it installs, and refuses an APK that is not signed with the same key as this one.
  */
 final class Updater {
+    /** How often the app looks by itself. */
+    static final long EVERY_MS = 6 * 3600_000L;
     private static final String API = "https://api.github.com/repos/CodeAura/FeestDisplay/releases/latest";
     private static final String FROM = "https://github.com/CodeAura/FeestDisplay/releases/download/";
     private static final String FILE = "FeestDisplay-Hub.apk";

@@ -36,8 +36,8 @@ import java.util.concurrent.Executors;
  */
 public class WatchService extends Service {
     static final String START = "start", STOP = "stop", ANSWER = "answer";
-    private static final String GUESTS = "guests", LINK = "link";
-    private static final int LINK_ID = 1, ITEM_ID = 2;
+    private static final String GUESTS = "guests", LINK = "link", UPDATES = "updates";
+    private static final int LINK_ID = 1, ITEM_ID = 2, UPDATE_ID = 3;
     private static final long EVERY_MS = 5_000, SLOW_MS = 30_000, GIVE_UP_MS = 30 * 60_000;
 
     private NotificationManager notes;
@@ -70,6 +70,7 @@ public class WatchService extends Service {
         NotificationChannel link = new NotificationChannel(LINK, getString(R.string.channel_link), NotificationManager.IMPORTANCE_LOW);
         link.setShowBadge(false);
         notes.createNotificationChannel(link);
+        notes.createNotificationChannel(new NotificationChannel(UPDATES, getString(R.string.channel_updates), NotificationManager.IMPORTANCE_DEFAULT));
         awake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "feestdisplay:watch");
         awake.setReferenceCounted(false);
     }
@@ -123,6 +124,7 @@ public class WatchService extends Service {
     private void watch() {
         long lastOk = System.currentTimeMillis();
         while (running) {
+            lookForUpdate();
             long wait = EVERY_MS;
             SharedPreferences prefs = MainActivity.prefs(this);
             String hub = prefs.getString("hub", ""), pin = prefs.getString("pin", "");
@@ -158,6 +160,25 @@ public class WatchService extends Service {
             }
         }
         if (running) stopSelf();
+    }
+
+    /** With the app closed: a notification when there is a new version, once for each. */
+    private void lookForUpdate() {
+        SharedPreferences prefs = MainActivity.prefs(this);
+        long now = System.currentTimeMillis();
+        if (MainActivity.visible || now - prefs.getLong("update_look", 0) < Updater.EVERY_MS) return;
+        prefs.edit().putLong("update_look", now).apply();
+        try {
+            Updater.Update u = Updater.check(this);
+            if (u == null || u.version.equals(prefs.getString("update_told", "")) || !running) return;
+            prefs.edit().putString("update_told", u.version).remove("update_at").apply();   // and the app asks when you open it
+            Intent open = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("update", true);
+            notes.notify(UPDATE_ID, new Notification.Builder(this, UPDATES).setSmallIcon(R.drawable.ic_notify).setColor(getColor(R.color.sage))
+                    .setContentTitle("Update voor de app: " + u.version).setContentText("Tik om bij te werken.").setAutoCancel(true)
+                    .setContentIntent(PendingIntent.getActivity(this, 2, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
+        } catch (Exception e) {
+            Log.w(MainActivity.TAG, "could not look for an update", e);   // no internet: again in 6 hours, or when you open the app
+        }
     }
 
     /** A notification for each new item; gone for each item that no longer waits. */

@@ -20,7 +20,7 @@ Meldingen werken alleen op hetzelfde netwerk als de Hub. Komen ze niet als je sc
 
 ## Updates
 
-De app kijkt zelf of er een nieuwe versie is en vraagt of je wilt bijwerken. Zelf zoeken kan bij **Instellingen**, met **Zoeken naar updates**. Android vraagt altijd om je toestemming.
+Bij elke nieuwe versie van FeestDisplay hoort een nieuwe versie van de app. De app kijkt zelf, hooguit elke 6 uur, en vraagt bij het openen of je wilt bijwerken. Luistert hij op de achtergrond mee, dan krijg je één melding per nieuwe versie. Zelf zoeken kan bij **Instellingen**, met **Zoeken naar updates**. Android vraagt altijd om je toestemming.
 
 ## iPhone
 

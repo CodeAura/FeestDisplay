@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     private String hub;            // the Hub shown now; null on the start page
     private boolean choosing;      // "Andere Hub kiezen": show what is found, don't open the only one by itself
     private boolean destroyed;
+    private boolean offering;      // the question about an update is on screen
     private ValueCallback<Uri[]> picking;
 
     static SharedPreferences prefs(Context c) {
@@ -119,7 +120,12 @@ public class MainActivity extends Activity {
         String last = prefs.getString("hub", "");
         if (last.isEmpty()) start("");
         else open(last, prefs.getString("hub_name", ""));
-        checkUpdate(false);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
     }
 
     @Override
@@ -129,6 +135,15 @@ public class MainActivity extends Activity {
         web.onResume();
         if (!prefs.getString("pin", "").isEmpty()) WatchService.start(this);
         main.post(tick);
+    }
+
+    @Override
+    protected void onResume() {   // not onStart: a tap on a notification (onNewIntent) can arrive after that
+        super.onResume();
+        // Each time the app comes to the front, not only when it starts: Android keeps it in memory for days.
+        boolean tapped = getIntent().getBooleanExtra("update", false);   // from the notification "Update voor de app"
+        getIntent().removeExtra("update");
+        checkUpdate(tapped);
     }
 
     @Override
@@ -264,7 +279,7 @@ public class MainActivity extends Activity {
     /** At the start at most every 6 hours, and then only a question when there is one; from the dashboard always an answer. */
     private void checkUpdate(boolean asked) {
         long now = System.currentTimeMillis();
-        if (!asked && now - prefs.getLong("update_at", 0) < 6 * 3600_000L) return;
+        if (offering || !asked && now - prefs.getLong("update_at", 0) < Updater.EVERY_MS) return;
         updates.execute(() -> {
             Updater.Update u;
             try {
@@ -275,7 +290,7 @@ public class MainActivity extends Activity {
                 return;
             }
             main.post(() -> {
-                if (destroyed || isFinishing()) return;
+                if (destroyed || isFinishing() || offering) return;
                 if (u != null) offer(u);
                 else if (asked) say("Je hebt de nieuwste app (" + Updater.version(this) + ").");
             });
@@ -283,6 +298,7 @@ public class MainActivity extends Activity {
     }
 
     private void offer(Updater.Update u) {
+        offering = true;
         new AlertDialog.Builder(this).setTitle("FeestDisplay Hub " + u.version)
                 .setMessage("Er is een nieuwe versie van de app. Android vraagt zo of je hem wilt installeren.")
                 .setNegativeButton("Later", null)
@@ -301,7 +317,7 @@ public class MainActivity extends Activity {
                             say("De update downloaden lukte niet. Probeer het later nog een keer.");
                         }
                     });
-                }).show();
+                }).setOnDismissListener(d -> offering = false).show();
     }
 
     private void say(String text) {
