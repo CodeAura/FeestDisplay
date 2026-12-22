@@ -44,7 +44,11 @@ jobs:
             Start-Sleep 1
           }
           $hubOk = $false
-          try { $hubOk = (Invoke-WebRequest http://127.0.0.1:8770/api/ping -UseBasicParsing).Content -match 'hub' } catch {}
+          # The Hub starts a moment after the screen (first it looks for another Hub on the network).
+          foreach ($i in 1..30) {
+            try { if ((Invoke-WebRequest http://127.0.0.1:8770/api/ping -UseBasicParsing).Content -match 'hub') { $hubOk = $true; break } } catch {}
+            Start-Sleep 1
+          }
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
           if (-not $ok) { throw "FeestDisplay.exe did not serve the page" }
           if (-not $hubOk) { throw "FeestDisplay.exe did not start the hub" }
