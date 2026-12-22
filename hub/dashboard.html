@@ -76,7 +76,8 @@
   #side button.on::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0;
     background: var(--accent); }
   #side button.on .ic { color: var(--accent); opacity: 1; }
-  #side button .dot { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  #side button .dot { margin-left: auto; width: auto; height: 20px; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #0a110b;
+    font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
   #side button .dot:empty { display: none; }
   #side .foot { margin-top: auto; font-size: 12px; color: var(--muted); padding: 0 10px; }
   body { padding-left: 236px; }
@@ -97,18 +98,59 @@
   /* Pages: only the current page's cards. */
   [data-page]:not(.pg-on) { display: none !important; }
 
-  /* Overzicht: quick buttons to every page, and the evening in charts. */
-  #p-quick { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin-bottom: 16px;
-    background: var(--line); padding: 0; overflow: hidden; }
-  #p-quick button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 16px; padding: 16px;
-    border-radius: 0; background: var(--card); text-align: left; transition: background .15s; }
-  #p-quick button:hover { background: #18241a; }
-  #p-quick b { font-size: 14px; font-weight: 600; }
-  #p-quick b { grid-column: 2; } #p-quick .live-now { color: var(--accent); }
-  #p-quick span { grid-column: 2; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #p-quick .ic { grid-column: 3; grid-row: 1 / 3; width: 16px; height: 16px; color: var(--muted); transition: transform .15s, color .15s; }
-  #p-quick .ic:first-child { grid-column: 1; width: 20px; height: 20px; color: var(--accent); }
-  #p-quick button:hover .ic:last-child { color: var(--accent); transform: translateX(3px); }
+  /* Overzicht: what plays, what is on, what you do most, the screens and the evening in charts. */
+  .ov { display: grid; gap: 16px; margin-bottom: 16px; }
+  @media (min-width: 900px) { .ov { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+  /* The cover colours the card, as it does on the screens. --art is set by Overview.render. */
+  #ov-now { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    gap: 24px; padding: 24px; min-height: 420px; }
+  #ov-now::before { content: ""; position: absolute; inset: -80px; z-index: -2; background: var(--art, none) center / cover; filter: blur(48px) saturate(1.3); }
+  #ov-now::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #0a110b8c, #0a110bd9); }
+  #ov-now .np { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 28px; align-items: center; }
+  #ov-now .np > img { width: 208px; height: 208px; border-radius: 12px; object-fit: cover; display: block; box-shadow: 0 16px 40px #0007; }
+  #ov-now .np > img[hidden] + .t { grid-column: 1 / -1; }
+  #ov-now .t { min-width: 0; }
+  #ov-now .t > span { display: block; font-size: 14px; color: #ffffffb8; }
+  #ov-now .t > b { margin: 4px 0; font-size: 32px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  #ov-now .t > #k-artist { font-size: 17px; }
+  #k-bar { height: 4px; margin-top: 20px; border-radius: 2px; background: #ffffff2e; overflow: hidden; }
+  #k-bar i { display: block; height: 100%; background: #fff; }
+  #ov-now .mini { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+  #ov-now .mini button { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #ffffff1f; }
+  #ov-now .mini button:hover { background: #ffffff33; }
+  #ov-now .mini button.big { width: 56px; height: 56px; background: #fff; color: #0a110b; }
+  #ov-now .mini button.big .ic { width: 22px; height: 22px; }
+  #ov-now [hidden] { display: none; }
+  #k-next h3 { margin: 0 0 8px; font-size: 13px; font-weight: 400; color: #ffffffb8; }
+  #k-next ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #k-next li { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px; border-radius: 10px; background: #ffffff14; }
+  #k-next img { flex: none; width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
+  #k-next div { min-width: 0; } #k-next b, #k-next small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #k-next b { font-size: 14px; font-weight: 600; } #k-next small { font-size: 13px; color: #ffffffb8; }
+  @media (max-width: 640px) {
+    #ov-now { padding: 20px; min-height: 0; gap: 20px; }
+    #ov-now .np { grid-template-columns: minmax(0, 1fr); gap: 16px; } #ov-now .np > img { width: 100%; height: auto; aspect-ratio: 1; max-width: 176px; margin: 0 auto; }
+    #ov-now .t { text-align: center; } #ov-now .t > b { font-size: 26px; } #ov-now .mini { justify-content: center; }
+    #k-next ol { grid-template-columns: minmax(0, 1fr); }
+  }
+  .ov-side { display: grid; gap: 16px; grid-template-rows: 1fr auto; min-width: 0; }
+  #lv { overflow: hidden; }
+  #lv .scene { margin: 0 -20px 8px; } #lv .scene svg { max-height: 190px; }
+  #lv .it { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 10px 0; }
+  #lv .it + .it { border-top: 1px solid var(--line); }
+  #lv .it > .ic { width: 20px; height: 20px; }
+  #lv .it b { display: block; font-size: 14px; font-weight: 600; }
+  #lv .it span { display: block; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  #lv .it .btns { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  #lv button { padding: 8px 12px; font-size: 13px; }
+  #do .send { display: flex; gap: 8px; } #do .send input { flex: 1; min-width: 0; } #do .send button { flex: none; }
+  #do .acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  #do .acts button { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 76px; padding: 8px 2px; font-size: 12.5px; background: #ffffff0d; }
+  #do .acts button:hover:not(:disabled) { background: #ffffff1a; }
+  #do .acts .ic { width: 22px; height: 22px; color: var(--accent); }
+  @media (max-width: 640px) { #do .acts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  #do .msg:empty, #lv .msg:empty, #s-wait .msg:empty { min-height: 0; margin: 0; }
   #p-charts { margin-bottom: 16px; }
   .charts { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); background: var(--line);
     margin: 4px -20px -16px; border-top: 1px solid var(--line); }
@@ -249,56 +291,38 @@
   .scene text { fill: #fff; font: 600 14px system-ui, "Segoe UI", Roboto, sans-serif; }
   .scene .m { fill: #9fb0a0; font-weight: 400; } .scene .a { fill: #a1cca5; } .scene .k { fill: #0a110b; } .scene .c { text-anchor: middle; }
   .scene .box { fill: #16211a; } .scene .acc { fill: #a1cca5; } .scene .ln { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  @media (prefers-reduced-motion: no-preference) {
-    .scene [class*="t-"] { animation: 7s cubic-bezier(.2, .8, .3, 1) infinite both; transform-box: fill-box; transform-origin: center; }
-    .scene .t-1 { animation-name: sc-1; } .scene .t-2 { animation-name: sc-2; } .scene .t-3 { animation-name: sc-3; } .scene .t-4 { animation-name: sc-4; }
-    .scene .t-gone { animation-name: sc-gone; }
-    .scene .t-wave { animation: sc-wave 1.1s ease-in-out infinite alternate; transform-origin: center; }
-    .scene .t-spin { animation: sc-spin 7s cubic-bezier(.15, .7, .1, 1) infinite; transform-box: view-box; transform-origin: 104px 92px; }
-    .scene .t-fill { animation-name: sc-fill; transform-origin: 0 50%; }
-    .scene .t-slide { animation-name: sc-slide; }
-    .scene .t-press { animation-name: sc-press; }
-    .scene .t-ring { animation-name: sc-ring; }
-    .scene .t-dim { animation-name: sc-dim; }
-    .scene .t-draw { stroke-dasharray: 1 2; animation-name: sc-draw; animation-timing-function: ease-in-out; }
-    .scene .d1 { animation-delay: .7s; } .scene .d2 { animation-delay: 1.4s; } .scene .d3 { animation-delay: 2.1s; }
+  .scene [class*="t-"] { animation: 7s cubic-bezier(.2, .8, .3, 1) infinite both; transform-box: fill-box; transform-origin: center; }
+  .scene .t-1 { animation-name: sc-1; } .scene .t-2 { animation-name: sc-2; } .scene .t-3 { animation-name: sc-3; } .scene .t-4 { animation-name: sc-4; }
+  .scene .t-gone { animation-name: sc-gone; }
+  .scene .t-wave { animation: sc-wave 1.1s ease-in-out infinite alternate; transform-origin: center; }
+  .scene .t-spin { animation: sc-spin 7s cubic-bezier(.15, .7, .1, 1) infinite; transform-box: view-box; transform-origin: 104px 92px; }
+  .scene .t-fill { animation-name: sc-fill; transform-origin: 0 50%; }
+  .scene .t-slide { animation-name: sc-slide; }
+  .scene .t-press { animation-name: sc-press; }
+  .scene .t-ring { animation-name: sc-ring; }
+  .scene .t-dim { animation-name: sc-dim; }
+  .scene .t-draw { stroke-dasharray: 1 2; animation-name: sc-draw; animation-timing-function: ease-in-out; }
+  .scene .d1 { animation-delay: .7s; } .scene .d2 { animation-delay: 1.4s; } .scene .d3 { animation-delay: 2.1s; }
+  /* "Verminder beweging" on the phone: nothing moves, but the steps still fade in and out one after the other. Without
+     any animation they would all show at once, on top of each other. */
+  @media (prefers-reduced-motion: reduce) {
+    .scene { --y: 0px; --s: 1; }
+    .scene :is(.t-spin, .t-wave, .t-press, .t-slide, .t-ring) { animation: none; }
+    .scene .t-fill { animation-name: sc-2; } .scene .t-draw { stroke-dasharray: none; animation-name: sc-1; }
   }
-  @keyframes sc-1 { 0%, 4% { opacity: 0; transform: translateY(10px); } 12%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-  @keyframes sc-2 { 0%, 26% { opacity: 0; transform: scale(.7); } 33%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-  @keyframes sc-3 { 0%, 46% { opacity: 0; transform: scale(.7); } 53%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-  @keyframes sc-4 { 0%, 62% { opacity: 0; transform: scale(.7); } 69%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes sc-1 { 0%, 4% { opacity: 0; transform: translateY(var(--y, 10px)); } 12%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes sc-2 { 0%, 26% { opacity: 0; transform: scale(var(--s, .7)); } 33%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes sc-3 { 0%, 46% { opacity: 0; transform: scale(var(--s, .7)); } 53%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes sc-4 { 0%, 62% { opacity: 0; transform: scale(var(--s, .7)); } 69%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
   @keyframes sc-gone { 0% { opacity: 0; } 5%, 44% { opacity: 1; } 50%, 100% { opacity: 0; } }
   @keyframes sc-wave { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
   @keyframes sc-spin { from { transform: rotate(-1080deg); } 60%, 100% { transform: rotate(0); } }
   @keyframes sc-fill { 0%, 14% { transform: scaleX(0); } 50%, 95% { transform: scaleX(1); opacity: 1; } 100% { opacity: 0; } }
-  @keyframes sc-slide { 0%, 8% { transform: translateX(-150px); } 24% { transform: translateX(46px); } 44%, 100% { transform: none; } }
+  @keyframes sc-slide { 0%, 8% { transform: translateX(-144px); } 24% { transform: translateX(46px); } 44%, 100% { transform: none; } }
   @keyframes sc-press { 0%, 28% { transform: none; } 32% { transform: scale(.88); } 38%, 100% { transform: none; } }
   @keyframes sc-ring { 0%, 32% { opacity: 0; transform: scale(.7); } 34% { opacity: .9; } 56%, 100% { opacity: 0; transform: scale(1.5); } }
   @keyframes sc-dim { 0%, 48% { opacity: 1; } 56%, 95% { opacity: .35; } 100% { opacity: 1; } }
   @keyframes sc-draw { 0%, 6% { stroke-dashoffset: 1.05; } 20%, 95% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-  /* The dashboard's top strip: the party at a glance. */
-  .kpis { display: grid; gap: 1px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 16px; background: var(--line);
-    border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  @media (min-width: 760px) { .kpis { grid-template-columns: 2fr repeat(4, minmax(0, 1fr)); } }
-  .kpi { background: var(--card); padding: 14px 18px; min-width: 0; }
-  .kpi.now { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
-  @media (min-width: 760px) { .kpi.now { grid-column: auto; } }
-  .kpi.now img { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; flex: none; background: #ffffff10; }
-  .kpi.now img[hidden] { display: none; }
-  .kpi.now .t { min-width: 0; flex: 1; }
-  .kpi.now .mini { display: flex; gap: 6px; flex: none; }
-  .kpi.now .mini[hidden] { display: none; }
-  .kpi.now .mini button { width: 38px; height: 38px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #ffffff10; }
-  .kpi.now .mini button:hover { background: #ffffff1c; }
-  .kpi.now .mini button.big { background: var(--accent); color: #000; }
-  .kpi.now .mini .ic { width: 16px; height: 16px; }
-  @media (min-width: 760px) { .kpis { grid-template-columns: 2.4fr repeat(4, minmax(0, 1fr)); } }
-  .kpi.now b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .kpi.now span { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .kpi .n { font-size: 26px; font-weight: 600; letter-spacing: -.01em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .kpi.now .t > span:first-child, .kpi .l { font-size: 12px; color: var(--muted); }
-  .kpi .l { margin-top: 4px; }
-  .kpi .l .ic { display: none; }
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth iframe { pointer-events: none; }
   section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; min-width: 0; }
@@ -363,8 +387,19 @@
   .check input { width: 20px; height: 20px; flex: none; }
   code { background: #fff1; padding: 1px 6px; border-radius: 4px; word-break: break-all; color: #fff; }
 
-  #screens { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-  .screen { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 4px; }
+  #screens { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+  #screens { gap: 20px 16px; }
+  @media (max-width: 640px) { #screens { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } #screens > .empty { grid-column: 1 / -1; } }
+  /* Every screen as a small tv, in the colours of what plays. */
+  .screen { display: grid; gap: 4px; align-content: start; min-width: 0; }
+  .minitv { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 9; margin-bottom: 8px; border: 3px solid #26352a; border-radius: 10px;
+    background: #0a110b; display: grid; grid-template-columns: 30% minmax(0, 1fr); gap: 8%; align-items: center; padding: 0 8%; }
+  .minitv::before { content: ""; position: absolute; inset: -20px; z-index: -1; background: var(--art, none) center / cover; filter: blur(14px) brightness(.5); }
+  .minitv img { width: 100%; aspect-ratio: 1; border-radius: 6px; object-fit: cover; display: block; }
+  .minitv i { display: block; height: 5px; margin: 7px 0; border-radius: 3px; background: #ffffff40; } .minitv i:nth-child(2) { height: 7px; background: #fff; } .minitv i:last-child { width: 60%; }
+  .screen.off .minitv { display: grid; grid-template-columns: 1fr; place-items: center; color: var(--muted); font-size: 13px; } .screen.off .minitv::before { display: none; }
+  .screen .acts { display: flex; gap: 8px; margin-top: 4px; }
+  .screen .acts button { padding: 6px 10px; font-size: 13px; }
   .screen .top { display: flex; align-items: center; gap: 8px; }
   .screen .top b { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #666; flex: none; }
@@ -469,6 +504,7 @@
   #start .bar div { height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
   /* Wacht op jou: requests and messages to approve, right on Overzicht */
   #s-wait { box-shadow: inset 3px 0 0 var(--accent); }
+  #s-wait h2 small { margin-left: 0; }
   #s-wait h2 label { margin: 0 0 0 auto; display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; font-weight: 400; }
   #wait-list .m .ic { flex: none; width: 18px; height: 18px; color: var(--muted); }
   #wait-list .m .kind { display: block; color: var(--muted); font-size: 12px; }
@@ -654,20 +690,32 @@
     <div class="steps" id="start-steps"></div>
   </section>
 
-  <div class="kpis" id="kpis">
-    <div class="kpi now"><img id="k-art" alt="" hidden><div class="t"><span>Nu speelt</span><b id="k-song">…</b><span id="k-artist"></span></div>
-      <div class="mini" id="k-player" hidden>
-        <button data-cmd="previous" title="Vorige"><i data-icon="skip-back"></i></button>
-        <button data-cmd="toggle" class="big" id="k-toggle" title="Afspelen of pauzeren"><i data-icon="play"></i></button>
-        <button data-cmd="next" title="Volgende"><i data-icon="skip-forward"></i></button>
-      </div></div>
-    <div class="kpi"><div class="n" id="k-screens">0</div><div class="l"><i data-icon="monitor"></i>Schermen online</div></div>
-    <div class="kpi"><div class="n" id="k-guests">0</div><div class="l"><i data-icon="users"></i>Gasten op de gastenpagina</div></div>
-    <div class="kpi"><div class="n" id="k-msgs">0</div><div class="l"><i data-icon="message-square-text"></i>Berichten in de wachtrij</div></div>
-    <div class="kpi"><div class="n" id="k-photos">0</div><div class="l"><i data-icon="images"></i>Foto's in het album</div></div>
+  <div class="ov" id="ov">
+    <div class="ov-side">
+    <section id="ov-now" aria-label="Nu speelt">
+      <div class="np"><img id="k-art" alt="" hidden><div class="t"><span id="k-label">Nu speelt</span><b id="k-song">…</b><span id="k-artist"></span>
+        <div id="k-bar" hidden><i></i></div>
+        <div class="mini" id="k-player" hidden>
+          <button data-cmd="previous" title="Vorige" aria-label="Vorige"><i data-icon="skip-back"></i></button>
+          <button data-cmd="toggle" class="big" id="k-toggle" title="Afspelen of pauzeren" aria-label="Afspelen of pauzeren"><i data-icon="play"></i></button>
+          <button data-cmd="next" title="Volgende" aria-label="Volgende"><i data-icon="skip-forward"></i></button>
+        </div></div></div>
+      <div id="k-next" hidden></div>
+    </section>
+    <section id="do"><h2>Snel doen</h2>
+        <form class="send" id="do-form"><input id="do-text" maxlength="280" placeholder="Bijv. De pizza's zijn er!" aria-label="Melding op alle schermen">
+          <button class="go">Op het scherm</button></form>
+        <div class="acts">
+          <button data-p="spellen"><i data-icon="party-popper"></i>Spel kiezen</button>
+          <button data-do="welcome"><i data-icon="hand"></i>Welkomstshow</button>
+          <button data-do="pause" id="do-pause"><i data-icon="coffee"></i>10 min pauze</button>
+          <button data-do="stand" id="do-stand"><i data-icon="trophy"></i>Tussenstand</button>
+        </div>
+        <div class="msg" id="do-msg" role="status"></div></section>
+    </div>
+      <section id="lv"><h2>Nu bezig <small id="lv-guests"></small></h2><div id="lv-list"></div><div class="msg" id="lv-msg"></div></section>
   </div>
 
-  <section class="wide" id="p-quick" aria-label="Snel naar"></section>
   <section class="wide" id="s-screens">
     <h2><i data-icon="monitor"></i>Schermen <small id="count"></small>
       <button class="x" id="forget-off" hidden title="Haal alle schermen weg die nu offline zijn">Offline vergeten</button></h2>
@@ -1680,49 +1728,104 @@ for (const id of ["n-targets", "b-targets"]) {
 
 /** The strip at the top: the song, and numbers that count to their new value (GSAP) instead of jumping. */
 const motion = !!window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-function kpi(id, n) {
-  const el = $(id), from = +el.dataset.n || 0;
-  el.dataset.n = n;
-  if (!motion || from === n) { el.textContent = n; return; }
-  const o = { v: from };
-  gsap.to(o, { v: n, duration: .8, ease: "power2.out", overwrite: true, onUpdate: () => { el.textContent = Math.round(o.v); } });
-}
-function renderKpis(s) {
-  const p = playerOf(s), pa = s.party || {};
-  $("k-song").textContent = p && p.title ? p.title : "Er speelt niets";
-  $("k-artist").textContent = p && p.title ? (p.artist || "") + (p.playing ? "" : " · gepauzeerd") : "";
-  const art = p && p.title && /^https:\/\//.test(p.art || "") ? p.art : "";
-  if ($("k-art").getAttribute("src") !== art) { $("k-art").src = art; }
-  $("k-art").hidden = !art;
-  kpi("k-screens", s.screens.filter(x => x.online).length);
-  kpi("k-guests", pa.guests_here || 0);
-  kpi("k-msgs", pa.msg_queue || 0);
-  kpi("k-photos", s.photos || 0);
-}
-/** The buttons on Overzicht: what goes on at each page right now, or else what you find there. */
-function renderQuick(s) {
-  const pa = s.party || {}, n = (k, one, more) => `${k} ${k === 1 ? one : more}`;
-  const game = Object.values(GAMES).find(g => pa[g[2]]), reqs = (pa.reqs || []).length, here = pa.guests_here || 0;
-  const now = {
-    muziek: reqs ? n(reqs, "verzoeknummer wacht", "verzoeknummers wachten") : "",
-    spellen: game ? `${game[1]} is bezig` : "",
-    gasten: (pa.msgs || []).length ? n(pa.msgs.length, "bericht wacht", "berichten wachten") : here ? n(here, "gast doet mee", "gasten doen mee") : "",
-    sfeer: s.notice ? "Er staat een melding op het scherm" : DECOR_NAMES[s.decor_now] ? `Versiering: ${DECOR_NAMES[s.decor_now]}` : "",
-    pauze: s.brk ? "Er loopt een pauze" : s.end ? (s.end.kind !== "pause" ? "Het feest wordt afgesloten" : s.end.phase === "soon" ? "Party Break gepland" : "Party Break") : "",
-  };
-  for (const pg of PAGES.slice(1)) {
-    const el = $("qk-" + pg.id);
-    el.textContent = now[pg.id] || pg.text;
-    el.classList.toggle("live-now", !!now[pg.id]);
+/** The top of Overzicht: what plays, what is on right now (with the button you need for it) and what a host does most. */
+const Overview = (() => {
+  const count = (k, one, more) => `${k} ${k === 1 ? one : more}`;
+  const ROUND = { nooit: "Volgende vraag", trivia: "Volgende vraag", wod: "Volgende speler", tek: "Volgende tekenaar", rad: "Draaien" };
+  const ICONS = { quiz: "mic-vocal", year: "hourglass", buzz: "rocket", nooit: "hand", trivia: "circle-help", wod: "flame", rad: "party-popper", tek: "pencil", bingo: "grid-3x3" };
+  const btn = (act, text, cls = "", arg = "") => `<button data-act="${act}" data-arg="${arg}" class="${cls}">${text}</button>`;
+  const link = (pg, text) => `<button data-p="${pg}">${text}</button>`;
+  const art = x => x && x.title && /^(https:\/\/|data:image\/)/.test(x.art || "") ? x.art : "";
+  const tip = () => ["tek", "trivia", "rad", "nooit", "wod"][Math.floor(Date.now() / 6e5) % 5];   // another one every ten minutes
+  function live(s) {
+    const pa = s.party || {}, out = [], row = (icon, title, sub, btns) => out.push({ icon, title, sub, btns });
+    const e = s.end;
+    if (e) row(e.kind === "pause" ? "coffee" : "moon", e.kind !== "pause" ? "Het feest wordt afgesloten" : e.phase === "soon" ? "Party Break gepland" : "Party Break",
+      e.kind === "pause" ? esc(e.title || "") : "", link("pauze", "Bekijken"));
+    if (s.brk) row("coffee", "Pauze", `Tot ${new Date(s.brk.until - offset).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}`,
+      btn("more", "5 min erbij") + btn("resume", "Stoppen", "bad"));
+    if (s.notice) row("megaphone", "Melding op het scherm", Icon.rich(s.notice.text), btn("clear", "Weghalen"));
+    for (const k of Object.keys(GAMES)) if (pa[GAMES[k][2]]) {
+      const who = k === "buzz" && pa.buzz && pa.buzz.who, auto = pa[k + "_auto"];
+      row(ICONS[k], GAMES[k][1], who ? `<b>${esc(who)} drukte als eerste. Is de titel goed?</b>` : auto ? `Automatisch, elke ${auto} minuten`
+        : k === "bingo" ? count(pa.bingo.players || 0, "speler", "spelers") : ROUND[k] ? "Jij start elke ronde" : "Bij elk nieuw nummer",
+        (who ? btn("verdict", "Goed", "go", 1) + btn("verdict", "Fout", "bad", 0) : ROUND[k] ? btn("round", ROUND[k], "go", k) : "") + btn("stop", "Stoppen", "", k));
+    }
+    if (pa.next_on) row("vote", "Stem het volgende nummer", "Gasten kiezen uit drie nummers", btn("stop", "Stoppen", "", "next"));
+    if (pa.msg_queue) row("message-square-text", count(pa.msg_queue, "bericht komt", "berichten komen") + " nog op het scherm", "", "");
+    if (pa.clean) row("music", "Alleen de muziek", "Geen QR-codes, berichten of spellen in beeld", link("sfeer", "Wijzigen"));
+    if (!out.length) row(ICONS[tip()], "Zin in een spel?", `Er loopt nu niets. Een idee: ${GAMES[tip()][1]}`, btn("start", "Starten", "go", tip()) + link("spellen", "Ander spel"));
+    return out;
   }
-}
+  function render(s) {
+    const pa = s.party || {}, p = playerOf(s), has = !!(p && p.title);
+    $("k-label").textContent = !has ? "Muziek" : p.playing ? "Nu speelt" : "Gepauzeerd";
+    $("k-song").textContent = has ? p.title : "Er speelt niets";
+    $("k-artist").textContent = has ? p.artist || "" : "";
+    const cover = art(p);
+    if (($("k-art").getAttribute("src") || "") !== cover) {
+      cover ? $("k-art").src = cover : $("k-art").removeAttribute("src");
+      document.documentElement.style.setProperty("--art", cover ? `url(${JSON.stringify(cover)})` : "none");
+    }
+    $("k-art").hidden = !cover;
+    const at = has && p.duration > 0 && p.progress_at ? p.progress + (p.playing ? Date.now() + offset - p.progress_at : 0) : -1;
+    $("k-bar").hidden = at < 0;
+    if (at >= 0) $("k-bar").firstElementChild.style.width = Math.max(0, Math.min(100, at / p.duration * 100)).toFixed(1) + "%";
+    const up = has && p.upnext || [];
+    $("k-next").hidden = !up.length;
+    const next = up.length ? "<h3>Hierna</h3><ol>" + up.slice(0, 3).map(x => `<li>${art(x) ? `<img src="${esc(art(x))}" alt="">` : ""}<div><b>${esc(x.title)}</b><small>${esc(x.artist || "")}</small></div></li>`).join("") + "</ol>" : "";
+    if (next !== $("k-next").dataset.html) { $("k-next").dataset.html = next; $("k-next").innerHTML = next; }
+    $("lv-guests").textContent = pa.guests_here ? count(pa.guests_here, "gast doet mee", "gasten doen mee") : "";
+    // The game that is on, with its little demo from the Spellen page.
+    const rows = live(s), on = Object.keys(GAMES).find(k => pa[GAMES[k][2]]) || (rows[0].title === "Zin in een spel?" ? tip() : ""), scene = document.querySelector(on ? `.game[data-game="${on}"] .scene` : pa.next_on ? "#s-next .scene" : "#none");
+    const html = (scene ? scene.outerHTML : "") + rows.map(x => `<div class="it">${Icon.svg(x.icon)}<div><b>${x.title}</b>${x.sub ? `<span>${x.sub}</span>` : ""}</div>${x.btns ? `<div class="btns">${x.btns}</div>` : ""}</div>`).join("");
+    if (html !== $("lv-list").dataset.html) { $("lv-list").dataset.html = html; $("lv-list").innerHTML = html; }
+    $("do-pause").disabled = !!(s.brk || s.end);
+    $("do-stand").disabled = !(pa.scores || []).length;
+  }
+  const ACTS = {
+    start: k => api(k, { on: true }).then(() => { startedHere = false; }),
+    more: () => api("break-extend", { minutes: 5 }), resume: () => api("break-clear", {}), clear: () => api("notice-clear", {}),
+    round: k => api(k, k === "nooit" || k === "trivia" ? { text: "" } : {}), verdict: ok => api("buzz-verdict", { ok: ok === "1" }),
+    stop: k => k === "bingo" && !confirm("Bingo stoppen? De kaarten van de gasten verdwijnen.") ? null : api(k, { on: false }),
+  };
+  const DO = {
+    welcome: [() => api("party", { welcome_play: true }), "De welkomstshow start op de schermen."],
+    pause: [() => api("break", { minutes: 10, title: "Pauze", music: true, targets: [] }), "De pauze loopt. De muziek gaat daarna vanzelf verder."],
+    stand: [() => api("winner", { kind: "stand" }), "De tussenstand staat 30 seconden op alle schermen."],
+  };
+  async function run(b, box, fn, ok = "") {
+    b.disabled = true;
+    try { await fn(); msg(box, ok); } catch (e) { msg(box, e.message, true); }
+    b.disabled = false;
+    refresh();
+  }
+  $("lv-list").addEventListener("click", e => {
+    const b = e.target.closest("button[data-act]");
+    if (b) run(b, "lv-msg", () => ACTS[b.dataset.act](b.dataset.arg));
+  });
+  $("do").addEventListener("click", e => {
+    const b = e.target.closest("button[data-do]");
+    if (b) run(b, "do-msg", ...DO[b.dataset.do]);
+  });
+  $("do-form").onsubmit = e => {
+    e.preventDefault();
+    const text = $("do-text").value.trim();
+    if (!text) { $("do-text").focus(); return; }
+    run(e.target.querySelector("button"), "do-msg", async () => {
+      await api("notice", { text, style: "party", seconds: 30, targets: [] });
+      $("do-text").value = "";
+    }, "Staat 30 seconden op alle schermen.");
+  };
+  return { render, art };
+})();
 // The first time: the strip and the cards come in one after another. Lenis makes scrolling (and the header's links)
 // glide; the wheel and touch still feel native.
 let revealed = false;
 function reveal() {
   if (revealed || !motion) return;
   revealed = true;
-  const t = [gsap.from("#kpis .kpi", { y: 24, opacity: 0, duration: .6, ease: "power3.out", stagger: .06, clearProps: "transform,opacity" }),
+  const t = [gsap.from("#ov section", { y: 24, opacity: 0, duration: .6, ease: "power3.out", stagger: .06, clearProps: "transform,opacity" }),
     gsap.from("main > section:not([hidden]), .col > section", { y: 36, opacity: 0, duration: .7,
       ease: "power3.out", stagger: .07, delay: .15, clearProps: "transform,opacity" })];
   // A tab in the background barely runs animations: never leave the cards invisible.
@@ -1735,7 +1838,7 @@ if (motion && window.Lenis) {
 
 // ---------- Pages: the sidebar, one page at a time, and the quick buttons on Overzicht ----------
 const PAGES = [
-  { id: "overzicht", title: "Overzicht", icon: "house", els: ["s-wait", "start", "kpis", "p-quick", "s-screens", "p-charts"] },
+  { id: "overzicht", title: "Overzicht", icon: "house", els: ["s-wait", "start", "ov", "s-screens", "p-charts"] },
   { id: "muziek", title: "Muziek", icon: "music", text: "Afspelen, Jam en verzoeken",
     els: ["s-music", "s-jam", "s-requests", "s-next", "s-skip"] },
   { id: "spellen", title: "Spellen", icon: "party-popper", text: "Alle spellen en de stand",
@@ -1751,7 +1854,6 @@ const PAGES = [
 const pageOf = {};
 PAGES.forEach(pg => pg.els.forEach(id => { $(id).dataset.page = pg.id; pageOf[id] = pg.id; }));
 $("side-pages").innerHTML = PAGES.map(pg => `<button data-p="${pg.id}">${Icon.svg(pg.icon)}<span>${pg.title}</span><span class="dot" id="dot-${pg.id}"></span></button>`).join("");
-$("p-quick").innerHTML = PAGES.slice(1).map(pg => `<button data-p="${pg.id}">${Icon.svg(pg.icon)}<b>${pg.title}</b><span id="qk-${pg.id}">${pg.text}</span>${Icon.svg("arrow-right")}</button>`).join("");
 let page = "";
 function setPage(id, { scroll = true } = {}) {
   const pg = PAGES.find(x => x.id === id) || PAGES[0];
@@ -1887,12 +1989,11 @@ function renderNotice(n) {
 
 function render() {
   const s = state;
-  renderKpis(s);
-  renderQuick(s);
+  Overview.render(s);
   renderCharts(s);
   renderDots(s);
   renderUpdate(s.update);
-  renderNotice(s.notice);
+  renderNotice(s.maker_notice);
   renderLights(s.lights);
   reveal();
   $("hubname").textContent = "· " + s.name;
@@ -1906,21 +2007,22 @@ function render() {
   $("count").textContent = s.screens.length ? `${on} van ${s.screens.length} online` : "";
   $("forget-off").hidden = on === s.screens.length;
 
-  $("screens").innerHTML = s.screens.length ? s.screens.map(x => `
-    <div class="screen">
-      <div class="top"><span class="dot ${x.online ? "on" : ""}"></span><b title="${esc(x.id)}">${esc(x.name)}</b></div>
-      <div class="meta">${kindLabel(x.kind)} · ${esc(x.ip)} · ${x.online ? "online" : `${x.ago < 120 ? x.ago + " s" : Math.round(x.ago / 60) + " min"} geleden`}</div>
-      <div class="song">${x.song ? Icon.svg(x.playing ? "play" : "pause") + " " + esc(x.song) : "Geen muziek"}</div>
+  // A screen that plays what the Hub plays doesn't say so again: only one that differs does.
+  const pl = playerOf(s), sameSong = x => pl && pl.title ? (x.song || "").startsWith(pl.title) : !x.song;
+  const art = Overview.art(pl), shown = s.screens.length ? s.screens.map(x => `
+    <div class="screen ${x.online ? "" : "off"}">
+      <div class="minitv" aria-hidden="true">${!x.online ? "Uit" : `${art ? `<img src="${esc(art)}" alt="">` : "<span></span>"}<div><i></i><i></i><i></i></div>`}</div>
+      <div class="top"><span class="dot ${x.online ? "on" : ""}"></span><b title="${esc(x.name)}">${esc(x.name)}</b></div>
+      <div class="meta" title="${esc(x.ip)}">${kindLabel(x.kind)}${x.online ? "" : ` · ${x.ago < 120 ? x.ago + " s" : x.ago < 7200 ? Math.round(x.ago / 60) + " min" : Math.round(x.ago / 3600) + " uur"} geleden`}</div>
+      ${x.online && !sameSong(x) ? `<div class="song">${x.song ? Icon.svg(x.playing ? "play" : "pause") + " " + esc(x.song) : "Geen muziek"}</div>` : ""}
       ${resText(x.res) ? `<div class="err">${esc(resText(x.res))}</div>` : ""}
       ${x.ph ? `<div class="err">${esc(photoErrText(x.ph))}</div>` : ""}
       ${x.named ? "" : `<div class="chips" aria-label="Geef dit scherm een naam">${SCREEN_NAMES.filter(n => !s.screens.some(y => y.name === n))
         .slice(0, 5).map(n => `<button data-act="name" data-id="${esc(x.id)}" data-name="${n}">${n}</button>`).join("")}</div>`}
-      <div class="row">
-        <button data-act="ident" data-id="${esc(x.id)}">Aanwijzen</button>
-        <button data-act="rename" data-id="${esc(x.id)}">Naam</button>
-        <button data-act="forget" data-id="${esc(x.id)}">Vergeten</button>
-      </div>
+      <div class="acts">${x.online ? `<button data-act="ident" data-id="${esc(x.id)}">Aanwijzen</button>` : `<button data-act="forget" data-id="${esc(x.id)}">Vergeten</button>`}
+        <button data-act="rename" data-id="${esc(x.id)}">Naam</button></div>
     </div>`).join("") : `<p class="empty">Nog geen schermen. Open FeestDisplay op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p>`;
+  if (shown !== $("screens").dataset.html) { $("screens").dataset.html = shown; $("screens").innerHTML = shown; }
 
   const n = s.notice;
   $("notice-live").innerHTML = n ? `<div class="live"><div><b>Staat nu op het scherm</b>${Icon.rich(n.text)}
@@ -3502,7 +3604,7 @@ const Tour = (() => {
     { el: "s-screens", title: "Schermen", icon: "monitor",
       text: `<p>Alle schermen die met deze Hub verbonden zijn: je tv, pc, Raspberry Pi of Home Assistant.</p>
         <ul><li><b>Aanwijzen</b> laat het scherm even oplichten, zodat je ziet welke het is.</li>
-        <li><b>Naam</b> geeft het een herkenbare naam.</li><li><b>Vergeten</b> haalt een oud scherm weg.</li></ul>` },
+        <li><b>Naam</b> geeft het een herkenbare naam.</li><li><b>Vergeten</b> staat bij een scherm dat uit is, en haalt het weg.</li></ul>` },
     { el: "start", title: "Aan de slag", icon: "rocket",
       text: `<p>Wat er nog moet gebeuren voor een werkend feest. Klik op een stap en je gaat meteen naar de goede plek.</p>` },
     { el: "s-music", title: "Muziek bedienen", icon: "music",

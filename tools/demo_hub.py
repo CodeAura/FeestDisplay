@@ -11,7 +11,8 @@ the screen reads them from localStorage "party.lyr.v3.de voorbeelden\\nzomeravon
 Scenes: screen, next (the next song, Neonlicht), pause (the music paused), games, notice, quiz, reveal, winner,
 year (Raad het jaar), yearreveal, buzz (Snelle ronde: Daan pressed first), buzzok, dj (DJ Mode with VirtualDJ),
 djhistory (DJ Mode from VirtualDJ's tracklist: no position, no cover), djpage (DJ Mode with requests, votes and messages for
-the DJ page /dj#demo), choose (no music source chosen yet).
+the DJ page /dj#demo), choose (no music source chosen yet), nooit, pubquiz, wod, rad and tek (the newer party games),
+kerst (the Christmas decoration).
 """
 import argparse
 import math
@@ -171,6 +172,11 @@ def set_scene(hub, scene):
         p.quiz_on, p.round, p.next_on, p.next, p.bingo = False, None, False, None, None
         p.year_on, p.yround, p.buzz_on, p.buzz = False, None, False, None
         p.msg_now, p.msgs, p.shown, p.voters, p.winner_until = None, [], [], set(), 0.0
+        p.nooit_on = p.trivia_on = p.wod_on = p.rad_on = p.tek_on = False
+        p.nooit = p.trivia = p.wod = p.rad = p.tek = None
+        p.rad_rules = []
+        p.guests_seen = {v: now + 3600 for v, _, _ in GUESTS}   # they are here
+        hub.cfg.update(decor="kerst" if scene == "kerst" else "off", welcome_auto=False)
         p.scores = {v: {"name": n, "pts": pts, "quiz": pts // 2, "bingo": pts // 3, "next": pts - pts // 2 - pts // 3}
                     for v, n, pts in GUESTS}
         p.names = {v: n for v, n, _ in GUESTS}
@@ -206,7 +212,7 @@ def set_scene(hub, scene):
         elif scene == "notice":
             hub.notice = {"id": "demo", "text": "De pizza's zijn er!", "style": "party", "secs": 0, "until": 0, "targets": []}
         elif scene == "quiz":
-            hub.cfg.update(vote_on=True)
+            pass
             p.quiz_on = True
             p.voters = {GUESTS[1][0], GUESTS[3][0]}
             p.round = {"id": "q1", "title": SONG["title"], "artist": SONG["artist"], "start": now,
@@ -246,6 +252,34 @@ def set_scene(hub, scene):
             p.voters = set(g[:2])
             for r in p.reqs:   # look the keys up now, so the first view has them
                 hub.dj.key(r["artist"], r["title"])
+        elif scene == "nooit":
+            p.nooit_on, g = True, [v for v, _, _ in GUESTS]
+            p.nooit = {"id": "no1", "q": "tijdens een feest in slaap gevallen", "until": now - 1, "reveal_until": now + 3600,
+                       "answers": {v: i != 4 for i, v in enumerate(g)}, "named": {g[1]}}
+        elif scene == "pubquiz":
+            p.trivia_on = True
+            p.trivia = {"id": "tr1", "q": "Wat is de hoofdstad van Australië?", "right": 1, "until": now + 24,
+                        "options": ["Sydney", "Canberra", "Perth", "Melbourne"], "reveal_until": now + 3600,
+                        "answers": {GUESTS[0][0]: 1, GUESTS[1][0]: 0, GUESTS[2][0]: 1}}
+        elif scene == "wod":
+            p.wod_on, p.wod_in = True, {v for v, _, _ in GUESTS}
+            p.wod = {"id": "wo1", "voter": GUESTS[1][0], "name": "Daan", "choice": "dare", "until": now + 3600, "swapped": False,
+                     "done": None, "text": "Doe je beste dansje, tot het refrein voorbij is"}
+        elif scene == "rad":
+            p.rad_on, p.rad_in = True, {v for v, _, _ in GUESTS}
+            outs = [("Drink 2", "Drink 2 slokken"), ("Deel 3 uit", "Deel 3 slokken uit"), ("Iedereen", "Iedereen drinkt"),
+                    ("Regel", "Maak een regel"), ("Vrij", "Niks aan de hand"), ("Links", "Je linkerbuur drinkt")]
+            p.rad = {"id": "ra1", "voter": GUESTS[2][0], "name": "Noor", "names": [n for _, n, _ in GUESTS], "pick": 2,
+                     "at": now - 9, "land": now - 1, "rule": False, "outs": outs, "oi": 1}
+        elif scene == "tek":
+            p.tek_on, p.tek_in = True, {v for v, _, _ in GUESTS}
+            sun = [n for i in range(25) for n in (int(850 + 70 * math.cos(i * math.pi / 12)), int(130 + 70 * math.sin(i * math.pi / 12)))]
+            ink = [["s", 0, 1, 260, 380, 260, 680, 640, 680, 640, 380, 260, 380], ["s", 1, 1, 200, 400, 450, 180, 700, 400],
+                   ["s", 7, 1, 400, 680, 400, 520, 500, 520, 500, 680], ["s", 2, 1, *sun],
+                   ["s", 4, 1, 80, 690, 920, 690], ["s", 0, 1, 560, 270, 560, 170, 610, 170, 610, 315]]
+            p.tek = {"id": "te1", "voter": GUESTS[3][0], "name": "Mila", "options": ["huis"], "word": "huis", "start": now - 30,
+                     "until": now + 50, "ink": ink, "ink_n": 200, "tries": {}, "done": 0,
+                     "right": [[GUESTS[0][0], "Sanne", 82]]}
         elif scene == "winner":
             p.winner_until = now + 3600
 

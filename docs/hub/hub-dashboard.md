@@ -44,7 +44,7 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 
 | Pagina | Wat erop staat |
 | --- | --- |
-| **Overzicht** | **Wacht op jou** (verzoeknummers en berichten om goed te keuren); wat er speelt, met knoppen voor vorige, afspelen/pauze en volgende; de schermen, gasten, berichten en foto's in cijfers; de **Schermen**; snelle knoppen naar elke pagina; **De avond in cijfers** (grafieken van de gasten en de gedraaide nummers per minuut, de meest gedraaide artiesten en de punten per gast) en **Aan de slag** |
+| **Overzicht** | **Wacht op jou** (verzoeknummers en berichten om goed te keuren); wat er speelt, met vorige, afspelen/pauze, volgende en **Hierna**; **Nu bezig** (het spel, de pauze of de melding van dit moment, met de knop die je dan nodig hebt); **Snel doen** (een melding, de welkomstshow, een pauze van 10 minuten en de tussenstand); de **Schermen**; **De avond in cijfers** (grafieken van de gasten en de gedraaide nummers per minuut, de meest gedraaide artiesten en de punten per gast) en **Aan de slag** |
 | **Muziek** | Muziek bedienen, Spotify Jam, Verzoeknummers, Stem het volgende nummer en Skip-stemmen |
 | **Spellen** | Alle feestspellen, bingo en de stand van de avond |
 | **Gasten** | De gastenpagina (met de QR-code), Berichten, Foto's en slideshow, Gasten-wifi en Huisregels |
@@ -82,7 +82,7 @@ Voor het feest begint vraagt het dashboard welke bron de schermen volgen: **Spot
 
 * **Rondleiding:** de eerste keer dat je het dashboard opent, loopt een korte uitleg langs alle onderdelen. Het onderdeel waar het over gaat licht op, de rest wordt donker. Klik op **Volgende** (of gebruik de pijltjestoetsen), of op **Tutorial overslaan** om meteen te beginnen. Terugzien kan altijd met **Uitleg** rechtsboven.
 * **Aan de slag:** op het overzicht staan dezelfde drie stappen zolang ze niet allemaal klaar zijn. Met **Startwizard** open je de wizard opnieuw. Is alles klaar, of klik je op **Verbergen**, dan verdwijnt de lijst.
-* **Snel naar een onderdeel:** met de zijbalk links (op een telefoon de balk bovenaan), of de snelle knoppen op het overzicht.
+* **Snel naar een onderdeel:** met de zijbalk links (op een telefoon de balk bovenaan).
 
 Of je de uitleg al hebt gezien, onthoudt elke browser zelf: op je telefoon zie je hem dus ook één keer.
 

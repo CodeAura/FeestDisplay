@@ -1459,7 +1459,7 @@ class Hub:
                                 "pause_last": self.cfg.get("pause_last", "now"),
                                 "pause_in": self.cfg.get("pause_in", 15)}, "end_due": self.end_due(),
                     "photos": len(self.album), "update": self.update_state(),
-                    "notice": sp_notice.notice.get(self.version(), "hub"),
+                    "maker_notice": sp_notice.notice.get(self.version(), "hub"),   # not "notice": that is what is on the screens
                     "urls": [f"http://{a}:{self.port}/" for a in lan_addresses()]}
 
     # ---------- Home Assistant controls the Hub ----------

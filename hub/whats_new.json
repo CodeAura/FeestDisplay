@@ -1,11 +1,31 @@
 {
-  "version": "5.8.2",
-  "title": "Huisregels die meedenken",
-  "lead": "Tik je huisregels aan, geef ze een tijd en zet ze met één knop op de tv. En je kunt woorden nu dik of schuin maken.",
+  "version": "5.9.0",
+  "title": "Een mooier Overzicht",
+  "lead": "Zie in één oogopslag wat er speelt en wat er bezig is, met de knoppen die je tijdens een feest nodig hebt.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "music",
+          "Nu speelt",
+          "De hoes staat groot in beeld en kleurt de kaart, net als op de tv, met Hierna eronder."
+        ],
+        [
+          "party-popper",
+          "Nu bezig",
+          "Het spel dat loopt, met zijn kleine demo en meteen de goede knop, zoals Volgende vraag."
+        ],
+        [
+          "megaphone",
+          "Snel doen",
+          "Een melding, de welkomstshow, 10 minuten pauze en de tussenstand, zonder van pagina te wisselen."
+        ],
+        [
+          "tv",
+          "Schermen als tv'tjes",
+          "Elk scherm in de kleuren van het nummer. Een melding haal je nu ook in het dashboard weer weg."
+        ],
         [
           "smartphone",
           "Logo op je beginscherm",
@@ -116,7 +136,7 @@
     }
   ],
   "link": {
-    "label": "Naar Gasten",
-    "page": "gasten"
+    "label": "Naar Overzicht",
+    "page": "overzicht"
   }
 }
