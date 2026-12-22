@@ -221,7 +221,7 @@ De Hub stuurt het event `feestdisplay`. In de data staat bij `type` wat er gebeu
 | `vraag` | Een nieuwe vraag of ronde | `game`, `question` (leeg bij Raad het nummer en Raad het jaar) |
 | `uitslag` | De tijd is om, of de host keurt een antwoord goed | `game`, en per spel `answer`, `right`, `answers`, `percent`, `name` of `done` |
 | `buzzer` | Iemand drukt als eerste bij de snelle ronde | `name` |
-| `aan_de_beurt` | Iemand is aan de beurt bij Waarheid of durven | `game`, `name` |
+| `aan_de_beurt` | Iemand is aan de beurt bij Waarheid of durven of Tekenen en raden | `game`, `name` |
 | `rad_draait` | Het rad begint te draaien | |
 | `rad_uitslag` | Het rad staat stil | `name`, `outcome`, `text` |
 | `rad_regel` | Een gast maakt een regel | `name`, `text` |
@@ -229,7 +229,7 @@ De Hub stuurt het event `feestdisplay`. In de data staat bij `type` wat er gebeu
 | `koploper` | Iemand anders staat bovenaan in de stand | `name` |
 | `nieuwjaar` | Middernacht op oudejaarsavond (met de versiering Oud en nieuw) | `year` |
 
-Bij `game` staat een van deze namen: `raad_het_nummer`, `raad_het_jaar`, `snelle_ronde`, `ik_heb_nog_nooit`, `pubquiz`, `waarheid_of_durven`, `rad_van_fortuin` of `bingo`.
+Bij `game` staat een van deze namen: `raad_het_nummer`, `raad_het_jaar`, `snelle_ronde`, `ik_heb_nog_nooit`, `pubquiz`, `waarheid_of_durven`, `rad_van_fortuin`, `tekenen_en_raden` of `bingo`.
 
 Een voorbeeld: een melding op je telefoon als een gast een nummer aanvraagt. Dat werkt met de Home Assistant-app, ook op een iPhone. Vervang `notify.mobile_app_jouw_telefoon` door je eigen telefoon.
 
@@ -288,6 +288,7 @@ In de regels staat een eigen sleutel, niet je PIN. Met die sleutel kan Home Assi
 | `rad_draaien` | Het rad draait (staat het uit, dan gaat het aan) | |
 | `pubquiz_vraag` / `nooit_vraag` | Een nieuwe vraag (staat het spel uit, dan gaat het aan) | `text`: je eigen vraag, mag leeg |
 | `volgende_speler` | De volgende speler bij Waarheid of durven | |
+| `volgende_tekenaar` | De volgende tekenaar bij Tekenen en raden | |
 | `tussenstand` / `winnaar` | De stand of de winnaar op de schermen | |
 | `melding` / `melding_weg` | Een melding op alle schermen, of weg | `text`, `style` (`info`, `party` of `alert`), `seconds` |
 | `pauze` / `pauze_stoppen` | Een korte pauze | `minutes`, `title` |

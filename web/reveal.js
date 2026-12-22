@@ -1,16 +1,14 @@
 // "Nieuw in FeestDisplay": when there is a new game, right after the startup screen, the screen shows the new games. The logo
 // lands with a shockwave, the version rolls over, then every game gets the whole screen with a small live demo: the
-// wheel spins, the percentage counts up, the cards turn over. About 17 seconds and nobody stands at the screen to skip
+// wheel spins, the percentage counts up, the cards turn over. Under 20 seconds and nobody stands at the screen to skip
 // it, so short. It plays until a screen has shown it to the end once; a new game in ITEMS plays it once more.
 // ?reveal=1 always plays it, ?reveal=0 never (and not in the Home Assistant card).
 "use strict";
 const Reveal = (() => {
-  const VERSION = ["5.1", "5.2"];
+  const VERSION = ["5.5", "5.6"];
+  // Only what is new: the demos of older games stay below, for when they are needed.
   const ITEMS = [
-    ["trivia", "PubQuiz", "Een vraag over algemene kennis met vier antwoorden. Iedereen kiest er één, daarna zie je wie het goed had."],
-    ["wheel", "Rad van fortuin", "Wie meedoet staat op het rad. Het rad kiest wie er drinkt, uitdeelt of een regel maakt."],
-    ["nooit", "Ik heb nog nooit…", "Gasten tikken het aan op hun telefoon. Het scherm laat zien hoeveel procent het wél deed."],
-    ["wod", "Waarheid of durven", "Het scherm kiest wie aan de beurt is. Met een vraag of opdracht, ook van de host zelf."],
+    ["tek", "Tekenen en raden", "Eén gast tekent op de telefoon, live op dit scherm. De rest raadt wat het is."],
   ];
   // Which games it shows: add a game to ITEMS and every screen plays it once more, by itself.
   const ID = "games:" + ITEMS.map(([k]) => k).join(",");
@@ -65,6 +63,16 @@ const Reveal = (() => {
         .from(box.querySelector(".q"), { y: 24, opacity: 0, duration: .6, ease: "power3.out" })
         .from(box.querySelectorAll("li"), { x: -40, opacity: 0, duration: .6, ease: "power3.out", stagger: .25 }, .9)
         .add(() => box.querySelector("li").classList.add("on"), 1.9);
+      return [box, tl];
+    },
+    tek(gs) {   // a house, drawn stroke by stroke, and then someone has it
+      const lines = [["M60 118h80v62H60z", "#1b1f1c"], ["M48 122l52-46 52 46", "#d93a32"], ["M92 180v-34h18v34", "#8a5a34"], ["M176 44a15 15 0 1 1-.1 0", "#f08a24"]];
+      const box = el("div", "demo tek", `<svg viewBox="0 0 220 200"><rect width="220" height="200" rx="10" fill="#f6f7f2"/>` +
+        lines.map(([d, c]) => `<path d="${d}" stroke="${c}" pathLength="1"/>`).join("") + `</svg><div class="say"><b>Lisa</b> Een huis!<span>+84</span></div>`);
+      const tl = gs.timeline()
+        .from(box.querySelector("svg"), { scale: .8, opacity: 0, duration: .5, ease: "back.out(1.4)" })
+        .fromTo(box.querySelectorAll("path"), { strokeDashoffset: 1.05 }, { strokeDashoffset: 0, duration: .5, ease: "power1.inOut", stagger: .42 }, .4)
+        .from(box.querySelector(".say"), { y: 24, scale: .8, opacity: 0, duration: .45, ease: "back.out(2)" }, 2.3);
       return [box, tl];
     },
     wod(gs) {
@@ -133,7 +141,7 @@ const Reveal = (() => {
   // What is on tonight, in the order guests care about
   const TONIGHT = [["trivia", "trophy", "PubQuiz"], ["rad", "party-popper", "Rad van fortuin"], ["nooit", "hand", "Ik heb nog nooit…"],
     ["wod", "flame", "Waarheid of durven"], ["quiz", "music", "Raad het nummer"], ["year", "hourglass", "Raad het jaar"],
-    ["buzz", "bell", "Snelle ronde"], ["bingo", "grid-3x3", "Muziekbingo"], ["req", "list-music", "Verzoeknummers"],
+    ["buzz", "bell", "Snelle ronde"], ["tek", "pencil", "Tekenen en raden"], ["bingo", "grid-3x3", "Muziekbingo"], ["req", "list-music", "Verzoeknummers"],
     ["next", "vote", "Stem op het volgende nummer"], ["skip", "skip-forward", "Skip-stemmen"], ["msg", "message-square-text", "Berichten op het scherm"],
     ["photos", "camera", "Foto's delen"]];
 

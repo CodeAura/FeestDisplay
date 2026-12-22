@@ -230,6 +230,54 @@ const Hub = (() => {
   }
 
 
+  /** Tekenen en raden: the drawing, live. The Hub keeps a log of strokes; while someone draws the screen asks for what
+   *  is new about three times a second. The guest page draws the same log (hub/guest.html: Draw): same pens there. */
+  const Ink = (() => {
+    const COLORS = ["#1b1f1c", "#d93a32", "#f08a24", "#f3c623", "#3f9b52", "#2f7fd0", "#7b4fb8", "#8a5a34", "#f6f7f2"], WIDTHS = [6, 14, 34];
+    let id = "", n = 0, strokes = [], canvas = null, timer = 0;
+    function line(s, from = 0) {
+      const g = canvas.getContext("2d");
+      g.strokeStyle = COLORS[s.c]; g.lineWidth = WIDTHS[s.w]; g.lineCap = g.lineJoin = "round";
+      g.beginPath();
+      g.moveTo(s.p[from], s.p[from + 1]);
+      for (let i = from; i < s.p.length; i += 2) g.lineTo(s.p[i], s.p[i + 1]);
+      g.stroke();
+    }
+    function all() { if (canvas) { canvas.getContext("2d").clearRect(0, 0, 1000, 750); strokes.forEach(s => line(s)); } }
+    function take([k, ...v]) {
+      const s = strokes[strokes.length - 1];
+      if (k === "s") { strokes.push({ c: v[0], w: v[1], p: v.slice(2) }); if (canvas) line(strokes[strokes.length - 1]); }
+      else if (k === "p" && s) { const from = s.p.length - 2; s.p.push(...v); if (canvas) line(s, from); }
+      else if (k === "u") { strokes.pop(); all(); }
+      else if (k === "c") { strokes = []; all(); }
+    }
+    async function look() {
+      clearTimeout(timer);
+      const mine = id, t = party && party.tek;
+      if (!mine || !t || t.id !== mine) { id = ""; return; }
+      try {
+        const ctl = new AbortController(), stop = setTimeout(() => ctl.abort(), 4000);
+        const d = await (await fetch(`${base()}/api/ink?id=${mine}&from=${n}`, { cache: "no-store", signal: ctl.signal })).json();
+        clearTimeout(stop);
+        if (id !== mine) return;
+        if (d.id === mine) { d.ink.forEach(take); n = d.n; }
+      } catch { /* the Hub is away for a moment: the same part comes next time */ }
+      const now = party && party.tek;
+      // Until the Hub says it is over, and then until this screen has all of it.
+      if (id === mine && now && (now.phase !== "done" || n < now.ink)) { clearTimeout(timer); timer = setTimeout(look, 350); }
+    }
+    return {
+      paper(t) {   // the canvas for this turn, with what is drawn so far
+        if (t.id !== id) { id = t.id; n = 0; strokes = []; }
+        canvas = document.createElement("canvas");
+        canvas.className = "paper"; canvas.width = 1000; canvas.height = 750;
+        all();
+        look();
+        return canvas;
+      },
+    };
+  })();
+
   /** What fills the screen: the quiz first, then a bingo, then the winner of the evening. */
   function overlay(p) {
     if (!p) return null;
@@ -238,6 +286,7 @@ const Hub = (() => {
     if (p.buzz) return { ...p.buzz, phase: "buzz-" + p.buzz.phase, id: p.buzz.id + p.buzz.name };
     if (p.rad) return { ...p.rad, phase: "rad-" + p.rad.phase };
     if (p.wod) return { ...p.wod, phase: "wod-" + p.wod.phase };
+    if (p.tek) return { ...p.tek, phase: "tek-" + p.tek.phase };
     if (p.nooit) return { ...p.nooit, phase: "nooit-" + p.nooit.phase };
     if (p.trivia) return { ...p.trivia, phase: "trivia-" + p.trivia.phase };
     if (p.bingo && p.bingo.show) return { phase: "bingo", id: "b" + p.bingo.show.name + p.bingo.show.rank, ...p.bingo.show };
@@ -288,13 +337,17 @@ const Hub = (() => {
     else if (q.phase === "winner") sound(q.kind === "stand" ? "roll" : "fanfare");
     else if (q.phase === "buzz-who") sound("buzz");
     else if (q.phase === "buzz-open") sound("go");
-    else if (["guess", "buzz-wait", "nooit-ask", "trivia-ask", "wod-choose"].includes(q.phase)) sound("question");
+    else if (["guess", "buzz-wait", "nooit-ask", "trivia-ask", "wod-choose", "tek-choose"].includes(q.phase)) sound("question");
+    else if (q.phase === "tek-draw") sound("go");
+    else if (q.phase === "tek-done") setTimeout(() => sound(q.n ? "yes" : "womp"), clockLeft === 0 ? 700 : 0);
     else if (["reveal", "year", "nooit-result", "trivia-result", "wod-truth", "wod-dare"].includes(q.phase))
       setTimeout(() => sound("reveal"), clockLeft === 0 ? 700 : 0);   // after time's up, not on top of it
     else if (q.phase === "wod-done") sound(q.ok ? "yes" : "womp");
     clockLeft = null; answered = q.n || 0;
     const card = box.querySelector(".card");
     card.replaceChildren();
+    card.classList.toggle("tek", q.phase === "tek-draw" || q.phase === "tek-done");
+    card.classList.toggle("over", q.phase === "tek-done");
     const add = (cls, text, icon) => {
       const e = document.createElement("div");
       e.className = cls;
@@ -412,6 +465,36 @@ const Hub = (() => {
       if (q.phase === "wod-choose") { add("sub", "Waarheid of durven? Kies op je telefoon", "smartphone"); add("clock", ""); }
       else if (q.phase === "wod-done") add("sub", q.ok ? "heeft het gedaan, +25 punten" : "slaat deze over", q.ok ? "circle-check" : "skip-forward");
       else add("qtext", q.text);
+    } else if (q.phase === "tek-choose") {
+      add("q", "Tekenen en raden", "pencil");
+      add("big", q.name);
+      add("sub", "mag tekenen en kiest een woord", "smartphone");
+      add("clock", "");
+    } else if (q.phase === "tek-draw") {
+      // The drawing with the word as lines; the first letter comes in the last 30 seconds (tickQuiz).
+      add("q", `${q.name} tekent · raad op je telefoon`, "pencil");
+      card.append(Ink.paper(q));
+      const row = document.createElement("div");
+      row.className = "tekrow";
+      row.innerHTML = `<span class="got"></span><span class="hint"></span><span class="clock"></span>`;
+      card.append(row);
+    } else if (q.phase === "tek-done") {
+      add("q", "Het was", "pencil");
+      add("big", q.word);
+      card.append(Ink.paper(q));
+      add("sub", !q.n ? "Niemand had het goed" : `${q.n} ${q.n === 1 ? "gast had" : "gasten hadden"} het goed · ${q.name} krijgt +${q.points}`, q.n ? "circle-check" : "users");
+      if (q.right.length) {
+        const ol = document.createElement("ol");
+        q.right.slice(0, 3).forEach(([n, pts], k) => {
+          const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("b");
+          li.innerHTML = `<span class="n">${k + 1}</span>`;
+          s.textContent = n;
+          b.textContent = `+${pts}`;
+          li.append(s, b);
+          ol.append(li);
+        });
+        card.append(ol);
+      }
     } else if (q.phase === "bingo") {
       add("q", q.rank === 1 ? "Bingo!" : `Bingo nummer ${q.rank}`, "grid-3x3");
       add("big", q.name);
@@ -511,6 +594,18 @@ const Hub = (() => {
       if (r && t.n !== undefined) {
         const s = t.n ? `${t.n} ${t.n === 1 ? "gast heeft" : "gasten hebben"} geantwoord` : "";
         if (r.dataset.t !== s) { r.dataset.t = s; r.innerHTML = s ? Icon.svg("circle-check") : ""; r.append(s); }
+      }
+    }
+    const k = party && party.tek;
+    if (k && k.phase !== "done" && quizKey === k.id + "tek-" + k.phase) {
+      const card = $("quiz").querySelector(".card"), c = card.querySelector(".clock"), h = card.querySelector(".hint"), got = card.querySelector(".got");
+      const left = Math.max(0, Math.ceil((k.until - (Date.now() + offset)) / 1000));
+      if (c) c.textContent = String(left);
+      clockSound(left);
+      if (h && h.textContent !== k.hint) { h.textContent = k.hint; h.classList.toggle("long", k.hint.length > 11); }
+      if (got) {
+        answerSound(k.n);
+        if (got.dataset.n !== String(k.n)) { got.dataset.n = k.n; got.innerHTML = k.n ? Icon.svg("circle-check") : ""; got.append(k.n || ""); }
       }
     }
     const q = party && party.quiz;
@@ -785,7 +880,7 @@ const Hub = (() => {
   const GUEST_NAMES = { jam: "de Spotify Jam", skip: "Overslaan", quiz: "Raad het nummer", msg: "Berichten sturen",
     photos: "Foto's sturen", next: "Stem het volgende nummer", bingo: "Muziekbingo", req: "Verzoeknummers",
     year: "Raad het jaar", buzz: "Snelle ronde", nooit: "Ik heb nog nooit…", trivia: "PubQuiz", wod: "Waarheid of durven",
-    rad: "Rad van fortuin" };
+    rad: "Rad van fortuin", tek: "Tekenen en raden" };
   let guestHasSeen = null, newTimer = 0;
   function newOnGuestPage(has) {
     if (!has) return;

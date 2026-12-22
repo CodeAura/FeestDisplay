@@ -396,7 +396,7 @@ class Hub:
                     # a pause or the end: then it waits until all of that is over.
                     every, pl, pa = int(self.cfg.get("welcome_every", 0) or 0), self.src.player, self.party
                     due = self.welcome_due or (every and time.time() - max(self.welcome_at / 1000, self.welcome_base) >= every * 60)
-                    game = (pa.quiz_on or pa.year_on or pa.buzz_on or pa.nooit_on or pa.trivia_on or pa.wod_on or pa.rad_on
+                    game = (pa.quiz_on or pa.year_on or pa.buzz_on or pa.nooit_on or pa.trivia_on or pa.wod_on or pa.rad_on or pa.tek_on
                             or pa.bingo or (self.party.screen(self.now_ms()) or {}).get("winner")) if due else True
                     if due and not busy and not game and pl and pl.get("playing"):
                         self.welcome_at, self.welcome_due = self.now_ms(), False
@@ -715,7 +715,7 @@ class Hub:
         """Is there anything for guests to do? Then the screens' QR code leads to the guest page."""
         p = self.party
         return bool(self.cfg.get("vote_on") or p.quiz_on or self.cfg.get("msg_on") or p.next_on or p.bingo
-                    or self.cfg.get("req_on") or p.year_on or p.buzz_on or p.nooit_on or p.trivia_on or p.wod_on or p.rad_on)
+                    or self.cfg.get("req_on") or p.year_on or p.buzz_on or p.nooit_on or p.trivia_on or p.wod_on or p.rad_on or p.tek_on)
 
     def music(self):
         """The song for the screens (the account's, or the DJ's), or None (nothing playing, or not fresh)."""
@@ -742,13 +742,14 @@ class Hub:
         return f"http://{lan_addresses()[0]}:{self.port}/gast"
 
     GUEST_PER_PHONE = 90     # guest requests a minute per phone: the page asks every 2 s (30), the rest is for tapping
+    GUEST_INK = 240          # ... and for who draws ("Tekenen en raden"): the ink goes to the Hub up to 3 times a second
     GUEST_PER_IP = 1500      # ... and from one address: many phones can share one (a guest router, Docker Desktop)
 
-    def guest_ok(self, ip, voter=None):
+    def guest_ok(self, ip, voter=None, ink=False):
         """A phone can't flood the hub. voter None: the address only (before the body is read); else that phone,
         by its id (or its address, without one)."""
         ok_id = isinstance(voter, str) and 8 <= len(voter) <= 40 and all(c.isalnum() or c in "-_" for c in voter)
-        key, cap = (("ip", ip), self.GUEST_PER_IP) if voter is None else (("v", voter if ok_id else ip), self.GUEST_PER_PHONE)
+        key, cap = (("ip", ip), self.GUEST_PER_IP) if voter is None else (("i" if ink else "v", voter if ok_id else ip), self.GUEST_INK if ink else self.GUEST_PER_PHONE)
         now = time.time()
         with self.lock:
             if len(self.guest_hits) > 5000:   # forget the windows that are over
@@ -968,6 +969,16 @@ class Hub:
                 if "join" in b:
                     return 200, self.party.wod_join(voter, str(b.get("name", "")), b.get("join") is True)
                 return 200, self.party.wod_choose(voter, str(b.get("choice", "")))
+        if action == "tek":     # Tekenen en raden: join (sign up or out), pick (one of the three words), or a guess
+            with self.lock:
+                if "join" in b:
+                    return 200, self.party.tek_join(voter, str(b.get("name", "")), b.get("join") is True)
+                if "pick" in b:
+                    return 200, self.party.tek_choose(voter, b.get("pick"))
+                return 200, self.party.tek_guess(voter, str(b.get("name", "")), str(b.get("text", ""))[:60])
+        if action == "ink":     # ... and what the one who draws has drawn since the last time
+            with self.lock:
+                return 200, self.party.tek_ink(voter, str(b.get("id", "")), b.get("at"), b.get("ink"))
         return 404, {"error": "onbekend"}
 
     # ---------- the photo album ----------
@@ -1266,7 +1277,7 @@ class Hub:
                                   "req": bool(self.cfg.get("req_on")),
                                   "year": self.party.year_on, "buzz": self.party.buzz_on,
                                   "nooit": self.party.nooit_on, "trivia": self.party.trivia_on,
-                                  "wod": self.party.wod_on, "rad": self.party.rad_on})
+                                  "wod": self.party.wod_on, "rad": self.party.rad_on, "tek": self.party.tek_on})
             out["welcome"] = {"at": self.welcome_at, "text": self.cfg.get("welcome_text", ""), "host": self.cfg.get("host", ""),
                               "rules": self.cfg.get("house_rules", [])} if self.now_ms() - self.welcome_at < 90000 else None
             e = self.end
@@ -1434,12 +1445,14 @@ class Hub:
     # is the dashboard's own action. {name: (action, body)}; a game's name is in sp_party's HA_GAMES.
     HA_DO = {
         "welkomstshow": ("party", {"welcome_play": True}), "rad_draaien": ("rad", {}), "pubquiz_vraag": ("trivia", {}),
-        "nooit_vraag": ("nooit", {}), "volgende_speler": ("wod", {}), "tussenstand": ("winner", {"kind": "stand"}),
+        "nooit_vraag": ("nooit", {}), "volgende_speler": ("wod", {}),
+        "volgende_tekenaar": ("tek", {}), "tussenstand": ("winner", {"kind": "stand"}),
         "winnaar": ("winner", {"kind": "winner"}), "melding": ("notice", {}), "melding_weg": ("notice-clear", {}),
         "pauze": ("break", {"minutes": 10}), "pauze_stoppen": ("break-clear", {}), "volgend_nummer": ("media", {"cmd": "next"}),
         "muziek_pauze": ("media", {"cmd": "pause"}), "muziek_aan": ("media", {"cmd": "play"}), "versiering": ("party", {}),
     }
-    HA_NEEDS = {"rad_draaien": "rad", "pubquiz_vraag": "trivia", "nooit_vraag": "nooit", "volgende_speler": "wod"}
+    HA_NEEDS = {"rad_draaien": "rad", "pubquiz_vraag": "trivia", "nooit_vraag": "nooit", "volgende_speler": "wod",
+                "volgende_tekenaar": "tek"}
     HA_FIELDS = {"melding": ("text", "style", "seconds"), "pauze": ("minutes", "title"), "pubquiz_vraag": ("text",),
                  "nooit_vraag": ("text",), "versiering": ("decor",)}
 
@@ -1733,6 +1746,18 @@ class Hub:
                     if not self.party.wod_verdict(bool(b.get("ok"))):
                         return 404, {"error": "Er is nu niemand bezig met een opdracht."}
                 elif err := self.party.wod_pick():
+                    return 400, {"error": err}
+                return 200, self.party.admin()
+            if action == "tek":     # Tekenen en raden: on/off, auto, stop (this drawing), or the next one to draw
+                if "on" in b:
+                    self.party.set_tek(bool(b.get("on")))
+                elif "auto" in b:
+                    self.party.set_auto("tek", b.get("auto"))
+                    self._save()
+                elif "stop" in b:
+                    if not self.party.tek_stop():
+                        return 404, {"error": "Er is nu niemand aan het tekenen."}
+                elif err := self.party.tek_pick():
                     return 400, {"error": err}
                 return 200, self.party.admin()
             if action == "buzz-verdict":
@@ -2163,6 +2188,9 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
         if url.path == "/api/screen":
             code, obj = self.hub.screen_poll(q, self.client_address[0])
             return self._send(code, obj, cors=True)
+        if url.path == "/api/ink":   # Tekenen en raden: what was drawn since item "from", for the screens
+            with self.hub.lock:
+                return self._send(200, self.hub.party.tek_ink_from(q.get("id", ""), int(q["from"]) if q.get("from", "").isdecimal() else 0), cors=True)
         if url.path == "/scherm":
             self.send_response(301)
             self.send_header("Location", "/scherm/" + (("?" + url.query) if url.query else ""))
@@ -2288,7 +2316,8 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             if body is None:
                 big = self.headers.get("Content-Length", "0").isdigit() and int(self.headers["Content-Length"]) > cap
                 return self._send(413, {"error": "Die foto is te groot."}) if big else self._send(400, {"error": "json"})
-            if not self.hub.guest_ok(self.client_address[0], str(body.get("voter", "")) if isinstance(body, dict) else ""):
+            if not self.hub.guest_ok(self.client_address[0], str(body.get("voter", "")) if isinstance(body, dict) else "",
+                                     url.path == "/api/guest/ink"):
                 return self._send(429, {"error": "Even rustig aan."})
             code, obj = self.hub.guest_action(url.path[len("/api/guest/"):], body)
             return self._send(code, obj)

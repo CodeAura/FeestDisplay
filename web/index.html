@@ -169,6 +169,17 @@
   #quiz .wheel .nm + text { font-size: 9.5px; }
   #quiz .wheel .hub { fill: var(--accent); stroke: #fff; stroke-width: 2; }
   #quiz .wheel .pin { fill: #fff; filter: drop-shadow(0 2px 3px #0008); }
+  /* Tekenen en raden: the drawing as big as fits, the word's lines and the clock under it */
+  #quiz .card.tek { padding: 3cqh 4cqw; margin-top: 9cqh; }   /* clear of the garland */
+  #quiz .paper { display: block; width: min(72cqh, 80cqw); height: auto; margin: 1.6cqh auto; border-radius: 2cqh; background: #f6f7f2; }
+  #quiz .tekrow { display: flex; align-items: center; justify-content: space-between; gap: 3cqmin; }
+  #quiz .tekrow .hint { flex: 1; font-size: clamp(18px, 5cqh, 64px); font-weight: 600; letter-spacing: .3em; line-height: 1.1; white-space: pre-wrap; }
+  #quiz .tekrow .hint.long { font-size: clamp(14px, 3.6cqh, 46px); letter-spacing: .18em; }
+  #quiz .tekrow .clock { font-size: clamp(24px, 7cqh, 88px); margin: 0; min-width: 2ch; }
+  #quiz .tekrow .got { min-width: 2.6em; font-size: clamp(16px, 4cqh, 50px); font-weight: 600; display: flex; align-items: center; gap: .3em; color: var(--accent); }
+  #quiz .card.tek.over .paper { width: min(46cqh, 66cqw); }
+  #quiz .card.tek.over .big { font-size: clamp(26px, 8cqh, 100px); margin: .5cqh 0; }
+  #quiz .card.tek.over ol { margin-top: 1.4cqh; }
   #quiz .sub.fris { font-size: clamp(11px, 2.2cqh, 24px); color: #fff9; margin-top: 1cqh; }
   #quiz .pctbar { height: 1.6cqh; min-height: 6px; border-radius: 99px; background: rgb(255 255 255 / .15); overflow: hidden;
     margin: 2.5cqh auto 0; width: 50cqw; }
@@ -626,6 +637,11 @@
   #reveal .trivia li.on .n { background: var(--accent); color: #000; }
   #reveal .trivia b { flex: 1; font-weight: 500; }
   #reveal .trivia small { font-size: .65em; color: #ffffff8c; }
+  #reveal .tek svg { display: block; width: 62cqmin; height: auto; }
+  #reveal .tek path { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; }
+  #reveal .tek .say { width: max-content; margin: 2.4cqmin auto 0; padding: 1.4cqmin 2.6cqmin; border-radius: 99px; background: var(--accent); color: #0a110b;
+    font-size: clamp(14px, 3.4cqmin, 40px); }
+  #reveal .tek .say span { margin-left: 1em; font-weight: 600; }
   #reveal .wod { perspective: 120cqmin; }
   #reveal .wod .who { margin-top: 6cqmin; font-size: clamp(15px, 4cqmin, 46px); color: var(--accent); text-align: center; }
   #reveal .wod .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqmin; }

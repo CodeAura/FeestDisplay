@@ -101,6 +101,14 @@ assert look() == [("aan_de_beurt", {"game": "waarheid_of_durven", "name": "Mila"
 p.wod_choose("v1", "dare")
 p.wod_verdict(False)
 assert look() == [("uitslag", {"game": "waarheid_of_durven", "name": "Mila", "done": False})]
+p.set_tek(True); p.tek_join("v1", "Mila", True); look()
+p.tek_pick()
+assert look() == [("aan_de_beurt", {"game": "tekenen_en_raden", "name": "Mila"})]
+p.tek_choose("v1", 0)
+assert look() == []                                                # the word is not in the events while it is drawn
+p.tek["until"] = time.time() - 1
+p.games_auto()
+assert look() == [("uitslag", {"game": "tekenen_en_raden", "name": "Mila", "answer": p.tek["word"], "right": 0})]
 p.add_points("v1", "Mila", 500, "wod")
 assert look() == [("koploper", {"name": "Mila"})]
 

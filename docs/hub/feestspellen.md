@@ -7,7 +7,7 @@ icon: party-horn
 
 Sinds versie 2.6.0 kunnen je gasten meedoen vanaf hun eigen telefoon. Je stelt alles in het [Hub-dashboard](hub-dashboard.md) in, bij **🎉 Spellen**, **💬 Berichten & foto's**, **📺 Scherm & songtekst** en **👎 Skip-stemmen**. Het werkt op de Windows-app, de Android TV-app, de Raspberry Pi en de Home Assistant-kaart.
 
-Er loopt **één spel tegelijk**: start je er een, dan stopt de Hub het spel dat nog aanstond, en het dashboard zegt welk. Het gaat om Raad het nummer, Raad het jaar, de snelle ronde, bingo, Ik heb nog nooit…, Waarheid of durven en het Rad van fortuin. Stemmen op het volgende nummer, berichten en verzoeknummers lopen gewoon door.
+Er loopt **één spel tegelijk**: start je er een, dan stopt de Hub het spel dat nog aanstond, en het dashboard zegt welk. Het gaat om Raad het nummer, Raad het jaar, de snelle ronde, bingo, Ik heb nog nooit…, de PubQuiz, Waarheid of durven, Tekenen en raden en het Rad van fortuin. Stemmen op het volgende nummer, berichten en verzoeknummers lopen gewoon door.
 
 {% hint style="info" %}
 De feestspellen werken met het Spotify-account dat je aan de Hub hebt gekoppeld. Zie [Je eigen Spotify-app maken](../aan-de-slag/spotify-app.md).
@@ -160,6 +160,19 @@ Klik bij **Waarheid of durven** op **Starten**. Gasten die mee willen doen, zett
 
 Kiest de gast niet op tijd, of klik je na **2 minuten** nog niets, dan verdwijnt de beurt van de schermen. De gewone vragen en opdrachten zijn geschikt voor een gemengd gezelschap: niets met drank, niets wat pijn doet of iets kapotmaakt. Wil je het spannender, zet dan [Pittig (18+)](#pittig-18) aan.
 
+## ✏️ Tekenen en raden
+
+Eén gast tekent op de telefoon, de tekening verschijnt live op de tv, en de rest raadt wat het is. Klik bij **Tekenen en raden** op **Starten**. Wie ook wil tekenen, zet op de gastenpagina **Ik wil ook tekenen** aan. Raden mag iedereen.
+
+1. Klik op **Volgende tekenaar**. De Hub kiest iemand die mee wil tekenen en de gastenpagina nu open heeft. Wie het minst aan de beurt was, gaat eerst.
+2. Die gast kiest binnen **25 seconden** een van drie woorden, en tekent dan **80 seconden** met de vinger. Er zijn acht kleuren, drie diktes, een gum, en knoppen om terug te gaan of alles te wissen.
+3. De anderen typen op hun telefoon wat ze zien. Een tikfout in een langer woord mag. Op het scherm staan streepjes voor de letters, en in de laatste **30 seconden** ook de eerste letter.
+4. Is de tijd om, of heeft iedereen met de gastenpagina open het goed, dan staan het woord en de snelste raders op het scherm.
+
+Snel raden levert het meest op: van **100** punten aan het begin tot **25** aan het eind. Wie tekent, krijgt **25 punten** voor elke gast die het raadt, tot 100.
+
+Jij ziet het woord niet in het dashboard, dus je kunt gewoon meeraden. Tekent iemand iets wat niet op de tv hoort, klik dan op **Tekening weg**. Met het schuifje **Automatisch** kiest de Hub elke 1 tot 30 minuten zelf de volgende tekenaar.
+
 ## Afspeellijst voor de spellen
 
 **Stem het volgende nummer** en **Muziekbingo** kiezen hun nummers uit één afspeellijst. Kies hem bij **Afspeellijst voor de spellen**: klik **Ophalen** en kies een van je eigen afspeellijsten, of plak een link (`https://open.spotify.com/playlist/...`), en klik **Deze afspeellijst gebruiken**.
@@ -220,7 +233,7 @@ Na een update met iets nieuws voor gasten ziet iedere gast **Dit kun jij vanavon
 
 ## Stand van de avond
 
-Alle punten van **Raad het nummer**, **Raad het jaar**, de **Snelle ronde**, **Muziekbingo**, **Stem het volgende nummer**, **PubQuiz** en **Waarheid of durven** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Halverwege laat **Tussenstand tonen** de stand tot nu toe 30 seconden op alle schermen zien. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
+Alle punten van **Raad het nummer**, **Raad het jaar**, de **Snelle ronde**, **Muziekbingo**, **Stem het volgende nummer**, **PubQuiz**, **Waarheid of durven** en **Tekenen en raden** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Halverwege laat **Tussenstand tonen** de stand tot nu toe 30 seconden op alle schermen zien. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
 
 De stand staat alleen in het geheugen van de Hub; stopt de Hub, dan is hij weg.
 

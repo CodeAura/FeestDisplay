@@ -725,6 +725,20 @@
     </div>
 
     <div class="gm">
+    <h2><i data-icon="pencil"></i>Tekenen en raden</h2>
+    <p>Gasten zetten op hun telefoon Ik wil ook tekenen aan. De Hub kiest wie er tekent; die kiest een woord en heeft 80 seconden.
+      De tekening staat live op de schermen en iedereen raadt op de telefoon. Snel raden levert tot 100 punten op, en wie tekent
+      krijgt 25 punten per gast die het raadt. Jij ziet het woord hier niet, dus je kunt gewoon meeraden.</p>
+    <div class="live-box" id="tk-live"></div>
+    <label for="tk-auto">Automatisch</label>
+    <div class="autorow"><input type="range" id="tk-auto" min="0" max="30" step="1" value="0" aria-describedby="tk-auto-v"><output id="tk-auto-v">Uit</output></div>
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">De Hub kiest vanzelf de volgende tekenaar, en wacht even als er een melding of de pauze op het scherm staat.</p>
+    <div class="row"><button class="go" id="tk-toggle">Starten</button><button id="tk-pick" hidden>Volgende tekenaar</button>
+      <button class="bad" id="tk-stop" hidden>Tekening weg</button></div>
+    <div class="msg" id="tk-msg"></div>
+    </div>
+
+    <div class="gm">
     <h2><i data-icon="flame"></i>Waarheid of durven</h2>
     <p>Gasten zetten op hun telefoon Ik doe mee aan; alleen zij kunnen gekozen worden. Met Volgende speler kiest de Hub
       iemand die er nu is, wie het minst aan de beurt was eerst. Die kiest binnen 30 seconden waarheid of durven, en de vraag
@@ -1269,7 +1283,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const GAMES = { quiz: ["q-msg", "Raad het nummer", "quiz_on"], year: ["yr-msg", "Raad het jaar", "year_on"],
   buzz: ["bz-msg", "De snelle ronde", "buzz_on"], nooit: ["no-msg", "Ik heb nog nooit…", "nooit_on"],
   trivia: ["tv-msg", "De PubQuiz", "trivia_on"],
-  wod: ["wd-msg", "Waarheid of durven", "wod_on"], rad: ["rd-msg", "Het Rad van fortuin", "rad_on"], bingo: ["bg-msg", "Bingo", "bingo"] };
+  wod: ["wd-msg", "Waarheid of durven", "wod_on"], rad: ["rd-msg", "Het Rad van fortuin", "rad_on"],
+  tek: ["tk-msg", "Tekenen en raden", "tek_on"], bingo: ["bg-msg", "Bingo", "bingo"] };
 async function api(path, body) {
   const pa = (state && state.party) || {};
   const stopped = GAMES[path] && body && body.on === true && !pa[GAMES[path][2]]
@@ -2016,7 +2031,7 @@ function renderParty() {
     $("guest-link").href = state.guest;
     $("guest-link").textContent = state.guest;
   }
-  $("p-live").textContent = [pa.quiz_on ? "quiz" : "", pa.year_on ? "jaar" : "", pa.buzz_on ? "snelle ronde" : "", pa.nooit_on ? "nog nooit" : "", pa.trivia_on ? "pubquiz" : "", pa.rad_on ? "rad" : "", pa.wod_on ? "waarheid of durven" : "", pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : ""]
+  $("p-live").textContent = [pa.quiz_on ? "quiz" : "", pa.year_on ? "jaar" : "", pa.buzz_on ? "snelle ronde" : "", pa.nooit_on ? "nog nooit" : "", pa.trivia_on ? "pubquiz" : "", pa.rad_on ? "rad" : "", pa.tek_on ? "tekenen" : "", pa.wod_on ? "waarheid of durven" : "", pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : ""]
     .filter(Boolean).join(" · ");
   $("v-live").textContent = pa.vote_on ? `${pa.votes || 0}/${pa.vote_need ?? pa.vote_needed} stemmen` : "";
   $("d-live").textContent = DECOR_NAMES[state.decor_now] ? "nu: " + DECOR_NAMES[state.decor_now] : "";
@@ -2062,6 +2077,14 @@ function renderParty() {
     : !tv.answers.length ? "Niemand heeft geantwoord." : tv.answers.map(a => `${a.ok ? "✓ " : ""}${esc(a.text)} (${a.n})`).join(" · ")) + nextAt(pa.trivia_next, "Volgende vraag");
   if (document.activeElement !== $("tv-auto")) { $("tv-auto").value = String(pa.trivia_auto || 0); autoLabel("tv"); }
 
+  $("tk-toggle").textContent = pa.tek_on ? "Stoppen" : "Starten";
+  $("tk-toggle").className = pa.tek_on ? "bad" : "go";
+  $("tk-pick").hidden = !pa.tek_on;
+  $("tk-stop").hidden = !(pa.tek && pa.tek.phase !== "done");
+  const tk = pa.tek, tn = tk && `${tk.n} ${tk.n === 1 ? "gast heeft" : "gasten hebben"} het geraden.`;
+  $("tk-live").innerHTML = !pa.tek_on ? "" : `${pa.tek_players || 0} ${pa.tek_players === 1 ? "gast wil" : "gasten willen"} tekenen.` + (!tk ? ""
+    : `<br><b>${esc(tk.name)}</b> ${tk.phase === "choose" ? "kiest een woord." : (tk.phase === "draw" ? "tekent. " : "is klaar. ") + tn}`) + nextAt(pa.tek_next, "Volgende tekenaar");
+  if (document.activeElement !== $("tk-auto")) { $("tk-auto").value = String(pa.tek_auto || 0); autoLabel("tk"); }
   $("wd-toggle").textContent = pa.wod_on ? "Stoppen" : "Starten";
   $("wd-toggle").className = pa.wod_on ? "bad" : "go";
   $("wd-pick").hidden = !pa.wod_on;
@@ -2150,8 +2173,8 @@ function renderParty() {
   Wait.render(pa);
 
   const sc = pa.scores || [];
-  $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>PubQuiz</th><th>Durf</th><th>Totaal</th></tr>` +
-    sc.map(s => `<tr><td>${esc(s.name)}</td><td>${s.quiz}</td><td>${s.year || 0}</td><td>${s.buzz || 0}</td><td>${s.bingo}</td><td>${s.next}</td><td>${s.trivia || 0}</td><td>${s.wod || 0}</td><td class="tot">${s.pts}</td></tr>`).join("") + "</table>"
+  $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>PubQuiz</th><th>Durf</th><th>Teken</th><th>Totaal</th></tr>` +
+    sc.map(s => `<tr><td>${esc(s.name)}</td><td>${s.quiz}</td><td>${s.year || 0}</td><td>${s.buzz || 0}</td><td>${s.bingo}</td><td>${s.next}</td><td>${s.trivia || 0}</td><td>${s.wod || 0}</td><td>${s.tek || 0}</td><td class="tot">${s.pts}</td></tr>`).join("") + "</table>"
     : "<p>Nog geen punten.</p>";
   $("sc-show").textContent = pa.winner_showing && pa.winner_kind !== "stand" ? "Staat op het scherm" : "Winnaar tonen";
   $("sc-stand").textContent = pa.winner_showing && pa.winner_kind === "stand" ? "Staat op het scherm" : "Tussenstand tonen";
@@ -2487,7 +2510,7 @@ $("rd-spin").onclick = async () => {
 const autoText = mins => !mins ? "Uit" : mins === 1 ? "Elke minuut" : `Elke ${mins} minuten`;
 function autoLabel(id) { $(id + "-auto-v").textContent = autoText(+$(id + "-auto").value); }
 function nextAt(ms, what) { return ms ? ` ${what}: om ${new Date(ms).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}.` : ""; }
-[["rd", "rad", "Het rad draait"], ["no", "nooit", "Er komt een nieuwe vraag"], ["tv", "trivia", "Er komt een nieuwe vraag"], ["wd", "wod", "De Hub kiest de volgende speler"]].forEach(([id, game, what]) => {
+[["rd", "rad", "Het rad draait"], ["no", "nooit", "Er komt een nieuwe vraag"], ["tv", "trivia", "Er komt een nieuwe vraag"], ["wd", "wod", "De Hub kiest de volgende speler"], ["tk", "tek", "De Hub kiest de volgende tekenaar"]].forEach(([id, game, what]) => {
   $(id + "-auto").oninput = () => autoLabel(id);   // the label follows while sliding; the Hub hears it on release
   $(id + "-auto").onchange = async () => {
     const mins = +$(id + "-auto").value;
@@ -2590,6 +2613,19 @@ $("tv-ask").onclick = async () => {
   catch (e) { msg("tv-msg", e.message, true); }
 };
 $("tv-text").addEventListener("keydown", e => { if (e.key === "Enter" && !$("tv-ask").hidden) $("tv-ask").click(); });
+$("tk-toggle").onclick = async () => {
+  const on = !(state.party && state.party.tek_on);
+  try { await api("tek", { on }); msg("tk-msg", on ? "Gasten kunnen zich nu aanmelden. Kies daarna Volgende tekenaar." : "Gestopt."); refresh(); }
+  catch (e) { msg("tk-msg", e.message, true); }
+};
+$("tk-pick").onclick = async () => {
+  try { await api("tek", {}); msg("tk-msg", ""); refresh(); }
+  catch (e) { msg("tk-msg", e.message, true); }
+};
+$("tk-stop").onclick = async () => {
+  try { await api("tek", { stop: true }); msg("tk-msg", "De tekening is van de schermen."); refresh(); }
+  catch (e) { msg("tk-msg", e.message, true); }
+};
 $("wd-toggle").onclick = async () => {
   const on = !(state.party && state.party.wod_on);
   try { await api("wod", { on }); msg("wd-msg", on ? "Gasten kunnen zich nu aanmelden. Kies daarna Volgende speler." : "Gestopt."); refresh(); }

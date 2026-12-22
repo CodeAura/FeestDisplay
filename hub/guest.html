@@ -186,6 +186,23 @@
   .radnext[hidden] { display: none; }
   .radnext .ic { color: var(--accent); flex: none; }
   .radnext b { font-variant-numeric: tabular-nums; font-weight: 600; }
+  /* Tekenen en raden: the paper (the same 4:3 as on the TV), the pens and the word */
+  #tek .paper { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; background: #f6f7f2; touch-action: none; cursor: crosshair; }
+  #tek { scroll-margin-top: 44px; }   /* clear of the garland */
+  #tek-draw { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #tek .word { font-size: 24px; font-weight: 600; line-height: 1.25; }
+  #tek .word.hint { white-space: pre-wrap; letter-spacing: .28em; margin: 6px 0; }
+  #tek .status { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 4px 0 10px; }
+  #tek .status small { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #tek-pens { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 10px 0 8px; }
+  #tek-pens button { display: grid; place-items: center; padding: 0; min-width: 0; height: 40px; background: transparent; border-radius: 8px; }
+  #tek-pens i { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #ffffff59; }
+  #tek-pens button[aria-pressed="true"] { background: #ffffff1f; }
+  #tek-pens button[aria-pressed="true"] i { border: 3px solid #fff; }
+  #tek .tools { display: grid; grid-template-columns: repeat(3, 44px) 1fr 1fr; gap: 6px; }
+  #tek .tools button { display: grid; place-items: center; padding: 0 6px; height: 44px; font-size: 15px; }
+  #tek .tools i { border-radius: 50%; background: #fff; }
+  #tek .tools button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 40%, #26352a); }
   .clock { font-size: 34px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
   ol { margin: 6px 0 0; padding-left: 22px; }
   ol li { padding: 8px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
@@ -429,6 +446,26 @@ function splashIntro(gs, el, logo, hold, done) {
     <div class="msg" id="wod-msg"></div>
   </section>
 
+  <section id="tek" hidden>
+    <h2><i data-icon="pencil"></i>Tekenen en raden</h2>
+    <div class="radnext" id="tek-next" hidden><i data-icon="timer"></i><span></span></div>
+    <label class="dj-only" id="tek-join-row"><input type="checkbox" id="tek-join"> Ik wil ook tekenen</label>
+    <div id="tek-round"></div>
+    <div class="opts" id="tek-words"></div>
+    <div id="tek-draw" hidden>
+      <canvas class="paper" id="tek-paper" width="1000" height="750" aria-label="Teken hier met je vinger"></canvas>
+      <div id="tek-pens" role="group" aria-label="Kleur"></div>
+      <div class="tools"><button data-w="0" aria-label="Dun"><i style="width:6px;height:6px"></i></button><button data-w="1" aria-label="Normaal"><i style="width:12px;height:12px"></i></button>
+        <button data-w="2" aria-label="Dik"><i style="width:22px;height:22px"></i></button><button id="tek-undo">Terug</button><button id="tek-clear">Wissen</button></div>
+    </div>
+    <div id="tek-open" hidden>
+      <label for="tek-in">Wat is het?</label>
+      <input id="tek-in" maxlength="40" autocomplete="off" autocapitalize="off" placeholder="Typ wat je ziet">
+      <button class="go" id="tek-btn">Raden</button>
+    </div>
+    <div class="msg" id="tek-msg" aria-live="polite"></div>
+  </section>
+
   <section id="next" hidden>
     <h2><i data-icon="vote"></i>Stem het volgende nummer</h2>
     <p id="next-text">Welk nummer komt hierna? Het nummer met de meeste stemmen gaat in de wachtrij.</p>
@@ -508,12 +545,13 @@ if (!/^[A-Za-z0-9_-]{8,40}$/.test(voter)) {
 $("name").value = store("name");
 // "Automatisch" (rad, Ik heb nog nooit, Waarheid of durven): when the Hub starts the next round by itself, counted
 // down here between two looks at the Hub.
-const nexts = { rad: null, nooit: null, trivia: null, wod: null };
+const nexts = { rad: null, nooit: null, trivia: null, wod: null, tek: null };
 const NEXT_TEXT = {
   rad: (s, n) => n.players < 2 && s === 0 ? "Het rad draait zodra er 2 gasten op staan" : s === 0 ? "Het rad draait zo, kijk op het scherm" : "Het rad draait over",
   nooit: s => s === 0 ? "De volgende vraag komt zo, kijk op het scherm" : "De volgende vraag komt over",
   trivia: s => s === 0 ? "De volgende vraag komt zo, kijk op het scherm" : "De volgende vraag komt over",
   wod: (s, n) => n.players < 1 && s === 0 ? "De Hub kiest zodra er iemand meedoet" : s === 0 ? "De Hub kiest zo de volgende speler" : "De volgende speler over",
+  tek: (s, n) => n.players < 1 && s === 0 ? "De Hub kiest zodra er iemand wil tekenen" : s === 0 ? "De Hub kiest zo wie er tekent" : "De volgende tekening over",
 };
 function tickNext() {
   for (const game in nexts) {
@@ -527,7 +565,7 @@ function tickNext() {
 }
 const setNext = (game, n) => { nexts[game] = n ? { ...n, at: Date.now() + n.in * 1000 } : null; tickNext(); };
 setInterval(tickNext, 1000);
-let state = null, roundId = "", yearId = "", buzzId = "", nooitId = "", triviaId = "", wodId = "", radId = "";
+let state = null, roundId = "", yearId = "", buzzId = "", nooitId = "", triviaId = "", wodId = "", radId = "", tekId = "";
 $("nooit-named").checked = store("nooit_named") === "1";
 
 function msg(id, text, err) { const el = $(id); el.textContent = text || ""; el.classList.toggle("err", !!err); }
@@ -548,7 +586,9 @@ async function post(path, body) {
 let feltKeys = null;
 function phoneSounds(s) {
   const keys = {}, was = feltKeys;
-  const d = s.rad, w = s.wod, r = s.round, t = s.trivia;
+  const d = s.rad, w = s.wod, r = s.round, t = s.trivia, k = s.tek;
+  if (k && k.me && k.phase === "choose") keys["turn:tek:" + k.id] = ["turn", [90, 60, 90]];
+  if (k && k.mine) keys["ok:tek:" + k.id] = ["yes", [30, 40, 30]];
   if (s.req_now && s.req_now.mine) keys["reqnow:" + s.req_now.id] = ["turn", [90, 60, 90]];   // your song plays
   if (d && d.me && !d.spinning) keys["turn:rad:" + d.id] = ["turn", [90, 60, 90]];
   if (w && w.me && w.live && !w.choice) keys["turn:wod:" + (w.id || w.name)] = ["turn", [90, 60, 90]];
@@ -595,7 +635,7 @@ function render() {
 
   renderMe(s);
   $("myscore").innerHTML = s.score ? `<b>${s.score}</b> punten · plek ${s.rank}` : "Nog geen punten";
-  $("board").hidden = !(s.quiz_on || s.next || s.bingo || s.year_on || s.buzz_on || s.wod_on) && !s.top.length;
+  $("board").hidden = !(s.quiz_on || s.next || s.bingo || s.year_on || s.buzz_on || s.wod_on || s.tek_on) && !s.top.length;
   const myName = $("name").value.trim();
   $("top").innerHTML = s.top.length ? s.top.map(([n, p]) =>
     `<li class="${n === myName ? "me" : ""}">${esc(n)} <b>${p}</b></li>`).join("") : "<p>Nog geen punten.</p>";
@@ -763,6 +803,32 @@ function render() {
     $("wod-swap").hidden = !(w && w.me && w.live && w.choice && !w.swapped);
   }
 
+  $("tek").hidden = !s.tek_on;
+  setNext("tek", s.tek_next);
+  Draw.turn(s.tek);
+  if (s.tek_on) {
+    const k = s.tek, ph = k && k.phase;
+    if (k && k.id + ph !== tekId) {
+      tekId = k.id + ph;
+      msg("tek-msg", "");
+      $("tek-in").value = "";
+      // Your turn: straight to the words, and then the paper, once they are there (a smooth scroll stops when the page changes).
+      if (k.me && ph !== "done" && !document.getElementById("greveal")) setTimeout(() => $("tek").scrollIntoView({ block: "start" }), 50);
+    }
+    $("tek-join").checked = !!s.tek_in;
+    $("tek-join-row").hidden = !!(k && k.me && ph === "draw");   // all the room for the paper
+    const html = !k ? `<p>${s.tek_in ? "Je doet mee. Wacht tot de Hub kiest wie er tekent." : "Zet het vinkje aan als je ook wilt tekenen. Raden mag iedereen."}</p>`
+      : ph === "choose" ? (k.me ? `<div class="word">Jij mag tekenen</div><p>Kies een woord. Nog ${k.left} seconden.</p>` : `<p><b>${esc(k.name)}</b> kiest een woord.</p>`)
+      : ph === "draw" ? (k.me ? `<div class="status"><span class="word">${esc(k.word)}</span><small>${k.n ? k.n + " goed · " : ""}nog ${k.left} s</small></div>`
+        : `<div class="status"><span><b>${esc(k.name)}</b> tekent, kijk op het scherm</span><small>nog ${k.left} s</small></div><div class="word hint" aria-label="${k.hint.length} letters">${esc(k.hint)}</div>`)
+      : `<p>${k.me ? "Jouw tekening" : "Het woord"} was <b>${esc(k.word)}</b>. ${k.n ? `${k.n} ${k.n === 1 ? "gast had" : "gasten hadden"} het goed.` : "Niemand had het goed."}</p>`;
+    if ($("tek-round").innerHTML !== html) $("tek-round").innerHTML = html;
+    const words = k && k.options ? k.options.map((o, i) => `<button class="go" data-i="${i}">${esc(o)}</button>`).join("") : "";
+    if ($("tek-words").dataset.html !== words) { $("tek-words").dataset.html = words; $("tek-words").innerHTML = words; }
+    $("tek-draw").hidden = !(k && k.me && ph === "draw");
+    $("tek-open").hidden = !(k && !k.me && ph === "draw" && !k.mine);
+  }
+
   $("buzz").hidden = !s.buzz_on;
   if (s.buzz_on) {
     const z = s.buzz;
@@ -855,6 +921,8 @@ function renderTonight(s) {
   const d = s.rad;
   if (s.rad_on) t.push(["rad", "party-popper", "Rad van fortuin", d && d.rule ? "Maak nu je regel" : d && d.me && !d.spinning ? d.what : s.rad_in ? "Je staat op het rad" : "Doe mee als je durft", !!(d && d.rule)]);
   if (s.wod_on) t.push(["wod", "flame", "Waarheid of durven", w && w.me && w.live ? "Jij bent aan de beurt" : s.wod_in ? "Je doet mee" : "Doe mee als je durft", !!(w && w.me && w.live && !w.choice)]);
+  const k = s.tek;
+  if (s.tek_on) t.push(["tek", "pencil", "Tekenen en raden", k && k.me && k.phase !== "done" ? "Jij mag tekenen" : k && k.phase === "draw" ? (k.mine ? "Goed geraden" : `Raad nu · nog ${k.left} s`) : s.tek_in ? "Je doet mee" : "Teken mee of raad", !!(k && (k.me ? k.phase !== "done" : k.phase === "draw" && !k.mine))]);
   if (s.vote_on) t.push(["vote", "skip-forward", "Overslaan", s.voted ? "Je hebt gestemd" : `${s.votes[0]} van ${s.votes[1]} stemmen`, false]);
   if (s.bingo) t.push(["bingo", "grid-3x3", "Muziekbingo", s.bingo.won ? "Je hebt bingo" : "Je kaart staat klaar", false]);
   if (s.msg_on) t.push(["message", "message-square-text", "Berichten", (s.msg_auto ? "Meteen op het scherm" : "De host keurt ze goed") + (s.photos_on === false ? " · zonder foto's" : " · met foto"), false]);
@@ -986,6 +1054,131 @@ async function wodChoose(choice) {
 }
 $("wod-pick").onclick = e => { const b = e.target.closest("button[data-c]"); if (b) wodChoose(b.dataset.c); };
 $("wod-swap").onclick = () => wodChoose("swap");
+// ---------- Tekenen en raden ----------
+// The paper of who draws. What the finger does goes into a log of strokes and undo's; the part the Hub hasn't got yet
+// follows it about three times a second, one request at a time, and the screens draw the same log (web/hub.js: Ink).
+const Draw = (() => {
+  const COLORS = ["#1b1f1c", "#d93a32", "#f08a24", "#f3c623", "#3f9b52", "#2f7fd0", "#7b4fb8", "#8a5a34", "#f6f7f2"];
+  const NAMES = ["Zwart", "Rood", "Oranje", "Geel", "Groen", "Blauw", "Paars", "Bruin", "Gum"];
+  const WIDTHS = [6, 14, 34], c = $("tek-paper"), g = c.getContext("2d");
+  let id = "", strokes = [], log = [], sent = 0, tried = 0, busy = false, down = false, at = null, color = 0, width = 1, part = null;
+  $("tek-pens").innerHTML = COLORS.map((x, i) => `<button data-c="${i}" aria-label="${NAMES[i]}" title="${NAMES[i]}"><i style="background:${i === 8
+    ? "linear-gradient(135deg, #f6f7f2 42%, #d93a32 43% 57%, #f6f7f2 58%)" : x}"></i></button>`).join("");
+  const pens = () => {
+    $("tek-pens").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.c === color)));
+    document.querySelectorAll("#tek [data-w]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.w === width)));
+  };
+  function line(s, from = 0) {
+    g.strokeStyle = COLORS[s.c]; g.lineWidth = WIDTHS[s.w]; g.lineCap = g.lineJoin = "round";
+    g.beginPath();
+    g.moveTo(s.p[from], s.p[from + 1]);
+    for (let i = from; i < s.p.length; i += 2) g.lineTo(s.p[i], s.p[i + 1]);
+    g.stroke();
+  }
+  const all = () => { g.clearRect(0, 0, 1000, 750); strokes.forEach(s => line(s)); };
+  function take(item) {   // one item of the log onto the paper
+    const [k, ...n] = item;
+    if (k === "s") strokes.push({ c: n[0], w: n[1], p: n.slice(2) });
+    else if (k === "p" && strokes.length) strokes[strokes.length - 1].p.push(...n);
+    else if (k === "u") strokes.pop();
+    else if (k === "c") strokes = [];
+  }
+  function add(item) { log.push(item); part = item[0] === "s" || item[0] === "p" ? item : null; }
+  function point(e) {
+    const r = c.getBoundingClientRect();
+    return [[e.clientX - r.left, r.width, 1000], [e.clientY - r.top, r.height, 750]].map(([v, size, max]) => Math.max(0, Math.min(max, Math.round(v / size * max))));
+  }
+  c.addEventListener("pointerdown", e => {
+    if (!id || down) return;   // one finger draws
+    e.preventDefault();
+    try { c.setPointerCapture(e.pointerId); } catch { /* gone already */ }
+    down = e.pointerId; at = point(e);
+    add(["s", color, width, ...at]);
+    strokes.push({ c: color, w: width, p: [...at] });
+    line(strokes[strokes.length - 1]);
+  });
+  c.addEventListener("pointermove", e => {
+    if (down !== e.pointerId || !strokes.length) return;
+    const s = strokes[strokes.length - 1], from = s.p.length - 2;
+    const many = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const m of many.length ? many : [e]) {
+      const p = point(m);
+      if (Math.hypot(p[0] - at[0], p[1] - at[1]) < 4) continue;
+      at = p;
+      s.p.push(...p);
+      // Goes on with the item that still waits here; a new one once that went to the Hub, or gets long.
+      if (part && log.length > tried && part.length < 120) part.push(...p); else add(["p", ...p]);
+    }
+    if (s.p.length - 2 > from) line(s, from);
+  });
+  const up = e => { if (down === e.pointerId) { down = false; part = null; } };
+  c.addEventListener("pointerup", up);
+  c.addEventListener("pointercancel", up);
+  $("tek-pens").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { color = +b.dataset.c; pens(); } };
+  document.querySelector("#tek .tools").onclick = e => { const b = e.target.closest("[data-w]"); if (b) { width = +b.dataset.w; pens(); } };
+  $("tek-undo").onclick = () => { if (id && strokes.length) { add(["u"]); take(["u"]); all(); } };
+  $("tek-clear").onclick = () => { if (id && strokes.length) { add(["c"]); take(["c"]); all(); } };
+  async function load() {   // the page was opened again halfway, or the Hub and this page disagree: the Hub's log counts
+    const mine = id;
+    try {
+      const d = await (await fetch(`/api/ink?id=${encodeURIComponent(mine)}`, { cache: "no-store" })).json();
+      if (id !== mine || d.id !== mine) return;
+      strokes = []; log = d.ink; sent = tried = d.n; part = null;
+      log.forEach(take);
+      all();
+    } catch { /* the next send tries again */ }
+  }
+  async function send() {
+    if (!id || busy || sent >= log.length) return;
+    busy = true;
+    const mine = id, items = [];
+    for (let i = sent, n = 0; i < log.length && n < 500; i++) { items.push(log[i]); n += log[i].length; }
+    tried = Math.max(tried, sent + items.length);
+    try {
+      const r = await fetch("/api/guest/ink", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ voter, id: mine, at: sent, ink: items }) });
+      const d = r.ok ? await r.json() : null;
+      if (d && id === mine) {
+        if (d.ok) sent = d.n;
+        else if (d.full) { msg("tek-msg", "Je papier is vol.", true); await load(); }
+        else if (!d.over) await load();
+      }
+    } catch { /* the Hub is away for a moment: the same part goes again */ }
+    busy = false;
+  }
+  setInterval(send, 350);
+  pens();
+  return {
+    /** The turn as the Hub sees it: a fresh paper when it is yours to draw. */
+    turn(t) {
+      const now = t && t.me && t.phase === "draw" ? t.id : "";
+      if (now === id) return;
+      id = now; strokes = []; log = []; sent = tried = 0; down = false; part = null;
+      all();
+      if (id) load();
+    },
+  };
+})();
+$("tek-join").onchange = async () => {
+  const join = $("tek-join").checked, name = join ? needName("tek-msg") : $("name").value.trim();
+  if (join && !name) { $("tek-join").checked = false; return; }
+  try { const d = await post("tek", { name, join }); msg("tek-msg", d.msg, !d.ok); refresh(); }
+  catch (e) { msg("tek-msg", e.message, true); }
+};
+$("tek-words").onclick = async e => {
+  const b = e.target.closest("button[data-i]");
+  if (!b) return;
+  try { const d = await post("tek", { pick: +b.dataset.i }); msg("tek-msg", d.msg, !d.ok); refresh(); }
+  catch (err) { msg("tek-msg", err.message, true); }
+};
+async function tekGuess() {
+  const name = needName("tek-msg"), text = $("tek-in").value.trim();
+  if (!name || !text) return;
+  try { const d = await post("tek", { name, text }); msg("tek-msg", d.msg, !d.ok); $("tek-in").value = ""; refresh(); }
+  catch (e) { msg("tek-msg", e.message, true); }
+}
+$("tek-btn").onclick = tekGuess;
+$("tek-in").addEventListener("keydown", e => { if (e.key === "Enter") tekGuess(); });
 function onlyDj() { return !!(state && state.dj && $("msg-dj").checked); }
 $("wish-list").onclick = async e => {
   const b = e.target.closest("button[data-id]");
@@ -1165,7 +1358,7 @@ const TOUR = [
   [null, "Muziek en berichten", "Vraag een nummer aan of stuur een bericht naar het scherm.", () => !!askSection()],
   [null, "Klaar", "Zoek je iets? Tik bovenaan op het vraagteken en je ziet deze uitleg opnieuw.", () => true, "tour-btn"],
 ];
-const gameSection = () => ["quiz", "year", "buzz", "nooit", "trivia", "rad", "wod", "bingo", "next", "vote"].find(id => !$(id).hidden);
+const gameSection = () => ["quiz", "year", "buzz", "nooit", "trivia", "rad", "wod", "tek", "bingo", "next", "vote"].find(id => !$(id).hidden);
 const askSection = () => ["req", "message"].find(id => !$(id).hidden);
 let tourSteps = [], tourAt = 0;
 function tourTarget(st) { return $(st[4] || st[0] || (st[1] === "Meespelen" ? gameSection() : askSection())); }
@@ -1226,7 +1419,8 @@ const REVEAL_ALL = [
   ["rules", "Huisregels", ""],
 ];
 const GAMES = [["quiz_on", "Raad het nummer"], ["year_on", "Raad het jaar"], ["buzz_on", "de snelle ronde"], ["bingo", "bingo"],
-  ["nooit_on", "Ik heb nog nooit…"], ["trivia_on", "de PubQuiz"], ["wod_on", "Waarheid of durven"]];
+  ["nooit_on", "Ik heb nog nooit…"], ["trivia_on", "de PubQuiz"], ["wod_on", "Waarheid of durven"],
+  ["tek_on", "Tekenen en raden"]];
 /** Only what is on now; the games slide names the games that are on. */
 function revealList(s) {
   const games = GAMES.filter(([k]) => s[k]).map(([, name]) => name);

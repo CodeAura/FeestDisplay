@@ -96,6 +96,7 @@ aanzet. Alle punten tellen op in één **stand van de avond**, met aan het eind 
 | **Ik heb nog nooit…** | Een vraag op het scherm; gasten tikken Wel gedaan of Nog nooit. Het scherm toont het percentage, en namen alleen van wie dat zelf wil. |
 | **Rad van fortuin** | Een drankspel: de namen van wie meedoet en uitkomsten als "Drink 2" en "Maak een regel" draaien op het scherm. Regels van gasten blijven in beeld. |
 | **Waarheid of durven** | Gasten die meedoen worden om de beurt gekozen, kiezen waarheid of durven op hun telefoon, en de vraag of opdracht staat op het scherm. |
+| **Tekenen en raden** | Eén gast tekent op de telefoon, de tekening staat live op het scherm, en de rest raadt op de telefoon. |
 | **Skip-stemmen** | Genoeg gasten willen een ander nummer? Dan slaat de Hub het over. |
 | **Verzoeknummers** | Gasten zoeken een nummer en vragen het aan. Met Spotify gaat het in de wachtrij, met een DJ naar de DJ-pagina. |
 | **Berichten en foto's** | Een berichtje of foto op het scherm, eerst door jou goedgekeurd als je dat wilt. |

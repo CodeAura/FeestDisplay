@@ -243,6 +243,9 @@ class FeestDisplayHubCard extends HTMLElement {
         ${toggle("wod", "Waarheid of durven", pa.wod_on)}
         ${pa.wod_on ? `<button class="chip" data-a="wod-pick">Volgende speler</button>` : ""}
         ${pa.wod && pa.wod.live && pa.wod.choice ? `<button class="chip" data-a="wod-ok">Gedaan</button><button class="chip" data-a="wod-skip">Overgeslagen</button>` : ""}
+        ${toggle("tek", "Tekenen en raden", pa.tek_on)}
+        ${pa.tek_on ? `<button class="chip" data-a="tek-pick">Volgende tekenaar</button>` : ""}
+        ${pa.tek ? `<button class="chip" data-a="tek-stop">Tekening weg</button>` : ""}
         ${toggle("spicy", "Pittig (18+)", pa.spicy)}
       </div>
       ${this._games(pa)}
@@ -312,6 +315,12 @@ class FeestDisplayHubCard extends HTMLElement {
         : !tv.answers.length ? "Niemand heeft geantwoord." : tv.answers.map(a => `${a.ok ? "✓ " : ""}${hubEsc(a.text)} (${a.n})`).join(" · ")) : ""}${at(pa.trivia_next, "Volgende vraag")}</p>
       <form class="row" data-f="trivia"><input name="text" maxlength="120" placeholder="Eigen vraag (leeg: uit de lijst)" aria-label="Eigen vraag"><button type="submit">Volgende vraag</button></form>
       ${auto("trivia", "Volgende vraag")}`);
+    }
+    if (pa.tek_on) {
+      out.push(`<p class="st">${pa.tek_players || 0} ${pa.tek_players === 1 ? "gast tekent" : "gasten tekenen"} mee.` +
+        (!pa.tek ? "" : ` <b>${hubEsc(pa.tek.name)}</b> ${pa.tek.phase === "choose" ? "kiest een woord." : pa.tek.phase === "draw" ? "tekent nu." : "is klaar."}`) +
+        `${at(pa.tek_next, "Volgende tekenaar")}</p>
+      ${auto("tek", "Volgende tekenaar")}`);
     }
     if (pa.wod_on) {
       const wd = pa.wod;
@@ -433,8 +442,10 @@ class FeestDisplayHubCard extends HTMLElement {
     if (a === "bigpause-go") return this._do("bigpause-go", {}, "Dit is het laatste nummer voor de Party Break.");
     if (a === "rad-spin") return this._do("rad", {}, "Het rad draait op de schermen.");
     if (a === "wod-pick") return this._do("wod", {}, "De volgende speler is gekozen.");
+    if (a === "tek-pick") return this._do("tek", {}, "De volgende tekenaar is gekozen.");
+    if (a === "tek-stop") return this._do("tek", { stop: true }, "De tekening is van de schermen.");
     if (a === "wod-ok" || a === "wod-skip") return this._do("wod", { ok: a === "wod-ok" }, a === "wod-ok" ? "Gedaan: 25 punten." : "Overgeslagen.");
-    if (["quiz", "next", "bingo", "year", "buzz", "nooit", "trivia", "wod", "rad"].includes(a)) return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
+    if (["quiz", "next", "bingo", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek"].includes(a)) return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
     if (a === "requests") return this._do("requests", { on }, on ? "Gasten kunnen nummers aanvragen." : "Verzoeknummers staan uit.");
     if (a === "request") return this._do("request", { id: b.dataset.id, ok: on }, !on ? "Afgewezen." : this._state && this._state.dj && this._state.dj.name ? "Staat op de DJ-pagina bij Straks draaien." : "Staat in de wachtrij.");
     if (a === "winner") return this._do("winner", { kind: b.dataset.kind }, "Staat 30 seconden op alle schermen.");

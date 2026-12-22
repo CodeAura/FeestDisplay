@@ -854,6 +854,7 @@ function jamText() {
   if (has.trivia) what.push("de PubQuiz spelen");
   if (has.wod) what.push("waarheid of durven spelen");
   if (has.rad) what.push("op het Rad van fortuin");
+  if (has.tek) what.push("tekenen en raden");
   if (has.msg) what.push("een bericht sturen");
   if (has.jam) what.push("de Jam joinen");
   if (!what.length) return ["users", "Doe mee", "Op je telefoon, zonder app."];
@@ -866,7 +867,7 @@ function jamText() {
     : has.req ? ["list-music", "Vraag een nummer aan"]
     : has.year ? ["hourglass", "Raad het jaar"] : has.buzz ? ["rocket", "Snelle ronde"]
     : has.nooit ? ["hand", "Ik heb nog nooit…"] : has.trivia ? ["circle-help", "PubQuiz"] : has.wod ? ["flame", "Waarheid of durven"]
-    : has.rad ? ["party-popper", "Rad van fortuin"]
+    : has.rad ? ["party-popper", "Rad van fortuin"] : has.tek ? ["pencil", "Tekenen en raden"]
     : has.msg ? ["message-square-text", "Stuur een bericht"] : ["users", "Doe mee met de Jam"];
   return [icon, title, text];
 }

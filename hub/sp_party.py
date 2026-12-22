@@ -28,6 +28,7 @@ import random
 import re
 import secrets
 import time
+import unicodedata
 
 QUIZ_GUESS_S = 15      # title, cover and lyrics stay hidden this long after a song starts
 QUIZ_REVEAL_S = 8      # then the answer and the top 5, this long
@@ -81,6 +82,15 @@ WOD_POINTS = 25        # the host says it was done
 WOD_SHOW_S = 6         # "Gedaan!" on the screens
 WOD_OWN_MAX = 100      # the host's own questions and dares, kept with the Hub's settings
 WOD_OWN_LEN = 140      # characters in one
+
+TEK_CHOOSE_S = 25      # "Tekenen en raden": the guest picked has this long to choose one of three words
+TEK_DRAW_S = 80        # then drawing and guessing
+TEK_SHOW_S = 9         # the word, the drawing and who had it on the screens
+TEK_W, TEK_H = 1000, 750   # the paper: whole numbers, the same on the phone and the screens
+TEK_COLORS, TEK_WIDTHS = 9, 3   # the pens (the last colour is the eraser) and their widths
+TEK_INK_MAX = 60000    # numbers in one drawing: far more than a finger draws in 80 seconds
+TEK_TRIES = 40         # guesses in one turn
+TEK_DRAWER = 25        # points for who draws, for each guest who had it, up to 100
 
 RAD_SPIN_S = 6         # Rad van fortuin: the wheel turns this long
 RAD_SHOW_S = 14        # then who and what, this long
@@ -358,6 +368,41 @@ WOD_DARES_SPICY = [
 ]
 
 
+# Things most people can draw in 80 seconds, and no two alike enough to be taken for each other.
+TEK_WORDS = """aap, aardbei, ananas, anker, appeltaart, astronaut, bakfiets, ballon, banaan, barbecue, bezem, bibliotheek,
+bijenkorf, bloempot, boerderij, boomhut, brandweerauto, brievenbus, broodrooster, bruidstaart, bruiloft, cactus, camping,
+champagne, circus, citroen, clown, confetti, cowboy, dansvloer, dierentuin, dinosaurus, discobal, dolfijn, douche,
+draaimolen, draak, drumstel, duikboot, egel, eenhoorn, eiland, fietspomp, flamingo, fontein, fopspeen, fototoestel,
+frietjes, gieter, giraffe, gitaar, glijbaan, gordijn, graafmachine, grasmaaier, haai, hamburger, handtas, hangmat,
+hartslag, heks, helikopter, hijskraan, hoefijzer, hoogslaper, horloge, hotdog, ijsbeer, ijsje, iglo, jacuzzi, jongleur,
+kameel, kampvuur, kangoeroe, kapper, karaoke, kasteel, kerstboom, kerstman, ketting, kikker, klompen, knuffelbeer,
+koelkast, koffer, kompas, koning, kroon, kurkentrekker, ladder, lampion, lasso, lieveheersbeestje, luchtballon, magneet,
+masker, melkkoe, microfoon, mier, molen, motor, mummie, naaimachine, nachtkastje, neushoorn, octopus, olifant, ooievaar,
+oorbel, paddenstoel, palmboom, pannenkoek, papegaai, paraplu, parachute, pinguïn, piraat, pizza, pompoen, pretpark,
+postbode, prullenbak, puzzel, raket, regenboog, ridder, robot, rolstoel, rolschaats, ruimteschip, saxofoon, schaakbord,
+schatkist, schildpad, schommel, slaapzak, slagroom, slak, sneeuwpop, sokken, spaghetti, spiegel, spijkerbroek, spin,
+spook, stoplicht, strand, strijkijzer, struisvogel, surfplank, sushi, tandenborstel, tandarts, telescoop, tent, toetsenbord,
+toverstaf, tractor, trampoline, trompet, tuinkabouter, tulp, vampier, verjaardag, verrekijker, vingerafdruk, vlieger,
+vlinder, voetbal, vogelverschrikker, vuurtoren, vuurwerk, wasmachine, waterval, wekker, wenkbrauw, windmolenpark, wortel,
+zaklamp, zandkasteel, zebra, zeemeermin, zeilboot, zonnebloem, zonnebril, zwaard, zwembad""".replace("\n", " ").split(", ")
+
+
+def _word(s: str) -> str:
+    """'Een Zee-meermin!' -> 'zeemeermin': letters only, no article, no accents."""
+    s = unicodedata.normalize("NFKD", (s or "").lower())
+    s = re.sub(r"^\s*(een|de|het|n)\s+", "", "".join(c for c in s if not unicodedata.combining(c)).replace("'", ""))
+    return re.sub(r"[^a-z0-9]", "", s)
+
+
+def _tek_match(guess: str, word: str) -> float:
+    """1: right (a typo in a longer word is fine), else how close it is (0 to 1)."""
+    g, w = _word(guess), _word(word)
+    if not g:
+        return 0.0
+    r = difflib.SequenceMatcher(None, g, w).ratio()
+    return 1.0 if g == w or (len(w) >= 6 and r >= 0.85) else min(r, .99)
+
+
 def _norm(s: str) -> str:
     """'Blinding Lights (Remix) - Radio Edit feat. X' -> 'blindinglights'."""
     s = (s or "").lower()
@@ -465,6 +510,14 @@ class Party:
         #                                       done {ok, until} or None}
         self.wod_turns = {}                  # voter -> how often picked tonight (who had fewest turns goes first)
         self.wod_used = {"truth": [], "dare": []}
+        # "Tekenen en raden"
+        self.tek_on = False
+        self.tek_in = set()                  # voters who signed up: only they get to draw (everyone may guess)
+        self.tek = None                      # {id, voter, name, options[3], word, start, until, ink[], ink_n,
+        #                                       tries{voter: n}, right[(voter, name, pts)], done (when it leaves, or 0)}
+        self.tek_turns = {}                  # voter -> how often picked tonight
+        self.tek_used = []
+        self.tek_next = 0.0
         # Rad van fortuin
         self.rad_on = False
         self.rad_in = set()                  # voters who signed up
@@ -510,7 +563,7 @@ class Party:
 
     # ---------- the evening's scoreboard ----------
     def add_points(self, voter: str, name: str, pts: int, game: str):
-        s = self.scores.setdefault(voter, {"name": name or "Gast", "pts": 0, "quiz": 0, "bingo": 0, "next": 0, "year": 0, "buzz": 0, "wod": 0, "trivia": 0})
+        s = self.scores.setdefault(voter, {"name": name or "Gast", "pts": 0, "quiz": 0, "bingo": 0, "next": 0, "year": 0, "buzz": 0, "wod": 0, "trivia": 0, "tek": 0})
         if name:
             s["name"] = name
         s["pts"] += pts
@@ -600,7 +653,7 @@ class Party:
 
     # ---------- quiz ----------
     # One game at a time: starting one stops whichever was on. ("Stem het volgende nummer" is not a game here.)
-    GAMES = ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "bingo")
+    GAMES = ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek", "bingo")
 
     def games_on(self):
         return [g for g in self.GAMES if (self.bingo is not None if g == "bingo" else getattr(self, g + "_on"))]
@@ -897,7 +950,7 @@ class Party:
         self.rad = None
         self.rad_next = 0.0
 
-    AUTO_MAX = 30   # "Automatisch" (rad, nooit, trivia, wod): off (0), or every 1 to 30 minutes, per minute
+    AUTO_MAX = 30   # "Automatisch" (rad, nooit, trivia, wod, tek): off (0), or every 1 to 30 minutes, per minute
 
     def set_auto(self, game: str, mins) -> None:
         mins = int(mins or 0)
@@ -919,7 +972,7 @@ class Party:
     def _screen_busy(self, now) -> bool:
         """Something else fills the screen now: a quiz round, another game, a bingo or the winner."""
         s = self.screen(int(now * 1000)) or {}
-        return any(k in s for k in ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "winner")) or \
+        return any(k in s for k in ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek", "winner")) or \
             bool((s.get("bingo") or {}).get("show"))
 
     def games_auto(self, busy=False) -> bool:
@@ -928,8 +981,9 @@ class Party:
         who joined. True when a round started."""
         now = time.time()
         self._trivia_settle(now)
+        self._tek_settle(now)
         for game, go in (("rad", self.rad_spin), ("nooit", self.nooit_ask), ("trivia", self.trivia_ask),
-                         ("wod", self.wod_pick)):
+                         ("wod", self.wod_pick), ("tek", self.tek_pick)):
             mins = int(self.cfg.get(game + "_auto", 0) or 0)
             if not (getattr(self, game + "_on") and mins):
                 continue
@@ -1139,6 +1193,151 @@ class Party:
         """A turn is going on: choosing, or doing it, within its time."""
         w, now = self.wod, now or time.time()
         return bool(self.wod_on and w and not w["done"] and now < w["until"])
+
+    # ---------- "Tekenen en raden" ----------
+    def set_tek(self, on: bool):
+        if on and not self.tek_on:
+            self._solo("tek")
+        self.tek_on = bool(on)
+        self.tek = None
+        self.tek_next = 0.0
+
+    def tek_here(self, now=None) -> list:
+        now = now or time.time()
+        return [v for v in self.tek_in if now - self.guests_seen.get(v, 0) < self.GUEST_ACTIVE_S]
+
+    def tek_join(self, voter: str, name: str, join: bool) -> dict:
+        """A guest wants to draw too (or not anymore)."""
+        if not self.tek_on:
+            return {"ok": False, "msg": "Tekenen en raden staat nu uit."}
+        if join:
+            self.names[voter] = _clean(name, 24) or self.names.get(voter) or "Gast"
+            self.tek_in.add(voter)
+            return {"ok": True, "msg": "Je doet mee. Wie tekent, kiest de Hub."}
+        self.tek_in.discard(voter)
+        if self.tek and self.tek["voter"] == voter and not self.tek["word"]:
+            self.tek = None   # picked, but not anymore
+        return {"ok": True, "msg": "Je tekent niet meer mee. Raden mag altijd."}
+
+    def tek_phase(self, now=None) -> str:
+        """choose, draw, done (the word is on the screens), or "" (nobody's turn)."""
+        t, now = self.tek, now or time.time()
+        if not (self.tek_on and t):
+            return ""
+        if t["done"]:
+            return "done" if now < t["done"] else ""
+        return ("draw" if t["word"] else "choose") if now < t["until"] else ""
+
+    def tek_pick(self) -> str:
+        """The next one to draw, at random among who signed up and is here: fewest turns first, never twice in a row.
+        '' when done, else why not."""
+        if not self.tek_on:
+            return "Zet Tekenen en raden eerst aan."
+        now = time.time()
+        self._tek_settle(now)
+        here, last = self.tek_here(now), self.tek["voter"] if self.tek else ""
+        if len(here) > 1:
+            here = [v for v in here if v != last]
+        if not here:
+            return "Er doet nog niemand mee. Gasten zetten Ik wil ook tekenen aan op hun telefoon."
+        least = min(self.tek_turns.get(v, 0) for v in here)
+        voter = random.choice([v for v in here if self.tek_turns.get(v, 0) == least])
+        self.tek_turns[voter] = self.tek_turns.get(voter, 0) + 1
+        options = random.sample([w for w in TEK_WORDS if w not in self.tek_used], 3)
+        self.tek_used = (self.tek_used + options)[-(len(TEK_WORDS) - 30):]
+        self.tek = {"id": secrets.token_hex(4), "voter": voter, "name": self.names.get(voter, "Gast"), "options": options,
+                    "word": "", "start": now, "until": now + TEK_CHOOSE_S, "ink": [], "ink_n": 0, "tries": {}, "right": [],
+                    "done": 0}
+        self._plan("tek", now)
+        return ""
+
+    def tek_choose(self, voter: str, i) -> dict:
+        t, now = self.tek, time.time()
+        if self.tek_phase(now) != "choose" or t["voter"] != voter:
+            return {"ok": False, "msg": "Je bent nu niet aan de beurt."}
+        if isinstance(i, bool) or not isinstance(i, int) or not 0 <= i < len(t["options"]):
+            return {"ok": False, "msg": "Kies een van de drie woorden."}
+        t.update(word=t["options"][i], start=now, until=now + TEK_DRAW_S)
+        return {"ok": True, "msg": ""}
+
+    def tek_ink(self, voter: str, tid: str, at, items) -> dict:
+        """New ink from who draws: items for the end of the log, of which the phone thinks it is `at` long. What came
+        in before (an answer that got lost) is skipped. ["s", colour, width, x, y, ...] starts a line, ["p", x, y, ...]
+        goes on with it, ["u"] takes the last line away and ["c"] all of them."""
+        t = self.tek
+        if self.tek_phase() != "draw" or t["voter"] != voter or t["id"] != tid:
+            return {"ok": False, "over": True, "n": 0}
+        ink = t["ink"]
+        if isinstance(at, bool) or not isinstance(at, int) or not 0 <= at <= len(ink) or not isinstance(items, list):
+            return {"ok": False, "n": len(ink)}
+        for it in items[len(ink) - at:]:
+            kind, nums = (it[0], it[1:]) if isinstance(it, list) and it else ("", [])
+            if any(isinstance(x, bool) or not isinstance(x, int) for x in nums):
+                kind = ""
+            pen, pts = (nums[:2], nums[2:]) if kind == "s" else ([], nums)
+            good = kind in ("u", "c") and not nums or kind in ("s", "p") and pts and len(pts) % 2 == 0 and \
+                (kind == "p" or 0 <= pen[0] < TEK_COLORS and 0 <= pen[1] < TEK_WIDTHS)
+            if not good or t["ink_n"] + len(nums) + 1 > TEK_INK_MAX:
+                return {"ok": False, "full": bool(good), "n": len(ink)}
+            ink.append([kind, *pen, *(max(0, min((TEK_W, TEK_H)[k % 2], x)) for k, x in enumerate(pts))])
+            t["ink_n"] += len(nums) + 1
+        return {"ok": True, "n": len(ink)}
+
+    def tek_ink_from(self, tid: str, n: int) -> dict:
+        """For the screens (and who draws, after a reload): the log from item n on."""
+        t = self.tek
+        if not (self.tek_on and t and t["id"] == tid):
+            return {"id": "", "n": 0, "ink": []}
+        return {"id": tid, "n": len(t["ink"]), "ink": t["ink"][max(0, n):]}
+
+    def tek_guess(self, voter: str, name: str, text: str) -> dict:
+        t, now = self.tek, time.time()
+        name = _clean(name, 24) or self.names.get(voter) or "Gast"
+        self.names[voter] = name
+        if self.tek_phase(now) != "draw":
+            return {"ok": False, "msg": "Er wordt nu niet getekend."}
+        if t["voter"] == voter:
+            return {"ok": False, "msg": "Jij tekent, dus jij mag niet raden."}
+        if any(v == voter for v, _, _ in t["right"]):
+            return {"ok": True, "msg": "Je had hem al goed."}
+        if t["tries"].get(voter, 0) >= TEK_TRIES:
+            return {"ok": False, "msg": "Je hebt genoeg geraden voor deze tekening."}
+        t["tries"][voter] = t["tries"].get(voter, 0) + 1
+        close = _tek_match(text, t["word"])
+        if close < 1:
+            return {"ok": False, "msg": "Je bent er bijna." if close >= .7 else "Nee, dat is het niet."}
+        pts = int(100 - 75 * (now - t["start"]) / TEK_DRAW_S)
+        total = self.add_points(voter, name, pts, "tek")
+        t["right"].append((voter, name, pts))
+        # Everyone with the guest page open has it: no need to wait for the clock.
+        here = {v for v, at in self.guests_seen.items() if now - at < self.GUEST_ACTIVE_S}
+        if here - {t["voter"]} <= {v for v, _, _ in t["right"]}:
+            self._tek_finish(now)
+        return {"ok": True, "msg": f"Goed! +{pts} punten.", "pts": total}
+
+    def _tek_finish(self, now):
+        t = self.tek
+        t["done"] = now + TEK_SHOW_S
+        if t["right"]:
+            self.add_points(t["voter"], t["name"], min(100, TEK_DRAWER * len(t["right"])), "tek")
+
+    def _tek_settle(self, now):
+        """The time is up: the word on the screens and the points for who drew."""
+        t = self.tek
+        if self.tek_on and t and t["word"] and not t["done"] and now >= t["until"]:
+            self._tek_finish(t["until"] if now - t["until"] < 5 else now)
+
+    def tek_stop(self) -> bool:
+        """The host takes the drawing off the screens."""
+        if not self.tek_phase():
+            return False
+        self.tek["done"] = time.time() - 1
+        return True
+
+    def _tek_hint(self, now) -> str:
+        """The word as lines; its first letter in the last 30 seconds."""
+        w = self.tek["word"]
+        return "".join(" " if c == " " else c if k == 0 and self.tek["until"] - now <= 30 else "_" for k, c in enumerate(w))
 
     # ---------- messages ----------
     def set_messages(self, on: bool):
@@ -1395,7 +1594,8 @@ class Party:
     # ---------- what screens, phones and the dashboard see ----------
     # ---------- Home Assistant: what happens in the games and what guests send, as events ----------
     HA_GAMES = {"quiz": "raad_het_nummer", "year": "raad_het_jaar", "buzz": "snelle_ronde", "nooit": "ik_heb_nog_nooit",
-                "trivia": "pubquiz", "wod": "waarheid_of_durven", "rad": "rad_van_fortuin", "bingo": "bingo"}
+                "trivia": "pubquiz", "wod": "waarheid_of_durven", "rad": "rad_van_fortuin",
+                "tek": "tekenen_en_raden", "bingo": "bingo"}
 
     def _ha(self, kind, **data):
         self.ha_new = (self.ha_new + [(kind, data)])[-50:]
@@ -1404,12 +1604,13 @@ class Party:
         """A snapshot of the games: a change between two looks (one a second) is an event, see ha_events."""
         # A round with a clock: (its id, is the time up). Off, or no round: None.
         clock = lambda on, r: (r["id"], now >= r["until"]) if on and r else None
-        d, w, z, n = self.rad, self.wod, self.buzz, self.next
+        d, w, z, n, k = self.rad, self.wod, self.buzz, self.next, self.tek
         return {"games": self.games_on(), "quiz": clock(self.quiz_on, self.round), "year": clock(self.year_on, self.yround),
                 "nooit": clock(self.nooit_on, self.nooit), "trivia": clock(self.trivia_on, self.trivia),
                 "rad": (d["id"], now >= d["land"]) if self.rad_on and d else None,
                 "rules": [r["id"] for r in self.rad_rules],
                 "wod": (w["id"], bool(w["done"])) if self.wod_on and w else None,
+                "tek": (k["id"], bool(k["done"])) if self.tek_on and k else None,
                 "buzz": (z["id"], (z["who"] or {}).get("voter", ""), bool(z["ok"])) if self.buzz_on and z else None,
                 "next": (n["id"], n["queued"] is not None) if self.next_on and n else None,
                 "leader": self.top(1)[0][0] if self.scores else "", "req_now": (self.req_now or {}).get("id", "")}
@@ -1450,6 +1651,10 @@ class Party:
             out.append(("aan_de_beurt", {"game": G["wod"], "name": self.wod["name"]}))
         if up("wod"):
             out.append(("uitslag", {"game": G["wod"], "name": self.wod["name"], "done": self.wod["done"]["ok"]}))
+        if new("tek"):
+            out.append(("aan_de_beurt", {"game": G["tek"], "name": self.tek["name"]}))
+        if up("tek") and self.tek["word"]:
+            out.append(("uitslag", {"game": G["tek"], "name": self.tek["name"], "answer": self.tek["word"], "right": len(self.tek["right"])}))
         a, b = was["buzz"], now["buzz"]
         if b and b[1] and (not a or a[:2] != b[:2]):
             out.append(("buzzer", {"name": self.buzz["who"]["name"]}))
@@ -1549,6 +1754,13 @@ class Party:
             elif self.wod_live(now):
                 out["wod"] = {"id": w["id"] + ("s" if w["swapped"] else ""), "phase": w["choice"] or "choose",
                               "name": w["name"], "text": w["text"], "until": int(w["until"] * 1000)}
+        self._tek_settle(now)
+        phase, t = self.tek_phase(now), self.tek
+        if phase:
+            out["tek"] = {"id": t["id"], "phase": phase, "name": t["name"], "until": int(t["until"] * 1000),
+                          "n": len(t["right"]), "ink": len(t["ink"]), **({"hint": self._tek_hint(now)} if phase == "draw" else {}),
+                          **({"word": t["word"], "right": [[n, p] for _, n, p in t["right"][:5]],
+                              "points": min(100, TEK_DRAWER * len(t["right"]))} if phase == "done" else {})}
         if now < self.winner_until and self.scores:
             out["winner"] = {"until": int(self.winner_until * 1000), "top": self.top(), "kind": self.winner_kind}
         return out or None
@@ -1624,6 +1836,19 @@ class Party:
                           "text": w["text"], "swapped": w["swapped"], "live": self.wod_live(now),
                           "left": max(0, int(w["until"] - now + 0.99)),
                           "done": w["done"]["ok"] if w["done"] else None} if w else None
+        out["tek_on"] = self.tek_on
+        if self.tek_on:
+            self._tek_settle(now)
+            phase, t = self.tek_phase(now), self.tek
+            me = bool(t and t["voter"] == voter)
+            out["tek_in"] = voter in self.tek_in
+            if self.cfg.get("tek_auto") and self.tek_next and not phase:
+                out["tek_next"] = {"in": max(0, int(self.tek_next - now)), "players": len(self.tek_here(now))}
+            # The word is for who draws only, until the time is up.
+            out["tek"] = {"id": t["id"], "phase": phase, "name": t["name"], "me": me, "left": max(0, int(t["until"] - now + 0.99)),
+                          "options": t["options"] if me and phase == "choose" else None, "n": len(t["right"]),
+                          "word": t["word"] if me or phase == "done" else "", "hint": self._tek_hint(now) if phase == "draw" else "",
+                          "mine": next((p for v, _, p in t["right"] if v == voter), None)} if phase else None
         n = self.next
         if self.next_on and n:
             out["next"] = {"id": n["id"], "queued": n["queued"], "closed": bool(n.get("closed")), "mine": n["votes"].get(voter),
@@ -1657,7 +1882,7 @@ class Party:
                 if self.buzz_on and self.buzz else None,
                 "scores": [{"name": s["name"], "pts": s["pts"], "quiz": s.get("quiz", 0), "bingo": s.get("bingo", 0),
                             "next": s.get("next", 0), "year": s.get("year", 0), "buzz": s.get("buzz", 0),
-                            "wod": s.get("wod", 0), "trivia": s.get("trivia", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
+                            "wod": s.get("wod", 0), "trivia": s.get("trivia", 0), "tek": s.get("tek", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
                 "winner_showing": time.time() < self.winner_until, "winner_kind": self.winner_kind,
                 "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
                 "photos_on": bool(self.cfg.get("photos_on", True)), "album_show": self.cfg.get("album_show", "off"),
@@ -1698,6 +1923,10 @@ class Party:
                 "wod": {"name": self.wod["name"], "choice": self.wod["choice"], "text": self.wod["text"],
                         "live": self.wod_live(), "done": self.wod["done"]["ok"] if self.wod["done"] else None}
                 if self.wod_on and self.wod else None,
+                "tek_on": self.tek_on, "tek_players": len(self.tek_here()),
+                "tek_auto": int(self.cfg.get("tek_auto", 0) or 0), "tek_next": self._next_ms("tek"),
+                # Not the word: the host plays along.
+                "tek": {"name": self.tek["name"], "phase": self.tek_phase(), "n": len(self.tek["right"])} if self.tek_phase() else None,
                 "next_on": self.next_on,
                 "next": {"options": [t["title"] for t in self.next["options"]], "votes": self._counts(),
                          "queued": self.next["queued"]} if self.next_on and self.next else None,
