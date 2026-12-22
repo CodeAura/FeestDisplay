@@ -349,6 +349,19 @@
   .crop .zoom { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; }
   .crop .zoom input { flex: 1; padding: 0; border: 0; background: none; accent-color: var(--accent); }
   .chips button { padding: 8px 12px; }
+  /* Co-hosts: the round initial in the colour the screens use, the star, and the buttons */
+  .cohost { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  #co-list { margin-top: 16px; }
+  .cohost > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #0a110b; font-style: normal; font-weight: 600; }
+  .cohost > div:nth-child(2) { flex: 1; min-width: 0; }
+  .cohost b { display: flex; align-items: center; gap: 6px; font-weight: 500; overflow-wrap: anywhere; }
+  .cohost b svg { width: 14px; height: 14px; fill: currentColor; color: var(--accent); }
+  .cohost.gold { border-top: 0; }
+  .cohost.gold b svg { color: #f2c14e; }
+  .cohost small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .cohost .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .cohost .acts button { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+  .cohost .acts svg { width: 16px; height: 16px; }
   .chips button.on { outline: 2px solid var(--accent); }
   .msg { font-size: 13px; min-height: 1.2em; margin-top: 6px; color: var(--accent); }
   /* Account switcher: one pill per linked Spotify account; the active one is outlined. */
@@ -1376,11 +1389,27 @@
         <li><b>Verder:</b> het feest gaat pas door als jij op <b>Feest gaat verder</b> klikt.</li></ol>
     </details>
   </section>
-  <section id="s-hub">
-    <h2><i data-icon="house"></i>Naam en PIN</h2>
+  <section id="s-hosts">
+    <h2><i data-icon="users"></i>Host en co-hosts</h2>
     <label for="h-host">Naam van de host</label>
     <input id="h-host" maxlength="40" placeholder="Bijv. Sanne">
     <p class="hint">Gasten zien "Feest bij" met deze naam. Leeg: de naam van de hub.</p>
+    <div id="host-row"></div>
+    <label class="check"><input type="checkbox" id="co-on"> Ik heb co-hosts</label>
+    <p class="hint" id="co-off">Geef je het feest samen of krijg je hulp? Dan staan jullie namen samen op de schermen en de gastenpagina.</p>
+    <div id="co-box" hidden>
+    <div id="co-list"></div>
+    <label for="co-name">Co-host aanwijzen</label>
+    <form class="row" id="co-form"><input id="co-name" maxlength="24" placeholder="Bijv. Tim" autocomplete="off"><button class="go">Maak co-host</button></form>
+    <details class="more"><summary>Uitleg</summary>
+    <p class="hint">Co-hosts staan met jou op de schermen: in de welkomstshow en op het bedankscherm. Op de gastenpagina zien gasten bij wie ze terechtkunnen.
+      Meedoen op de gastenpagina hoeft niet. Doet een co-host daar wel mee onder dezelfde naam, dan komt er vanzelf een ster achter bij berichten en in de stand. Heten meer gasten zo, dan kies je hier wie de ster krijgt.
+      Een co-host kan niet in dit dashboard: daarvoor blijft je PIN nodig.</p></details>
+    </div>
+    <p class="msg" id="co-msg"></p>
+  </section>
+  <section id="s-hub">
+    <h2><i data-icon="house"></i>Naam en PIN</h2>
     <label for="h-name">Naam van deze hub</label>
     <input id="h-name" maxlength="40">
     <details class="more"><summary>PIN wijzigen</summary>
@@ -1850,7 +1879,7 @@ const PAGES = [
     els: ["s-welcome", "s-screen", "s-notice", "s-decor", "s-sound", "s-lights", "s-ha"] },
   { id: "pauze", title: "Pauze & afsluiten", icon: "coffee", text: "Korte pauze en bedankscherm",
     els: ["end-live", "s-break", "s-end", "s-pb"] },
-  { id: "hub", title: "Instellingen", icon: "settings", text: "App, naam, PIN en back-up", els: ["s-phone", "s-hub", "s-update", "s-backup"] },
+  { id: "hub", title: "Instellingen", icon: "settings", text: "App, naam, PIN en back-up", els: ["s-phone", "s-hosts", "s-hub", "s-update", "s-backup"] },
 ];
 const pageOf = {};
 PAGES.forEach(pg => pg.els.forEach(id => { $(id).dataset.page = pg.id; pageOf[id] = pg.id; }));
@@ -2115,7 +2144,8 @@ const TV = (() => {
     return `${song()}<div><svg class="sky" viewBox="0 0 160 90"><path d="${[0, 1, 2, 3].map(k => `M${k * 50 - 5} 5q25 11 50 0`).join("")}" fill="none" stroke="#ffffff66" stroke-width=".6"/>${g}${sky}</svg></div>`;
   }
   function welcome() {
-    const host = val("h-host"), text = val("wl-text"), rules = Rules.on();
+    const all = [val("h-host"), ...((state && state.party && state.party.cohosts_on && state.party.cohosts) || []).map(c => c.name)].filter(Boolean);
+    const host = all.length > 1 ? all.slice(0, -1).join(", ") + " & " + all[all.length - 1] : all[0] || "", text = val("wl-text"), rules = Rules.on();
     const slides = [
       host || !text ? `<small>Welkom${host ? " bij" : ""}</small><b>${esc(host || "Fijn dat je er bent")}</b>${text ? `<span>${Icon.rich(text)}</span>` : ""}` : `<b>${Icon.rich(text)}</b>`,
       `<small>Zo doe je mee</small>${code}<span>Scan, vul je naam in en doe mee</span>`,
@@ -2633,6 +2663,7 @@ function renderParty() {
   }
 
   Wait.render(pa);
+  Hosts.render(pa);
 
   const sc = pa.scores || [];
   $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>PubQuiz</th><th>Durf</th><th>Teken</th><th>Totaal</th></tr>` +
@@ -3804,10 +3835,54 @@ $("w-save").onclick = async () => {
 };
 
 
+$("h-host").onchange = async () => {
+  try { await api("name", { name: state.name, host: $("h-host").value }); msg("co-msg", "Opgeslagen."); refresh(); } catch (e) { msg("co-msg", e.message, true); }
+};
+/** Co-hosts: a list that saves itself. Which guest gets the star is pointed out here (hub/sp_hosts.py). */
+const Hosts = {
+  key: "",
+  render(pa) {
+    const l = pa.cohosts || [], key = JSON.stringify([l, pa.cohosts_on, pa.host_star]);
+    if (key === this.key) return;
+    this.key = key;
+    $("co-on").checked = !!pa.cohosts_on;
+    $("co-box").hidden = !pa.cohosts_on;
+    $("co-off").hidden = !!pa.cohosts_on;
+    const row = (c, what) => {
+      const n = esc(c.name), ic = Icon.svg("star"), many = c.maybe.length > 1;
+      // The star comes with being a co-host. Only when the Hub can't tell which guest it is, the host picks.
+      const give = many ? c.maybe.map(m => `<button data-star="${c.id}" data-key="${esc(m.key)}">${ic}${m.pts} punten</button>`).join("")
+        : c.star ? "" : `<button data-star="${c.id}" data-key="${c.maybe.length ? esc(c.maybe[0].key) : "auto"}">${ic}Geef ster</button>`;
+      const say = many ? `${c.maybe.length} gasten heten ${n}. Wie krijgt de ster? Kies op punten.`
+        : c.linked ? `${what}, doet ook mee op de gastenpagina` : c.star ? what : `${what} zonder ster`;
+      return `<div class="cohost${what === "Host" ? " gold" : ""}"><i style="--c:${c.color}">${esc([...c.name][0].toUpperCase())}</i><div><b>${n}${c.star ? Icon.svg("star") : ""}</b><small>${say}</small></div>
+        <div class="acts">${c.star && !many ? `<button data-star="${c.id}" data-key="">Ster weg</button>` : give}${what === "Host" ? "" : `<button data-del="${c.id}" aria-label="${n} weghalen">${Icon.svg("x")}</button>`}</div></div>`;
+    };
+    $("host-row").innerHTML = pa.host_star ? row(pa.host_star, "Host") : "";
+    $("co-list").innerHTML = l.map(c => row(c, "Co-host")).join("");
+    $("co-form").hidden = l.length >= 4;
+  },
+  async send(body, done) {
+    try { state.party = await api("cohosts", body); this.render(state.party); msg("co-msg", done); } catch (e) { msg("co-msg", e.message, true); }
+  },
+};
+$("co-on").onchange = () => Hosts.send({ on: $("co-on").checked }, $("co-on").checked ? "Co-hosts staan aan." : "Co-hosts staan uit. De namen blijven bewaard.");
+$("co-form").onsubmit = async ev => {
+  ev.preventDefault();
+  const n = $("co-name").value.trim();
+  await Hosts.send({ add: n }, `${n} is nu co-host.`);
+  if ((state.party.cohosts || []).some(c => c.name === n)) $("co-name").value = "";
+};
+$("host-row").onclick = $("co-list").onclick = ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (b.dataset.del) Hosts.send({ del: b.dataset.del }, "Weggehaald.");
+  else Hosts.send({ star: b.dataset.star, key: b.dataset.key }, b.dataset.key ? "Ster gegeven." : "Ster weggehaald.");
+};
+
 $("h-save").onclick = async () => {
   try {
-    if ($("h-name").value.trim() !== state.name || $("h-host").value.trim() !== (state.host || ""))
-      await api("name", { name: $("h-name").value, host: $("h-host").value });
+    if ($("h-name").value.trim() !== state.name) await api("name", { name: $("h-name").value });
     const np = $("h-pin").value.trim();
     if (np && np !== $("h-pin2").value.trim()) return msg("h-msg", "De twee PIN's zijn niet gelijk.", true);
     if (np) {

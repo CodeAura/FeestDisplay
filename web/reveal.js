@@ -145,6 +145,9 @@ const Reveal = (() => {
     ["next", "vote", "Stem op het volgende nummer"], ["skip", "skip-forward", "Skip-stemmen"], ["msg", "message-square-text", "Berichten op het scherm"],
     ["photos", "camera", "Foto's delen"]];
 
+  /** The host and co-hosts as round initials; nothing without co-hosts. */
+  const hostRow = l => l && l.length ? `<div class="hosts">${l.map(h => `<i style="--c:${/^#[0-9a-f]{6}$/.test(h.c) ? h.c : "#a1cca5"}">${esc([...h.n][0].toUpperCase())}</i>`).join("")}</div>` : "";
+
   /** The welcome show: w from the Hub ({text, host, rules}), d the Hub's whole answer (guest page, what is on, wifi). */
   function welcome(gs, w, d) {
     // Unlike "Nieuw in FeestDisplay" it also plays with reduced motion: the host asked for it and guests need it
@@ -163,7 +166,7 @@ const Reveal = (() => {
     const who = w.host || "";   // the host's name from the dashboard; without it "Welkom op het feest"
     play(gs, {
       // "Welkom bij Sanne" with the host's own line under it; without a host name the line itself is the big one
-      intro: `<div class="eyebrow">Welkom${who ? " bij" : ""}</div><div class="ver name"><span class="new">${who ? esc(who) : Icon.rich(w.text || "op het feest")}</span></div>` +
+      intro: `<div class="eyebrow">Welkom${who ? " bij" : ""}</div>${hostRow(w.hosts)}<div class="ver name${(w.hosts || []).length ? " many" : ""}"><span class="new">${who ? esc(who) : Icon.rich(w.text || "op het feest")}</span></div>` +
         (who && w.text ? `<div class="lead">${Icon.rich(w.text)}</div>` : ""),
       items, show: 5, seen: "", day: true, outro: ["Veel plezier vanavond", d.guest ? "Scan de QR-code op het scherm en doe mee" : ""],
     });
@@ -215,6 +218,7 @@ const Reveal = (() => {
       .from($(".ver"), { y: "4cqh", opacity: 0, duration: .5, ease: "power3.out" }, 1.25)
       .from($(".ver .new"), { yPercent: 110, duration: .6, ease: "back.out(1.6)" }, 2.1);
     if ($(".ver .old")) tl.to($(".ver .old"), { yPercent: -110, duration: .45, ease: "power3.in" }, 1.8);
+    if ($(".hosts")) tl.from(root.querySelectorAll(".hosts i"), { scale: 0, duration: .6, ease: "back.out(2.2)", stagger: .12 }, 1.5);
     if ($(".lead")) tl.from($(".lead"), { opacity: 0, y: 16, duration: .6, ease: "power3.out" }, 2.4);
     tl
       // The logo goes to the corner, the intro leaves: the stage is free for the new things.
@@ -284,5 +288,5 @@ const Reveal = (() => {
       });
     })();
   }
-  return { maybe, welcome, ID };
+  return { maybe, welcome, hostRow, ID };
 })();

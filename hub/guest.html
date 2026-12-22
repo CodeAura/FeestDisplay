@@ -121,6 +121,14 @@
     border-radius: 99px; background: #ffffff0f; border: 1px solid var(--line); }
   #me .can .ic { width: 14px; height: 14px; }
   /* Vanavond aan: everything the host switched on, as chips that take you there (no icons). */
+  /* Host and co-hosts: who to ask, each with a round initial in their own colour; a star behind a co-host's name */
+  .hosts { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
+  .hosts div { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 16px; }
+  .hosts i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c); color: #0a110b; font-style: normal; font-weight: 600; }
+  .hosts small { display: block; color: var(--muted); font-size: 13px; }
+  .costar { display: inline-block; vertical-align: -1px; margin-left: 4px; color: var(--accent); }
+  .costar.gold, .costar.gold svg.ic { color: #f2c14e; }   /* the host */
+  .costar svg { display: block; width: .85em; height: .85em; fill: currentColor; }
   ol.rules { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: r; display: grid; gap: 8px; }
   ol.rules li { counter-increment: r; display: flex; gap: 10px; align-items: baseline; font-size: 16px; line-height: 1.4; }
   .qtext:has(strong) { font-weight: 400; } .qtext strong { font-weight: 700; }
@@ -354,6 +362,11 @@ function splashIntro(gs, el, logo, hold, done) {
       <input id="name" maxlength="24" autocomplete="nickname" placeholder="Bijv. Lisa">
       <button class="go" id="me-go">Doe mee</button>
     </div>
+  </section>
+
+  <section id="hosts" hidden>
+    <div class="eyebrow"><i data-icon="users"></i>Vragen? Zoek een van ons</div>
+    <div class="hosts" id="hosts-list"></div>
   </section>
 
   <section id="tonight" hidden>
@@ -611,8 +624,19 @@ function phoneSounds(s) {
   const fresh = Object.keys(keys).find(k => !(k in was));
   if (fresh) Sound.feel(...keys[fresh]);   // one per look: the most important comes first in the list above
 }
+const star = lv => `<span class="costar${lv === 2 ? " gold" : ""}" title="${lv === 2 ? "Host" : "Co-host"}">${Icon.svg("star")}</span>`;
+/** Host and co-hosts, only when there are co-hosts. */
+function renderHosts(s) {
+  const l = Array.isArray(s.hosts) ? s.hosts : [], box = $("hosts"), key = JSON.stringify(l);
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.hidden = !l.length;
+  $("hosts-list").innerHTML = l.map(h => `<div><i style="--c:${/^#[0-9a-f]{6}$/.test(h.c) ? h.c : "#a1cca5"}">${esc([...h.n][0].toUpperCase())}</i>` +
+    `<span>${esc(h.n)}${star(h.co ? 1 : 2)}<small>${h.co ? "Co-host" : "Host"}</small></span></div>`).join("");
+}
 function render() {
   const s = state;
+  renderHosts(s);
   if (typeof Decor !== "undefined") Decor.set(s.decor || "");   // Christmas, New Year (decor.js)
   if (typeof Sound !== "undefined") { Sound.configure({ on: s.tap !== false, vol: 60 }); Sound.setTheme(s.decor || ""); }
   phoneSounds(s);
@@ -648,8 +672,8 @@ function render() {
   $("myscore").innerHTML = s.score ? `<b>${s.score}</b> punten · plek ${s.rank}` : "Nog geen punten";
   $("board").hidden = !(s.quiz_on || s.next || s.bingo || s.year_on || s.buzz_on || s.wod_on || s.tek_on) && !s.top.length;
   const myName = $("name").value.trim();
-  $("top").innerHTML = s.top.length ? s.top.map(([n, p]) =>
-    `<li class="${n === myName ? "me" : ""}">${esc(n)} <b>${p}</b></li>`).join("") : "<p>Nog geen punten.</p>";
+  $("top").innerHTML = s.top.length ? s.top.map(([n, p, co]) =>
+    `<li class="${n === myName ? "me" : ""}"><span>${esc(n)}${co ? star(co) : ""}</span> <b>${p}</b></li>`).join("") : "<p>Nog geen punten.</p>";
 
   const n = s.next;
   $("next").hidden = !n;
@@ -902,7 +926,7 @@ function renderMe(s) {
   $("me-who").hidden = !name || editing;
   $("me-form").hidden = !welcome;
   $("me-go").textContent = name ? "Opslaan" : "Doe mee";
-  if (name) { $("me-name").textContent = name; $("me-av").textContent = name.trim().charAt(0).toUpperCase(); }
+  if (name) { $("me-name").textContent = name; if (s.co) $("me-name").insertAdjacentHTML("beforeend", star(s.co)); $("me-av").textContent = name.trim().charAt(0).toUpperCase(); }
   renderRules(s);
   const tiles = renderTonight(s);
   $("me-intro").textContent = tiles ? "Hieronder zie je wat er vanavond aanstaat." : "Hier doe je mee met de muziek op het scherm.";

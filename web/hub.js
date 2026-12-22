@@ -177,14 +177,16 @@ const Hub = (() => {
   let rulesN = -1, leaderWas = null, queuedKey = "", endKind = "", brkKey = "";
   /** A guest's message in the pill above the lyrics; the vote card under the song; bingo in a pill under Hierna. */
   let shoutId = "";
+  const star = lv => `<span class="costar${lv === 2 ? " gold" : ""}">${Icon.svg("star")}</span>`;   // 2: the host, 1: a co-host
   function applyGames(p) {
     const m = p && p.msg, sh = $("shout");
     if (!m) { sh.hidden = true; shoutId = ""; }
     else if (m.id !== shoutId) {
       shoutId = m.id;
       sound("swoosh");
-      sh.querySelector("b").textContent = m.name + (m.text && !m.photo ? ":" : "");   // with a photo the name stands above the words
-      sh.querySelector("span").innerHTML = Icon.rich(m.text);
+      sh.querySelector("b").textContent = m.name + (m.text && !m.photo && !m.co ? ":" : "");   // with a photo the name stands above the words
+      if (m.co) sh.querySelector("b").insertAdjacentHTML("beforeend", star(m.co));
+      sh.querySelector(".say > span").innerHTML = Icon.rich(m.text);
       // A photo with it: the pill grows into a card with the photo (from the Hub, like everything else here).
       const img = sh.querySelector("img");
       sh.classList.toggle("withphoto", !!m.photo);
@@ -563,10 +565,11 @@ const Hub = (() => {
       }
       if (q.top && q.top.length) {
         const ol = document.createElement("ol");
-        q.top.forEach(([n, pts], i) => {
+        q.top.forEach(([n, pts, co], i) => {
           const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("b");
           li.innerHTML = `<span class="n">${i ? i + 1 : Icon.svg("crown")}</span>`;
           s.textContent = n;
+          if (co && q.phase !== "year") s.insertAdjacentHTML("beforeend", star(co));
           li.append(s, b);
           ol.append(li);
           if (q.phase === "year") b.textContent = pts;   // the year they said, not points
@@ -793,6 +796,7 @@ const Hub = (() => {
     card.querySelector(".kind span").textContent = pause ? "Party Break" : "Bedankt voor een geweldige avond";
     card.querySelector(".title").innerHTML = Icon.rich(pause ? e.title : "We gaan langzaam afronden.");
     card.querySelector(".text").innerHTML = Icon.rich(pause ? e.text || "" : e.host ? `Bedankt namens ${e.host}` : "");
+    if (!pause && typeof Reveal !== "undefined" && Reveal.hostRow) card.querySelector(".text").insertAdjacentHTML("afterbegin", Reveal.hostRow(e.hosts));
     card.querySelector(".resume").textContent = pause && e.resume ? `Feest gaat verder om: ${e.resume}` : "";
     const stats = [];
     const add = (icon, big, small, wide) => stats.push([icon, big, small, wide]);

@@ -195,7 +195,7 @@ def set_scene(hub, scene):
         hub.cfg["pool_url"] = "https://open.spotify.com/playlist/0DemoFeestje0000000000"   # the thank-you screen's QR
         if scene == "games":
             hub.cfg.update(vote_on=True, msg_on=True)
-            p.msg_now = {"id": "m1", "name": "Sanne", "text": "Gefeliciteerd Tim! Op naar de 30!", "until": now + 3600}
+            p.msg_now = {"id": "m1", "voter": GUESTS[0][0], "name": "Sanne", "text": "Gefeliciteerd Tim! Op naar de 30!", "until": now + 3600}
             p.msgs = [{"id": "m2", "voter": GUESTS[2][0], "name": "Noor", "text": "Mag Neonlicht nog een keer?", "at": now - 40}]
             p.req_now = {"id": "rq1", "voter": GUESTS[3][0], "name": "Mila", "title": sp.song.get("title", ""),
                          "artist": sp.song.get("artist", ""), "at": now}   # Mila's request plays: the screen says so

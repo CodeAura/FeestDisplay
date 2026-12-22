@@ -1,11 +1,21 @@
 {
-  "version": "5.9.9",
-  "title": "De welkomstshow klinkt als je feest",
-  "lead": "Met versiering aan hoor je het thema nu ook in de welkomstshow, en de slinger hangt van rand tot rand.",
+  "version": "5.10.0",
+  "title": "Co-hosts",
+  "lead": "Geef je het feest samen of krijg je hulp? Dan staan jullie nu samen op de schermen en de gastenpagina.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "users",
+          "Co-hosts",
+          "Zet bij Instellingen aan dat je co-hosts hebt en typ hun namen. Jullie staan samen in de welkomstshow, op het bedankscherm en op de gastenpagina."
+        ],
+        [
+          "star",
+          "Een ster achter je naam",
+          "Goud voor de host, groen voor co-hosts: bij berichten en in de stand. Hij komt vanzelf als je onder je eigen naam meedoet."
+        ],
         [
           "party-popper",
           "Welkomstshow met themageluid",

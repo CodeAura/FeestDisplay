@@ -30,6 +30,7 @@ import secrets
 import time
 import unicodedata
 
+import sp_hosts
 import sp_rules
 
 QUIZ_GUESS_S = 15      # title, cover and lyrics stay hidden this long after a song starts
@@ -573,7 +574,9 @@ class Party:
         return s["pts"]
 
     def top(self, n=5):
-        return [[s["name"], s["pts"]] for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:n]]
+        """[name, points], and a third item for a star behind the name: 1 a co-host, 2 the host."""
+        co = sp_hosts.stars(self.cfg)
+        return [[s["name"], s["pts"]] + ([co[v]] if v in co else []) for v, s in sorted(self.scores.items(), key=lambda kv: -kv[1]["pts"])[:n]]
 
     def rank(self, voter):
         order = sorted(self.scores, key=lambda v: -self.scores[v]["pts"])
@@ -1708,7 +1711,7 @@ class Party:
         m = self._message_now(time.time())
         if m:
             out["msg"] = {"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", ""),
-                          "host": m.get("voter") == "host", "queue": len(self.shown)}   # how many still wait for the screen after this one
+                          "host": m.get("voter") == "host", "co": sp_hosts.stars(self.cfg).get(m.get("voter"), 0), "queue": len(self.shown)}   # how many still wait for the screen after this one
         # "Stem het volgende nummer": the screens show the three songs and the votes; voting is on the guest page.
         n = self.next
         if self.next_on and n:
@@ -1768,11 +1771,13 @@ class Party:
         return out or None
 
     def guest(self, voter: str) -> dict:
+        sp_hosts.link(self.cfg, voter, self.names)   # a co-host who joins gets their star
         r, now = self.round, time.time()
         g = (r or {}).get("guesses", {}).get(voter, {})
         out = {"vote_on": bool(self.cfg.get("vote_on")), "voted": voter in self.voters,
                "votes": [len(self.voters), self.need()],
                "quiz_on": self.quiz_on, "next_on": self.next_on, "name": self.names.get(voter, ""),
+               "hosts": sp_hosts.marks(self.cfg), "co": sp_hosts.stars(self.cfg).get(voter, 0),
                "round": {"id": r["id"], "open": now < r["until"], "left": max(0, int(r["until"] - now)),
                          "done": g.get("part") == "title", "tries": g.get("tries", 0)} if r else None,
                "score": self.scores.get(voter, {}).get("pts", 0), "rank": self.rank(voter), "top": self.top(10),
@@ -1875,7 +1880,7 @@ class Party:
                 "tap_on": self.cfg.get("tap_on", True), "karaoke": bool(self.cfg.get("karaoke")), "vote_on": bool(self.cfg.get("vote_on")),
                 "vote_needed": self.cfg.get("vote_needed", 3), "vote_need": self.need(), "votes": len(self.voters),
                 "guests_here": sum(1 for t in self.guests_seen.values() if time.time() - t < self.GUEST_ACTIVE_S),
-                "quiz_on": self.quiz_on, "top": self.top(20),
+                "quiz_on": self.quiz_on, "top": self.top(20), "host_star": sp_hosts.admin_host(self.cfg, self.names, self.scores), "cohosts_on": bool(self.cfg.get("cohosts_on")), "cohosts": sp_hosts.admin(self.cfg, self.names, self.scores),
                 "history": self.history, "songs": self.songs, "msg_count": self.msg_count, "guests_total": len(self.names), "guest_ok": bool(self.cfg.get("guest_ok")),
                 "artists": sorted(self.artists.items(), key=lambda kv: -kv[1])[:6],
                 "year_on": self.year_on, "buzz_on": self.buzz_on,
