@@ -1,11 +1,21 @@
 {
-  "version": "5.6.0",
-  "title": "Tekenen en raden",
-  "lead": "Een nieuw spel: één gast tekent op de telefoon, de tekening staat live op de tv, en de rest raadt.",
+  "version": "5.6.1",
+  "title": "Spellen in één oogopslag",
+  "lead": "De pagina Spellen is vernieuwd: je ziet per spel een kleine demo en meteen wat er loopt.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "party-popper",
+          "Spellen in één oogopslag",
+          "Elk spel heeft een eigen kaart met een kleine demo. Wat loopt, staat bovenaan met de knoppen die je nodig hebt."
+        ],
+        [
+          "volume-2",
+          "Geluid bij een nieuw spel",
+          "Start je een spel, dan klinkt er een kort geluid op de schermen."
+        ],
         [
           "pencil",
           "Tekenen en raden",

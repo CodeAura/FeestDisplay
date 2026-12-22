@@ -133,11 +133,67 @@
   .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
   .side { display: contents; }
   #s-party { grid-column: 1 / -1; }
+  /* Spellen: a card for each game with a small demo of it. The one that is on comes first, over the full width. */
+  .games { display: grid; gap: 16px; align-items: start; margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+  .gm.game { margin: 0; padding: 0; display: grid; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0d150e; }
+  .game .info { padding: 12px 16px 0; }
+  .game h2 { font-size: 17px; margin: 0 0 4px; }
+  .game .info > p { margin: 0; min-height: 2.9em; color: #ffffffc7; }
+  .game .tags { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .game .tags span + span::before { content: "·"; margin-right: 12px; }
+  .game .msg { min-height: 0; margin-top: 8px; }
+  .game .msg:empty { margin: 0; }
+  .game .on-now { display: none; margin-left: auto; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--accent); }
+  .game .on-now::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .game details { padding: 0 16px; margin-top: 4px; }
+  .game summary { padding: 12px 0; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .game summary:hover, .game details[open] summary { color: #fff; }
+  .game details[open] { padding-bottom: 16px; }
+  .game details > p:first-of-type { margin-top: 0; }
+  .game h3 { margin: 16px 0 4px; font-size: 15px; font-weight: 600; }
+  .game .hint { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
+  .game.on { order: -1; grid-column: 1 / -1; border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: #101a12; }
+  .game.on .on-now { display: inline-flex; }
   @media (min-width: 760px) {
-    .party-body { columns: 2; column-gap: 32px; }
-    .party-body > div { break-inside: avoid; }
+    .game.on { grid-template-columns: minmax(280px, 400px) 1fr; }
+    .game.on .scene { grid-row: 1 / 3; }
+    .game.on .info > p { min-height: 0; }
+    .games-more { columns: 2; column-gap: 32px; }
+    .games-more > div { break-inside: avoid; }
   }
-  @media (min-width: 1300px) { .party-body { columns: 3; } }
+  /* The demos: one drawing of 320 by 180 each. As written they show the end; the animation plays up to that, every 7 seconds. */
+  .scene { background: #070c08; min-width: 0; }
+  .scene svg { display: block; width: 100%; height: auto; }
+  .scene text { fill: #fff; font: 600 14px system-ui, "Segoe UI", Roboto, sans-serif; }
+  .scene .m { fill: #9fb0a0; font-weight: 400; } .scene .a { fill: #a1cca5; } .scene .k { fill: #0a110b; } .scene .c { text-anchor: middle; }
+  .scene .box { fill: #16211a; } .scene .acc { fill: #a1cca5; } .scene .ln { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: no-preference) {
+    .scene [class*="t-"] { animation: 7s cubic-bezier(.2, .8, .3, 1) infinite both; transform-box: fill-box; transform-origin: center; }
+    .scene .t-1 { animation-name: sc-1; } .scene .t-2 { animation-name: sc-2; } .scene .t-3 { animation-name: sc-3; } .scene .t-4 { animation-name: sc-4; }
+    .scene .t-gone { animation-name: sc-gone; }
+    .scene .t-wave { animation: sc-wave 1.1s ease-in-out infinite alternate; transform-origin: center; }
+    .scene .t-spin { animation: sc-spin 7s cubic-bezier(.15, .7, .1, 1) infinite; transform-box: view-box; transform-origin: 104px 92px; }
+    .scene .t-fill { animation-name: sc-fill; transform-origin: 0 50%; }
+    .scene .t-slide { animation-name: sc-slide; }
+    .scene .t-press { animation-name: sc-press; }
+    .scene .t-ring { animation-name: sc-ring; }
+    .scene .t-dim { animation-name: sc-dim; }
+    .scene .t-draw { stroke-dasharray: 1 2; animation-name: sc-draw; animation-timing-function: ease-in-out; }
+    .scene .d1 { animation-delay: .7s; } .scene .d2 { animation-delay: 1.4s; } .scene .d3 { animation-delay: 2.1s; }
+  }
+  @keyframes sc-1 { 0%, 4% { opacity: 0; transform: translateY(10px); } 12%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes sc-2 { 0%, 26% { opacity: 0; transform: scale(.7); } 33%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes sc-3 { 0%, 46% { opacity: 0; transform: scale(.7); } 53%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes sc-4 { 0%, 62% { opacity: 0; transform: scale(.7); } 69%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes sc-gone { 0% { opacity: 0; } 5%, 44% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes sc-wave { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+  @keyframes sc-spin { from { transform: rotate(-1080deg); } 60%, 100% { transform: rotate(0); } }
+  @keyframes sc-fill { 0%, 14% { transform: scaleX(0); } 50%, 95% { transform: scaleX(1); opacity: 1; } 100% { opacity: 0; } }
+  @keyframes sc-slide { 0%, 8% { transform: translateX(-150px); } 24% { transform: translateX(46px); } 44%, 100% { transform: none; } }
+  @keyframes sc-press { 0%, 28% { transform: none; } 32% { transform: scale(.88); } 38%, 100% { transform: none; } }
+  @keyframes sc-ring { 0%, 32% { opacity: 0; transform: scale(.7); } 34% { opacity: .9; } 56%, 100% { opacity: 0; transform: scale(1.5); } }
+  @keyframes sc-dim { 0%, 48% { opacity: 1; } 56%, 95% { opacity: .35; } 100% { opacity: 1; } }
+  @keyframes sc-draw { 0%, 6% { stroke-dashoffset: 1.05; } 20%, 95% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
   /* The dashboard's top strip: the party at a glance. */
   .kpis { display: grid; gap: 1px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 16px; background: var(--line);
     border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
@@ -203,6 +259,7 @@
   .accts button.add { padding: 4px 16px; color: var(--muted); background: none; border-style: dashed; }
   /* Party games */
   .gm { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+  #sc-board { overflow-x: auto; }   /* a column per game: on a phone it scrolls sideways */
   .live-box { font-size: 14px; color: var(--muted); margin: 8px 0; }
   /* Something runs right now: the green line on the left, as on the guest page. Only for what is live. */
   .live-box:not(:empty) { padding: 4px 0 4px 12px; box-shadow: inset 3px 0 0 var(--accent); }
@@ -631,164 +688,213 @@
   </section>
   <section id="s-party">
     <h2><i data-icon="party-popper"></i>Spellen <small id="p-live"></small></h2>
-    <p>Gasten spelen mee op hun telefoon, via de gastenpagina (de QR-code staat op het scherm en bij <a href="#gasten" data-p="gasten" style="color:var(--accent)">Gasten</a>).
-      Er loopt één spel tegelijk.</p>
-    <div class="party-body">
-
-    <div class="gm">
-    <h2><i data-icon="mic-vocal"></i>Raad het nummer</h2>
-    <p>Titel, hoes en songtekst blijven 15 seconden verborgen. Gasten raden op hun telefoon; wie het snelst de titel raadt, krijgt de meeste punten.
-      Tijdens de quiz verdwijnen Hierna en de Jam van de schermen, en Stem het volgende nummer gaat uit: die verklappen wat er komt.</p>
-    <div class="row"><button class="go" id="q-toggle">Quiz starten</button></div>
-    <div class="msg" id="q-msg"></div>
+    <p>Kies een spel en klik op Starten. Gasten spelen mee op hun telefoon met de <a href="#gasten" data-p="gasten" style="color:var(--accent)">QR-code</a>
+      die op het scherm staat. Er loopt één spel tegelijk: start je een ander, dan stopt het vorige.</p>
+    <div class="games">
+    <article class="gm game" data-game="quiz">
+      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><g class="t-gone"><rect class="box" x="30" y="30" width="96" height="96" rx="10"/><text class="c a" x="78" y="94" style="font-size:46px">?</text></g><g class="t-3"><rect x="30" y="30" width="96" height="96" rx="10" fill="#6d9272"/><circle cx="92" cy="66" r="18" fill="#f1efe2"/><path d="M30 104q26-22 48-6t48-10v28a10 10 0 0 1-10 10H40a10 10 0 0 1-10-10z" fill="#2a3f2e"/></g><rect class="acc t-wave" style="animation-delay:-0.00s" x="150" y="65.0" width="6" height="26" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.23s" x="163" y="54.0" width="6" height="48" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.46s" x="176" y="43.0" width="6" height="70" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.69s" x="189" y="58.0" width="6" height="40" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.92s" x="202" y="47.0" width="6" height="62" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.05s" x="215" y="36.0" width="6" height="84" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.28s" x="228" y="53.0" width="6" height="50" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.51s" x="241" y="63.0" width="6" height="30" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.74s" x="254" y="49.0" width="6" height="58" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.97s" x="267" y="60.0" width="6" height="36" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.10s" x="280" y="68.0" width="6" height="20" rx="3"/><g class="t-3"><text x="30" y="156">Zomeravond</text><text class="m" x="122" y="156">geraden door Lisa</text><text class="a" x="258" y="156">+100</text></g></svg></div>
+      <div class="info">
+        <h2><i data-icon="mic-vocal"></i>Raad het nummer <span class="on-now">Nu bezig</span></h2>
+        <p>De titel is even geheim. Wie hem het snelst raadt, wint de meeste punten.</p>
+        <div class="tags"><span>Tot 100 punten</span><span>Bij elk nummer</span></div>
+        
+        <div class="row"><button class="go" id="q-toggle">Starten</button></div>
+        <div class="msg" id="q-msg"></div>
+      </div>
+      <details name="game"><summary>Uitleg</summary>
+        <p>Titel, hoes en songtekst blijven 15 seconden verborgen. Gasten raden op hun telefoon.
+          Tijdens het spel verdwijnen Hierna en de Jam van de schermen, en Stem het volgende nummer gaat uit: die verklappen wat er komt.</p>
+      </details>
+    </article>
+    <article class="gm game" data-game="year">
+      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><text class="c t-gone" x="160" y="92" style="font-size:60px">19??</text><text class="c a t-3" x="160" y="92" style="font-size:60px">1998</text><path class="ln" stroke="#2c3b30" stroke-width="6" d="M40 128h240"/><g class="t-slide"><circle class="acc" cx="184" cy="128" r="10"/></g><text class="m" x="40" y="160" font-size="12">1980</text><text class="m" x="280" y="160" font-size="12" text-anchor="end">2010</text></svg></div>
+      <div class="info">
+        <h2><i data-icon="hourglass"></i>Raad het jaar <span class="on-now">Nu bezig</span></h2>
+        <p>Uit welk jaar komt dit nummer? Wie het dichtst bij zit, scoort het meest.</p>
+        <div class="tags"><span>Tot 100 punten</span><span>Bij elk nummer</span></div>
+        
+        <div class="row"><button class="go" id="yr-toggle">Starten</button></div>
+        <div class="msg" id="yr-msg"></div>
+      </div>
+      <details name="game"><summary>Uitleg</summary>
+        <p>Gasten hebben 20 seconden. Het goede jaar is 100 punten, elk jaar ernaast 10 minder. Het gaat om het jaar van het album
+          op Spotify. Daarna staan het jaar en wie het dichtst bij zat op de schermen.</p>
+      </details>
+    </article>
+    <article class="gm game" data-game="buzz">
+      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><circle class="ln t-ring" cx="106" cy="90" r="54" stroke="#a1cca5" stroke-width="4" opacity="0"/><g class="t-press"><circle cx="106" cy="90" r="50" class="acc"/><text class="c k" x="106" y="97" style="font-size:22px">Buzz!</text></g><g class="t-3"><rect class="box" x="186" y="58" width="112" height="64" rx="10"/><text class="c" x="242" y="86" style="font-size:20px">Tom</text><text class="c m" x="242" y="106" style="font-size:12px">was het eerst</text></g></svg></div>
+      <div class="info">
+        <h2><i data-icon="rocket"></i>Snelle ronde <span class="on-now">Nu bezig</span></h2>
+        <p>Wie drukt het eerst op de buzzer en zegt de titel hardop?</p>
+        <div class="tags"><span>50 punten</span><span>Jij keurt goed of fout</span></div>
+        <div class="live-box" id="bz-live"></div>
+        <div class="row"><button class="go" id="bz-toggle">Starten</button>
+          <button class="go" id="bz-ok" hidden>Goed</button><button class="bad" id="bz-no" hidden>Fout</button></div>
+        <div class="msg" id="bz-msg"></div>
+      </div>
+      <details name="game"><summary>Uitleg</summary>
+        <p>Tien seconden na het begin van een nummer krijgen gasten een buzzer. Bij een fout antwoord mogen de anderen weer drukken.
+          Tot iemand hem goed heeft, staan titel en hoes niet op de schermen; na 30 seconden komen ze vanzelf in beeld.</p>
+      </details>
+    </article>
+    <article class="gm game" data-game="nooit">
+      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><text class="c m t-1" x="160" y="38">Ik heb nog nooit</text><text class="c t-1" x="160" y="60" style="font-size:17px">karaoke gezongen</text><text class="c a t-2" x="160" y="118" style="font-size:48px">73%</text><rect class="box" x="50" y="136" width="220" height="12" rx="6"/><rect class="acc t-fill" x="50" y="136" width="161" height="12" rx="6"/><text class="c m t-3" x="160" y="168" style="font-size:12px">11 van de 15 gasten wel</text></svg></div>
+      <div class="info">
+        <h2><i data-icon="hand"></i>Ik heb nog nooit… <span class="on-now">Nu bezig</span></h2>
+        <p>Gasten tikken stiekem aan of ze het deden. Het scherm toont het percentage.</p>
+        <div class="tags"><span>Geen punten</span><span>Anoniem</span></div>
+        <div class="live-box" id="no-live"></div>
+        <div class="row"><button class="go" id="no-toggle">Starten</button><button id="no-ask" hidden>Volgende vraag</button></div>
+        <div class="msg" id="no-msg"></div>
+      </div>
+      <details name="game"><summary>Uitleg en instellen</summary>
+        <p>Gasten hebben 20 seconden om te antwoorden. Namen komen er alleen op als een gast dat zelf aanzet; bij minder dan
+          3 antwoorden komt er geen percentage.</p>
+        <label class="check"><input type="checkbox" class="spicy"> Pittig (18+): ook ondeugende vragen en opdrachten</label>
+        <label for="no-text">Eigen vraag, voor bij Volgende vraag</label>
+        <input id="no-text" maxlength="120" autocomplete="off" placeholder="Bijv. op een festival gekampeerd">
+        <label for="no-auto">Automatisch</label>
+        <div class="autorow"><input type="range" id="no-auto" min="0" max="30" step="1" value="0" aria-describedby="no-auto-v"><output id="no-auto-v">Uit</output></div>
+        <p class="hint">Er komt vanzelf een vraag uit de lijst, en het wacht even als er een melding of de pauze op het scherm staat.</p>
+      </details>
+    </article>
+    <article class="gm game" data-game="trivia">
+      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><text class="c t-1" x="160" y="38">Wat is de hoofdstad van Australië?</text><g class="t-dim"><rect class="box" x="24" y="58" width="132" height="40" rx="8"/><circle cx="44" cy="78" r="11" fill="#ffffff24"/><text class="c" x="44" y="82" style="font-size:12px">A</text><text x="62" y="83">Sydney</text></g><g class="t-1"><rect class="box" x="164" y="58" width="132" height="40" rx="8"/><rect class="acc t-3" x="164" y="58" width="132" height="40" rx="8"/><circle cx="184" cy="78" r="11" fill="#ffffff24"/><text class="c" x="184" y="82" style="font-size:12px">B</text><text x="202" y="83">Canberra</text><text class="k t-3" x="202" y="83">Canberra</text></g><g class="t-dim"><rect class="box" x="24" y="108" width="132" height="40" rx="8"/><circle cx="44" cy="128" r="11" fill="#ffffff24"/><text class="c" x="44" y="132" style="font-size:12px">C</text><text x="62" y="133">Perth</text></g><g class="t-dim"><rect class="box" x="164" y="108" width="132" height="40" rx="8"/><circle cx="184" cy="128" r="11" fill="#ffffff24"/><text class="c" x="184" y="132" style="font-size:12px">D</text><text x="202" y="133">Melbourne</text></g></svg></div>
+      <div class="info">
+        <h2><i data-icon="circle-help"></i>PubQuiz <span class="on-now">Nu bezig</span></h2>
+        <p>Een vraag met vier antwoorden. Gasten kiezen A, B, C of D op hun telefoon.</p>
+        <div class="tags"><span>25 punten</span><span>Ook eigen vragen</span></div>
+        <div class="live-box" id="tv-live"></div>
+        <div class="row"><button class="go" id="tv-toggle">Starten</button><button id="tv-ask" hidden>Volgende vraag</button></div>
+        <div class="msg" id="tv-msg"></div>
+      </div>
+      <details name="game"><summary>Uitleg en instellen</summary>
+        <p>Gasten hebben 30 seconden. Daarna staat het goede antwoord op de schermen, met wie wat koos.</p>
+        <label for="tv-text">Eén open vraag, voor bij Volgende vraag</label>
+        <input id="tv-text" maxlength="120" autocomplete="off" placeholder="Bijv. Hoe heet de hond van de buren?">
+        <p class="hint">Gasten typen hun antwoord. Er wordt niets nagekeken, dus er zijn geen punten.</p>
+        <label for="tv-auto">Automatisch</label>
+        <div class="autorow"><input type="range" id="tv-auto" min="0" max="30" step="1" value="0" aria-describedby="tv-auto-v"><output id="tv-auto-v">Uit</output></div>
+        <p class="hint">Er komt vanzelf een vraag uit de lijst, en het wacht even als er een melding of de pauze op het scherm staat.</p>
+        <h3>Eigen vragen</h3>
+        <p>Met het goede antwoord en drie foute. Ze komen tussen de vragen van de Hub, en de Hub onthoudt ze voor een volgend feest.</p>
+        <input id="tv-own-q" maxlength="120" autocomplete="off" placeholder="Vraag. Bijv. In welk jaar trouwden Anna en Tim?" aria-label="Vraag">
+        <div class="row">
+          <input id="tv-own-r" maxlength="40" autocomplete="off" style="flex:1 1 140px;margin:0" placeholder="Goed antwoord" aria-label="Goed antwoord">
+          <input class="tv-own-w" maxlength="40" autocomplete="off" style="flex:1 1 140px;margin:0" placeholder="Fout antwoord" aria-label="Fout antwoord 1">
+          <input class="tv-own-w" maxlength="40" autocomplete="off" style="flex:1 1 140px;margin:0" placeholder="Fout antwoord" aria-label="Fout antwoord 2">
+          <input class="tv-own-w" maxlength="40" autocomplete="off" style="flex:1 1 140px;margin:0" placeholder="Fout antwoord" aria-label="Fout antwoord 3">
+          <button id="tv-own-add" style="flex:0 0 auto">Toevoegen</button></div>
+        <div class="msg" id="tv-own-msg"></div>
+        <div class="msgs" id="tv-own-list"></div>
+      </details>
+    </article>
+    <article class="gm game" data-game="tek">
+      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><rect x="26" y="34" width="66" height="120" rx="11" class="box" stroke="#3a4a3e" stroke-width="2"/><rect x="32" y="50" width="54" height="42" rx="4" fill="#f6f7f2"/><g transform="translate(34 51) scale(.6)" class="ln" stroke-width="3.4"><path class="t-draw" pathLength="1" stroke="#1b1f1c" d="M14 34h40v30H14z"/><path class="t-draw d1" pathLength="1" stroke="#d93a32" d="M8 36L34 12l26 24"/><path class="t-draw d2" pathLength="1" stroke="#8a5a34" d="M29 64V48h10v16"/><path class="t-draw d3" pathLength="1" stroke="#f08a24" d="M72 14a7 7 0 1 1-.1 0"/></g><circle cx="40" cy="106" r="4.5" fill="#d93a32"/><circle cx="53" cy="106" r="4.5" fill="#f3c623"/><circle cx="66" cy="106" r="4.5" fill="#3f9b52"/><circle cx="79" cy="106" r="4.5" fill="#2f7fd0"/><path class="ln" stroke="#a1cca5" stroke-width="2.4" stroke-dasharray="1 7" d="M102 74h22"/><rect x="134" y="22" width="164" height="112" rx="8" fill="#f6f7f2" stroke="#3a4a3e" stroke-width="3"/><g transform="translate(156 30) scale(1.32)" class="ln" stroke-width="3.4"><path class="t-draw" pathLength="1" stroke="#1b1f1c" d="M14 34h40v30H14z"/><path class="t-draw d1" pathLength="1" stroke="#d93a32" d="M8 36L34 12l26 24"/><path class="t-draw d2" pathLength="1" stroke="#8a5a34" d="M29 64V48h10v16"/><path class="t-draw d3" pathLength="1" stroke="#f08a24" d="M72 14a7 7 0 1 1-.1 0"/></g><g class="t-4"><rect class="acc" x="160" y="144" width="112" height="26" rx="13"/><text class="c k" x="216" y="162" style="font-size:13px">Noor: een huis</text></g></svg></div>
+      <div class="info">
+        <h2><i data-icon="pencil"></i>Tekenen en raden <span class="on-now">Nu bezig</span></h2>
+        <p>Eén gast tekent op de telefoon, live op de tv. De rest raadt wat het is.</p>
+        <div class="tags"><span>Tot 100 punten</span><span>Gasten melden zich aan</span></div>
+        <div class="live-box" id="tk-live"></div>
+        <div class="row"><button class="go" id="tk-toggle">Starten</button><button id="tk-pick" hidden>Volgende tekenaar</button>
+          <button class="bad" id="tk-stop" hidden>Tekening weg</button></div>
+        <div class="msg" id="tk-msg"></div>
+      </div>
+      <details name="game"><summary>Uitleg en instellen</summary>
+        <p>Gasten zetten op hun telefoon Ik wil ook tekenen aan. De Hub kiest wie er tekent; die kiest een woord en heeft 80 seconden.
+          Wie tekent, krijgt 25 punten per gast die het raadt. Jij ziet het woord hier niet, dus je kunt gewoon meeraden.</p>
+        <label for="tk-auto">Automatisch</label>
+        <div class="autorow"><input type="range" id="tk-auto" min="0" max="30" step="1" value="0" aria-describedby="tk-auto-v"><output id="tk-auto-v">Uit</output></div>
+        <p class="hint">De Hub kiest vanzelf de volgende tekenaar, en wacht even als er een melding of de pauze op het scherm staat.</p>
+      </details>
+    </article>
+    <article class="gm game" data-game="wod">
+      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><text class="c t-1" x="160" y="30">Daan is aan de beurt</text><g class="t-dim"><g class="t-1"><rect class="box" x="34" y="46" width="118" height="112" rx="10"/><text class="m" x="48" y="70" style="font-size:12px">Waarheid</text><text x="48" y="98">Wie is</text><text x="48" y="116">je crush?</text></g></g><g class="t-1"><rect class="box" x="168" y="46" width="118" height="112" rx="10"/><rect class="acc t-3" x="168" y="46" width="118" height="112" rx="10"/><text class="t-gone" x="182" y="70" style="font-size:12px;font-weight:400">Durven</text><g class="t-3"><text class="k" x="182" y="70" style="font-size:12px;font-weight:400">Durven</text><text class="k" x="182" y="98">Doe je</text><text class="k" x="182" y="116">beste dansje</text></g></g></svg></div>
+      <div class="info">
+        <h2><i data-icon="flame"></i>Waarheid of durven <span class="on-now">Nu bezig</span></h2>
+        <p>De Hub kiest wie aan de beurt is. Die kiest een vraag of een opdracht.</p>
+        <div class="tags"><span>25 punten</span><span>Gasten melden zich aan</span></div>
+        <div class="live-box" id="wd-live"></div>
+        <div class="row"><button class="go" id="wd-toggle">Starten</button><button id="wd-pick" hidden>Volgende speler</button>
+          <button class="go" id="wd-ok" hidden>Gedaan</button><button class="bad" id="wd-no" hidden>Overgeslagen</button></div>
+        <div class="msg" id="wd-msg"></div>
+      </div>
+      <details name="game"><summary>Uitleg en instellen</summary>
+        <p>Gasten zetten op hun telefoon Ik doe mee aan; alleen zij kunnen gekozen worden, wie het minst aan de beurt was eerst.
+          Kiezen moet binnen 30 seconden, en één keer wisselen mag. Jij zegt of het gedaan is of overgeslagen.</p>
+        <label class="check"><input type="checkbox" class="spicy"> Pittig (18+): ook ondeugende vragen en opdrachten</label>
+        <label for="wd-auto">Automatisch</label>
+        <div class="autorow"><input type="range" id="wd-auto" min="0" max="30" step="1" value="0" aria-describedby="wd-auto-v"><output id="wd-auto-v">Uit</output></div>
+        <p class="hint">De Hub kiest vanzelf de volgende speler als de vorige klaar is, en wacht even als er een melding of de pauze op het scherm staat.</p>
+        <h3>Eigen vragen en opdrachten</h3>
+        <p>Die komen eerst aan de beurt, daarna de vragen van de Hub. De Hub onthoudt ze, ook voor een volgend feest.</p>
+        <div class="row"><select id="wd-kind" style="flex:0 0 auto" aria-label="Soort"><option value="truth">Waarheid</option><option value="dare">Durven</option></select>
+          <input id="wd-own" maxlength="140" autocomplete="off" style="flex:1 1 200px;margin:0" placeholder="Bijv. Wie hier zou jij het eerst bellen bij een ramp?" aria-label="Vraag of opdracht">
+          <button id="wd-add" style="flex:0 0 auto">Toevoegen</button></div>
+        <div class="msg" id="wd-own-msg"></div>
+        <div class="msgs" id="wd-list"></div>
+      </details>
+    </article>
+    <article class="gm game" data-game="rad">
+      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><g class="t-spin"><path d="M104 92L67.0 27.9A74 74 0 0 1 141.0 27.9Z" fill="#33493a"/><text class="c" font-size="12" transform="rotate(0 104 92)" x="104" y="44">Lisa</text><path d="M104 92L141.0 27.9A74 74 0 0 1 178.0 92.0Z" fill="#5d7f62"/><text class="c" font-size="12" transform="rotate(60 104 92)" x="104" y="44">Daan</text><path d="M104 92L178.0 92.0A74 74 0 0 1 141.0 156.1Z" fill="#33493a"/><text class="c" font-size="12" transform="rotate(120 104 92)" x="104" y="44">Noor</text><path d="M104 92L141.0 156.1A74 74 0 0 1 67.0 156.1Z" fill="#5d7f62"/><text class="c" font-size="12" transform="rotate(180 104 92)" x="104" y="44">Tom</text><path d="M104 92L67.0 156.1A74 74 0 0 1 30.0 92.0Z" fill="#33493a"/><text class="c" font-size="12" transform="rotate(240 104 92)" x="104" y="44">Mila</text><path d="M104 92L30.0 92.0A74 74 0 0 1 67.0 27.9Z" fill="#5d7f62"/><text class="c" font-size="12" transform="rotate(300 104 92)" x="104" y="44">Sem</text></g><circle cx="104" cy="92" r="11" fill="#070c08"/><circle cx="104" cy="92" r="5" class="acc"/><path d="M95 10h18l-9 17z" fill="#fff"/><g class="t-4"><rect class="box" x="200" y="62" width="100" height="60" rx="10"/><text class="c" x="250" y="88" style="font-size:18px">Lisa</text><text class="c a" x="250" y="108">Drink 2</text></g></svg></div>
+      <div class="info">
+        <h2><i data-icon="party-popper"></i>Rad van fortuin <span class="on-now">Nu bezig</span></h2>
+        <p>Een drankspel. Het rad kiest wie er drinkt, uitdeelt of een regel maakt.</p>
+        <div class="tags"><span>Geen punten</span><span>Gasten melden zich aan</span></div>
+        <div class="live-box" id="rd-live"></div>
+        <div class="row"><button class="go" id="rd-toggle">Starten</button><button class="go" id="rd-spin" hidden>Draaien</button></div>
+        <div class="msg" id="rd-msg"></div>
+      </div>
+      <details name="game"><summary>Uitleg en instellen</summary>
+        <p>Gasten zetten op hun telefoon Ik doe mee aan en komen met hun naam op het rad. Na Draaien landen een naam en een uitkomst
+          onder het pijltje, zoals Drink 2, Deel 3 uit of Iedereen. Een regel die een gast maakt, blijft op de schermen staan (de laatste 3).
+          Alles mag ook met fris.</p>
+        <div class="msgs" id="rd-rules"></div>
+        <label for="rd-auto">Automatisch draaien</label>
+        <div class="autorow"><input type="range" id="rd-auto" min="0" max="30" step="1" value="0" aria-describedby="rd-auto-v"><output id="rd-auto-v">Uit</output></div>
+        <p class="hint">Het rad draait vanzelf als er minstens 2 gasten op staan, en wacht even als er iets anders op het scherm staat.</p>
+        <h3>Eigen vakken</h3>
+        <p>Zet je eigen opdrachten op het rad, naast de vaste vakken. De Hub onthoudt ze, ook voor een volgend feest.</p>
+        <div class="row"><input id="rd-label" maxlength="10" autocomplete="off" style="flex:0 1 150px;margin:0" placeholder="Op het rad, bijv. Dansje" aria-label="Tekst op het rad">
+          <input id="rd-what" maxlength="80" autocomplete="off" style="flex:1 1 200px;margin:0" placeholder="Wat het betekent, bijv. Dans 10 seconden in het midden" aria-label="Wat het betekent">
+          <button id="rd-add" style="flex:0 0 auto">Toevoegen</button></div>
+        <label class="check"><input type="checkbox" id="rd-only"> Alleen mijn eigen vakken (vanaf 2)</label>
+        <div class="msg" id="rd-own-msg"></div>
+        <div class="msgs" id="rd-own-list"></div>
+      </details>
+    </article>
+    <article class="gm game" data-game="bingo">
+      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><g transform="translate(-41 0)"><rect class="box" x="100" y="20" width="27" height="32" rx="5"/><path d="M106 33h15M106 39h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="131" y="20" width="27" height="32" rx="5"/><path d="M137 33h15M137 39h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-1" x="131" y="20" width="27" height="32" rx="5"/><rect class="box" x="162" y="20" width="27" height="32" rx="5"/><path d="M168 33h15M168 39h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="193" y="20" width="27" height="32" rx="5"/><path d="M199 33h15M199 39h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-1" x="193" y="20" width="27" height="32" rx="5"/><rect class="box" x="100" y="56" width="27" height="32" rx="5"/><path d="M106 69h15M106 75h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-1" x="100" y="56" width="27" height="32" rx="5"/><rect class="box" x="131" y="56" width="27" height="32" rx="5"/><path d="M137 69h15M137 75h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="162" y="56" width="27" height="32" rx="5"/><path d="M168 69h15M168 75h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-2" x="162" y="56" width="27" height="32" rx="5"/><rect class="box" x="193" y="56" width="27" height="32" rx="5"/><path d="M199 69h15M199 75h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="100" y="92" width="27" height="32" rx="5"/><path d="M106 105h15M106 111h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-1" x="100" y="92" width="27" height="32" rx="5"/><rect class="box" x="131" y="92" width="27" height="32" rx="5"/><path d="M137 105h15M137 111h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-2" x="131" y="92" width="27" height="32" rx="5"/><rect class="box" x="162" y="92" width="27" height="32" rx="5"/><path d="M168 105h15M168 111h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-2" x="162" y="92" width="27" height="32" rx="5"/><rect class="box" x="193" y="92" width="27" height="32" rx="5"/><path d="M199 105h15M199 111h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-3" x="193" y="92" width="27" height="32" rx="5"/><rect class="box" x="100" y="128" width="27" height="32" rx="5"/><path d="M106 141h15M106 147h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="131" y="128" width="27" height="32" rx="5"/><path d="M137 141h15M137 147h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="162" y="128" width="27" height="32" rx="5"/><path d="M168 141h15M168 147h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="193" y="128" width="27" height="32" rx="5"/><path d="M199 141h15M199 147h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-3" x="193" y="128" width="27" height="32" rx="5"/><g class="t-4"><rect x="96" y="88" width="128" height="40" rx="9" class="ln" stroke="#fff" stroke-width="3"/></g><g class="t-4"><rect class="acc" x="236" y="94" width="70" height="28" rx="14"/><text class="c k" x="271" y="113">Bingo!</text></g></g></svg></div>
+      <div class="info">
+        <h2><i data-icon="grid-3x3"></i>Muziekbingo <span class="on-now">Nu bezig</span></h2>
+        <p>Elke gast heeft een kaart met titels. Speelt er een, dan wordt die afgestreept.</p>
+        <div class="tags"><span>Tot 150 punten</span><span>Met een afspeellijst</span></div>
+        <div class="live-box" id="bg-live"></div>
+        <div class="row"><button class="go" id="bg-toggle">Starten</button></div>
+        <div class="msg" id="bg-msg"></div>
+      </div>
+      <details name="game"><summary>Uitleg</summary>
+        <p>Op elke kaart staan 16 titels uit de afspeellijst hieronder. Een volle rij, kolom of diagonaal is bingo: 150 punten voor
+          de eerste, 100 voor de tweede, daarna 50. Speel de lijst in Spotify op shuffle, dan komen de nummers langs.</p>
+      </details>
+    </article>
     </div>
-
-    <div class="gm">
-    <h2><i data-icon="hourglass"></i>Raad het jaar</h2>
-    <p>Bij elk nummer hebben gasten 20 seconden om te raden uit welk jaar het komt (het jaar van het album op Spotify).
-      Het goede jaar is 100 punten, elk jaar ernaast 10 minder. Daarna staan het jaar en wie het dichtst bij zat op de schermen.</p>
-    <div class="row"><button class="go" id="yr-toggle">Starten</button></div>
-    <div class="msg" id="yr-msg"></div>
-    </div>
-
-    <div class="gm">
-    <h2><i data-icon="rocket"></i>Snelle ronde</h2>
-    <p>Tien seconden na het begin van een nummer krijgen gasten een buzzer. Wie het eerst drukt, staat op de schermen en zegt
-      de titel hardop. Jij zegt hier of het goed is (50 punten) of fout (dan mogen de anderen weer drukken).
-      Tot iemand hem goed heeft staan titel en hoes niet op de schermen; na 30 seconden zonder goed antwoord komen ze in beeld.</p>
-    <div class="live-box" id="bz-live"></div>
-    <div class="row"><button class="go" id="bz-toggle">Starten</button>
-      <button class="go" id="bz-ok" hidden>Goed</button><button class="bad" id="bz-no" hidden>Fout</button></div>
-    <div class="msg" id="bz-msg"></div>
-    </div>
-
-    <div class="gm">
-    <h2><i data-icon="hand"></i>Ik heb nog nooit…</h2>
-    <p>Er komt een vraag op de schermen, zoals "Ik heb nog nooit karaoke gezongen". Gasten tikken op hun telefoon
-      Wel gedaan of Nog nooit en hebben daar 20 seconden voor. Daarna staat op de schermen hoeveel procent het wel deed.
-      Namen komen er alleen op als een gast dat zelf aanzet; bij minder dan 3 antwoorden komt er geen percentage. Geen punten.</p>
-    <div class="live-box" id="no-live"></div>
-    <label class="check"><input type="checkbox" class="spicy"> Pittig (18+): ook ondeugende vragen en opdrachten</label>
-    <input id="no-text" maxlength="120" autocomplete="off" placeholder="Eigen vraag (leeg: een vraag uit de lijst). Bijv. op een festival gekampeerd">
-    <label for="no-auto">Automatisch</label>
-    <div class="autorow"><input type="range" id="no-auto" min="0" max="30" step="1" value="0" aria-describedby="no-auto-v"><output id="no-auto-v">Uit</output></div>
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Er komt vanzelf een vraag uit de lijst, en het wacht even als er een melding of de pauze op het scherm staat.</p>
-    <div class="row"><button class="go" id="no-toggle">Starten</button><button id="no-ask" hidden>Volgende vraag</button></div>
-    <div class="msg" id="no-msg"></div>
-    </div>
-
-    <div class="gm">
-    <h2><i data-icon="circle-help"></i>PubQuiz</h2>
-    <p>Er komt een quizvraag over algemene kennis op de schermen met vier antwoorden, zoals "Wat is de hoofdstad van
-      Australië?". Gasten kiezen A, B, C of D op hun telefoon en hebben daar 30 seconden voor. Daarna staat het goede
-      antwoord op de schermen, met wie wat koos. Een eigen vraag is open: gasten typen hun antwoord en er wordt niets nagekeken. Geen punten.</p>
-    <div class="live-box" id="tv-live"></div>
-    <input id="tv-text" maxlength="120" autocomplete="off" placeholder="Eigen vraag (leeg: een vraag uit de lijst). Bijv. Hoe heet de hond van de buren?">
-    <label for="tv-auto">Automatisch</label>
-    <div class="autorow"><input type="range" id="tv-auto" min="0" max="30" step="1" value="0" aria-describedby="tv-auto-v"><output id="tv-auto-v">Uit</output></div>
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Er komt vanzelf een vraag uit de lijst, en het wacht even als er een melding of de pauze op het scherm staat.</p>
-    <div class="row"><button class="go" id="tv-toggle">Starten</button><button id="tv-ask" hidden>Volgende vraag</button></div>
-    <div class="msg" id="tv-msg"></div>
-    <h3 style="margin:16px 0 4px;font-size:15px">Eigen vragen</h3>
-    <p>Met het goede antwoord en drie foute. Ze komen tussen de vragen van de Hub, ook bij Automatisch, en de Hub onthoudt ze voor een volgend feest.</p>
-    <input id="tv-own-q" maxlength="120" autocomplete="off" placeholder="Vraag. Bijv. In welk jaar trouwden Anna en Tim?">
-    <div class="row">
-      <input id="tv-own-r" maxlength="40" autocomplete="off" style="flex:1 1 140px;margin:0" placeholder="Goed antwoord" aria-label="Goed antwoord">
-      <input class="tv-own-w" maxlength="40" autocomplete="off" style="flex:1 1 140px;margin:0" placeholder="Fout antwoord" aria-label="Fout antwoord 1">
-      <input class="tv-own-w" maxlength="40" autocomplete="off" style="flex:1 1 140px;margin:0" placeholder="Fout antwoord" aria-label="Fout antwoord 2">
-      <input class="tv-own-w" maxlength="40" autocomplete="off" style="flex:1 1 140px;margin:0" placeholder="Fout antwoord" aria-label="Fout antwoord 3">
-      <button id="tv-own-add" style="flex:0 0 auto">Toevoegen</button></div>
-    <div class="msg" id="tv-own-msg"></div>
-    <div class="msgs" id="tv-own-list"></div>
-    </div>
-
-    <div class="gm">
-    <h2><i data-icon="party-popper"></i>Rad van fortuin</h2>
-    <p>Een drankspel. Gasten zetten op hun telefoon Ik doe mee aan en komen met hun naam op het rad. Klik op Draaien:
-      op de schermen draaien de namen en de uitkomsten ("Drink 2", "Deel 3 uit", "Iedereen", "Maak een regel") 6 seconden en
-      landen onder het pijltje. Een regel die een gast maakt, blijft op de schermen staan (de laatste 3). Alles mag ook met fris.</p>
-    <div class="live-box" id="rd-live"></div>
-    <label for="rd-auto">Automatisch draaien</label>
-    <div class="autorow"><input type="range" id="rd-auto" min="0" max="30" step="1" value="0" aria-describedby="rd-auto-v"><output id="rd-auto-v">Uit</output></div>
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Het rad draait vanzelf als er minstens 2 gasten op staan, en wacht even als er een ander spel, een melding of de pauze op het scherm staat.</p>
-    <div class="row"><button class="go" id="rd-toggle">Starten</button><button class="go" id="rd-spin" hidden>Draaien</button></div>
-    <div class="msg" id="rd-msg"></div>
-    <div class="msgs" id="rd-rules"></div>
-    <h3 style="margin:16px 0 4px;font-size:15px">Eigen vakken</h3>
-    <p>Zet je eigen opdrachten op het rad, naast de vaste vakken. De Hub onthoudt ze, ook voor een volgend feest.</p>
-    <div class="row"><input id="rd-label" maxlength="10" autocomplete="off" style="flex:0 1 150px;margin:0" placeholder="Op het rad, bijv. Dansje">
-      <input id="rd-what" maxlength="80" autocomplete="off" style="flex:1 1 220px;margin:0" placeholder="Wat het betekent, bijv. Dans 10 seconden in het midden">
-      <button id="rd-add" style="flex:0 0 auto">Toevoegen</button></div>
-    <label class="check"><input type="checkbox" id="rd-only"> Alleen mijn eigen vakken (vanaf 2)</label>
-    <div class="msg" id="rd-own-msg"></div>
-    <div class="msgs" id="rd-own-list"></div>
-    </div>
-
-    <div class="gm">
-    <h2><i data-icon="pencil"></i>Tekenen en raden</h2>
-    <p>Gasten zetten op hun telefoon Ik wil ook tekenen aan. De Hub kiest wie er tekent; die kiest een woord en heeft 80 seconden.
-      De tekening staat live op de schermen en iedereen raadt op de telefoon. Snel raden levert tot 100 punten op, en wie tekent
-      krijgt 25 punten per gast die het raadt. Jij ziet het woord hier niet, dus je kunt gewoon meeraden.</p>
-    <div class="live-box" id="tk-live"></div>
-    <label for="tk-auto">Automatisch</label>
-    <div class="autorow"><input type="range" id="tk-auto" min="0" max="30" step="1" value="0" aria-describedby="tk-auto-v"><output id="tk-auto-v">Uit</output></div>
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">De Hub kiest vanzelf de volgende tekenaar, en wacht even als er een melding of de pauze op het scherm staat.</p>
-    <div class="row"><button class="go" id="tk-toggle">Starten</button><button id="tk-pick" hidden>Volgende tekenaar</button>
-      <button class="bad" id="tk-stop" hidden>Tekening weg</button></div>
-    <div class="msg" id="tk-msg"></div>
-    </div>
-
-    <div class="gm">
-    <h2><i data-icon="flame"></i>Waarheid of durven</h2>
-    <p>Gasten zetten op hun telefoon Ik doe mee aan; alleen zij kunnen gekozen worden. Met Volgende speler kiest de Hub
-      iemand die er nu is, wie het minst aan de beurt was eerst. Die kiest binnen 30 seconden waarheid of durven, en de vraag
-      of opdracht staat op de schermen. Eén keer wisselen mag. Jij zegt hier of het gedaan is (25 punten) of overgeslagen.</p>
-    <label class="check"><input type="checkbox" class="spicy"> Pittig (18+): ook ondeugende vragen en opdrachten</label>
-    <div class="live-box" id="wd-live"></div>
-    <label for="wd-auto">Automatisch</label>
-    <div class="autorow"><input type="range" id="wd-auto" min="0" max="30" step="1" value="0" aria-describedby="wd-auto-v"><output id="wd-auto-v">Uit</output></div>
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">De Hub kiest vanzelf de volgende speler als de vorige klaar is, en wacht even als er een melding of de pauze op het scherm staat.</p>
-    <div class="row"><button class="go" id="wd-toggle">Starten</button><button id="wd-pick" hidden>Volgende speler</button>
-      <button class="go" id="wd-ok" hidden>Gedaan</button><button class="bad" id="wd-no" hidden>Overgeslagen</button></div>
-    <div class="msg" id="wd-msg"></div>
-    <h3 style="margin:16px 0 4px;font-size:15px">Eigen vragen en opdrachten</h3>
-    <p>Die komen eerst aan de beurt, daarna de vragen van de Hub. De Hub onthoudt ze, ook voor een volgend feest.</p>
-    <div class="row"><select id="wd-kind" style="flex:0 0 auto"><option value="truth">Waarheid</option><option value="dare">Durven</option></select>
-      <input id="wd-own" maxlength="140" autocomplete="off" style="flex:1 1 240px;margin:0" placeholder="Bijv. Wie hier zou jij het eerst bellen bij een ramp?">
-      <button id="wd-add" style="flex:0 0 auto">Toevoegen</button></div>
-    <div class="msg" id="wd-own-msg"></div>
-    <div class="msgs" id="wd-list"></div>
-    </div>
-
-    <div class="gm">
-      <h2><i data-icon="list-music"></i>Afspeellijst voor de spellen <small id="pl-now"></small></h2>
-      <p>Stem het volgende nummer en Muziekbingo kiezen hun nummers uit deze afspeellijst. Speel hem in Spotify op
-        shuffle, dan komen de bingo-nummers langs.</p>
-      <div class="row"><select id="pl-list"><option value="">Kies een van je afspeellijsten…</option></select>
-        <button id="pl-load">Ophalen</button></div>
-      <input id="pl-link" autocomplete="off" spellcheck="false" placeholder="Of plak een link: https://open.spotify.com/playlist/...">
-      <div class="row"><button class="go" id="pl-use">Deze afspeellijst gebruiken</button></div>
-      <div class="msg" id="pl-msg"></div>
-    </div>
-
-
-    <div class="gm">
-      <h2><i data-icon="grid-3x3"></i>Muziekbingo</h2>
-      <p>Elke gast krijgt op zijn telefoon een kaart met 16 titels uit de afspeellijst. Wat speelt, wordt afgestreept.
-        Een volle rij, kolom of diagonaal is bingo: 150 punten voor de eerste, 100 voor de tweede, daarna 50.</p>
-      <div class="live-box" id="bg-live"></div>
-      <div class="row"><button class="go" id="bg-toggle">Bingo starten</button></div>
-      <div class="msg" id="bg-msg"></div>
-    </div>
-
-
-
+    <div class="games-more">
     <div class="gm">
       <h2><i data-icon="trophy"></i>Stand van de avond</h2>
       <p>De punten van alle spellen bij elkaar. Aan het eind van het feest zet je de winnaar groot op de schermen.</p>
       <div id="sc-board"></div>
       <div class="row"><button id="sc-stand">Tussenstand tonen</button><button class="go" id="sc-show">Winnaar tonen</button><button id="q-reset">Nieuw feest</button></div>
       <div class="msg" id="sc-msg"></div>
+    </div>
+    <div class="gm">
+      <h2><i data-icon="list-music"></i>Afspeellijst voor de spellen <small id="pl-now"></small></h2>
+      <p>Muziekbingo en Stem het volgende nummer kiezen hun nummers uit deze lijst.</p>
+      <div class="row"><select id="pl-list"><option value="">Kies een van je afspeellijsten…</option></select>
+        <button id="pl-load">Ophalen</button></div>
+      <input id="pl-link" autocomplete="off" spellcheck="false" placeholder="Of plak een link: https://open.spotify.com/playlist/...">
+      <div class="row"><button class="go" id="pl-use">Deze afspeellijst gebruiken</button></div>
+      <div class="msg" id="pl-msg"></div>
     </div>
     </div>
   </section>
@@ -930,7 +1036,7 @@
     <label class="check"><input type="checkbox" id="snd-duck"> Muziek even zachter bij meldingen en grote momenten. Bij Belangrijk 5 seconden bijna stil.</label>
     <label class="check"><input type="checkbox" id="snd-tap"> Een tikje en een korte trilling op de telefoon van gasten als ze iets aantikken</label>
     <label for="snd-which">Welk geluid wil je testen?</label>
-    <select id="snd-which"><option value="ding">Melding</option><option value="question">Vraag in beeld</option><option value="timeup">Tijd om</option>
+    <select id="snd-which"><option value="ding">Melding</option><option value="newgame">Nieuw spel</option><option value="question">Vraag in beeld</option><option value="timeup">Tijd om</option>
       <option value="reveal">Uitslag</option><option value="yes">Goed antwoord</option><option value="clack">Het rad stopt</option>
       <option value="bingo">Bingo</option><option value="leader">Nieuwe koploper</option><option value="fanfare">Winnaar</option></select>
     <div class="row"><button class="go" id="snd-save">Opslaan</button><button id="snd-test">Geluid testen</button></div>
@@ -1285,7 +1391,9 @@ const GAMES = { quiz: ["q-msg", "Raad het nummer", "quiz_on"], year: ["yr-msg", 
   trivia: ["tv-msg", "De PubQuiz", "trivia_on"],
   wod: ["wd-msg", "Waarheid of durven", "wod_on"], rad: ["rd-msg", "Het Rad van fortuin", "rad_on"],
   tek: ["tk-msg", "Tekenen en raden", "tek_on"], bingo: ["bg-msg", "Bingo", "bingo"] };
+let startedHere = false;   // a game was started on this page: its card moves to the top, and the page goes along
 async function api(path, body) {
+  if (GAMES[path] && body && body.on === true) startedHere = true;
   const pa = (state && state.party) || {};
   const stopped = GAMES[path] && body && body.on === true && !pa[GAMES[path][2]]
     ? Object.keys(GAMES).filter(g => g !== path && pa[GAMES[g][2]]).map(g => GAMES[g][1]) : [];
@@ -2035,7 +2143,12 @@ function renderParty() {
     .filter(Boolean).join(" · ");
   $("v-live").textContent = pa.vote_on ? `${pa.votes || 0}/${pa.vote_need ?? pa.vote_needed} stemmen` : "";
   $("d-live").textContent = DECOR_NAMES[state.decor_now] ? "nu: " + DECOR_NAMES[state.decor_now] : "";
-  $("q-toggle").textContent = pa.quiz_on ? "Quiz stoppen" : "Quiz starten";
+  for (const el of document.querySelectorAll(".game")) {   // the game that is on: first, and wide
+    const on = !!pa[GAMES[el.dataset.game][2]];
+    if (on && !el.classList.contains("on") && startedHere) { startedHere = false; setTimeout(() => $("s-party").scrollIntoView({ block: "start" }), 50); }
+    el.classList.toggle("on", on);
+  }
+  $("q-toggle").textContent = pa.quiz_on ? "Stoppen" : "Starten";
   $("q-toggle").className = pa.quiz_on ? "bad" : "go";
   $("yr-toggle").textContent = pa.year_on ? "Stoppen" : "Starten";
   $("yr-toggle").className = pa.year_on ? "bad" : "go";
@@ -2125,7 +2238,7 @@ function renderParty() {
   $("nx-live").innerHTML = !nx ? "" : nx.options.map((t, i) =>
     `${"ABC"[i]}. <b>${esc(t)}</b> · ${nx.votes[i]} ${nx.votes[i] === 1 ? "stem" : "stemmen"}${i === nx.queued ? " · <b>gaat in de wachtrij</b>" : ""}`).join("<br>");
 
-  $("bg-toggle").textContent = pa.bingo ? "Bingo stoppen" : "Bingo starten";
+  $("bg-toggle").textContent = pa.bingo ? "Stoppen" : "Starten";
   $("bg-toggle").className = pa.bingo ? "bad" : "go";
   const bg = pa.bingo;
   $("bg-live").innerHTML = !bg ? "" : `<b>${bg.players}</b> ${bg.players === 1 ? "speler" : "spelers"} · <b>${bg.played}</b> nummers gespeeld` +

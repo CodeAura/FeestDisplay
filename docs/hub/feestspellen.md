@@ -9,6 +9,8 @@ Sinds versie 2.6.0 kunnen je gasten meedoen vanaf hun eigen telefoon. Je stelt a
 
 Er loopt **één spel tegelijk**: start je er een, dan stopt de Hub het spel dat nog aanstond, en het dashboard zegt welk. Het gaat om Raad het nummer, Raad het jaar, de snelle ronde, bingo, Ik heb nog nooit…, de PubQuiz, Waarheid of durven, Tekenen en raden en het Rad van fortuin. Stemmen op het volgende nummer, berichten en verzoeknummers lopen gewoon door.
 
+Start er een spel, dan klinkt er een kort geluid op de schermen die geluid afspelen.
+
 {% hint style="info" %}
 De feestspellen werken met het Spotify-account dat je aan de Hub hebt gekoppeld. Zie [Je eigen Spotify-app maken](../aan-de-slag/spotify-app.md).
 {% endhint %}

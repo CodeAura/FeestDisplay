@@ -129,6 +129,9 @@ const Sound = (() => {
       [N.C6, N.E6, N.G6].forEach(f => tone(c, f, 0.42, 1.3, 0.2, "bell", "triangle"));
     },
     // Buzz! open: go.
+    // The host starts a game: two calls and a bright chord, so the room looks up.
+    newgame: c => { [0, 0.16].forEach(t => tone(c, N.G5, t, 0.14, 0.32, "bell", "triangle")); noise(c, 0.3, 0.1, 0.5, 600);
+      [N.C6, N.E6, N.G6].forEach(f => tone(c, f, 0.34, 1.1, 0.2, "bell", "triangle")); },
     go: c => { tone(c, N.E6, 0, 0.12, 0.3, "bell", "triangle"); tone(c, N.A5 * 2, 0.1, 0.5, 0.3, "bell", "triangle"); },
     // Waarheid of durven: done is a bright run up, skipped a soft "womp womp".
     yes: c => [N.E5, N.G5, N.C6, N.E6].forEach((f, i) => tone(c, f, i * 0.07, i === 3 ? 0.9 : 0.2, 0.26, "bell", "triangle")),
@@ -238,6 +241,7 @@ const Sound = (() => {
     clack: (c, d) => { noise(c, 0, 0.12, 0.9, 900); d.hit(c, 0.05, 0.7); d.v(c, F(d.up[2]), 0.08, 0.6, 0.22); },
     leader: (c, d) => { d.up.slice(0, 3).forEach((m, i) => d.v(c, F(m), i * 0.07, 0.14, 0.22)); [0.22, 0.38].forEach((t, i) => d.v(c, F(d.up[3]), t, i ? 0.7 : 0.12, 0.26)); },
     resume: (c, d) => { d.hit(c, 0); d.up.forEach((m, i) => d.v(c, F(m), i * 0.1, i === 3 ? 0.9 : 0.2, 0.26)); d.hit(c, 0.45, 0.7); },
+    newgame: (c, d) => { [0, 0.16].forEach(t => { d.hit(c, t, 0.7); d.v(c, F(d.up[0]), t, 0.13, 0.28); }); d.up.slice(1).forEach(m => d.v(c, F(m), 0.34, 0.9, 0.2)); d.hit(c, 0.34); },
     request: (c, d) => { d.up.forEach((m, i) => d.v(c, F(m), i * 0.09, 0.25, 0.2)); d.v(c, F(d.up[2]), 0.42, 0.9, 0.2); },
     fanfare: (c, d) => {
       d.tune.forEach(([m, at, len]) => d.v(c, F(m), at * d.beat, len * d.beat * 0.92, 0.28));

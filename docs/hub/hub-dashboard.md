@@ -119,7 +119,7 @@ De Hub wisselt nooit zelf: alleen jij kiest welk account actief is. Speelt er op
 
 Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; er komt geen tweede bij. Verloopt de koppeling van één account, dan verdwijnt alleen dat account uit de rij.
 * **⬇️ Update beschikbaar** (alleen bij een Hub op een server): staat er een nieuwe versie klaar, dan verschijnt er een venster over het dashboard, net als "Wat is er nieuw". Kies **Bijwerken naar …** of **Later** (dan zie je het bij je volgende bezoek weer). Zelf kijken kan onder **Hub → Controleren op updates**.
-* **🎉 Spellen**: 🎤 _Raad het nummer_, de afspeellijst voor de spellen, _Stem het volgende nummer_, _Muziekbingo_, _Verzoeknummers_ en de _Stand van de avond_, met de QR-code van de gastenpagina. Zie [Feestspellen](feestspellen.md).
+* **🎉 Spellen**: elk spel heeft een eigen kaart met een kleine demo, een korte uitleg en een knop **Starten**. Het spel dat loopt, staat bovenaan met **Nu bezig**. Eigen vragen, Automatisch en de volledige uitleg staan onder **Uitleg en instellen**. Daaronder staan de _Stand van de avond_ en de afspeellijst voor de spellen. Zie [Feestspellen](feestspellen.md).
 * **💬 Berichten & foto's**: berichtjes van gasten (met of zonder goedkeuring, met of zonder foto) en het fotoalbum met slideshow. Met **Bericht sturen** zet je zelf een bericht in de wachtrij, zonder goedkeuring en met jouw naam als host erbij (of de naam van de Hub als je geen naam hebt ingevuld).
 * **📺 Scherm & songtekst**: hoeveel komende nummers de schermen tonen, songteksten aan of uit, en **Songtekst later tonen**.
 * **👎 Skip-stemmen**: gasten stemmen om het nummer over te slaan; kies hoeveel stemmen er nodig zijn of laat het automatisch.

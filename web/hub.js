@@ -881,6 +881,7 @@ const Hub = (() => {
     photos: "Foto's sturen", next: "Stem het volgende nummer", bingo: "Muziekbingo", req: "Verzoeknummers",
     year: "Raad het jaar", buzz: "Snelle ronde", nooit: "Ik heb nog nooit…", trivia: "PubQuiz", wod: "Waarheid of durven",
     rad: "Rad van fortuin", tek: "Tekenen en raden" };
+  const GAME_KEYS = ["quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek", "bingo", "next"];   // these also get a sound
   let guestHasSeen = null, newTimer = 0;
   function newOnGuestPage(has) {
     if (!has) return;
@@ -892,6 +893,7 @@ const Hub = (() => {
     guestHasSeen = has;
     if ((!fresh.length && !gone.length) || !$("hubdown").hidden) return;
     const list = keys => { const n = keys.map(k => GUEST_NAMES[k]); return n.length > 1 ? n.slice(0, -1).join(", ") + " en " + n[n.length - 1] : n[0]; };
+    if (fresh.some(k => GAME_KEYS.includes(k))) sound("newgame");
     const pill = $("newpill");
     pill.querySelector(".t").textContent = fresh.length
       ? "Nieuw op de gastenpagina: " + list(fresh) + (gone.length ? ". Gestopt: " + list(gone) : "")
