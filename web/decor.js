@@ -18,6 +18,11 @@ const Decor = (() => {
     #decor-lights g:nth-of-type(3n+1) > .b, #decor-lights g:nth-of-type(3n+1) > .b .glow { animation-delay: -1.2s; }
     #decor-lights .f { transform-box: fill-box; transform-origin: 50% 0; animation: decor-sway 2.6s ease-in-out infinite alternate; }
     #decor-lights g:nth-of-type(2n) > .f { animation-delay: -1.3s; }
+    /* A slow screen: every step of an animation in the garland draws all of it again. So the pennants hang still and the
+       lights change in three groups, a little under once a second (twinkle). */
+    body.lite #decor-lights :is(.b, .glow, .f) { animation: none; }
+    body.lite #decor-lights[data-t="0"] g:nth-of-type(3n) > .b, body.lite #decor-lights[data-t="1"] g:nth-of-type(3n+1) > .b,
+    body.lite #decor-lights[data-t="2"] g:nth-of-type(3n+2) > .b { opacity: .5; }
     @keyframes decor-twinkle { from { opacity: .6; } to { opacity: 1; } }
     @keyframes decor-glow { from { opacity: .25; } to { opacity: 1; } }
     @keyframes decor-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
@@ -153,7 +158,12 @@ const Decor = (() => {
       + (flags ? "" : `<path d="${wire}" fill="none" stroke="#2f4733" stroke-width="1" stroke-dasharray="5 4" transform="translate(0 .8)"/>`)
       + items;
   }
-  let redraw = null;
+  let redraw = null, tw = 0;
+  const lite = () => document.body.classList.contains("lite");   // the light mode for slow screens (hub.js)
+  setInterval(() => {
+    const svg = !calm && lite() && document.querySelector("#decor-lights.lights");
+    if (svg) svg.dataset.t = tw = (tw + 1) % 3;
+  }, 1200);
 
   // What moves over the page. Snow: soft flakes. Fireworks: now and then a burst of sparks. Confetti: little paper
   // strips tumbling down. Bats: flapping across now and then. Balloons: rising slowly.
@@ -163,7 +173,8 @@ const Decor = (() => {
     document.body.append(cv);
     const g = cv.getContext("2d");
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
-    let W, H, U, items = [], sparks = [], next = 0;
+    let W, H, U, items = [], sparks = [], next = 0, drawn = 0;
+    const light = lite(), k = light ? 2 : 1;   // light: 30 frames a second, each step twice as big, half as many
     const make = (anywhere) => {
       const it = { x: Math.random() * W, y: anywhere ? Math.random() * H : -20 * U, d: Math.random() * 6.28 };
       if (kind === "snow") Object.assign(it, { r: 1 + Math.random() * 3, s: .3 + Math.random() * .9 });
@@ -178,14 +189,14 @@ const Decor = (() => {
       const count = kind === "snow" ? Math.round(Math.min(140, W * H / 14000))
         : kind === "confetti" ? Math.round(Math.min(90, W * H / 22000))
         : kind === "balloons" ? Math.round(Math.min(10, 3 + W * H / 300000)) : 0;
-      items = Array.from({ length: count }, () => make(true));
+      items = Array.from({ length: Math.ceil(count / k) }, () => make(true));
     };
     size();
     addEventListener("resize", size);
     const burst = () => {
       const x = W * (.15 + Math.random() * .7), y = H * (.12 + Math.random() * .35);
       const big = performance.now() < rush ? 1.7 : 1;   // midnight: bigger, fuller bursts
-      const hue = [45, 330, 200, 280, 0][Math.floor(Math.random() * 5)], n = Math.round((50 + Math.random() * 30) * big);
+      const hue = [45, 330, 200, 280, 0][Math.floor(Math.random() * 5)], n = Math.round((50 + Math.random() * 30) * big / k);
       for (let i = 0; i < n; i++) {
         const a = (i / n) * 6.28, v = (2 + Math.random() * 3) * U * big;
         sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue });
@@ -207,13 +218,15 @@ const Decor = (() => {
       g.restore();
     };
     const draw = (t) => {
+      if (light && t && t - drawn < 30) { if (!calm) raf = requestAnimationFrame(draw); return; }
+      drawn = t;
       g.clearRect(0, 0, W, H);
       if (kind === "snow") {
         g.fillStyle = "rgba(255,255,255,.8)";
         g.beginPath();
         for (const f of items) {
           if (!calm) {
-            f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .4;
+            f.y += f.s * k; f.d += .01 * k; f.x += Math.sin(f.d) * .4 * k;
             if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
           }
           g.moveTo(f.x + f.r, f.y);
@@ -222,7 +235,7 @@ const Decor = (() => {
         g.fill();
       } else if (kind === "confetti") {
         for (const c of items) {
-          if (!calm) { c.y += c.s; c.d += c.spin; c.x += Math.sin(c.d * .7) * .6 * U; }
+          if (!calm) { c.y += c.s * k; c.d += c.spin * k; c.x += Math.sin(c.d * .7) * .6 * U * k; }
           if (c.y > H + 20 * U) Object.assign(c, make(false));
           g.save(); g.translate(c.x, c.y); g.rotate(c.d);
           g.scale(1, Math.cos(c.d * 1.3));   // the strip turns over as it falls
@@ -232,7 +245,7 @@ const Decor = (() => {
         }
       } else if (kind === "balloons") {
         for (const b of items) {
-          if (!calm) { b.y -= b.s; b.d += .01; b.x += Math.sin(b.d) * .3 * U; }
+          if (!calm) { b.y -= b.s * k; b.d += .01 * k; b.x += Math.sin(b.d) * .3 * U * k; }
           if (b.y < -b.r * 4) Object.assign(b, make(false));
           const r = b.r;
           g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = Math.max(1, U);
@@ -253,7 +266,7 @@ const Decor = (() => {
           next = t + 1200 + Math.random() * 2600;
         }
         for (const b of items) {
-          if (!calm) { b.x += b.vx; b.d += .02; b.y += Math.sin(b.d) * .8 * U; }
+          if (!calm) { b.x += b.vx * k; b.d += .02 * k; b.y += Math.sin(b.d) * .8 * U * k; }
           bat(b, t);
         }
         items = items.filter((b) => b.x > -80 * U && b.x < W + 80 * U);
@@ -265,7 +278,7 @@ const Decor = (() => {
         }
         g.globalCompositeOperation = "lighter";
         for (const s of sparks) {
-          s.x += s.vx; s.y += s.vy; s.vy += .03; s.vx *= .985; s.vy *= .985; s.life -= .009;
+          for (let i = 0; i < k; i++) { s.x += s.vx; s.y += s.vy; s.vy += .03; s.vx *= .985; s.vy *= .985; s.life -= .009; }
           const r = (1.2 + 2 * s.life) * U;
           g.fillStyle = `hsla(${s.hue} 100% 70% / ${Math.max(0, s.life)})`;
           g.beginPath(); g.arc(s.x, s.y, r, 0, 6.28); g.fill();
@@ -283,7 +296,7 @@ const Decor = (() => {
     return () => removeEventListener("resize", size);
   }
 
-  let unsky = null;
+  let unsky = null, wasLite = false;
   function clear() {
     cancelAnimationFrame(raf);
     if (unsky) unsky();
@@ -296,8 +309,9 @@ const Decor = (() => {
 
   function set(name) {
     name = forced || (THEMES[name] ? name : "");
-    if (name === now) return;
+    if (name === now && lite() === wasLite) return;
     now = name;
+    wasLite = lite();
     clear();
     if (!name) return;
     const th = THEMES[name];

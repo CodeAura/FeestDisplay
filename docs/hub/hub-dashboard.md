@@ -90,6 +90,14 @@ Of je de uitleg al hebt gezien, onthoudt elke browser zelf: op je telefoon zie j
 **Windows** vraagt de eerste keer of FeestDisplay op het netwerk mag. Kies **Privénetwerken**, anders kunnen de tv en je telefoon de Hub niet bereiken.
 {% endhint %}
 
+## Hapert een scherm?
+
+Bij **Overzicht → Schermen** staat bij elk scherm de schakelaar **Lichte stand**. Dat scherm gebruikt dan zuinigere effecten: glas zonder live vervaging, minder vlokken, en lampjes die in groepjes knipperen. Alles blijft zichtbaar en het beeld loopt veel soepeler.
+
+* Op **Android TV** staat hij vanzelf aan.
+* Een ander scherm zet hem zelf aan als het een tijdje te traag is.
+* Kies je zelf aan of uit, dan onthoudt de Hub dat voor dat scherm.
+
 ## Schermen koppelen
 
 | Scherm | Koppelen |

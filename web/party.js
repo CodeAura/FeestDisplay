@@ -86,25 +86,49 @@ function swapAnim() {
 
 /** The cover, and the same cover blurred over the whole screen. The new backdrop fades in over the old one; the glass
  *  layers (a notice, the break) use it too, through --art. */
+/** The light mode: the cover blurred once, in a tiny picture that grows smooth by itself, as a data: address. The CSS blur
+ *  is done again whenever a layer with it comes into view, and stalled a tv for up to a second. "" when it can't be read. */
+function softCover(img) {
+  try {
+    const c = document.createElement("canvas"), g = c.getContext("2d"), s = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if (!s || !h) return "";
+    c.width = 64; c.height = 36;
+    g.filter = "blur(3px) saturate(1.4)";
+    const k = Math.max(80 / s, 52 / h);   // a little past the edges, or the blur leaves them dark
+    g.drawImage(img, 32 - s * k / 2, 18 - h * k / 2, s * k, h * k);
+    return c.toDataURL("image/png");
+  } catch { return ""; }   // the picture's server doesn't allow reading it
+}
+
 let backLayer = 0;
 function showArt(url) {
   shownArt = url || "";
   const css = url ? `url("${url.replace(/"/g, "%22")}")` : "";
   $("cover").style.backgroundImage = css;
   document.documentElement.style.setProperty("--art", css || "none");
-  const layers = [$("backdrop"), $("backdrop2")];
+  const lite = document.body.classList.contains("lite"), layers = [$("backdrop"), $("backdrop2")];
+  if (!url || !lite) document.body.classList.remove("soft");
   const old = layers[backLayer];
   if (!url) { layers.forEach(l => l.classList.remove("on")); return; }
   backLayer = 1 - backLayer;
   const bd = layers[backLayer];
   bd.classList.remove("on");
-  bd.style.backgroundImage = css;
+  bd.classList.remove("soft");
+  bd.style.backgroundImage = lite ? "none" : css;
   old.after(bd);   // on top of the old one, still under the rest of the screen
   // Fade the new one in once the image is there, then let the old one go.
   const img = new Image();
+  if (lite) img.crossOrigin = "anonymous";
   // Not requestAnimationFrame: that never runs in a hidden tab or a TV app in the background.
   img.onload = img.onerror = () => {
     if (layers[backLayer] !== bd) return;   // an even newer cover came first
+    if (lite) {
+      const soft = softCover(img);
+      bd.style.backgroundImage = soft ? `url("${soft}")` : css;
+      bd.classList.toggle("soft", !!soft);
+      document.documentElement.style.setProperty("--soft", soft ? `url("${soft}")` : "none");
+      document.body.classList.toggle("soft", !!soft);
+    }
     void bd.offsetWidth;                    // start the fade from opacity 0
     bd.classList.add("on");
     setTimeout(() => { if (layers[backLayer] === bd) old.classList.remove("on"); }, 1300);
@@ -335,16 +359,24 @@ const viz = (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   cv.id = "viz";
   box.prepend(cv);
-  let on = false, raf = 0, W = 0, H = 0, D = 1, color = "", colorAt = 0;
+  let on = false, raf = 0, W = 0, H = 0, D = 1, color = "", colorAt = -1e9, drawn = 0, lite = false, wait = 0;
+  // Something fills the screen over the waves: a game, a notice, the break, the slideshow, the reveal.
+  const covered = () => !!document.getElementById("reveal") || ["quiz", "notice", "pause", "slides", "ending"].some((id) => $(id) && !$(id).hidden);
   const fit = () => {
-    D = Math.min(devicePixelRatio || 1, 2);
+    D = lite ? 1 : Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(cv.clientWidth * D), h = Math.round(cv.clientHeight * D);
     if (w === W && h === H) return;
     W = cv.width = w; H = cv.height = h;
   };
   const draw = (t) => {
-    fit();
-    if (t - colorAt > 1000 || !color) {   // the accent follows the cover
+    if (lite && t - drawn < 30) { if (on && !calm) raf = requestAnimationFrame(draw); return; }
+    drawn = t;
+    // Once a second, not every frame: asking for the size makes the browser lay out the page there and then.
+    if (t - colorAt > 1000 || !color) {
+      if (!calm && covered()) { colorAt = -1e9; if (on) wait = setTimeout(() => { raf = requestAnimationFrame(draw); }, 500); return; }
+      lite = document.body.classList.contains("lite");   // a slow screen: half as sharp, fewer waves, 30 a second
+      fit();
+      // the accent follows the cover
       color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#a1cca5";
       colorAt = t;
     }
@@ -353,13 +385,13 @@ const viz = (() => {
       g.globalCompositeOperation = "lighter";
       g.strokeStyle = g.fillStyle = color;
       // Waves: thin at the ends, each with its own speed and swell.
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < (lite ? 4 : 6); k++) {
         const amp = H * .22 * (.5 + .5 * Math.sin(t * .0007 + k * 1.7)), f = (1.1 + k * .33) * 6.283 / W;
         const v = (.0005 + k * .00013) * (k % 2 ? -1 : 1);
         g.globalAlpha = k === 0 ? .7 : .38 - k * .04;
         g.lineWidth = (k === 0 ? 3 : 1.6) * D;
         g.beginPath();
-        for (let x = 0; x <= W; x += 6 * D) {
+        for (let x = 0; x <= W; x += (lite ? 10 : 6) * D) {
           const env = Math.pow(Math.sin(Math.PI * x / W), 1.6);
           const y = H / 2 + env * amp * (Math.sin(x * f + t * v + k) + .35 * Math.sin(x * f * 2.3 - t * v * 1.6 + k * 2));
           x ? g.lineTo(x, y) : g.moveTo(x, y);
@@ -376,6 +408,8 @@ const viz = (() => {
     on = want;
     box.classList.toggle("viz", on);
     cancelAnimationFrame(raf);
+    clearTimeout(wait);
+    colorAt = -1e9;
     if (on) raf = requestAnimationFrame(draw);
   };
 })();
@@ -408,7 +442,12 @@ function lyricMotion(cur, step) {
   Motion.killTweensOf(lyricEls);
   if (step) {
     Motion.fromTo(lyricEls, { y: "1.3em" }, { y: 0, duration: .6, ease: "power3.out", stagger: .03, clearProps: "transform" });
-    Motion.fromTo(lyricEls[0], { color: "#fff", filter: "blur(0px)" }, { color: "#fff5", filter: "blur(1.5px)", duration: .8, ease: "power1.out", clearProps: "color" });
+    if (document.body.classList.contains("lite")) Motion.fromTo(lyricEls[0], { color: "#fff" }, { color: "#fff5", duration: .8, clearProps: "color,filter" });
+    else Motion.fromTo(lyricEls[0], { color: "#fff", filter: "blur(0px)" }, { color: "#fff5", filter: "blur(1.5px)", duration: .8, ease: "power1.out", clearProps: "color" });
+  }
+  if (document.body.classList.contains("lite")) {   // no glow: a filter is drawn again for every frame
+    Motion.fromTo(cur, { opacity: .2, scale: .9, transformOrigin: "0% 50%" }, { opacity: 1, scale: 1, duration: .7, ease: "back.out(1.7)", clearProps: "opacity,transform" });
+    return;
   }
   Motion.fromTo(cur, { opacity: .2, scale: .9, transformOrigin: "0% 50%", filter: "drop-shadow(0 0 18px rgb(161 204 165 / .9))" },
     { opacity: 1, scale: 1, duration: .7, ease: "back.out(1.7)", filter: "drop-shadow(0 0 0px rgb(161 204 165 / 0))",

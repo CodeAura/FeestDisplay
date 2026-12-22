@@ -1,0 +1,30 @@
+"""Tests for the light mode: what a screen reports, and the host's choice per screen.
+
+    python3 tools/test_lite.py
+"""
+import json
+import pathlib
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "hub"))
+import feestdisplay_hub as H  # noqa: E402
+
+with tempfile.TemporaryDirectory() as d:
+    hub = H.Hub(pathlib.Path(d), ROOT / "web", 0)
+    poll = lambda sid, **q: hub.screen_poll({"id": sid, "name": sid, **q}, "192.168.1.9")[1]  # noqa: E731
+    shown = lambda sid: next(s["lite"] for s in hub.admin_state()["screens"] if s["id"] == sid)  # noqa: E731
+    pick = lambda **b: hub.admin("screen", b)[0]  # noqa: E731
+    assert poll("tv-een", kind="tv", lite="1")["lite"] is None and shown("tv-een") is True      # the screen decides
+    assert poll("pc-een", lite="0")["lite"] is None and shown("pc-een") is False
+    poll("oud-scherm")
+    assert shown("oud-scherm") is None                                                          # an older screen: no switch
+    assert pick(id="tv-een", lite=False) == 200
+    assert poll("tv-een", kind="tv", lite="1")["lite"] is False and shown("tv-een") is False    # at once, not after the next poll
+    assert pick(id="pc-een", lite=True) == 200 and poll("pc-een", lite="0")["lite"] is True
+    assert pick(id="bestaat-niet", lite=True) == 404
+    assert pick(id="pc-een", name="Bar") == 200 and shown("pc-een") is True                      # a new name keeps it
+    assert json.loads((pathlib.Path(d) / "hub.json").read_text())["lite"] == {"tv-een": False, "pc-een": True}
+    assert pick(id="pc-een", forget=True) == 200 and poll("pc-een", lite="0")["lite"] is None
+print("ok  lichte stand")

@@ -48,6 +48,30 @@ const Hub = (() => {
     if (why !== null) el.querySelector("small").textContent = why;
   }
 
+  // The light mode: the same screen with cheaper effects (body.lite). The host's choice for this screen; without one a tv
+  // always has it, and another screen when it turns out to draw fewer than 24 frames a second three times in a row.
+  let wantLite = null, slow = 0;
+  function setLite() {
+    const was = document.body.classList.contains("lite"), is = wantLite === null ? kind() === "tv" || slow >= 3 : wantLite;
+    if (is === was) return;
+    document.body.classList.toggle("lite", is);
+    if (last && typeof shownArt !== "undefined" && shownArt) showArt(shownArt);   // the cover behind, for the new mode
+  }
+  setLite();
+  function measure() {
+    if (wantLite !== null || kind() === "tv" || slow >= 3 || document.hidden) return;
+    let n = 0, t0 = 0;
+    const f = (t) => {
+      if (document.hidden) return;
+      t0 = t0 || t;
+      if (t - t0 < 3000) { n++; requestAnimationFrame(f); return; }
+      slow = n / (t - t0) * 1000 < 24 ? slow + 1 : 0;
+      setLite();
+    };
+    requestAnimationFrame(f);
+  }
+  setInterval(measure, 20000);
+
   let polls = 0;
   async function poll() {
     if (location.port === "8769" && params.get("hub") && polls++ % 5 === 4) {   // the desktop app knows where the Hub is now
@@ -62,7 +86,8 @@ const Hub = (() => {
     }
     const q = new URLSearchParams({ id: screenId(), name: name(), kind: kind(), v: VERSION,
       song: now ? `${now.title} – ${now.artist}` : "", ctl: Media.can() ? "1" : "0",
-      playing: now && now.playing ? "1" : "0", res, c: window.SP_COLOR || "", ph: photoErr });
+      playing: now && now.playing ? "1" : "0", res, c: window.SP_COLOR || "", ph: photoErr,
+      lite: document.body.classList.contains("lite") ? "1" : "0" });
     try {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000), sent = Date.now();
       const r = await fetch(`${b}/api/screen?${q}`, { cache: "no-store", signal: ctl.signal });
@@ -173,10 +198,11 @@ const Hub = (() => {
         Motion.killTweensOf(b); Motion.set(b, { clearProps: "all" });
         if (m.host) {
           Motion.timeline({ delay: .45 })
-            .fromTo(b, { scale: 0, rotation: -8, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: .8, ease: "back.out(2.4)" })
+            .fromTo(b, { scale: 0, rotation: -8, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: .8, ease: "back.out(2.4)" });
+          if (!document.body.classList.contains("lite")) Motion   // the glow is drawn again for every frame
             .fromTo(b, { boxShadow: "0 0 0px 0px rgba(0,0,0,0)" },   // GSAP tweens plain numbers: the cover colour as rgb, the size in px
               { boxShadow: `0 0 ${b.offsetHeight * .9}px ${b.offsetHeight * .08}px ${getComputedStyle(b).color}`,
-                duration: 1.1, ease: "sine.inOut", repeat: 7, yoyo: true });
+                duration: 1.1, ease: "sine.inOut", delay: 1.25, repeat: 7, yoyo: true });
         }
       }
     }
@@ -391,7 +417,7 @@ const Hub = (() => {
         const out = q.outcomes && q.outcomes[q.oi];
         if (out === "Iedereen" || out === "Regel") setTimeout(() => sound("special"), left + 350);
         requestAnimationFrame(() => requestAnimationFrame(() => {
-          for (const g of w.querySelectorAll("g[data-to]")) {
+          for (const g of w.querySelectorAll("[data-to]")) {
             g.style.transition = `transform ${left}ms cubic-bezier(.15, .7, .1, 1)`;
             g.style.transform = `rotate(${g.dataset.to}deg)`;
           }
@@ -550,15 +576,23 @@ const Hub = (() => {
     }
     tickQuiz();
   }
-  /** The wheel as SVG: rings of segments; spin: from 0 (the card turns them), else already landed. */
+  /** The wheel: two rings of segments and the pointer, each an SVG of its own on top of the other, so a turning ring is a
+   *  picture the video chip turns (as one drawing, a tv drew every segment and name again for each frame). spin: from 0
+   *  (the card turns them), else already landed. */
   function wheel(q, spin) {
-    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "-112 -112 224 224");
-    svg.setAttribute("class", "wheel" + (spin ? "" : " landed"));
+    const NS = "http://www.w3.org/2000/svg", box = document.createElement("div");
+    box.className = "wheel " + (spin ? "spin" : "landed");
+    const layer = (...parts) => {
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "-112 -112 224 224");
+      svg.append(...parts);
+      box.append(svg);
+      return svg;
+    };
     const pt = (r, a) => [+(r * Math.sin(a * Math.PI / 180)).toFixed(2), +(-r * Math.cos(a * Math.PI / 180)).toFixed(2)];
     const seed = parseInt(String(q.id).slice(0, 6), 16) || 0;   // the same on every screen
     function ring(labels, target, ro, ri, cls, turns, max) {
-      const n = labels.length, step = 360 / n, g = document.createElementNS(NS, "g");
+      const n = labels.length, step = 360 / n, g = layer();
       labels.map(Icon.plain).forEach((label, i) => {
         const a0 = i * step, a1 = a0 + step, am = a0 + step / 2, big = step > 180 ? 1 : 0;
         const [x0, y0] = pt(ro, a0), [x1, y1] = pt(ro, a1), [x2, y2] = pt(ri, a1), [x3, y3] = pt(ri, a0);
@@ -578,14 +612,14 @@ const Hub = (() => {
     // Few names: the ring repeats them, so the wheel looks full; the one picked lands in one of its copies.
     const n = q.names.length, reps = Math.max(1, Math.ceil(8 / n)), names = [];
     for (let r = 0; r < reps; r++) names.push(...q.names);
-    const outer = ring(names, q.pick + n * (seed % reps), 104, 62, "nm", 5, 10);
-    const inner = ring(q.outcomes, q.oi, 59, 24, "oc", -4, 10);
+    ring(names, q.pick + n * (seed % reps), 104, 62, "nm", 5, 10);
+    ring(q.outcomes, q.oi, 59, 24, "oc", -4, 10);
     const hub = document.createElementNS(NS, "circle");
     hub.setAttribute("r", "21"); hub.setAttribute("class", "hub");
     const pin = document.createElementNS(NS, "path");
     pin.setAttribute("d", "M-9 -112L9 -112L0 -92Z"); pin.setAttribute("class", "pin");
-    svg.append(outer, inner, hub, pin);
-    return svg;
+    layer(hub, pin);
+    return box;
   }
 
   function tickQuiz() {
@@ -633,6 +667,7 @@ const Hub = (() => {
   }
 
   function apply(d) {
+    if (d) { wantLite = typeof d.lite === "boolean" ? d.lite : null; setLite(); }
     if (d) reveal = d.reveal !== false;   // an older Hub doesn't say: then it may
     // The welcome show, once per start by the host (or the first guests); not with "Alleen de muziek"
     const wel = d && d.welcome;
@@ -837,6 +872,12 @@ const Hub = (() => {
     }
     do slideI = (slideI + 1) % album.length; while (badPhotos.has(album[slideI].id));
     const p = album[slideI], src = `${base()}/foto/${p.id}.jpg`;
+    if (!document.body.classList.contains("lite")) { showSlide(box, p, src); return; }
+    const pre = new Image();   // the light mode: unpacked before it flies in, not halfway
+    pre.src = src;
+    pre.decode().catch(() => {}).then(() => { if (album && !box.hidden) showSlide(box, p, src, pre); });
+  }
+  function showSlide(box, p, src, pre) {
     box.querySelectorAll("figure").forEach(f => {
       if (f.dataset.out) { f.remove(); return; }
       f.dataset.out = "1";
@@ -848,17 +889,31 @@ const Hub = (() => {
     const f = document.createElement("figure");
     f.className = "glass " + (Motion ? "g" : FLY[slideI % FLY.length]);
     f.innerHTML = `<div class="ph"><img alt=""></div><figcaption><div><b></b><span></span></div><i></i></figcaption>`;
-    const img = f.querySelector("img");
+    // The light mode: one copy as big as it is shown. The photo itself is several times larger, and a tv makes it smaller
+    // again for every step of the slow zoom.
+    let small = null, soft = "";
+    if (pre && pre.naturalWidth) {
+      small = document.createElement("canvas");
+      small.width = Math.round(Math.min(innerHeight * .86, innerWidth * .68) * Math.min(devicePixelRatio || 1, 1.5));
+      small.height = Math.round(small.width * .75);
+      const k = Math.max(small.width / pre.naturalWidth, small.height / pre.naturalHeight), w = pre.naturalWidth * k, h = pre.naturalHeight * k;
+      small.getContext("2d").drawImage(pre, (small.width - w) / 2, (small.height - h) / 2, w, h);
+      f.querySelector("img").replaceWith(small);
+      soft = softCover(small);
+    }
+    const img = f.querySelector("img, canvas");
     img.onload = () => { if (photoErr) photoErr = ""; };
     img.onerror = () => photoFailed(p, src, f);
-    img.src = src;
+    if (!small) img.src = src;
     // When the photo came in: its date and time, at the right of the white edge (a long message is cut, never the date).
     const at = p.at ? new Date(p.at * 1000) : null;
     f.querySelector("i").textContent = at ? at.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" })
       + " · " + at.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "";
     f.querySelector("b").textContent = p.name || "Gast";
     f.querySelector("span").innerHTML = p.text ? ": " + Icon.rich(p.text) : "";
-    box.querySelector(".bg").style.backgroundImage = `url("${src}")`;
+    const bg = box.querySelector(".bg");
+    bg.style.backgroundImage = `url("${soft || src}")`;
+    bg.classList.toggle("soft", !!soft);
     const count = $("slidetop").querySelector(".count");
     count.textContent = `Fotoalbum${albumDay ? " · " + albumDay : ""} · ${slideI + 1} van ${album.length}`;
     box.insertBefore(f, box.querySelector(".prog"));

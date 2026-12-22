@@ -1261,7 +1261,8 @@ class Hub:
             self.screens[sid] = {"name": q.get("name", "")[:60] or kind.upper(), "kind": kind, "ip": ip,
                                  "seen": time.time(), "song": q.get("song", "")[:120], "v": q.get("v", "")[:20],
                                  "ctl": q.get("ctl") == "1", "playing": q.get("playing") == "1",
-                                 "res": res or prev.get("res", ""), "ph": q.get("ph", "")[:8]}
+                                 "res": res or prev.get("res", ""), "ph": q.get("ph", "")[:8],
+                                 "lite": q.get("lite", "")[:1]}   # "1"/"0": the light mode; "" on a screen that can't
             if first and len(self.screens) > 200:   # forget the longest-gone screen
                 del self.screens[min(self.screens, key=lambda k: self.screens[k]["seen"])]
             # "pro" stays in the answer, always true: older screens only show the hub features when it is.
@@ -1282,6 +1283,7 @@ class Hub:
                        party=self.party.screen(self.now_ms()),
                        album=self.slideshow(),
                        decor=self.decor(),
+                       lite=self.cfg.get("lite", {}).get(sid),   # the host's choice; None: the screen decides
                        reveal=bool(self.cfg.get("reveal_on", True)),
                        # Sounds: on or off, how loud, and whether this screen plays them (one screen, or all).
                        sound={"on": bool(self.cfg.get("sound_on", True)), "vol": int(self.cfg.get("sound_vol", 50)),
@@ -1441,7 +1443,8 @@ class Hub:
                         "kind": s["kind"], "ip": s["ip"],
                         "online": t - s["seen"] < ONLINE_S, "ago": int(t - s["seen"]), "song": s["song"],
                         "ctl": s.get("ctl", False), "playing": s.get("playing", False), "res": s.get("res", ""),
-                        "ph": s.get("ph", ""), "welcome": web_level(s.get("v", "")) >= 4}
+                        "ph": s.get("ph", ""), 
+                        "lite": self.cfg.get("lite", {}).get(k, s.get("lite") == "1") if s.get("lite") else None, "welcome": web_level(s.get("v", "")) >= 4}
                        for k, s in sorted(self.screens.items(), key=lambda kv: kv[1]["name"].lower())]
             brk = {k: v for k, v in self.brk.items() if k != "paused"} if self.brk else None
             sp = self.spotify
@@ -1638,6 +1641,11 @@ class Hub:
                 if b.get("forget"):
                     self.screens.pop(sid, None)
                     self.cfg["names"].pop(sid, None)
+                    self.cfg.get("lite", {}).pop(sid, None)
+                elif "lite" in b:   # the light mode on this screen, on or off
+                    if sid not in self.screens:
+                        return 404, {"error": "Dat scherm is er niet meer."}
+                    self.cfg.setdefault("lite", {})[sid] = bool(b["lite"])
                 elif name:
                     self.cfg["names"][sid] = name
                 else:

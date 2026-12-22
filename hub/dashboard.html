@@ -398,6 +398,7 @@
   .minitv img { width: 100%; aspect-ratio: 1; border-radius: 6px; object-fit: cover; display: block; }
   .minitv i { display: block; height: 5px; margin: 7px 0; border-radius: 3px; background: #ffffff40; } .minitv i:nth-child(2) { height: 7px; background: #fff; } .minitv i:last-child { width: 60%; }
   .screen.off .minitv { display: grid; grid-template-columns: 1fr; place-items: center; color: var(--muted); font-size: 13px; } .screen.off .minitv::before { display: none; }
+  .screen .lite { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 13px; color: var(--muted); cursor: pointer; }
   .screen .acts { display: flex; gap: 8px; margin-top: 4px; }
   .screen .acts button { padding: 6px 10px; font-size: 13px; }
   .screen .top { display: flex; align-items: center; gap: 8px; }
@@ -2017,6 +2018,7 @@ function render() {
       ${x.online && !sameSong(x) ? `<div class="song">${x.song ? Icon.svg(x.playing ? "play" : "pause") + " " + esc(x.song) : "Geen muziek"}</div>` : ""}
       ${resText(x.res) ? `<div class="err">${esc(resText(x.res))}</div>` : ""}
       ${x.ph ? `<div class="err">${esc(photoErrText(x.ph))}</div>` : ""}
+      ${x.online && x.lite !== null && x.lite !== undefined ? `<label class="lite" title="Zuinigere effecten, voor een tv of scherm dat hapert"><input type="checkbox" data-lite="${esc(x.id)}" ${x.lite ? "checked" : ""}> Lichte stand</label>` : ""}
       ${x.named ? "" : `<div class="chips" aria-label="Geef dit scherm een naam">${SCREEN_NAMES.filter(n => !s.screens.some(y => y.name === n))
         .slice(0, 5).map(n => `<button data-act="name" data-id="${esc(x.id)}" data-name="${n}">${n}</button>`).join("")}</div>`}
       <div class="acts">${x.online ? `<button data-act="ident" data-id="${esc(x.id)}">Aanwijzen</button>` : `<button data-act="forget" data-id="${esc(x.id)}">Vergeten</button>`}
@@ -3738,6 +3740,14 @@ $("screens").onclick = async e => {
     refresh();
   } catch (err) { alert(err.message); }
 };
+
+$("screens").addEventListener("change", async e => {   // the light mode of one screen
+  const id = e.target.dataset.lite;
+  if (!id) return;
+  try { await api("screen", { id, lite: e.target.checked }); } catch (err) { alert(err.message); }
+  $("screens").dataset.html = "";   // drawn again from what the Hub says
+  refresh();
+});
 
 $("forget-off").onclick = async () => {
   const off = state.screens.filter(x => !x.online);

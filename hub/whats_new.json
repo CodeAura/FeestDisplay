@@ -1,11 +1,16 @@
 {
-  "version": "5.9.3",
-  "title": "Schermen vinden je Hub",
-  "lead": "Schermen zoeken beter naar de Hub, en in de app op je computer kies je zelf welke Hub je gebruikt.",
+  "version": "5.9.4",
+  "title": "Vloeiender op je tv",
+  "lead": "Het scherm loopt veel soepeler op Android TV, met een lichte stand die je per scherm aan of uit zet.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "sparkles",
+          "Lichte stand",
+          "Zuinigere effecten voor een tv of scherm dat hapert. Op Android TV staat hij vanzelf aan. Aan of uit zet je hem bij Overzicht, onder Schermen."
+        ],
         [
           "wifi",
           "Beter zoeken",

@@ -49,6 +49,19 @@
   .glass { background: color-mix(in srgb, var(--accent) 10%, rgb(28 28 34 / .55));
     -webkit-backdrop-filter: blur(3.2cqh) saturate(1.6); backdrop-filter: blur(3.2cqh) saturate(1.6);
     border: 1px solid rgb(255 255 255 / .14); box-shadow: 0 1.6cqh 5cqh rgb(0 0 0 / .3); }
+  /* The light mode for slow screens (hub.js sets it). Blurring what is behind a card is redone for every frame, which a
+     small tv chip can't keep up with; the cover behind is blurred already, so a tint looks nearly the same. */
+  body.lite *, body.lite *::before, body.lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  body.lite .glass { background: color-mix(in srgb, var(--accent) 12%, rgb(30 32 38 / .78)); box-shadow: none; }
+  /* The rest that is drawn again for every frame: bars that keep sliding, a shadow under something that moves, and the
+     blurred photo behind the slideshow (blurred small and scaled up, as the cover above). */
+  body.lite :is(#notice, #pause) .ring > div { transition: none; }
+  body.lite :is(#idlemark, #quiz .wheel .pin) { filter: none; }
+  body.lite #slides .bg { inset: auto; left: 50%; top: 50%; width: 25%; height: 25%; transform: translate(-50%, -50%) scale(4.6);
+    filter: blur(10px) brightness(.45) saturate(1.3); transition: none; }
+  .backdrop.soft { filter: none; }
+  body.lite #slides .bg.soft { filter: brightness(.45); }
+  body.lite #slides figure::before, body.lite #slides figure::after { box-shadow: none; }
   /* Full-screen layers (a notice, the break, the quiz answer) get the blurred cover as their own background. */
   .coverbg { isolation: isolate; }
   .coverbg::before { content: ""; position: absolute; left: 50%; top: 50%; width: 31%; height: 31%; z-index: -1;
@@ -56,6 +69,8 @@
     filter: blur(15px) saturate(1.5) brightness(.42); transform: translate(-50%, -50%) scale(4.6); }
   .coverbg::after { content: ""; position: absolute; inset: 0; z-index: -1;
     background: rgb(0 0 0 / .15); }
+  body.lite.soft:not(.quiz) .coverbg::before { background: var(--soft) center/cover no-repeat, var(--bg); filter: none; }
+  body.lite.soft:not(.quiz) .coverbg::after { background: rgb(0 0 0 / .62); }
   /* While guests guess, nothing may give the song away: no cover anywhere. */
   body.quiz .coverbg::before { background: var(--bg); }
 
@@ -157,9 +172,10 @@
   #quiz .big { font-size: clamp(28px, 11cqh, 140px); font-weight: 600; line-height: 1.1; margin: 1.5cqh 0; }
   #quiz .qtext { font-size: clamp(20px, 6.5cqh, 80px); font-weight: 600; line-height: 1.2; margin: 2cqh auto; max-width: 70cqw;
     text-wrap: balance; }
-  #quiz .wheel { display: block; width: min(52cqh, 70cqw); height: auto; margin: 2cqh auto 1.5cqh; overflow: visible; }
+  #quiz .wheel { position: relative; width: min(52cqh, 70cqw); aspect-ratio: 1; margin: 2cqh auto 1.5cqh; }
+  #quiz .wheel svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #quiz .wheel.spin svg { will-change: transform; }
   #quiz .wheel.landed { width: min(30cqh, 50cqw); }
-  #quiz .wheel g { transform-origin: 0 0; }
   #quiz .wheel path.nm.s0 { fill: color-mix(in srgb, var(--accent) 78%, #000); }
   #quiz .wheel path.nm.s1 { fill: color-mix(in srgb, var(--accent) 48%, #000); }
   #quiz .wheel path.oc.s0 { fill: rgb(255 255 255 / .16); }
@@ -457,7 +473,7 @@
     transform: rotate(-4deg) translate(-1.5cqh, 1cqh); }
   #slides figure::after { background: rgb(255 255 255 / .03); transform: rotate(3deg) translate(1.6cqh, 1.4cqh); }
   #slides figure .ph { flex: none; width: var(--w); aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1.8cqh; background: #0006; }
-  #slides figure img { display: block; width: 100%; height: 100%; object-fit: cover; animation: kenburns 7s linear both; }
+  #slides figure :is(img, canvas) { display: block; width: 100%; height: 100%; object-fit: cover; animation: kenburns 7s linear both; }
   #slides figure.in-a { animation: in-a 1.1s cubic-bezier(.2, .9, .25, 1) both; }
   #slides figure.in-b { animation: in-b 1.1s cubic-bezier(.2, .9, .25, 1) both; }
   #slides figure.in-c { animation: in-c 1.2s cubic-bezier(.2, 1.3, .4, 1) both; }
@@ -531,6 +547,7 @@
     background: color-mix(in srgb, var(--accent) 22%, transparent); font-weight: 600; }
   #nextvote .how span { flex: 1; min-width: 0; }
   #nextvote .how .ic:last-child { animation: nudge 1.4s ease-in-out infinite; }
+  body.lite #nextvote .how .ic:last-child { animation: none; }
   #nextvote.done .how { display: none; }
   @keyframes nudge { 50% { transform: translateX(.3em); } }
   .game { align-self: flex-end; padding: 1.8cqh 2.2cqh; border-radius: 2.8cqh; min-width: 0; max-width: 26cqw; flex: 0 1 auto;
