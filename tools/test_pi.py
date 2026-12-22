@@ -27,7 +27,8 @@ stubs = {
     "systemctl": f'echo "$@" >> "{tmp}/systemctl.log"',
     "getent": f'[ "$2" = feest ] && echo "feest:x:1000:1000::{HOME}:/bin/bash"',
     "chown": ":", "stat": "echo 1000:1000", "raspi-config": ":", "hostname": "echo 192.168.1.9", "xset": ":", "curl": ":",
-    "chromium-browser": f'echo "${{@: -1}}" >> "{tmp}/browser.log"; exec sleep 30',
+    "chromium-browser": f'echo "${{@: -1}}" >> "{tmp}/browser.log"; echo "$@" > "{tmp}/flags.log"; exec sleep 30',
+    "wlr-randr": f'[ $# = 0 ] && printf "HDMI-A-1 \\"tv\\"\\n  Modes:\\n    1920x1080 px\\n" || echo "$@" >> "{tmp}/mode.log"',
 }
 env = {**os.environ, "PATH": f"{tmp}/bin:{os.environ['PATH']}", "FEESTDISPLAY_ROOT": str(ROOT), "SUDO_USER": "feest",
        "FEESTDISPLAY_REPO": str(HUBGIT), "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
@@ -172,6 +173,8 @@ try:
     (tmp / "meminfo").write_text("MemTotal:         926000 kB\n")   # a Pi 3
     kiosk = subprocess.Popen([ROOT / "opt/feestdisplay/pi/kiosk.sh", "http://x/?a=Keuken%%20bar"], env={**env, "FEESTDISPLAY_MEMINFO": str(tmp / "meminfo")})
     until(lambda: opened() == 1)
+    assert "--autoplay-policy=no-user-gesture-required --enable-low-end-device-mode" in (tmp / "flags.log").read_text()
+    assert (tmp / "mode.log").read_text() == "--output HDMI-A-1 --mode 1280x720\n"
     time.sleep(1)
     release("9.4.0")
     assert "opent vanzelf opnieuw" in update("--now")

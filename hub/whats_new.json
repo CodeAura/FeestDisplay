@@ -1,7 +1,7 @@
 {
-  "version": "5.9.6",
-  "title": "Klaar voor de Raspberry Pi 3",
-  "lead": "Een Raspberry Pi installeert nu alles zelf, werkt zichzelf bij en start op een ouder model meteen in de lichte stand.",
+  "version": "5.9.7",
+  "title": "Beeld en geluid op de Raspberry Pi 3",
+  "lead": "FeestDisplay loopt nu ook op een oudere Raspberry Pi, en de geluiden van de spellen klinken daar vanzelf.",
   "sections": [
     {
       "kind": "tiles",
@@ -9,7 +9,7 @@
         [
           "download",
           "Raspberry Pi werkt zichzelf bij",
-          "Elke nacht, als er geen muziek speelt. Is de Pi je Hub, dan kan het ook met de knop bij Instellingen. Een Pi 3 start meteen in de lichte stand."
+          "Elke nacht, als er geen muziek speelt. Is de Pi je Hub, dan kan het ook met de knop bij Instellingen. Een Pi 3 draait vanzelf in de lichte stand op 720p."
         ],
         [
           "house",
