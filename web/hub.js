@@ -174,7 +174,7 @@ const Hub = (() => {
   let heard = false, soundTest = null, decorWas = null;
   const sound = name => { if (heard && typeof Sound !== "undefined") Sound.play(name); };
   const soundDo = (fn, ...a) => { if (heard && typeof Sound !== "undefined") Sound[fn](...a); };   // count, ladder
-  let rulesN = -1, leaderWas = null, queuedKey = "", endKind = "", brkKey = "";
+  let rulesN = -1, leaderWas = null, queuedKey = "", endKind = "", brkKey = "", pillKind = "", skipN = 0, brkLeft = 0;
   /** A guest's message in the pill above the lyrics; the vote card under the song; bingo in a pill under Hierna. */
   let shoutId = "";
   const star = lv => `<span class="costar${lv === 2 ? " gold" : ""}">${Icon.svg("star")}</span>`;   // 2: the host, 1: a helper
@@ -349,6 +349,8 @@ const Hub = (() => {
     }
     const v = party && party.votes, vb = $("votes");
     vb.hidden = !v;
+    if (v && v[0] > skipN && !document.body.classList.contains("clean")) soundDo("vote", v[0] / Math.max(1, v[1]));
+    skipN = v ? v[0] : 0;   // back to 0 with every new song
     if (v) {
       const vs = vb.querySelector("span");
       countTo(vs, vs.dataset.n === undefined ? null : +vs.dataset.n, v[0], n => `${n}/${v[1]} willen overslaan`);
@@ -760,6 +762,7 @@ const Hub = (() => {
       Qr.paint(big.querySelector("canvas"), wb.qr);
     }
     big.querySelector(".then").hidden = !guest;
+    if (wb && big.hidden) sound("wifi");
     big.hidden = !wb;
     const id = $("ident");
     id.hidden = !(last && last.ident);
@@ -782,6 +785,12 @@ const Hub = (() => {
       "p-vote": ["Stem op het laatste nummer voor de Party Break", "Scan de QR-code en kies op je telefoon"],
       "p-chosen": ["Het laatste nummer voor de Party Break komt hierna", e && e.title ? "Reden: " + e.title : "Gekozen door de gasten"],
       "p-last": ["Dit is het laatste nummer voor de Party Break", e && e.title ? "Reden: " + e.title : "Daarna begint de Party Break"] };
+    const pk = e && PILL[e.kind] ? e.kind : "";
+    if (pk !== pillKind) {
+      if (pk === "last" || pk === "p-last") sound("lastsong");
+      else if (pk === "p-soon" || pk === "p-due") sound("soon");
+      pillKind = pk;
+    }
     const was = pill.hidden;
     pill.hidden = !(e && PILL[e.kind]);
     if (!pill.hidden && was && e.kind === "p-set" && Motion)   // slides in like "Nieuw op de gastenpagina"
@@ -1032,6 +1041,10 @@ const Hub = (() => {
       else if (brkKey.startsWith("on:") && !bk.startsWith("on:")) sound("resume");
       brkKey = bk;
     }
+    // The last five seconds of the break: a soft count, so everyone is back when it ends.
+    const bl = b ? Math.ceil((b.until - (Date.now() + offset)) / 1000) : 0;
+    if (bl !== brkLeft && bl > 0 && bl <= 5) sound("count");
+    brkLeft = bl;
     // During a break the slideshow shows the countdown too (it covers the break's own card).
     const sb = $("slidetop").querySelector(".brk");
     sb.hidden = !b || $("slides").hidden;

@@ -98,6 +98,12 @@ const Sound = (() => {
     tap: c => tone(c, 1400, 0, 0.06, 0.12, "soft"),
     // A notice: two notes, up.
     ding: c => { tone(c, N.E6, 0, 1.1, 0.32); tone(c, N.B5 * 2, 0.14, 1.4, 0.26); },
+    // The guest wifi large on the screens: a signal that goes looking (three soft pings, each a step wider, like the
+    // arcs of the wifi icon) and connects: two notes together on top.
+    wifi: c => {
+      [N.C5, N.G5, N.D5 * 2].forEach((f, i) => { tone(c, f, i * 0.17, 0.3, 0.3, "bell", "triangle"); tone(c, f, i * 0.17 + 0.085, 0.16, 0.09, "soft"); });
+      tone(c, N.G6, 0.56, 1.2, 0.24); tone(c, N.B5 * 2, 0.62, 1.2, 0.16);
+    },
     // Belangrijk: three notes down and up, twice as present.
     alert: c => { [N.A5, N.E5, N.A5].forEach((f, i) => tone(c, f, i * 0.22, 0.9, 0.42, "bell", "triangle")); },
     // Bingo: a quick run up, landing on a bright top note.
@@ -159,6 +165,13 @@ const Sound = (() => {
     // Party Break: a calm chord down. And when the party goes on: a bright run up.
     pause: c => [N.G5, N.E5, N.C5].forEach((f, i) => tone(c, f, i * 0.18, 1.4, 0.24, "soft", "triangle")),
     resume: c => [N.C5, N.E5, N.G5, N.C6, N.E6].forEach((f, i) => tone(c, f, i * 0.07, i === 4 ? 1.2 : 0.25, 0.26, "bell", "triangle")),
+    // The last song of the evening (or before the Party Break): three slow, warm notes that ask for one more dance.
+    lastsong: c => {
+      [N.G5, N.E5, N.C6].forEach((f, i) => tone(c, f, i * 0.26, i === 2 ? 1.6 : 0.6, 0.28, "bell", "triangle"));
+      tone(c, N.E6, 0.6, 1.5, 0.16);
+    },
+    // The Party Break is coming: a station's chime, two notes down and one back up.
+    soon: c => [N.C6, N.G5, N.A5].forEach((f, i) => tone(c, f, i * 0.2, i === 2 ? 1.2 : 0.4, 0.28)),
     // The thank-you screen: a slow, warm close, the chord ringing out.
     outro: c => {
       [N.C5, N.G5, N.E6].forEach((f, i) => tone(c, f, i * 0.28, 2.2, 0.2, "bell", "triangle"));
@@ -182,7 +195,7 @@ const Sound = (() => {
 
   // On a holiday the moments sound like the decoration. A day has an instrument (v), a percussion (hit), four notes going
   // up (up), two going down (time's up) and a tune: whole for the winner, its first notes for a notice (motif) and a new
-  // game (call). The hit is about as loud as the notes: under music it is what makes the day recognisable. The tune is
+  // game (call). The guest wifi has a few notes of its own (wifi: [note, start, length] in seconds). The hit is about as loud as the notes: under music it is what makes the day recognisable. The tune is
   // written as [note, start, length] in beats. Notes are MIDI numbers (C5 = 72).
   // The tunes are all free of rights: Jingle Bells (1857), Auld Lang Syne, the Wilhelmus, Happy Birthday (1893), Bach.
   const F = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -192,26 +205,32 @@ const Sound = (() => {
   const DAYS = {
     // Small bells (a struck bar rings at 2.76 times its note too), and sleigh bells for the drum.
     kerst: { v: (c, f, t, len, g) => { tone(c, f, t, len + 0.5, g); tone(c, f * 2.76, t, 0.22, g * 0.22); }, hit: sleigh,
+      wifi: [[84, 0, 0.16], [91, 0.17, 0.16], [88, 0.34, 0.16], [96, 0.51, 0.8]],
       up: [84, 88, 91, 96], down: [83, 79], beat: 0.16, motif: 3, call: 6,
       tune: [[88, 0, 1], [88, 1, 1], [88, 2, 2], [88, 4, 1], [88, 5, 1], [88, 6, 2], [88, 8, 1], [91, 9, 1], [84, 10, 1.5], [86, 11.5, 0.5], [88, 12, 4]] },
     // A bright chime with fireworks crackling behind it.
     oudnieuw: { v: (c, f, t, len, g) => { tone(c, f, t, len + 0.3, g); tone(c, f * 1.005, t, len, g * 0.5, "bell", "triangle"); }, hit: crackle,
+      wifi: [[77, 0, 0.12], [84, 0.13, 0.12], [89, 0.26, 0.3], [93, 0.56, 0.9]],
       up: [77, 81, 84, 89], down: [77, 72], beat: 0.2, motif: 4, call: 5,
       tune: [[72, 0, 1], [77, 1, 1.5], [77, 2.5, 0.5], [77, 3, 1], [81, 4, 1], [79, 5, 1.5], [77, 6.5, 0.5], [79, 7, 1], [81, 8, 3]] },
     // A brass band with a drum.
     koningsdag: { v: (c, f, t, len, g) => { tone(c, f, t, len, g * 1.1, "soft", "sawtooth"); tone(c, f / 2, t, len, g * 0.7, "soft", "triangle"); }, hit: drum,
+      wifi: [[67, 0, 0.13], [67, 0.16, 0.13], [74, 0.32, 0.22], [79, 0.56, 0.6]],
       up: [67, 71, 74, 79], down: [74, 67], beat: 0.24, motif: 3, call: 6,
       tune: [[74, 0, 1], [79, 1, 1], [79, 2, 1], [81, 3, 1], [81, 4, 1], [83, 5, 3]] },
     // A toy horn and a big drum.
     carnaval: { v: (c, f, t, len, g) => { tone(c, f, t, len, g * 0.8, "soft", "square"); tone(c, f * 1.01, t, len, g * 0.45, "soft", "sawtooth"); }, hit: drum,
+      wifi: [[79, 0, 0.1], [76, 0.13, 0.1], [79, 0.26, 0.1], [84, 0.42, 0.45]],
       up: [67, 72, 76, 79], down: [70, 64], beat: 0.15, motif: 4, call: 6,
       tune: [[67, 0, 1], [72, 1, 1], [76, 2, 1], [79, 3, 2], [76, 5, 1], [79, 6, 4]] },
     // A hollow organ, a little out of tune, and a breath of wind.
     halloween: { v: (c, f, t, len, g) => { tone(c, f, t, len + 0.15, g, "soft", "triangle"); tone(c, f * 1.012, t, len + 0.15, g * 0.6, "soft", "sawtooth"); }, hit: (c, t, g = 1) => sweep(c, t, 0.5, 0.35 * g, 900, 220),
+      wifi: [[62, 0, 0.28], [68, 0.3, 0.28], [65, 0.6, 0.28], [74, 0.9, 0.9]],
       up: [62, 65, 68, 74], down: [65, 59], beat: 0.13, motif: 3, call: 9,
       tune: [[81, 0, 0.6], [79, 0.8, 0.6], [81, 1.6, 4], [79, 6.5, 0.8], [77, 7.3, 0.8], [76, 8.1, 0.8], [74, 8.9, 0.8], [73, 9.7, 2], [74, 12, 4]] },
     // A party blower and a pop.
     verjaardag: { v: (c, f, t, len, g) => { tone(c, f, t, len, g * 0.65, "soft", "square"); tone(c, f * 2, t, len + 0.2, g * 0.6); }, hit: (c, t, g = 1) => { noise(c, t, 0.05, 0.9 * g, 1500); noise(c, t + 0.05, 0.25, 0.2 * g, 5200); },
+      wifi: [[72, 0, 0.12], [79, 0.15, 0.12], [76, 0.3, 0.12], [84, 0.45, 0.2], [88, 0.66, 0.6]],
       up: [72, 76, 79, 84], down: [72, 67], beat: 0.24, motif: 4, call: 6,
       tune: [[79, 0, 0.75], [79, 0.75, 0.25], [81, 1, 1], [79, 2, 1], [84, 3, 1], [83, 4, 2.5]] },
   };
@@ -222,12 +241,15 @@ const Sound = (() => {
   };
   const DAY = {
     ding: (c, d) => { d.hit(c, 0); tune(c, d, d.motif, 0.12); },
+    wifi: (c, d) => { d.wifi.forEach(([m, at, len]) => d.v(c, F(m), at, len, 0.28)); d.hit(c, d.wifi[d.wifi.length - 1][1], 0.8); },
     decor: (c, d) => { d.hit(c, 0); d.hit(c, tune(c, d, d.call, 0.12) - 0.1, 0.7); },   // the decoration goes up
     alert: (c, d) => { [0, 0.5].forEach(t => { d.hit(c, t); d.v(c, F(d.up[3]), t, 0.2, 0.34); d.v(c, F(d.up[1]), t + 0.2, 0.26, 0.34); }); },
     swoosh: (c, d) => { d.hit(c, 0, 0.6); d.v(c, F(d.up[3]), 0.2, 0.5, 0.2); },
     rule: (c, d) => { d.v(c, F(d.up[3]), 0, 0.2, 0.24); d.v(c, F(d.up[2]), 0.14, 0.5, 0.24); d.hit(c, 0.14, 0.6); },
     roll: (c, d) => { for (let i = 0; i < 18; i++) noise(c, i * 0.04, 0.03, 0.18 + i * 0.025, 240); d.hit(c, 0.74); d.v(c, F(d.up[3]), 0.76, 0.8, 0.28); },
     pause: (c, d) => { d.hit(c, 0, 0.6); [2, 1, 0].forEach((k, i) => d.v(c, F(d.up[k]), i * 0.2, i === 2 ? 0.9 : 0.25, 0.24)); },
+    lastsong: (c, d) => { [1, 0, 2].forEach((k, i) => d.v(c, F(d.up[k]), i * 0.28, i === 2 ? 1.1 : 0.26, 0.26)); d.v(c, F(d.up[3]), 0.62, 1, 0.16); d.hit(c, 0.56, 0.7); },
+    soon: (c, d) => { d.hit(c, 0, 0.7); [3, 1, 2].forEach((k, i) => d.v(c, F(d.up[k]), 0.08 + i * 0.2, i === 2 ? 0.8 : 0.18, 0.26)); },
     question: (c, d) => { d.hit(c, 0); d.up.slice(1).forEach((m, i) => d.v(c, F(m), 0.04 + i * 0.1, i === 2 ? 0.7 : 0.2, 0.28)); },
     reveal: (c, d) => { for (let i = 0; i < 9; i++) noise(c, i * 0.045, 0.035, 0.2 + i * 0.03, 260); d.hit(c, 0.42); d.up.slice(1).forEach(m => d.v(c, F(m), 0.42, 1, 0.18)); },
     yes: (c, d) => d.up.forEach((m, i) => d.v(c, F(m), i * 0.08, i === 3 ? 0.7 : 0.16, 0.26)),
@@ -322,6 +344,13 @@ const Sound = (() => {
     for (let i = 0; i < Math.min(rows, scale.length); i++) tone(c, scale[i], delay + i * gap, 0.3, 0.16, "bell", "triangle");
   }
 
+  /** A vote to skip the song: a pop that climbs an octave as the votes (part, 0 to 1) get close to enough. */
+  function vote(part) {
+    if (!on) return;
+    const c = ready();
+    if (c) tone(c, 700 * Math.pow(2, Math.max(0, Math.min(1, part))), 0, 0.14, 0.24, "soft", "triangle");
+  }
+
   /** The phone: your turn, or your answer right or wrong. A sound and, where the phone can, a buzz to feel it. */
   function feel(name, pattern) {
     if (!on) return;
@@ -336,5 +365,5 @@ const Sound = (() => {
     play("tap");
   }
 
-  return { configure, play, spin, tap, count, ladder, feel, setTheme };
+  return { configure, play, spin, tap, count, ladder, vote, feel, setTheme };
 })();

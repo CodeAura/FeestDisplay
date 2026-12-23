@@ -1,11 +1,16 @@
 {
-  "version": "5.11.0",
-  "title": "Wifi groot in beeld",
-  "lead": "Zet je gasten-wifi met één tik groot op alle schermen, zodat iedereen snel kan meedoen.",
+  "version": "5.11.1",
+  "title": "Nieuwe geluidjes",
+  "lead": "De grote wifi, het laatste nummer en de Party Break hebben nu een eigen geluidje, met een ander toontje per thema.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "bell",
+          "Nieuwe geluidjes",
+          "Als de wifi groot in beeld komt, bij het laatste nummer, als de Party Break eraan komt, in de laatste seconden van een pauze en bij elke stem om over te slaan. Luister bij Geluid testen."
+        ],
         [
           "wifi",
           "Wifi groot in beeld",
