@@ -22,7 +22,12 @@ const Sound = (() => {
     // and before it half the volume was not half as loud.
     out = ctx.createGain();
     out.gain.value = vol;
-    master.connect(lim); lim.connect(out); out.connect(ctx.destination);
+    // "Harder dan Spotify" would push the peaks past what a speaker can play: a second limiter holds only those. Below
+    // its threshold nothing changes, so its own makeup gain (1.7 dB) is taken off again.
+    const top = ctx.createDynamicsCompressor(), level = ctx.createGain();
+    top.threshold.value = -3; top.knee.value = 0; top.ratio.value = 20; top.attack.value = 0.001; top.release.value = 0.1;
+    level.gain.value = 0.821;
+    master.connect(lim); lim.connect(out); out.connect(top); top.connect(level); level.connect(ctx.destination);
     return ctx;
   }
 
@@ -33,10 +38,11 @@ const Sound = (() => {
   }
   ["pointerdown", "keydown", "touchend"].forEach(e => addEventListener(e, unlock, { passive: true }));
 
-  /** The Hub's setting: on or off, and how loud (0 to 100, Spotify's volume already in it). near: a phone in a hand. */
+  /** The Hub's setting: on or off, and how loud (Spotify's volume already in it): up to 100 stays
+   *  under the music, up to 625 is over it. near: a phone in a hand. */
   function configure(o) {
     on = !!(o && o.on);
-    vol = o && o.near ? 1.2 : Math.max(0, Math.min(1, ((o && o.vol) ?? 50) / 100)) * 0.8;   // the music stays on top, also at 100%
+    vol = o && o.near ? 1.2 : Math.max(0, Math.min(6.25, ((o && o.vol) ?? 50) / 100)) * 0.8;
     if (out) out.gain.setTargetAtTime(vol, ctx.currentTime, 0.05);
     if (!on) hideHint();
   }

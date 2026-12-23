@@ -1,11 +1,16 @@
 {
-  "version": "5.12.2",
-  "title": "De welkomstshow komt altijd",
-  "lead": "De welkomstshow valt niet meer weg na een update of als er nog geen scherm aanstaat.",
+  "version": "5.13.0",
+  "title": "Harder dan Spotify",
+  "lead": "Kies zelf of de geluidjes op het scherm zachter of harder dan je muziek klinken.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "volume-2",
+          "Harder dan Spotify",
+          "Kies bij Scherm & sfeer, onder Geluid, of de geluidjes onder de muziek blijven of erbovenuit komen. Met de schuif stel je het daarna precies af."
+        ],
         [
           "party-popper",
           "Welkomstshow",

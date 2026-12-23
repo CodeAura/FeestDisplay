@@ -1344,9 +1344,12 @@ class Hub:
              ("ny", 0.35, 5.0))
 
     def _sound_vol(self):
-        """How loud the screens' sounds are (0 to 100): the host's slider, and softer when Spotify is softer. Spotify's
-        volume from before a duck counts, or the sound would go down with the music it has to be heard over."""
+        """How loud the screens' sounds are: the host's slider, and softer when Spotify is softer. 0 to 100 stays under
+        the music; "Harder dan Spotify" is 375 to 625, over it at every place of the slider. Spotify's volume from
+        before a duck counts, or the sound would go down with the music it has to be heard over."""
         vol = float(self.cfg.get("sound_vol", 50))
+        if self.cfg.get("sound_loud"):
+            vol = 375 + 2.5 * vol
         if not self.cfg.get("sound_follow", True) or self.dj.on or not self.spotify.linked():
             return vol
         now = self.duck_orig if self.duck_orig is not None else (self.spotify.player or {}).get("volume")
@@ -1712,7 +1715,7 @@ class Hub:
                     self.cfg["lyrics_on"] = bool(b["lyrics_on"])
                 if "clean" in b:
                     self.cfg["clean"] = bool(b["clean"])
-                for k in ("sound_on", "sound_follow", "duck_on", "tap_on"):
+                for k in ("sound_on", "sound_loud", "sound_follow", "duck_on", "tap_on"):
                     if k in b:
                         self.cfg[k] = bool(b[k])
                 if "sound_vol" in b:

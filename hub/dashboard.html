@@ -1103,6 +1103,8 @@
     <h2><i data-icon="volume-2"></i>Geluid</h2>
     <p>Korte geluidjes op het scherm bij meldingen, spellen en de winnaar.</p>
     <label class="check"><input type="checkbox" id="snd-on"> Geluid op het scherm</label>
+    <label for="snd-loud">Hoe hard naast de muziek?</label>
+    <select id="snd-loud"><option value="">Zachter dan Spotify</option><option value="1">Harder dan Spotify</option></select>
     <label for="snd-vol">Volume <b id="snd-vol-v"></b></label>
     <input id="snd-vol" type="range" min="5" max="100" step="5" value="50" style="padding:0;border:0;background:none">
     <label class="check"><input type="checkbox" id="snd-follow"> Volg het volume van Spotify <span id="snd-now"></span></label>
@@ -1122,7 +1124,8 @@
       <p><b>Meerdere schermen?</b> Kies er één, anders hoor je het uit elke kamer net niet tegelijk.</p>
       <p><b>In een gewone browser</b> hoor je pas geluid na één klik of toets op dat scherm. De app en de Android TV-app spelen het meteen.</p>
       <p><b>Met een versiering aan</b> klinken de geluiden als die dag: arrenbellen met kerst, trompetten met Koningsdag.</p>
-      <p><b>Volume van Spotify volgen:</b> zet je Spotify zachter, dan gaan de geluidjes vanzelf mee. Met de schuif kies je hoe hard ze zijn naast de muziek. De Hub weet niet hoe hard je tv of versterker zelf staat.</p>
+      <p><b>Zachter of harder dan Spotify:</b> bij Zachter blijven de geluidjes onder de muziek, bij Harder komen ze er bovenuit. Met de schuif stel je het daarna precies af. Klik op Opslaan en dan op Geluid testen terwijl er muziek speelt.</p>
+      <p><b>Volume van Spotify volgen:</b> zet je Spotify zachter, dan gaan de geluidjes vanzelf mee. De Hub weet niet hoe hard je tv of versterker zelf staat.</p>
       <p><b>Muziek zachter:</b> bij een melding op Belangrijk is de muziek 5 seconden bijna stil.</p>
     </details>
     <h3>Geluidjes voor jou</h3>
@@ -2105,6 +2108,7 @@ function render() {
     Rules.fill(pa.house_rules || []);
     $("p-clean").checked = !!pa.clean;
     $("snd-on").checked = pa.sound_on !== false;
+    $("snd-loud").value = pa.sound_loud ? "1" : "";
     $("snd-vol").value = String(pa.sound_vol ?? 50);
     $("snd-vol-v").textContent = $("snd-vol").value + "%";
     $("snd-screen").dataset.want = pa.sound_screen || "";
@@ -2902,7 +2906,7 @@ function fillSoundScreens() {
 $("snd-vol").oninput = () => { $("snd-vol-v").textContent = $("snd-vol").value + "%"; };
 $("snd-save").onclick = async () => {
   try {
-    await api("party", { sound_on: $("snd-on").checked, sound_vol: +$("snd-vol").value, sound_follow: $("snd-follow").checked, sound_screen: $("snd-screen").value,
+    await api("party", { sound_on: $("snd-on").checked, sound_loud: !!$("snd-loud").value, sound_vol: +$("snd-vol").value, sound_follow: $("snd-follow").checked, sound_screen: $("snd-screen").value,
                          duck_on: $("snd-duck").checked, tap_on: $("snd-tap").checked });
     msg("snd-msg", "Opgeslagen. De schermen volgen binnen een paar seconden.");
     refresh();
