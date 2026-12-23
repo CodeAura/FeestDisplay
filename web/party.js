@@ -919,6 +919,8 @@ function showJam() {
   b.innerHTML = Icon.svg(icon);
   b.append(title);
   box.querySelector("span").textContent = text;
+  // The guest page lives on the Hub, so mobile data doesn't reach it; the Jam link only needs internet.
+  box.querySelector(".need em").textContent = hubGuest ? "Je hebt de wifi hier nodig" : "Je hebt internet nodig";
   if (!box.hidden) {
     // The logo in the middle, except while a game makes the code small: then plain, which scans better that small.
     const c = box.querySelector("canvas");

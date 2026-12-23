@@ -161,7 +161,7 @@ const Reveal = (() => {
     if (sp && !sp.classList.contains("gone") && (w.tries = (w.tries || 0) + 1) < 50) return setTimeout(() => welcome(gs, w, d), 300);
     if (!gs || document.getElementById("reveal")) return;
     const has = d.guest_has || {}, items = [];
-    if (d.guest) items.push([WELCOME.join(d.guest), "Zo doe je mee", "Scan de code met je camera, vul je naam in en speel mee op je telefoon."]);
+    if (d.guest) items.push([WELCOME.join(d.guest), "Zo doe je mee", "Verbind met de wifi, scan de code met je camera, vul je naam in en speel mee op je telefoon."]);
     const on = TONIGHT.filter(([k]) => has[k]).slice(0, 8).map(([, icon, name]) => [icon, name]);
     if (on.length) items.push([WELCOME.tonight(on), "Vanavond", "Dit staat aan op de gastenpagina. Kijk er gerust vaker, er komt vanavond nog meer bij."]);
     if (d.wifi && d.wifi.ssid) items.push([WELCOME.wifi(d.wifi), "Geen wifi?", "Scan de code of typ het wachtwoord over, dan doe je ook zonder bereik mee."]);

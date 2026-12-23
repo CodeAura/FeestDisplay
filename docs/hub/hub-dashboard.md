@@ -145,7 +145,7 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 * **💬 Melding**: kies een stijl (gewoon, feest, belangrijk), hoe lang hij blijft staan en op welke schermen.
 * **⏸️ Korte pauze**: kies het aantal minuten en eventueel een eigen tekst. Met **+5 min** verleng je, met **Stoppen** haal je de klok weg. Staat **Muziek pauzeren, en na afloop weer aanzetten** aan (standaard), dan doet de Hub dat via je Spotify-account.
 * **⏳ Afsluiten en Party Break**: rond het feest af met een bedankscherm, of zet het langer stil. Zie [Afsluiten en Party Break](#afsluiten-en-party-break).
-* **📶 Gasten-wifi**: netwerknaam en wachtwoord, en **QR-code op de schermen tonen**. Gebruik een apart gastennetwerk: iedereen die het scherm ziet, kan het wachtwoord lezen.
+* **📶 Gasten-wifi**: netwerknaam en wachtwoord, en **QR-code op de schermen tonen**. Gebruik een apart gastennetwerk: iedereen die het scherm ziet, kan het wachtwoord lezen. Met **Groot in beeld** (ook als **Wifi groot in beeld** op het Overzicht) staat de wifi 5 minuten over het hele scherm, op alle schermen, of tot je hem weghaalt.
 * **⚙️ Instellingen**: de Hub op je telefoon, de host en helpers, de naam van de Hub, je PIN, updates en een [back-up](#back-up).
 
 Op de kaarten voor een melding, de welkomstshow, de songtekst, de decoratie en de pauzes staat een klein tv-scherm. Dat laat meteen zien wat de schermen tonen met wat je invult. De volledige uitleg van een kaart zit achter **Uitleg**.

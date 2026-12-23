@@ -1,11 +1,21 @@
 {
-  "version": "5.10.2",
-  "title": "Helpers",
-  "lead": "Co-hosts heten nu Helpers. Het feest is bij jou, en gasten zien bij wie ze terechtkunnen voor hulp.",
+  "version": "5.11.0",
+  "title": "Wifi groot in beeld",
+  "lead": "Zet je gasten-wifi met één tik groot op alle schermen, zodat iedereen snel kan meedoen.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "wifi",
+          "Wifi groot in beeld",
+          "Een grote QR-code met de netwerknaam en het wachtwoord, 5 minuten op alle schermen. De knop staat op Overzicht bij Snel doen, en bij Gasten onder Gasten-wifi."
+        ],
+        [
+          "smartphone",
+          "Eerst de wifi",
+          "Bij Doe mee en in de welkomstshow lezen gasten nu dat ze de wifi nodig hebben."
+        ],
         [
           "users",
           "Helpers",

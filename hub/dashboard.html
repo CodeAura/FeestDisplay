@@ -145,11 +145,11 @@
   #lv .it .btns { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   #lv button { padding: 8px 12px; font-size: 13px; }
   #do .send { display: flex; gap: 8px; } #do .send input { flex: 1; min-width: 0; } #do .send button { flex: none; }
-  #do .acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  #do .acts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
   #do .acts button { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 76px; padding: 8px 2px; font-size: 12.5px; background: #ffffff0d; }
   #do .acts button:hover:not(:disabled) { background: #ffffff1a; }
   #do .acts .ic { width: 22px; height: 22px; color: var(--accent); }
-  @media (max-width: 640px) { #do .acts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { #do .acts { grid-template-columns: repeat(2, minmax(0, 1fr)); } #do .acts button:last-child { grid-column: 1 / -1; } }
   #do .msg:empty, #lv .msg:empty, #s-wait .msg:empty { min-height: 0; margin: 0; }
   #p-charts { margin-bottom: 16px; }
   .charts { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); background: var(--line);
@@ -724,6 +724,7 @@
           <button data-do="welcome"><i data-icon="hand"></i>Welkomstshow</button>
           <button data-do="pause" id="do-pause"><i data-icon="coffee"></i>10 min pauze</button>
           <button data-do="stand" id="do-stand"><i data-icon="trophy"></i>Tussenstand</button>
+          <button data-do="wifi" id="do-wifi"><i data-icon="wifi"></i><span>Wifi groot in beeld</span></button>
         </div>
         <div class="msg" id="do-msg" role="status"></div></section>
     </div>
@@ -1051,7 +1052,8 @@
         <select id="w-sec"><option value="WPA">WPA/WPA2/WPA3</option><option value="WEP">WEP</option><option value="nopass">Geen wachtwoord</option></select>
         <label class="check"><input type="checkbox" id="w-hidden"> Verborgen netwerk</label>
     </details>
-        <div class="row"><button class="go" id="w-save">Opslaan</button></div>
+        <div class="row"><button class="go" id="w-save">Opslaan</button><button id="w-big">Groot in beeld</button></div>
+        <p class="hint">Groot in beeld zet de wifi 5 minuten over het hele scherm, op alle schermen.</p>
         <div class="msg" id="w-msg"></div>
       </div>
       <canvas id="wifi-qr" width="320" height="320" title="Scan om te verbinden"></canvas>
@@ -1776,6 +1778,7 @@ const Overview = (() => {
       e.kind === "pause" ? esc(e.title || "") : "", link("pauze", "Bekijken"));
     if (s.brk) row("coffee", "Pauze", `Tot ${new Date(s.brk.until - offset).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}`,
       btn("more", "5 min erbij") + btn("resume", "Stoppen", "bad"));
+    if (s.wifi_big) row("wifi", "Wifi groot in beeld", `Tot ${new Date(s.wifi_big - offset).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}`, btn("wifi", "Weghalen"));
     if (s.notice) row("megaphone", "Melding op het scherm", Icon.rich(s.notice.text), btn("clear", "Weghalen"));
     for (const k of Object.keys(GAMES)) if (pa[GAMES[k][2]]) {
       const who = k === "buzz" && pa.buzz && pa.buzz.who, auto = pa[k + "_auto"];
@@ -1812,12 +1815,14 @@ const Overview = (() => {
     const rows = live(s), on = Object.keys(GAMES).find(k => pa[GAMES[k][2]]) || (rows[0].title === "Zin in een spel?" ? tip() : ""), scene = document.querySelector(on ? `.game[data-game="${on}"] .scene` : pa.next_on ? "#s-next .scene" : "#none");
     const html = (scene ? scene.outerHTML : "") + rows.map(x => `<div class="it">${Icon.svg(x.icon)}<div><b>${x.title}</b>${x.sub ? `<span>${x.sub}</span>` : ""}</div>${x.btns ? `<div class="btns">${x.btns}</div>` : ""}</div>`).join("");
     if (html !== $("lv-list").dataset.html) { $("lv-list").dataset.html = html; $("lv-list").innerHTML = html; }
+    $("do-wifi").querySelector("span").textContent = s.wifi_big ? "Wifi weghalen" : "Wifi groot in beeld";
+    $("w-big").textContent = s.wifi_big ? "Van het scherm halen" : "Groot in beeld";
     $("do-pause").disabled = !!(s.brk || s.end);
     $("do-stand").disabled = !(pa.scores || []).length;
   }
   const ACTS = {
     start: k => api(k, { on: true }).then(() => { startedHere = false; }),
-    more: () => api("break-extend", { minutes: 5 }), resume: () => api("break-clear", {}), clear: () => api("notice-clear", {}),
+    more: () => api("break-extend", { minutes: 5 }), resume: () => api("break-clear", {}), clear: () => api("notice-clear", {}), wifi: () => api("wifi-big", { on: false }),
     round: k => api(k, k === "nooit" || k === "trivia" ? { text: "" } : {}), verdict: ok => api("buzz-verdict", { ok: ok === "1" }),
     stop: k => k === "bingo" && !confirm("Bingo stoppen? De kaarten van de gasten verdwijnen.") ? null : api(k, { on: false }),
   };
@@ -1838,7 +1843,8 @@ const Overview = (() => {
   });
   $("do").addEventListener("click", e => {
     const b = e.target.closest("button[data-do]");
-    if (b) run(b, "do-msg", ...DO[b.dataset.do]);
+    if (b && b.dataset.do === "wifi") run(b, "do-msg", wifiBig, state.wifi_big ? "De wifi is van de schermen." : bigText());
+    else if (b) run(b, "do-msg", ...DO[b.dataset.do]);
   });
   $("do-form").onsubmit = e => {
     e.preventDefault();
@@ -3830,11 +3836,27 @@ function paintWifi() {
   else c.style.display = "none";
 }
 ["w-ssid", "w-pass", "w-sec", "w-hidden"].forEach(id => $(id).addEventListener("input", paintWifi));
+const saveWifi = () => api("wifi", { ssid: $("w-ssid").value, password: $("w-pass").value, security: $("w-sec").value,
+  hidden: $("w-hidden").checked, show: $("w-show").checked });
 $("w-save").onclick = async () => {
   try {
-    await api("wifi", { ssid: $("w-ssid").value, password: $("w-pass").value, security: $("w-sec").value,
-      hidden: $("w-hidden").checked, show: $("w-show").checked });
+    await saveWifi();
     msg("w-msg", $("w-show").checked ? "Opgeslagen. De QR-code staat op de schermen." : "Opgeslagen.");
+    refresh();
+  } catch (e) { msg("w-msg", e.message, true); }
+};
+/** The wifi large on every screen, or away again; bigText: what to say, with the screens too old to show it. */
+const wifiBig = () => api("wifi-big", { on: !state.wifi_big });
+const bigText = () => {
+  const old = (state.screens || []).filter(x => x.online && !x.wifi_big).map(x => x.name);
+  return "De wifi staat 5 minuten groot op de schermen." + (old.length ? ` Werk deze schermen eerst bij: ${old.join(", ")}.` : "");
+};
+$("w-big").onclick = async () => {
+  try {
+    const on = !state.wifi_big;
+    if (on) await saveWifi();   // what is typed is what the screens show
+    await wifiBig();
+    msg("w-msg", on ? bigText() : "De wifi is van de schermen.");
     refresh();
   } catch (e) { msg("w-msg", e.message, true); }
 };

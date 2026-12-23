@@ -4,7 +4,7 @@
 "use strict";
 const Hub = (() => {
   const POLL_MS = 2000;
-  const VERSION = "web-4";   // web-4: plays the welcome show
+  const VERSION = "web-5";   // web-4: plays the welcome show; web-5: the guest wifi large
   let timer = 0, offset = 0, last = null, fails = 0, status = "", res = "";
   let hubVersion = "";   // the Hub's version at the first answer
   let reveal = null;   // the Hub's "show what is new" switch, once it has answered
@@ -750,6 +750,17 @@ const Hub = (() => {
       Qr.paint(wc.querySelector("canvas"), w.qr);
     }
     $("corner").classList.toggle("both", !$("jam").hidden && !wc.hidden);
+    // "Wifi groot in beeld" in the dashboard
+    const wb = last && last.wifi_big, big = $("wifibig");
+    if (wb && (big.hidden || big.dataset.qr !== wb.qr)) {
+      big.dataset.qr = wb.qr;
+      big.querySelector(".ssid").textContent = wb.ssid;
+      big.querySelector(".pass").textContent = wb.password;
+      big.querySelector(".pw").hidden = !wb.password;
+      Qr.paint(big.querySelector("canvas"), wb.qr);
+    }
+    big.querySelector(".then").hidden = !guest;
+    big.hidden = !wb;
     const id = $("ident");
     id.hidden = !(last && last.ident);
     if (!id.hidden) id.textContent = last.name;

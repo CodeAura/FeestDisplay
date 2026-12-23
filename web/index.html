@@ -276,10 +276,10 @@
   body:has(#decor-lights) #brandmark::before { content: ""; position: absolute; z-index: -1; inset: -1.35cqh -2cqh -1.35cqh -1.7cqh; border-radius: 99px;
     background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, #101812), #101812); box-shadow: inset 0 0 0 1px #ffffff24; }
   body:has(#decor-lights) #brandmark { opacity: 1; }
-  body:not(.idle, :has(#reveal), :has(#splash:not(.gone)), :has(:is(#notice, #ending, #pause, #slides, #ident):not([hidden]))) #decor-lights .behind { display: none; }
+  body:not(.idle, :has(#reveal), :has(#splash:not(.gone)), :has(:is(#notice, #wifibig, #ending, #pause, #slides, #ident):not([hidden]))) #decor-lights .behind { display: none; }
   /* The garland runs to the right edge, so the wifi bar hangs just under it instead of covering its end. */
   body:has(#decor-lights):not(:has(.pilltop:not([hidden]))) #wifi { top: calc(9vmin + 1.5cqh); }
-  body.idle #brandmark, body:has(:is(#notice, #ending, #pause, #slides, #ident):not([hidden])) #brandmark { display: none; }
+  body.idle #brandmark, body:has(:is(#notice, #wifibig, #ending, #pause, #slides, #ident):not([hidden])) #brandmark { display: none; }
   body.idle #song, body.idle #lyrics { visibility: hidden; }
 
   /* Never under the song column (cover, bar, Hierna): from the right edge up to just right of it. */
@@ -305,12 +305,15 @@
   .qrcard span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
     font-size: clamp(11px, 2.2cqh, 24px); line-height: 1.35; color: #ffffffe0; margin-top: .45em; max-width: 18em; }
   .qrcard span code { font: inherit; color: #fff; font-weight: 600; word-break: break-all; }
+  .qrcard .need { display: flex; align-items: center; gap: .4em; margin-top: .5em; font-size: clamp(11px, 2.2cqh, 24px); font-weight: 600; line-height: 1.35; }
+  .qrcard .need .ic { flex: none; width: 1.15em; height: 1.15em; color: var(--accent); }
+  .qrcard .need em { font-style: normal; }
   .qrcard[hidden] { display: none; }
   /* "Alleen de muziek" in the dashboard: no QR codes, guest messages or game pills, only song, lyrics and Hierna.
      What the host starts on purpose (a notice, the pause, a game round, the end) still shows. */
   body.clean :is(#corner, #shout, #bingo, #rules, #yeargame, #nextvote) { display: none; }
   /* A notice, the end or a pause fills the screen: no QR codes on top of it. */
-  body:has(:is(#notice, #ending, #pause):not([hidden])) #corner { display: none; }
+  body:has(:is(#notice, #wifibig, #ending, #pause):not([hidden])) #corner { display: none; }
   /* During a game the card is in the middle: the wifi goes, the guest page's code stays (guests still join),
      as a small code alone in the corner. */
   body:has(#quiz:not([hidden])) #wifi { display: none; }
@@ -342,6 +345,20 @@
     padding: 1cqh 2.4cqh; border-radius: 1.6cqh; background: rgb(10 17 11 / .82); border: 1px solid #a1cca540;
     color: #ffffffe0; font: 500 clamp(12px, 2cqh, 22px)/1.3 inherit; transition: opacity .3s ease; }
   #soundhint[hidden] { display: block; opacity: 0; }
+  /* "Wifi groot in beeld": the guest wifi over the whole screen, to scan or type over from the sofa. */
+  #wifibig { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center;
+    padding: 6cqh 6cqw; animation: fade .4s ease-out; }
+  #wifibig[hidden], #wifibig [hidden] { display: none; }
+  #wifibig .card { display: flex; align-items: center; gap: 5cqmin; max-width: 100%; padding: 4cqmin 6cqmin 4cqmin 4cqmin; border-radius: 5cqmin;
+    animation: pop .55s cubic-bezier(.2, .9, .25, 1); }
+  #wifibig .code { flex: none; padding: 1.4cqmin; border: max(2px, .6cqmin) solid var(--accent); border-radius: 3.4cqmin; }
+  #wifibig canvas { display: block; width: min(56cqh, 36cqw); height: auto; aspect-ratio: 1; border-radius: 2cqmin; }
+  #wifibig .txt { min-width: 0; }
+  #wifibig h2 { display: flex; align-items: center; gap: .35em; margin: 0 0 3cqmin; font-size: clamp(20px, 6.4cqmin, 84px); font-weight: 600; line-height: 1.1; }
+  #wifibig h2 .ic { flex: none; color: var(--accent); }
+  #wifibig small { display: block; font-size: clamp(12px, 2.8cqmin, 34px); color: #ffffffb0; }
+  #wifibig b { display: block; margin-bottom: 2cqmin; font-size: clamp(18px, 5.4cqmin, 70px); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+  #wifibig p { margin: 1cqmin 0 0; font-size: clamp(12px, 2.8cqmin, 34px); line-height: 1.4; color: #ffffffe0; }
   #notice { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center;
     padding: 6cqh 6cqw; animation: fade .4s ease-out; }
   #notice[hidden] { display: none; }
@@ -729,6 +746,9 @@
     #wifi { position: static; padding: 1cqh; }   /* portrait: back beside the guest card at the bottom */
     #corner.both .qrcard canvas { width: min(12cqh, 30cqw); }
     .qrcard .txt { display: none; }
+    #wifibig .card { flex-direction: column; text-align: center; padding: 6cqmin; }
+    #wifibig canvas { width: min(40cqh, 66cqw); }
+    #wifibig h2 { justify-content: center; }
     .game, #bingo, #yeargame, #rules { display: none; }
     #shout { align-self: center; margin-bottom: 1.5cqh; }
     /* Standing up: the message may wrap, so nothing sticks out of its box. With a photo: the photo on top, the
@@ -751,7 +771,7 @@
     #corner, #next, #bingo, #yeargame { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #song.swap *, #notice, #notice .card, #quiz .card, #splash * { animation: none !important; }
+    #song.swap *, #notice, #notice .card, #wifibig, #wifibig .card, #quiz .card, #splash * { animation: none !important; }
     @keyframes sung { 25% { color: var(--accent); } }   /* karaoke: only the colour, no jump */
   }
 
@@ -847,7 +867,7 @@
   </aside>
   <aside id="jam" class="qrcard glass" hidden>
     <div class="code"><canvas width="400" height="400"></canvas></div>
-    <div class="txt"><small><i data-icon="scan-line"></i>Scan met je camera</small><b><i data-icon="users"></i><em>Doe mee met de Jam</em></b><span>Zet je nummer in de wachtrij.</span></div>
+    <div class="txt"><small><i data-icon="scan-line"></i>Scan met je camera</small><b><i data-icon="users"></i><em>Doe mee met de Jam</em></b><span>Zet je nummer in de wachtrij.</span><div class="need"><i data-icon="wifi"></i><em></em></div></div>
   </aside>
 </div>
 
@@ -858,6 +878,17 @@
     <div class="text"></div>
     <div class="resume"></div>
     <div class="row"><ul></ul><div class="qrs"></div></div>
+  </div>
+</div>
+<div id="wifibig" class="coverbg" hidden>
+  <div class="card glass">
+    <div class="code"><canvas width="800" height="800"></canvas></div>
+    <div class="txt">
+      <h2><i data-icon="wifi"></i>Verbind met de wifi</h2>
+      <small>Netwerk</small><b class="ssid"></b>
+      <div class="pw"><small>Wachtwoord</small><b class="pass"></b></div>
+      <p>Scan de code met je camera of typ het wachtwoord over.<span class="then"> Daarna kun je meedoen op je telefoon.</span></p>
+    </div>
   </div>
 </div>
 <div id="notice" class="coverbg" hidden>

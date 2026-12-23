@@ -234,6 +234,7 @@ class Hub:
         self.duck_lock, self.duck_key, self.duck_gen, self.duck_orig = threading.Lock(), "", 0, None
         self.last_vol = None   # Spotify's volume when it last told one: see _sound_vol()
         self.sound_test = None  # "Geluid testen" in the dashboard: {id, at}, the screens ring once
+        self.wifi_big = 0       # the guest wifi large on the screens: until when, in ms (0 = off)
         self.welcome_at = 0     # the welcome show: when the host, the first song or the time last started it, in ms
         self.welcome_base = time.time()   # "every so many minutes" counts from here when it hasn't played yet
         self.welcome_due = False
@@ -1272,9 +1273,11 @@ class Hub:
                    "name": self.cfg["names"].get(sid) or self.screens[sid]["name"],
                    "jam": self.jam_now(), "cmds": [{"id": c["id"], "cmd": c["cmd"]} for c in self.queue.pop(sid, [])]}
             w = self.cfg["wifi"]
+            wifi = {"ssid": w["ssid"], "password": "" if w["security"] == "nopass" else w["password"],
+                    "qr": wifi_qr(w)} if w.get("ssid") else None
             out.update(notice=self._for(self.notice, sid), brk=self._for(self.brk, sid), end=self.end_screen(),
-                       wifi={"ssid": w["ssid"], "password": "" if w["security"] == "nopass" else w["password"],
-                             "qr": wifi_qr(w)} if w.get("show") and w.get("ssid") else None,
+                       wifi=wifi if w.get("show") else None,
+                       wifi_big=wifi if self.wifi_big > self.now_ms() else None,   # also when the small code is off
                        ident=sid in self.ident,
                        # The song of the account the music comes from (the hub's Spotify login): screens show this
                        # one, not whatever account happens to be signed in on the TV or in the browser.
@@ -1467,7 +1470,8 @@ class Hub:
                         "online": t - s["seen"] < ONLINE_S, "ago": int(t - s["seen"]), "song": s["song"],
                         "ctl": s.get("ctl", False), "playing": s.get("playing", False), "res": s.get("res", ""),
                         "ph": s.get("ph", ""), 
-                        "lite": self.cfg.get("lite", {}).get(k, s.get("lite") == "1") if s.get("lite") else None, "welcome": web_level(s.get("v", "")) >= 4}
+                        "lite": self.cfg.get("lite", {}).get(k, s.get("lite") == "1") if s.get("lite") else None, "welcome": web_level(s.get("v", "")) >= 4,
+                        "wifi_big": web_level(s.get("v", "")) >= 5}
                        for k, s in sorted(self.screens.items(), key=lambda kv: kv[1]["name"].lower())]
             brk = {k: v for k, v in self.brk.items() if k != "paused"} if self.brk else None
             sp = self.spotify
@@ -1478,7 +1482,8 @@ class Hub:
                     "dj": {**self.dj.admin(), "page": self.dj_url()},
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),
                     "party": self.party.admin(), "decor_now": self.decor(), "lights": {**self.lights.admin(), "yaml": self.ha_yaml()}, "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
-                    "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"], "screens": screens,
+                    "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"],
+                    "wifi_big": self.wifi_big if self.wifi_big > self.now_ms() else 0, "screens": screens,
                     "end": {k: v for k, v in self.end.items() if k != "paused"} if self.end else None,
                     "end_cfg": {"profile": self.cfg.get("end_profile", "rustig"), "delay": self.cfg.get("end_delay", 10),
                                 "at": self.cfg.get("end_at", ""),
@@ -2036,6 +2041,11 @@ class Hub:
                                     "security": sec, "hidden": bool(b.get("hidden")), "show": bool(b.get("show"))}
                 self._save()
                 return 200, {"qr": wifi_qr(self.cfg["wifi"])}
+            if action == "wifi-big":   # the guest wifi large on every screen, for five minutes or until the host takes it away
+                if b.get("on") and not self.cfg["wifi"].get("ssid"):
+                    return 400, {"error": "Vul eerst je wifi in bij Gasten, onder Gasten-wifi."}
+                self.wifi_big = self.now_ms() + 300000 if b.get("on") else 0
+                return 200, {}
             if action == "identify":
                 self.ident[str(b.get("id", ""))] = self.now_ms() + 8000
                 return 200, {}
