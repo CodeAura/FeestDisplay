@@ -126,6 +126,13 @@
   .hosts div { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 16px; }
   .hosts i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c); color: #0a110b; font-style: normal; font-weight: 600; }
   .hosts small { display: block; color: var(--muted); font-size: 13px; }
+  /* The DJ's urgent message, only on a helper's phone */
+  /* Urgent: the edge and the background breathe, never the text, about once a second (well under what can harm anyone) */
+  @keyframes urgent { 50% { background-color: rgb(255 157 122 / .3); border-color: #ff9d7a; } }
+  .djcall { border-color: #ff9d7a !important; animation: urgent 1.1s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .djcall { animation: none; background-color: rgb(255 157 122 / .22); } }
+  .djcall p { font-size: 19px; line-height: 1.35; margin: 6px 0 12px; overflow-wrap: anywhere; }
+  .djcall small { color: #ffb59a; }
   .costar { display: inline-block; vertical-align: -1px; margin-left: 4px; color: var(--accent); }
   .costar.gold, .costar.gold svg.ic { color: #f2c14e; }   /* the host */
   .costar svg { display: block; width: .85em; height: .85em; fill: currentColor; }
@@ -347,6 +354,7 @@ function splashIntro(gs, el, logo, hold, done) {
     <button class="help" id="tour-btn" aria-label="Uitleg: hoe werkt deze pagina"><i data-icon="circle-help"></i></button>
   </header>
 
+  <section id="djcall" class="djcall" role="alert" hidden></section>
   <section id="me" class="welcome">
     <div id="me-hello">
       <p class="hello">Welkom op het feest</p>
@@ -612,6 +620,7 @@ let feltKeys = null;
 function phoneSounds(s) {
   const keys = {}, was = feltKeys;
   const d = s.rad, w = s.wod, r = s.round, t = s.trivia, k = s.tek;
+  (s.dj_calls || []).forEach(c => { keys["dj:" + c.id] = ["alert", [200, 100, 200, 100, 200]]; });
   if (k && k.me && k.phase === "choose") keys["turn:tek:" + k.id] = ["turn", [90, 60, 90]];
   if (k && k.mine) keys["ok:tek:" + k.id] = ["yes", [30, 40, 30]];
   if (s.req_now && s.req_now.mine) keys["reqnow:" + s.req_now.id] = ["turn", [90, 60, 90]];   // your song plays
@@ -637,9 +646,27 @@ function renderHosts(s) {
   $("hosts-list").innerHTML = l.map(h => `<div><i style="--c:${/^#[0-9a-f]{6}$/.test(h.c) ? h.c : "#a1cca5"}">${esc([...h.n][0].toUpperCase())}</i>` +
     `<span>${esc(h.n)}${star(h.co ? 1 : 2)}<small>${h.co ? "Helper" : "Host"}</small></span></div>`).join("");
 }
+/** A helper's phone: the DJ needs someone now. Gone once somebody comes or the host answered. */
+function renderDjCall(s) {
+  const c = (s.dj_calls || [])[0], box = $("djcall"), key = c ? c.id : "";
+  if ((box.dataset.key || "") === key) return;
+  box.dataset.key = key;
+  box.hidden = !c;
+  box.innerHTML = c ? `<h2>De DJ heeft hulp nodig</h2><small>Dringend, voor de host en helpers</small><p>${Icon.rich(c.text)}</p>
+    <button class="go" data-id="${esc(c.id)}">Ik kom eraan</button><div class="msg" id="djcall-msg"></div>` : "";
+  if (c) scrollTo({ top: 0, behavior: "smooth" });
+}
+$("djcall").onclick = async e => {
+  const b = e.target.closest("button[data-id]");
+  if (!b) return;
+  b.disabled = true;
+  try { await post("coming", { id: b.dataset.id }); refresh(); }
+  catch (err) { b.disabled = false; msg("djcall-msg", err.message, true); }
+};
 function render() {
   const s = state;
   renderHosts(s);
+  renderDjCall(s);
   if (typeof Decor !== "undefined") Decor.set(s.decor || "");   // Christmas, New Year (decor.js)
   if (typeof Sound !== "undefined") { Sound.configure({ on: s.tap !== false, near: true }); Sound.setTheme(s.decor || ""); }
   phoneSounds(s);

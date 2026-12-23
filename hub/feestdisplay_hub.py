@@ -841,6 +841,8 @@ class Hub:
             out.update(app=sp_dj.NAMES[self.dj.kind], error=self.dj.player_err, now=now, library=self.dj.reader.lib is not None,
                        reqs=[row(r) for r in p.wishes()], soon=[row(r) for r in p.reqs if r["state"] == "ok"],
                        notes=[{**{f: n[f] for f in ("id", "name", "text", "only")}, "ago": int(t - n["at"])} for n in reversed(p.notes)],
+                       sent=[{**{f: m[f] for f in ("id", "text", "urgent", "answer", "by")}, "ago": int(t - m["at"])} for m in reversed(p.dj_msgs[-5:])],
+                       helpers=p.helpers_here(), decor=self.decor(),
                        req_on=bool(self.cfg.get("req_on")), msg_on=bool(self.cfg.get("msg_on")),
                        votes=[len(p.voters), p.need()] if self.cfg.get("vote_on") else None, guest=self.guest_url())
             return out
@@ -856,6 +858,10 @@ class Hub:
                 r["state"] = b["state"]
             elif action == "note":
                 self.party.notes = [n for n in self.party.notes if n["id"] != str(b.get("id", ""))]
+            elif action == "host":
+                wrong = self.party.dj_say(str(b.get("text", "")), bool(b.get("urgent")))
+                if wrong:
+                    return 400, {"error": wrong}
             elif action == "open":
                 self.party.set_requests(bool(b.get("on")))
                 self._save()
@@ -872,6 +878,7 @@ class Hub:
             out["song"] = None if not m or hidden else {"title": m["title"], "artist": m["artist"], "id": m.get("id") or ""}
             out["jam"] = self.jam_now()
             out["dj"] = self.dj.on
+            out["dj_calls"] = self.party.dj_calls(voter) if self.dj.on else []
             if not self.dj.on:
                 out["wishes"] = []   # voting for each other's requests is for the DJ page
             out["hub"] = self.cfg["name"]
@@ -922,6 +929,9 @@ class Hub:
                     return 200, {"votes": [n, need], "msg": "Genoeg stemmen, maar overslaan lukte niet: " + str(e)}
                 return 200, {"votes": [n, need], "msg": "Genoeg stemmen: het nummer wordt overgeslagen."}
             return 200, {"votes": [n, need], "msg": f"Gestemd. {n} van {need} stemmen."}
+        if action == "coming":   # a helper answers the DJ's urgent message
+            with self.lock:
+                return 200, {"ok": self.party.dj_coming(voter, str(b.get("id", "")))}
         if action == "guess":
             with self.lock:
                 return 200, self.party.guess(voter, str(b.get("name", "")), str(b.get("text", ""))[:120])
@@ -1459,7 +1469,13 @@ class Hub:
                     for r in self.party.reqs if r["state"] == "wait"]
             msgs = [{"kind": "message", "id": m["id"], "title": f"{m['name']} stuurt een " + ("foto" if m.get("photo") else "bericht"),
                      "text": sp_rules.plain(m["text"]), "photo": m.get("photo", ""), "yes": "Op het scherm", "no": "Weg"} for m in self.party.msgs]
-            return {"items": reqs + msgs}
+            # Apart from the items: an app from before 5.11.2 would want buttons for these.
+            screens = [{"id": k, "name": self.cfg["names"].get(k) or s["name"], "online": time.time() - s["seen"] < ONLINE_S}
+                       for k, s in self.screens.items()]
+            dj = self.cfg.get("dj_name") or "De DJ"
+            djs = [{"kind": "dj", "id": m["id"], "urgent": m["urgent"], "title": f"Dringend: {dj} heeft je nodig" if m["urgent"] else f"{dj} stuurt je een bericht",
+                    "text": sp_rules.plain(m["text"]), "yes": "Oké", "no": "Nu niet"} for m in self.party.dj_msgs if not m["answer"]]
+            return {"items": djs + reqs + msgs, "screens": screens}
 
     def admin_state(self):
         with self.lock:
@@ -1868,6 +1884,10 @@ class Hub:
                 return 200, self.party.admin()
             if action == "message":
                 if not self.party.approve(str(b.get("id", "")), bool(b.get("ok"))):
+                    return 404, {"error": "Dat bericht is er niet meer."}
+                return 200, self.party.admin()
+            if action == "dj":
+                if not self.party.dj_answer(str(b.get("id", "")), bool(b.get("ok"))):
                     return 404, {"error": "Dat bericht is er niet meer."}
                 return 200, self.party.admin()
             if action == "photo-delete":

@@ -42,6 +42,7 @@ MSG_MAX = 80           # characters
 REQ_EVERY_S = 30       # one song request per phone per this many seconds
 REQ_WAIT_MAX = 3       # ... and at most this many waiting for the host
 WISH_SHOW = 12         # DJ Mode: the requests of everyone a guest sees (and votes for)
+DJ_MSG_MAX = 200       # characters in a message from the DJ to the host
 NOTES_MAX = 50         # messages kept for the DJ page
 REQ_KEEP = 200         # requests kept (so guests see what became of theirs)
 MSG_EVERY_S = 30       # one message per phone per this many seconds
@@ -480,6 +481,7 @@ class Party:
         self.msg_now = None                  # on the screens now: {id, name, text, until}
         self.msg_last = {}                   # voter -> when they last sent one
         self.guests_seen = {}                # voter -> when their guest page last asked
+        self.dj_msgs = []                    # from the DJ to the host: {id, text, urgent, at, answer: ""/"ok"/"no", by: helpers who come}
         # Verzoeknummers: {id, voter, name, uri, title, artist, art, at, votes{voter}, state}; the newest last.
         # state: wait, ok, no or err; in DJ Mode also played.
         self.reqs = []
@@ -598,6 +600,7 @@ class Party:
         self.songs, self.artists, self.msg_count = 0, {}, 0
         self.history = []
         self.notes = []
+        self.dj_msgs = []
         if self.bingo:
             self.bingo["winners"] = []
 
@@ -1382,6 +1385,51 @@ class Party:
         self.msgs = self.msgs[-MSG_PENDING_MAX:]
         return {"ok": True, "msg": "Verstuurd. Het komt op het scherm zodra de host het goedkeurt."}
 
+    # ---------- the DJ writes to the host; urgent: also to the helpers on the guest page ----------
+    def dj_say(self, text: str, urgent: bool) -> str:
+        """Returns what is wrong, or ""."""
+        text = _clean(text, DJ_MSG_MAX)
+        if not text:
+            return "Typ eerst een bericht."
+        if sum(1 for m in self.dj_msgs if not m["answer"]) >= 10:
+            return "Er staan al 10 berichten open. Wacht tot de host antwoordt."
+        self.dj_msgs = (self.dj_msgs + [{"id": secrets.token_hex(4), "text": text, "urgent": urgent, "at": time.time(),
+                                         "answer": "", "by": []}])[-20:]
+        return ""
+
+    def dj_answer(self, msg_id: str, ok: bool) -> bool:
+        m = next((m for m in self.dj_msgs if m["id"] == msg_id and not m["answer"]), None)
+        if m:
+            m["answer"] = "ok" if ok else "no"
+        return bool(m)
+
+    def dj_coming(self, voter: str, msg_id: str) -> bool:
+        """A helper is on the way. The host still sees the message, now with who comes."""
+        name = self._helpers().get(voter)
+        m = next((m for m in self.dj_msgs if m["id"] == msg_id and m["urgent"] and not m["answer"]), None)
+        if not name or not m:
+            return False
+        if name not in m["by"]:
+            m["by"].append(name)
+        return True
+
+    def _helpers(self) -> dict:
+        """The phones with a helper's star: {voter: name}. The host's own phone too: that one also walks around."""
+        return {v: self.names.get(v) or "Helper" for v in sp_hosts.stars(self.cfg)}
+
+    def helpers_here(self) -> list:
+        """The helpers (not the host) with the guest page open now: they see an urgent message right away."""
+        t = time.time()
+        return [self.names.get(v) or "Helper" for v, lv in sp_hosts.stars(self.cfg).items()
+                if lv == 1 and t - self.guests_seen.get(v, 0) < self.GUEST_ACTIVE_S]
+
+    def dj_calls(self, voter: str) -> list:
+        """The urgent messages this phone should see: only a helper's (or the host's), until someone comes or the host answers."""
+        if voter not in self._helpers():
+            return []
+        return [{"id": m["id"], "text": m["text"], "ago": int(time.time() - m["at"])}
+                for m in self.dj_msgs if m["urgent"] and not m["answer"] and not m["by"]]
+
     def approve(self, msg_id: str, ok: bool) -> bool:
         m = next((m for m in self.msgs if m["id"] == msg_id), None)
         if not m:
@@ -1898,6 +1946,7 @@ class Party:
                 "msgs": [{"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", ""),
                           "ago": int(time.time() - m["at"])}
                          for m in self.msgs],
+                "dj_msgs": [{"id": m["id"], "text": m["text"], "urgent": m["urgent"], "by": m["by"]} for m in self.dj_msgs if not m["answer"]],
                 "msg_queue": len(self.shown) + (1 if self.msg_now else 0),
                 "req_on": bool(self.cfg.get("req_on")),
                 "reqs": [{"id": r["id"], "name": r["name"], "title": r["title"], "artist": r["artist"],

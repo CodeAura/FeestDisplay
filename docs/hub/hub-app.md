@@ -12,7 +12,9 @@ Met de app **FeestDisplay Hub** bedien je het feest vanaf je Android-telefoon. J
 
 ## Meldingen
 
-Elk verzoeknummer, bericht en elke foto die op je wacht, komt als melding binnen, meestal binnen 5 seconden. Je antwoordt meteen onder de melding, met dezelfde knoppen als in het dashboard: **In de wachtrij** of **Nee**, en **Op het scherm** of **Weg**. Handel je iets af in het dashboard, dan verdwijnt de melding vanzelf.
+Elk verzoeknummer, bericht en elke foto die op je wacht, komt als melding binnen, meestal binnen 5 seconden. Je antwoordt meteen onder de melding, met dezelfde knoppen als in het dashboard: **In de wachtrij** of **Nee**, en **Op het scherm** of **Weg**. Stuurt de DJ je een bericht, dan antwoord je met **Oké** of **Nu niet**. Handel je iets af in het dashboard, dan verdwijnt de melding vanzelf.
+
+Een verzoeknummer, een bericht, een bericht van de DJ, een dringend bericht van de DJ en een scherm dat wegvalt hebben elk hun eigen geluidje, hetzelfde als in het dashboard. Wil je er één stil hebben? Houd de melding ingedrukt, of ga in Android naar de meldingen van FeestDisplay Hub: daar staan ze apart.
 
 Zolang de app meeluistert, staat er een stille melding "Meldingen van gasten staan aan". Dat kost wat batterij. Hij stopt als je op **Stoppen** tikt, als je uitlogt, of als de Hub een half uur niet antwoordt. Open de app om weer meldingen te krijgen.
 

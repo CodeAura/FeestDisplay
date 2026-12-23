@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FeestDisplay Hub</string>
-    <string name="channel_guests">Verzoeken en berichten van gasten</string>
+    <string name="channel_requests">Verzoeknummers</string>
+    <string name="channel_messages">Berichten en foto\'s</string>
+    <string name="channel_dj">Berichten van de DJ</string>
+    <string name="channel_dj_urgent">Dringend van de DJ</string>
+    <string name="channel_screens">Schermen die wegvallen</string>
     <string name="channel_link">Verbinding met de Hub</string>
     <string name="channel_updates">Updates van de app</string>
 </resources>

@@ -52,7 +52,7 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 | **Pauze & afsluiten** | Korte pauze, Afsluiten en Party Break; wat er loopt, staat bovenaan |
 | **Instellingen** | De naam van de hub, de [host en helpers](#helpers) (gasten zien "Feest bij" met de naam van de host), PIN, updates, of de schermen na een update de nieuwe spellen één keer laten zien, en de back-up |
 
-**Wacht op jou** staat bovenaan het overzicht zodra een gast een nummer aanvraagt of een bericht stuurt dat je moet goedkeuren. Keur het daar meteen goed of wijs het af. Bij elk nieuw verzoek klinkt een zacht belletje (uit te zetten met **Belletje bij iets nieuws**), en de titel van het tabblad toont hoeveel er wachten.
+**Wacht op jou** staat bovenaan het overzicht zodra een gast een nummer aanvraagt of een bericht stuurt dat je moet goedkeuren. Keur het daar meteen goed of wijs het af. Een verzoeknummer en een bericht hebben elk hun eigen geluidje, en ook een scherm dat wegvalt hoor je (uit te zetten met **Belletje bij iets nieuws**, of bij **Geluid**), en de titel van het tabblad toont hoeveel er wachten.
 
 Het **statuslampje** rechtsboven zegt of alles werkt: groen is **Alles werkt**, oranje of rood als Spotify niet gekoppeld is of niet reageert, of als een scherm offline is gegaan. Klik erop: per probleem staat er wat je moet doen, met een knop naar de goede plek.
 
@@ -159,6 +159,8 @@ Helpt iemand je op het feest? Zet bij **Instellingen → Host en helpers** het v
 * **Op de gastenpagina** staat **Hulp nodig?** met dezelfde tip, jouw naam en die van je helpers.
 * **Een ster** achter de naam van een helper bij berichten en in de stand. Die komt vanzelf zodra je helper onder dezelfde naam meedoet op de gastenpagina. Heten er meer gasten zo, dan kies je in het dashboard wie de ster krijgt. Heeft de verkeerde gast hem, klik dan op **Ster weg**, laat diegene een andere naam kiezen en klik op **Geef ster**.
 * **De host** heeft een gouden ster, ook als er geen helpers zijn. Die komt vanzelf achter je naam als je onder je hostnaam meedoet op de gastenpagina.
+
+* **Een dringend bericht van de DJ** komt ook bij je helpers: boven aan hun gastenpagina, met de knop **Ik kom eraan**. Zie [DJ Mode](dj-mode.md#een-bericht-naar-de-host).
 
 Een helper kan niets extra's bedienen. Voor het dashboard blijft je PIN nodig.
 

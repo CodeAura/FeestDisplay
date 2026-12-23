@@ -69,6 +69,16 @@ De DJ zet rechtsboven **Gasten mogen aanvragen** aan, of jij doet het in het das
 * **Berichten** van gasten. Een gast kan **Alleen naar de DJ** aanvinken: dat bericht komt niet op het scherm.
 * **Ander nummer?** Staan de Skip-stemmen aan, dan ziet de DJ hoeveel gasten een ander nummer willen. De Hub slaat zelf niets over: de DJ beslist.
 
+### Een bericht naar de host
+
+Bij **Bericht naar de host** typt de DJ een berichtje. Het verschijnt in het dashboard bij **Wacht op jou**, en als melding in de Android-app. De host antwoordt met **Oké** of **Nu niet**, en de DJ ziet dat antwoord op zijn pagina.
+
+**Dringend** stuurt het bericht ook naar je [helpers](hub-dashboard.md#helpers). Een helper met een ster ziet het boven aan de gastenpagina, met een geluidje, en tikt op **Ik kom eraan**. Het bericht knippert, ook in het dashboard, tot er iemand komt of de host antwoordt. De DJ en de host zien dan wie er komt. De helper moet de gastenpagina wel open hebben; de DJ-pagina laat zien welke helpers dat nu zijn.
+
+### Geluidjes voor de DJ
+
+Zet **Geluidjes** aan op de DJ-pagina om een nieuw verzoek, een bericht en een antwoord van de host te horen. Ze staan uit tot de DJ ze aanzet: gaat het geluid van de laptop naar het mengpaneel, dan horen je gasten ze ook.
+
 ### Toonsoort en tempo
 
 Bij elk verzoek staat de toonsoort als Camelot-code en als naam (bijvoorbeeld **8A** en **Am**), en het tempo in BPM. Elk vakje heeft de kleur van zijn plek op het Camelot-wiel, dus toonsoorten die naast elkaar liggen lijken op elkaar. Een witte rand betekent: mengt goed met wat er nu speelt. Dat is dezelfde toonsoort, een stap ernaast op het Camelot-wiel, of de parallelle toonsoort (8A en 8B).

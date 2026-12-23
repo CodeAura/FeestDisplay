@@ -189,6 +189,13 @@ const Sound = (() => {
       [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(c, f, i * 0.08, 0.3, 0.22, "bell", "triangle"));
       tone(c, N.E6, 0.34, 1.2, 0.2); tone(c, N.G6, 0.46, 1.3, 0.14);
     },
+    // The host's dashboard: a request (two knocks and a bright note), a message (a small double ping), and a screen that
+    // went away (two notes down, the same on every holiday: a warning should always sound like one).
+    hostreq: c => { [0, 0.12].forEach(t => tone(c, N.C5, t, 0.1, 0.34, "soft", "triangle")); tone(c, N.G6, 0.26, 0.9, 0.28); },
+    hostmsg: c => { tone(c, N.A5, 0, 0.25, 0.28); tone(c, N.D5 * 2, 0.11, 0.8, 0.28); },
+    hostgone: c => { tone(c, N.A5, 0, 0.3, 0.34, "bell", "triangle"); tone(c, N.D5, 0.24, 0.9, 0.34, "bell", "triangle"); },
+    // The DJ writes to the host (an urgent one is "alert"), and the host's answer on the DJ page: a little turn.
+    hostdj: c => { [N.G5, N.C6, N.G5].forEach((f, i) => tone(c, f, i * 0.11, i === 2 ? 0.7 : 0.16, 0.32, "bell", "triangle")); },
     // Your turn, on the phone: three quick, bright notes you hear in a pocket.
     turn: c => [N.E6, N.G6, N.C7].forEach((f, i) => tone(c, f, i * 0.1, i === 2 ? 0.7 : 0.18, 0.34, "bell", "triangle")),
   };
@@ -248,10 +255,13 @@ const Sound = (() => {
     rule: (c, d) => { d.v(c, F(d.up[3]), 0, 0.2, 0.24); d.v(c, F(d.up[2]), 0.14, 0.5, 0.24); d.hit(c, 0.14, 0.6); },
     roll: (c, d) => { for (let i = 0; i < 18; i++) noise(c, i * 0.04, 0.03, 0.18 + i * 0.025, 240); d.hit(c, 0.74); d.v(c, F(d.up[3]), 0.76, 0.8, 0.28); },
     pause: (c, d) => { d.hit(c, 0, 0.6); [2, 1, 0].forEach((k, i) => d.v(c, F(d.up[k]), i * 0.2, i === 2 ? 0.9 : 0.25, 0.24)); },
+    hostreq: (c, d) => { d.hit(c, 0, 0.5); [0, 0.12].forEach(t => d.v(c, F(d.up[1]), t, 0.1, 0.26)); d.v(c, F(d.up[3]), 0.26, 0.6, 0.28); },
+    hostmsg: (c, d) => { d.v(c, F(d.up[2]), 0, 0.12, 0.26); d.v(c, F(d.up[3]), 0.13, 0.5, 0.26); d.hit(c, 0.13, 0.4); },
     lastsong: (c, d) => { [1, 0, 2].forEach((k, i) => d.v(c, F(d.up[k]), i * 0.28, i === 2 ? 1.1 : 0.26, 0.26)); d.v(c, F(d.up[3]), 0.62, 1, 0.16); d.hit(c, 0.56, 0.7); },
     soon: (c, d) => { d.hit(c, 0, 0.7); [3, 1, 2].forEach((k, i) => d.v(c, F(d.up[k]), 0.08 + i * 0.2, i === 2 ? 0.8 : 0.18, 0.26)); },
     question: (c, d) => { d.hit(c, 0); d.up.slice(1).forEach((m, i) => d.v(c, F(m), 0.04 + i * 0.1, i === 2 ? 0.7 : 0.2, 0.28)); },
     reveal: (c, d) => { for (let i = 0; i < 9; i++) noise(c, i * 0.045, 0.035, 0.2 + i * 0.03, 260); d.hit(c, 0.42); d.up.slice(1).forEach(m => d.v(c, F(m), 0.42, 1, 0.18)); },
+    hostdj: (c, d) => { [1, 3, 1].forEach((n, i) => d.v(c, F(d.up[n]), i * 0.13, i === 2 ? 0.5 : 0.12, 0.26)); d.hit(c, 0.26, 0.4); },
     yes: (c, d) => d.up.forEach((m, i) => d.v(c, F(m), i * 0.08, i === 3 ? 0.7 : 0.16, 0.26)),
     bingo: (c, d) => { d.up.forEach((m, i) => d.v(c, F(m), i * 0.08, 0.16, 0.26)); d.up.slice(1).forEach(m => d.v(c, F(m), 0.4, 1, 0.18)); d.hit(c, 0.4); d.hit(c, 0.75, 0.7); },
     timeup: (c, d) => { d.v(c, F(d.down[0]), 0, 0.28, 0.32); d.v(c, F(d.down[1]), 0.26, 0.55, 0.32); },

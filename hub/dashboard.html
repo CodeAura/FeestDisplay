@@ -518,6 +518,12 @@
   #start .bar div { height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
   /* Wacht op jou: requests and messages to approve, right on Overzicht */
   #s-wait { box-shadow: inset 3px 0 0 var(--accent); }
+  #s-wait .m.urgent { box-shadow: inset 3px 0 0 #ff9d7a; padding-left: 14px; }
+  /* Urgent: the edge and the background breathe, never the text, about once a second (well under what can harm anyone) */
+  @keyframes urgent { 50% { background-color: rgb(255 157 122 / .3); border-color: #ff9d7a; } }
+  #s-wait .m.blink { animation: urgent 1.1s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { #s-wait .m.blink { animation: none; background-color: rgb(255 157 122 / .22); } }
+  #s-wait .m.urgent .kind { color: #ffb59a; }
   #s-wait h2 small { margin-left: 0; }
   #s-wait h2 label { margin: 0 0 0 auto; display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; font-weight: 400; }
   #wait-list .m .ic { flex: none; width: 18px; height: 18px; color: var(--muted); }
@@ -1119,6 +1125,10 @@
       <p><b>Volume van Spotify volgen:</b> zet je Spotify zachter, dan gaan de geluidjes vanzelf mee. Met de schuif kies je hoe hard ze zijn naast de muziek. De Hub weet niet hoe hard je tv of versterker zelf staat.</p>
       <p><b>Muziek zachter:</b> bij een melding op Belangrijk is de muziek 5 seconden bijna stil.</p>
     </details>
+    <h3>Geluidjes voor jou</h3>
+    <p>Bij een verzoeknummer of bericht dat op jou wacht, een bericht van de DJ, en als een scherm wegvalt. Je hoort ze op dit apparaat, zolang het dashboard open staat.</p>
+    <label class="check"><input type="checkbox" id="snd-dash"> Geluidjes in dit dashboard</label>
+    <div class="row" id="snd-dash-try"><button data-snd="hostreq">Verzoeknummer</button><button data-snd="hostmsg">Bericht</button><button data-snd="hostdj">DJ</button><button data-snd="alert">DJ, dringend</button><button data-snd="hostgone">Scherm valt weg</button></div>
   </section>
   <section id="s-ha">
     <h2>Home Assistant</h2>
@@ -1558,6 +1568,7 @@
 <script src="/gsap.js"></script>
 <script src="/lenis.js"></script>
 <script src="decor.js"></script>
+<script src="sound.js"></script>
 <script>
 /** The intro of the screens and the guest page, here too: logo, name and maker. Once per visit (a reload skips it),
  *  and with Decoratie > Voorbeeld, then with that decoration (slinger, lucht, hoedje) for as long as it stands. */
@@ -3368,6 +3379,7 @@ async function refresh() {
   render();
   renderStart();
   Status.render(state);
+  HostSound.look(state);
   if (state.pin_chosen === false && !chooseAsked) { chooseAsked = true; showChoose(); return; }
   if (state.dj && !state.dj.source) {   // before the first party: where does the music come from?
     if (!Source.isOpen()) Source.open();
@@ -3384,6 +3396,34 @@ const store = {
   get: k => { try { return localStorage.getItem("hub." + k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem("hub." + k, v); } catch {} },
 };
+// ---------- Sounds for the host, on this device only: a request or message to approve, a screen that went away ----------
+const HostSound = (() => {
+  let was = null;   // the last look; null: the dashboard just opened, then nothing is new
+  document.body.dataset.soundHint = "seen";   // the note "click for sound" is for the screens
+  const on = () => store.get("wait-bell") !== "0", boxes = [$("wait-bell"), $("snd-dash")];   // the same switch, on Overzicht and at Geluid
+  function setup(theme) { Sound.configure({ on: true, near: true }); Sound.setTheme(theme); }
+  function look(s) {
+    const pa = s.party || {}, now = { reqs: (pa.reqs || []).map(r => r.id), msgs: (pa.msgs || []).map(m => m.id),
+      dj: (pa.dj_msgs || []).map(m => m.id), urgent: (pa.dj_msgs || []).filter(m => m.urgent).map(m => m.id),
+      online: s.screens.filter(x => x.online).map(x => x.id) };
+    const b = was;
+    was = now;
+    if (!b || !on()) return;
+    // One sound per look, the most urgent. A screen you made the Hub forget is not in the list: no sound.
+    const name = now.urgent.some(id => !b.urgent.includes(id)) ? "alert"
+      : b.online.some(id => s.screens.some(x => x.id === id && !x.online)) ? "hostgone"
+      : now.dj.some(id => !b.dj.includes(id)) ? "hostdj" : now.reqs.some(id => !b.reqs.includes(id)) ? "hostreq" : now.msgs.some(id => !b.msgs.includes(id)) ? "hostmsg" : "";
+    if (name) { setup(s.decor_now || ""); Sound.play(name); }
+  }
+  const play = name => { setup(state && state.decor_now || ""); Sound.play(name); };
+  boxes.forEach(b => {
+    b.checked = on();
+    b.onchange = () => { store.set("wait-bell", b.checked ? "1" : "0"); boxes.forEach(x => { x.checked = b.checked; }); if (b.checked) play("hostreq"); };
+  });
+  $("snd-dash-try").onclick = e => { const n = e.target.closest("[data-snd]"); if (n) play(n.dataset.snd); };
+  return { look };
+})();
+
 function renderStart() {
   const steps = Wizard.steps(state);
   const n = steps.filter(x => x.done).length;
@@ -3468,47 +3508,26 @@ const Wizard = (() => {
   return { steps, update, open, isOpen, done: s => steps(s).every(x => x.done) };
 })();
 
-// ---------- Wacht op jou: verzoeknummers and berichten to approve, with a bell for each new one ----------
+// ---------- Wacht op jou: verzoeknummers and berichten to approve (HostSound rings for a new one) ----------
 const Wait = (() => {
-  let seen = null;   // ids already shown: a bell only for new ones, never for what was there on opening
-  let ctx = null;
-  const bellOn = () => store.get("wait-bell") !== "0";
-  $("wait-bell").checked = bellOn();
-  $("wait-bell").onchange = () => { store.set("wait-bell", $("wait-bell").checked ? "1" : "0"); if ($("wait-bell").checked) bell(); };
-  function bell() {   // two soft tones, like a shop door
-    try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === "suspended") ctx.resume();
-      const t = ctx.currentTime;
-      [[880, 0], [1320, .12]].forEach(([f, d]) => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sine"; o.frequency.value = f;
-        g.gain.setValueAtTime(0, t + d);
-        g.gain.linearRampToValueAtTime(.18, t + d + .01);
-        g.gain.exponentialRampToValueAtTime(.001, t + d + .6);
-        o.connect(g).connect(ctx.destination);
-        o.start(t + d); o.stop(t + d + .65);
-      });
-    } catch {}
-  }
   function render(pa) {
     const dj = djOn(state);
     const items = [
+      ...[...(pa.dj_msgs || [])].sort((a, b) => b.urgent - a.urgent).map(m => ({ kind: "dj", id: m.id, icon: "headphones", urgent: m.urgent, blink: m.urgent && !m.by.length, label: m.urgent ? "Dringend van de DJ" : "Bericht van de DJ",
+        html: `${Icon.rich(m.text)}${m.by.length ? `<br><small>${esc(m.by.join(" en "))} ${m.by.length > 1 ? "komen" : "komt"} eraan</small>` : ""}`, yes: "Oké", no: "Nu niet" })),
       ...(pa.reqs || []).map(r => ({ kind: "request", id: r.id, icon: "list-music", label: "Verzoeknummer",
         html: `<b>${esc(r.title)}</b> <small>${esc(r.artist)}</small><br><small>van ${esc(r.name)}</small>`, yes: dj ? "Straks" : "In de wachtrij", no: "Nee" })),
       ...(pa.msgs || []).map(m => ({ kind: "message", id: m.id, icon: m.photo ? "" : "message-square-text", photo: m.photo, label: m.photo ? "Foto" : "Bericht",
         html: `<b>${esc(m.name)}</b>: ${Icon.rich(m.text)}`, yes: "Op het scherm", no: "Weg" })),
     ];
     const ids = items.map(x => x.kind + ":" + x.id);
-    if (seen && bellOn() && ids.some(id => !seen.has(id))) bell();
-    seen = new Set(ids);
     $("s-wait").hidden = !items.length;
     $("wait-count").textContent = items.length ? `${items.length}` : "";
     document.title = (items.length ? `(${items.length}) ` : "") + "FeestDisplay Hub";
-    const key = JSON.stringify([dj, ids]);
+    const key = JSON.stringify([dj, ids, (pa.dj_msgs || []).map(m => m.by)]);
     if ($("wait-list").dataset.key === key) return;
     $("wait-list").dataset.key = key;
-    $("wait-list").innerHTML = items.map(x => `<div class="m">${x.photo
+    $("wait-list").innerHTML = items.map(x => `<div class="m${x.urgent ? " urgent" : ""}${x.blink ? " blink" : ""}">${x.photo
         ? `<a href="/foto/${esc(x.photo)}.jpg" target="_blank"><img class="thumb" src="/foto/${esc(x.photo)}.jpg" alt=""></a>` : Icon.svg(x.icon)}
       <div><span class="kind">${x.label}</span>${x.html}</div>
       <button class="go" data-kind="${x.kind}" data-ok="1" data-id="${esc(x.id)}">${x.yes}</button>
@@ -3521,7 +3540,7 @@ const Wait = (() => {
     const ok = b.dataset.ok === "1";
     try {
       await api(b.dataset.kind, { id: b.dataset.id, ok });
-      msg("wait-msg", !ok ? "" : b.dataset.kind === "message" ? "Komt zo op het scherm." :
+      msg("wait-msg", b.dataset.kind === "dj" ? "De DJ ziet je antwoord." : !ok ? "" : b.dataset.kind === "message" ? "Komt zo op het scherm." :
         djOn(state) ? "Staat op de DJ-pagina bij Straks draaien." : "Staat in de wachtrij.");
     } catch (err) { msg("wait-msg", err.message, true); }
     refresh();

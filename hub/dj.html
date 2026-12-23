@@ -95,12 +95,26 @@
   .n small { color: var(--muted); font-size: 13px; }
   .n p { margin: 2px 0 0; font-size: 17px; }
   .n button { padding: 8px 12px; font-size: 14px; }
+  .n.urgent { box-shadow: inset 3px 0 0 #ff9d7a; }
+  .state { color: var(--muted); font-size: 14px; } .state.ok { color: var(--accent); }
+  #host-form { padding: 0 16px 14px; }
+  #host-form textarea { display: block; width: 100%; min-height: 76px; resize: vertical; font: inherit; color: #fff; background: #ffffff0d;
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  #host-form .row { display: flex; gap: 8px; margin-top: 10px; } #host-form .row button { flex: 1; }
+  #host-form .urgent { background: #ff9d7a; color: #2a0f05; } #host-form .urgent:hover { background: #ffb59a; }
+  #host-form p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+  #host-form p.err { color: #ffb59a; }
+  #snd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; }
+  #snd-bar label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+  #snd-bar button { margin-left: auto; padding: 8px 12px; font-size: 14px; }
+  #snd-bar p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 14px; }
   #skip { padding: 14px 16px; }
   #skip p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
   #skip b { color: #fff; font-size: 20px; font-variant-numeric: tabular-nums; }
   #legend { color: var(--muted); font-size: 13px; margin: 12px 2px 0; max-width: 75ch; }
   #note { margin: 0 0 16px; padding: 12px 16px; border-radius: 8px; background: #3a2a16; color: #ffdca8; }
-  @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } }
+  #to-host { display: none; width: 100%; margin-bottom: 16px; }   /* the box itself is far down on a narrow screen */
+  @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } #to-host { display: block; } }
   @media (max-width: 680px) {
     body { padding-left: 12px; padding-right: 12px; }
     header { flex-wrap: wrap; }
@@ -122,6 +136,7 @@
     <label id="open" hidden><input type="checkbox" id="req-on"> Gasten mogen aanvragen</label>
   </header>
   <p id="note" role="status" hidden></p>
+  <button id="to-host" hidden>Bericht naar de host</button>
   <div id="page" hidden>
     <section id="now"></section>
     <div class="cols">
@@ -140,12 +155,20 @@
       <div class="side">
         <section id="soon-box" hidden><div class="head"><h2>Straks draaien</h2></div><div id="soon"></div></section>
         <section id="skip" hidden></section>
+        <section><div class="head"><h2>Bericht naar de host</h2></div>
+          <form id="host-form"><textarea id="host-text" maxlength="200" aria-label="Bericht naar de host" placeholder="Bijvoorbeeld: kun je even langskomen?"></textarea>
+            <div class="row"><button class="go" type="submit">Versturen</button><button class="urgent" type="button" id="host-urgent">Dringend</button></div>
+            <p id="host-hint"></p><p id="host-err" class="err" role="alert" hidden></p></form>
+          <div id="sent"></div></section>
         <section><div class="head"><h2>Berichten<small id="note-n"></small></h2></div><div id="notes"></div></section>
+        <section id="snd-bar"><label><input type="checkbox" id="snd"> Geluidjes</label><button id="snd-try">Beluisteren</button>
+          <p>Bij een verzoek, een bericht en een antwoord van de host. Let op: gaat het geluid van dit apparaat naar je mengpaneel, dan horen je gasten ze ook.</p></section>
       </div>
     </div>
   </div>
 </main>
 <script src="/icons.js"></script>
+<script src="/sound.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -173,16 +196,44 @@ const keyBox = r => { const c = camColour(r.cam);
   ? `<b>${r.est ? "≈" : ""}${esc(r.cam)}</b><small>${esc(r.key)}</small>` : `<b>${r.wait ? "…" : "–"}</b><small>${r.wait ? "zoeken" : "onbekend"}</small>`) + "</div>"; };
 const bpmBox = r => `<div class="bpm">${r.bpm || "–"}<small>BPM</small></div>`;
 
+// Sounds for the DJ. Off until the DJ turns them on: this device may well play through the party's speakers.
+document.body.dataset.soundHint = "seen";
+const DjSound = (() => {
+  let was = null;   // the last look; null: the page just opened, then nothing is new
+  const on = () => store("dj.sound") === "1";
+  const play = name => { Sound.configure({ on: true, near: true }); Sound.setTheme(state && state.decor || ""); Sound.play(name); };
+  function look(s) {
+    const now = { reqs: s.reqs.map(r => r.id), notes: s.notes.map(n => n.id), back: s.sent.flatMap(m => [...(m.answer ? [m.id] : []), ...m.by.map(n => m.id + n)]) };
+    const b = was, fresh = k => now[k].some(id => !b[k].includes(id));
+    was = now;
+    if (!b || !on()) return;
+    const name = fresh("back") ? "hostdj" : fresh("reqs") ? "hostreq" : fresh("notes") ? "hostmsg" : "";
+    if (name) play(name);
+  }
+  $("snd").checked = on();
+  $("snd").onchange = e => { store("dj.sound", e.target.checked ? "1" : "0"); if (e.target.checked) play("hostreq"); };
+  const all = ["hostreq", "hostmsg", "hostdj"];
+  $("snd-try").onclick = () => all.forEach((n, i) => setTimeout(() => play(n), i * 1300));
+  return { look };
+})();
+
 /** Only touches the page when something changed, so a button never moves away under a finger for nothing. */
 function put(id, html) { if ($(id).dataset.html !== html) { $(id).dataset.html = html; $(id).innerHTML = html; } }
 
 function render() {
   const s = state;
   $("who").textContent = [s.dj, s.host && `Feest van ${s.host}`].filter(Boolean).join(" · ");
-  $("page").hidden = $("open").hidden = !s.on;
+  $("page").hidden = $("open").hidden = $("to-host").hidden = !s.on;
   note(!s.on ? "DJ Mode staat uit. De host zet hem aan in het dashboard, bij Muziek." : s.error || "");
   if (!s.on) { document.title = "DJ · FeestDisplay"; return; }
   $("req-on").checked = s.req_on;
+  DjSound.look(s);
+  $("host-hint").textContent = "Dringend gaat ook naar je helpers. " + (s.helpers.length
+    ? `Nu op de gastenpagina: ${s.helpers.join(", ")}.` : "Er heeft nu geen helper de gastenpagina open: alleen de host ziet het meteen.");
+  put("sent", s.sent.map(m => { const a = m.answer === "ok" ? "Host: oké" : m.answer === "no" ? "Host: nu niet" : "";
+    const by = m.by.length ? `${m.by.join(" en ")} ${m.by.length > 1 ? "komen" : "komt"} eraan` : "";
+    return `<div class="n${m.urgent && !m.answer ? " urgent" : ""}"><div><small>${m.urgent ? "Dringend, " : ""}${ago(m.ago)}</small><p>${Icon.rich(m.text)}</p>
+      <span class="state${a || by ? " ok" : ""}">${esc([by, a].filter(Boolean).join(" · ") || "Verstuurd, nog geen antwoord")}</span></div></div>`; }).join(""));
 
   const n = s.now;
   put("now", n ? `${n.art ? `<img src="${esc(n.art)}" alt="">` : ""}<div class="t"><small>Nu op ${esc(s.app)}</small><b>${esc(n.title)}</b><span>${esc(n.artist)}</span></div>${keyBox(n)}${bpmBox(n)}`
@@ -224,7 +275,7 @@ async function call(path, body) {
   const r = await fetch("/api/dj" + path, { method: body ? "POST" : "GET", cache: "no-store",
     headers: { "X-FeestDisplay-DJ": key, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
-  if (r.status === 401) { stopped = true; $("page").hidden = $("open").hidden = true; }
+  if (r.status === 401) { stopped = true; $("page").hidden = $("open").hidden = $("to-host").hidden = true; }
   if (!r.ok) throw new Error(d.error || "Er ging iets mis.");
   return d;
 }
@@ -251,6 +302,20 @@ document.addEventListener("click", e => {
   else if (b.dataset.note) act("/note", { id: b.dataset.note }, b);
   else if (b.dataset.s) { sort = b.dataset.s; store("dj.sort", sort); if (state) render(); }
 });
+async function toHost(urgent) {
+  const box = $("host-text"), err = $("host-err"), btns = document.querySelectorAll("#host-form button");
+  btns.forEach(b => { b.disabled = true; });
+  const mine = ++turn;
+  try {
+    const d = await call("/host", { text: box.value, urgent });
+    box.value = ""; err.hidden = true;
+    if (mine === turn) { state = d; render(); }
+  } catch (e) { err.textContent = e instanceof TypeError ? "Geen verbinding met de Hub. Probeer het nog eens." : e.message; err.hidden = false; }
+  btns.forEach(b => { b.disabled = false; });
+}
+$("to-host").onclick = () => { $("host-text").scrollIntoView({ block: "center" }); $("host-text").focus({ preventScroll: true }); };
+$("host-form").onsubmit = e => { e.preventDefault(); toHost(false); };
+$("host-urgent").onclick = () => toHost(true);
 $("req-on").onchange = e => act("/open", { on: e.target.checked });
 refresh();
 setInterval(refresh, 3000);

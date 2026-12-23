@@ -1,11 +1,26 @@
 {
-  "version": "5.11.1",
-  "title": "Nieuwe geluidjes",
-  "lead": "De grote wifi, het laatste nummer en de Party Break hebben nu een eigen geluidje, met een ander toontje per thema.",
+  "version": "5.12.0",
+  "title": "De DJ praat met je mee",
+  "lead": "De DJ stuurt je een berichtje vanaf zijn eigen pagina, en je hoort in het dashboard en op Android wat er op je wacht.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "headphones",
+          "Bericht van de DJ",
+          "De DJ typt op zijn pagina een berichtje aan jou en jij antwoordt met Oké of Nu niet. Dringend gaat ook naar je helpers op de gastenpagina, en knippert tot er iemand reageert."
+        ],
+        [
+          "bell",
+          "Geluidjes voor jou en de DJ",
+          "Een verzoeknummer, een bericht en een scherm dat wegvalt klinken nu elk anders. In het dashboard zet je ze aan of uit bij Geluid; de DJ doet dat op zijn eigen pagina."
+        ],
+        [
+          "smartphone",
+          "Aparte meldingen op Android",
+          "De app FeestDisplay Hub gebruikt dezelfde geluidjes als het dashboard. In Android zet je elk soort melding apart stil, en je ziet het ook als een scherm wegvalt."
+        ],
         [
           "bell",
           "Nieuwe geluidjes",
