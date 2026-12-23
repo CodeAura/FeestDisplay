@@ -46,13 +46,13 @@
 
   /* Glass: everything that floats over the party (Hierna, the QR cards, pills, notices) is frosted glass over the
      same blurred cover, tinted with the cover's colour, so it all belongs together. */
-  .glass { background: color-mix(in srgb, var(--accent) 10%, rgb(28 28 34 / .55));
+  .glass, body:has(#decor-lights) #brandmark::before { background: color-mix(in srgb, var(--accent) 10%, rgb(28 28 34 / .55));
     -webkit-backdrop-filter: blur(3.2cqh) saturate(1.6); backdrop-filter: blur(3.2cqh) saturate(1.6);
     border: 1px solid rgb(255 255 255 / .14); box-shadow: 0 1.6cqh 5cqh rgb(0 0 0 / .3); }
   /* The light mode for slow screens (hub.js sets it). Blurring what is behind a card is redone for every frame, which a
      small tv chip can't keep up with; the cover behind is blurred already, so a tint looks nearly the same. */
   body.lite *, body.lite *::before, body.lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-  body.lite .glass { background: color-mix(in srgb, var(--accent) 12%, rgb(30 32 38 / .78)); box-shadow: none; }
+  body.lite .glass, body.lite:has(#decor-lights) #brandmark::before { background: color-mix(in srgb, var(--accent) 12%, rgb(30 32 38 / .78)); box-shadow: none; }
   /* The rest that is drawn again for every frame: bars that keep sliding, a shadow under something that moves, and the
      blurred photo behind the slideshow (blurred small and scaled up, as the cover above). */
   body.lite :is(#notice, #pause) .ring > div { transition: none; }
@@ -142,7 +142,13 @@
   .pilltop { position: absolute; top: 2.4cqh; z-index: 7; display: flex; align-items: center; gap: .7em; max-width: 90cqw;
     padding: .7em 1.3em .7em 1em; border-radius: 99px; font-weight: 600; font-size: clamp(12px, 2.4cqh, 26px); }
   .pilltop[hidden] { display: none; }
-  #votes { left: calc(4.5cqw + 15cqh); z-index: 3; }   /* next to the logo, like the garland (decor.js) */
+  /* Next to the logo, over the garland (.pilltop, below), and just as high as the logo's card (#brandmark::before). */
+  #votes { left: calc(3.5cqw + 16.4cqh); top: 1.65cqh; height: 5.7cqh; box-sizing: border-box; padding: 0 2cqh 0 1.7cqh; gap: .5em; font-size: clamp(10px, min(2.1cqh, 4cqw), 26px);
+    white-space: nowrap; max-width: calc(95cqw - 16.4cqh); }   /* on a narrow screen the bar gives way */
+  #votes span { flex: none; }
+  /* Without a garland the logo has no card, so this has none either: only the thumb, the words and the bar. */
+  body:not(:has(#decor-lights)) #votes { background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    filter: drop-shadow(0 .3cqh 1.2cqh #0008); }
   #votes .ic { color: #ff8a80; }
   #votes .meter { width: 7em; height: .45em; border-radius: 99px; background: rgb(255 255 255 / .18); overflow: hidden; }
   #votes .meter > i { display: block; height: 100%; background: #ff8a80; transition: width .4s; }
@@ -272,10 +278,12 @@
   /* The decoration (garland, snow, confetti: decor.js, z-index 8998 to 9000) passes behind the logo and the wifi bar.
      The garland hangs from edge to edge, and the logo wears the theme's hat. */
   #brandmark, #wifi, .pilltop { z-index: 9001; }   /* above the garland (decor.js) */
-  /* The logo lies on the garland, on a card of its own: a layer behind it, so the logo and its hat stay where they are. */
-  body:has(#decor-lights) #brandmark::before { content: ""; position: absolute; z-index: -1; inset: -1.35cqh -2cqh -1.35cqh -1.7cqh; border-radius: 99px;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, #101812), #101812); box-shadow: inset 0 0 0 1px #ffffff24; }
-  body:has(#decor-lights) #brandmark { opacity: 1; }
+  /* The logo lies on the garland, on a card of its own: a layer behind it, so the logo and its hat stay where they are.
+     The same glass as every card (.glass above). The shadow moves to the logo itself: a filter around the glass would
+     keep it from blurring what is behind it. */
+  body:has(#decor-lights) #brandmark::before { content: ""; position: absolute; z-index: -1; inset: -1.35cqh -2cqh -1.35cqh -1.7cqh; border-radius: 99px; }
+  body:has(#decor-lights) #brandmark { opacity: 1; filter: none; }
+  body:has(#decor-lights) #brandmark img { filter: drop-shadow(0 .3cqh 1.2cqh #0008); }
   body:not(.idle, :has(#reveal), :has(#splash:not(.gone)), :has(:is(#notice, #wifibig, #ending, #pause, #slides, #ident):not([hidden]))) #decor-lights .behind { display: none; }
   /* The garland runs to the right edge, so the wifi bar hangs just under it instead of covering its end. */
   body:has(#decor-lights):not(:has(.pilltop:not([hidden]))) #wifi { top: calc(9vmin + 1.5cqh); }

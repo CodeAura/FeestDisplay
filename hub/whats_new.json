@@ -1,11 +1,16 @@
 {
-  "version": "5.13.0",
-  "title": "Harder dan Spotify",
-  "lead": "Kies zelf of de geluidjes op het scherm zachter of harder dan je muziek klinken.",
+  "version": "5.13.1",
+  "title": "Netter onder de slinger",
+  "lead": "De melding om een nummer over te slaan is weer goed leesbaar als er versiering hangt.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "thumbs-down",
+          "Overslaan",
+          "De stemmen om een nummer over te slaan staan naast het logo, even hoog, en de slinger loopt er netjes omheen. Zonder versiering is het kaartje erachter weg."
+        ],
         [
           "volume-2",
           "Harder dan Spotify",

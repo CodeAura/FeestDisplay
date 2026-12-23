@@ -12,6 +12,7 @@ const Decor = (() => {
 
   document.head.insertAdjacentHTML("beforeend", `<style>
     #decor-lights { position: fixed; inset: 0 0 auto 0; width: 100%; height: 9vmin; z-index: 9000; pointer-events: none; }
+    #decor-lights .cut { display: none; }
     #decor-lights .b { animation: decor-twinkle 1.8s ease-in-out infinite alternate; }
     #decor-lights .b .glow { animation: decor-glow 1.8s ease-in-out infinite alternate; animation-delay: inherit; }
     #decor-lights g:nth-of-type(3n) > .b, #decor-lights g:nth-of-type(3n) > .b .glow { animation-delay: -.6s; }
@@ -142,12 +143,12 @@ const Decor = (() => {
     for (let s = 0, n = 0; s < segs; s++) for (let k = 0; k < per; k++, n++) {
       const x = (s + (k + .5) / per) * sw, ci = n % th.colors.length, c = th.colors[ci];
       if (flags) {   // a pennant: the far half a shade darker, a pale fold along the string
-        items += `<g${at(x)} transform="translate(${x.toFixed(1)} ${y(x).toFixed(1)}) rotate(${tilt(x).toFixed(1)})"><g class="f">`
+        items += `<g${at(x)} data-x="${x.toFixed(1)}" transform="translate(${x.toFixed(1)} ${y(x).toFixed(1)}) rotate(${tilt(x).toFixed(1)})"><g class="f">`
           + `<path d="M-14 0 L14 0 L0 32 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`
           + `<path d="M0 0 L14 0 L0 32 Z" fill="#000" opacity=".16"/>`
           + `<rect x="-15" y="-1.5" width="30" height="4" rx="2" fill="#fff" opacity=".28"/></g></g>`;
       } else {       // a bulb: a dark socket, coloured glass with a highlight, a soft glow behind
-        items += `<g${at(x)} transform="translate(${x.toFixed(1)} ${(y(x) - 1).toFixed(1)}) rotate(${(tilt(x) * .6).toFixed(1)})"><g class="b">`
+        items += `<g${at(x)} data-x="${x.toFixed(1)}" transform="translate(${x.toFixed(1)} ${(y(x) - 1).toFixed(1)}) rotate(${(tilt(x) * .6).toFixed(1)})"><g class="b">`
           + `<circle class="glow" cx="0" cy="19" r="15" fill="url(#dg${ci})"/>`
           + `<path d="M0 7 C6 9 7.6 16 6.2 22 C4.8 28 -4.8 28 -6.2 22 C-7.6 16 -6 9 0 7 Z" fill="${c}"/>`
           + `<ellipse cx="-2.3" cy="15" rx="1.5" ry="4" fill="#fff" opacity=".55"/>`
@@ -162,8 +163,18 @@ const Decor = (() => {
       + `<path d="${wire}" fill="none" stroke="${wireColor}" stroke-width="${flags ? 1.6 : 2.4}" stroke-linecap="round"/>`
       + (flags ? "" : `<path d="${wire}" fill="none" stroke="#2f4733" stroke-width="1" stroke-dasharray="5 4" transform="translate(0 .8)"/>`)
       + items;
+    underVotes();
   }
-  let redraw = null, watch = null, tw = 0;
+  /** The skip votes' card (#votes) lies on the garland too, and comes and goes: the bulbs and flags it would cut in half
+   *  hide while it is there, so the garland runs neatly around it. */
+  function underVotes() {
+    const svg = document.getElementById("decor-lights"), card = document.getElementById("votes");
+    if (!svg || !card) return;
+    const r = svg.getBoundingClientRect(), c = card.getBoundingClientRect(), u = svg.viewBox.baseVal.width / r.width;
+    const pad = svg.classList.contains("flags") ? 15 : 9, from = (c.left - r.left) * u - pad, to = (c.right - r.left) * u + pad;
+    for (const g of svg.querySelectorAll("[data-x]")) g.classList.toggle("cut", c.width > 0 && +g.dataset.x > from && +g.dataset.x < to);
+  }
+  let redraw = null, watch = null, votes = null, tw = 0;
   const lite = () => document.body.classList.contains("lite");   // the light mode for slow screens (hub.js)
   setInterval(() => {
     const svg = !calm && lite() && document.querySelector("#decor-lights.lights");
@@ -309,7 +320,8 @@ const Decor = (() => {
     document.querySelectorAll("#decor-lights, #decor-sky, .decor-hat").forEach((e) => e.remove());
     if (redraw) removeEventListener("resize", redraw);
     if (watch) watch.disconnect();
-    redraw = watch = null;
+    if (votes) votes.disconnect();
+    redraw = watch = votes = null;
     for (const k in THEMES) document.body.classList.remove("decor-" + k);
   }
 
@@ -352,7 +364,9 @@ const Decor = (() => {
     }
     redraw();
     // Its place changes too, not only the window: edge to edge while the logo is away. Drawn again, so nothing stretches.
-    if (window.ResizeObserver) { watch = new ResizeObserver(redraw); watch.observe(document.getElementById("decor-lights")); }
+    if (window.ResizeObserver) { watch = new ResizeObserver(redraw); watch.observe(document.getElementById("decor-lights"));
+      const card = document.getElementById("votes");   // shown, hidden or wider: only what hangs behind it changes
+      if (card) { votes = new ResizeObserver(underVotes); votes.observe(card); } }
     unsky = sky(th);
   }
 
