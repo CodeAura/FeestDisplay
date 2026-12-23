@@ -842,7 +842,7 @@ class Hub:
                        reqs=[row(r) for r in p.wishes()], soon=[row(r) for r in p.reqs if r["state"] == "ok"],
                        notes=[{**{f: n[f] for f in ("id", "name", "text", "only")}, "ago": int(t - n["at"])} for n in reversed(p.notes)],
                        sent=[{**{f: m[f] for f in ("id", "text", "urgent", "answer", "by")}, "ago": int(t - m["at"])} for m in reversed(p.dj_msgs[-5:])],
-                       helpers=p.helpers_here(), decor=self.decor(),
+                       helpers=p.helpers_here(), helping=[c["name"] for c in sp_hosts.of(self.cfg)], decor=self.decor(),
                        req_on=bool(self.cfg.get("req_on")), msg_on=bool(self.cfg.get("msg_on")),
                        votes=[len(p.voters), p.need()] if self.cfg.get("vote_on") else None, guest=self.guest_url())
             return out

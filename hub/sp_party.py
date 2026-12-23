@@ -1415,12 +1415,12 @@ class Party:
 
     def _helpers(self) -> dict:
         """The phones with a helper's star: {voter: name}. The host's own phone too: that one also walks around."""
-        return {v: self.names.get(v) or "Helper" for v in sp_hosts.stars(self.cfg)}
+        return {v: self.names.get(v) or "Iemand" for v in sp_hosts.stars(self.cfg)}
 
     def helpers_here(self) -> list:
         """The helpers (not the host) with the guest page open now: they see an urgent message right away."""
         t = time.time()
-        return [self.names.get(v) or "Helper" for v, lv in sp_hosts.stars(self.cfg).items()
+        return [self.names.get(v) or "Iemand" for v, lv in sp_hosts.stars(self.cfg).items()
                 if lv == 1 and t - self.guests_seen.get(v, 0) < self.GUEST_ACTIVE_S]
 
     def dj_calls(self, voter: str) -> list:

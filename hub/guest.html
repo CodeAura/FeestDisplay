@@ -73,7 +73,7 @@
   #greveal .skip { flex: none; width: auto; margin: 0; background: transparent; border: 0; color: #ffffffb3; padding: 8px 0 8px 8px; font-size: 14px; }
   #greveal .stage { position: relative; display: grid; place-items: center; min-height: 0; }
   #greveal .scene { position: absolute; inset: 0; display: grid; grid-auto-rows: max-content; place-content: center; justify-items: center; gap: 20px; text-align: center; }
-  #greveal .mark { width: 120px; height: auto; }
+  #greveal .mark { position: relative; left: 12px; width: 120px; height: auto; }   /* the f in the middle, its dot beside it */
   #greveal .wave { position: absolute; left: 50%; top: 50%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax;
     border-radius: 50%; border: 2px solid var(--accent); opacity: 0; pointer-events: none; }
   #greveal .eyebrow { color: var(--accent); font-size: 14px; font-weight: 500; margin: 0; letter-spacing: .02em; }
@@ -634,17 +634,16 @@ function phoneSounds(s) {
   const fresh = Object.keys(keys).find(k => !(k in was));
   if (fresh) Sound.feel(...keys[fresh]);   // one per look: the most important comes first in the list above
 }
-const star = lv => `<span class="costar${lv === 2 ? " gold" : ""}" title="${lv === 2 ? "Host" : "Helper"}">${Icon.svg("star")}</span>`;
+const star = lv => `<span class="costar${lv === 2 ? " gold" : ""}" title="${lv === 2 ? "Host" : "Helpt mee"}">${Icon.svg("star")}</span>`;
 /** Host and helpers, only when there are helpers. */
 function renderHosts(s) {
   const l = Array.isArray(s.hosts) ? s.hosts : [], box = $("hosts"), key = JSON.stringify(l);
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   box.hidden = !l.length;
-  const names = l.filter(h => h.co).length, host = l.some(h => !h.co);
-  $("hosts-ask").textContent = `Je kunt ${host ? "ook " : ""}bij de ${names > 1 ? "helpers" : "helper"} terecht.`;
+  $("hosts-ask").textContent = `Vraag het aan ${new Intl.ListFormat("nl", { type: "disjunction" }).format(l.map(h => h.n))}.`;
   $("hosts-list").innerHTML = l.map(h => `<div><i style="--c:${/^#[0-9a-f]{6}$/.test(h.c) ? h.c : "#a1cca5"}">${esc([...h.n][0].toUpperCase())}</i>` +
-    `<span>${esc(h.n)}${star(h.co ? 1 : 2)}<small>${h.co ? "Helper" : "Host"}</small></span></div>`).join("");
+    `<span>${esc(h.n)}${star(h.co ? 1 : 2)}<small>${h.co ? "Helpt mee" : "Host"}</small></span></div>`).join("");
 }
 /** A helper's phone: the DJ needs someone now. Gone once somebody comes or the host answered. */
 function renderDjCall(s) {
@@ -652,7 +651,7 @@ function renderDjCall(s) {
   if ((box.dataset.key || "") === key) return;
   box.dataset.key = key;
   box.hidden = !c;
-  box.innerHTML = c ? `<h2>De DJ heeft hulp nodig</h2><small>Dringend, voor de host en helpers</small><p>${Icon.rich(c.text)}</p>
+  box.innerHTML = c ? `<h2>De DJ heeft hulp nodig</h2><small>Dringend, voor de host en wie er meehelpt</small><p>${Icon.rich(c.text)}</p>
     <button class="go" data-id="${esc(c.id)}">Ik kom eraan</button><div class="msg" id="djcall-msg"></div>` : "";
   if (c) scrollTo({ top: 0, behavior: "smooth" });
 }

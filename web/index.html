@@ -614,7 +614,9 @@
   #reveal .wave { position: absolute; left: 50%; top: 40%; width: 150cqmin; height: 150cqmin; margin: -75cqmin 0 0 -75cqmin; border-radius: 50%;
     border: .5cqmin solid var(--accent); opacity: 0; }
   #reveal .mark { position: absolute; left: 50%; top: 40%; width: 30cqmin; transform: translate(-50%, -50%); z-index: 2; }
-  #reveal .mark svg { display: block; width: 100%; height: auto; }
+  /* The dot hangs to the right of the f: the f itself stands in the middle, not the f with its dot. */
+  #reveal .mark svg { display: block; position: relative; left: 10%; width: 100%; height: auto; }
+  #reveal .mark .px { fill: var(--accent); transition: fill .8s; }   /* the dot in the colour of the cover */
   #reveal .intro { position: absolute; left: 0; right: 0; top: 62%; text-align: center; }
   #reveal .eyebrow { font-size: clamp(14px, 3.6cqmin, 40px); color: var(--accent); font-weight: 500; }
   #reveal .ver { position: relative; display: inline-grid; overflow: hidden; height: 1.05em; margin-top: 1cqmin;
@@ -626,14 +628,14 @@
   /* Helpers: under the host's name, each with their initial in a round of their own colour; a star behind their name elsewhere. */
   .helpers { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5em 1.1em; font-weight: 500; line-height: 1.2; color: #fff; }
   .helpers b { font-weight: 500; color: #ffffffa6; }
-  .helpers .ask { flex: 1 0 100%; }
   .helpers span { display: inline-flex; align-items: center; gap: .45em; overflow-wrap: anywhere; }
   .helpers i { flex: none; display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--c); color: #0a110b;
     font-style: normal; font-weight: 600; line-height: 1; }
   .costar { display: inline-block; vertical-align: -.08em; margin-left: .28em; color: var(--accent); }
   .costar svg { display: block; width: .82em; height: .82em; fill: currentColor; }
   /* With helpers the welcome is longer: logo and text a little higher, so the names stay clear of the bottom. */
-  #reveal:has(.helpers) :is(.mark, .intro) { margin-top: -11cqh; }
+  #reveal:has(.helpers) :is(.mark, .intro, .spot) { margin-top: -11cqh; }
+  #reveal:has(.helpers) .wave { top: calc(40% - 11cqh); }   /* the rings start from the logo */
   #reveal .helpers { max-width: 90cqw; margin: 3.4cqmin auto 0; font-size: clamp(14px, 3.4cqmin, 40px); }
   #ending .helpers { margin: .8em 0 0; font-size: .85em; }
   #reveal .lead { margin: 2cqmin auto 0; max-width: 80cqw; font-size: clamp(15px, 4cqmin, 46px); color: #ffffffcc; }

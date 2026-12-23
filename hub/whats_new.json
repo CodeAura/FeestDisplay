@@ -1,15 +1,25 @@
 {
-  "version": "5.12.0",
-  "title": "De DJ praat met je mee",
-  "lead": "De DJ stuurt je een berichtje vanaf zijn eigen pagina, en je hoort in het dashboard en op Android wat er op je wacht.",
+  "version": "5.12.1",
+  "title": "Een mooier welkom",
+  "lead": "Het welkomstscherm staat strakker en kleurt mee met de cover, en wie er meehelpt staat er gewoon met zijn naam.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
         [
+          "sparkles",
+          "Welkomstscherm",
+          "Het logo en de ringen staan nu precies in het midden, en de stip krijgt de kleur van de cover."
+        ],
+        [
+          "users",
+          "Samen met",
+          "Helpt er iemand mee op je feest? Typ bij Instellingen hun namen. Ze staan onder jouw naam in de welkomstshow en op het bedankscherm, en gasten lezen op de gastenpagina aan wie ze hulp kunnen vragen."
+        ],
+        [
           "headphones",
           "Bericht van de DJ",
-          "De DJ typt op zijn pagina een berichtje aan jou en jij antwoordt met Oké of Nu niet. Dringend gaat ook naar je helpers op de gastenpagina, en knippert tot er iemand reageert."
+          "De DJ typt op zijn pagina een berichtje aan jou en jij antwoordt met Oké of Nu niet. Dringend gaat ook naar wie er meehelpt, op de gastenpagina, en knippert tot er iemand reageert."
         ],
         [
           "bell",
@@ -37,11 +47,6 @@
           "Bij Doe mee en in de welkomstshow lezen gasten nu dat ze de wifi nodig hebben."
         ],
         [
-          "users",
-          "Helpers",
-          "Zet bij Instellingen aan dat je helpers hebt en typ hun namen. Ze staan onder jouw naam in de welkomstshow en op het bedankscherm, en op de gastenpagina zien gasten aan wie ze hulp kunnen vragen."
-        ],
-        [
           "volume-2",
           "Geluid volgt Spotify",
           "Zet je Spotify zachter, dan worden de geluidjes op het scherm dat ook. Hoe hard ze zijn naast de muziek kies je bij Scherm & sfeer, onder Geluid."
@@ -49,7 +54,7 @@
         [
           "star",
           "Een ster achter je naam",
-          "Goud voor de host, groen voor helpers: bij berichten en in de stand. Hij komt vanzelf als je onder je eigen naam meedoet."
+          "Goud voor de host, groen voor wie er meehelpt: bij berichten en in de stand. Hij komt vanzelf als je onder je eigen naam meedoet."
         ],
         [
           "party-popper",

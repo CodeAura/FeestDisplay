@@ -1405,21 +1405,21 @@
     </details>
   </section>
   <section id="s-hosts">
-    <h2><i data-icon="users"></i>Host en helpers</h2>
+    <h2><i data-icon="users"></i>Host en wie er meehelpt</h2>
     <label for="h-host">Naam van de host</label>
     <input id="h-host" maxlength="40" placeholder="Bijv. Sanne">
     <p class="hint">Gasten zien "Feest bij" met deze naam. Leeg: de naam van de hub.</p>
     <div id="host-row"></div>
-    <label class="check"><input type="checkbox" id="co-on"> Ik heb helpers</label>
+    <label class="check"><input type="checkbox" id="co-on"> Er helpen mensen mee</label>
     <p class="hint" id="co-off">Helpt iemand je op het feest? Zet dan hun namen onder die van jou op de schermen en de gastenpagina.</p>
     <div id="co-box" hidden>
     <div id="co-list"></div>
-    <label for="co-name">Helper toevoegen</label>
-    <form class="row" id="co-form"><input id="co-name" maxlength="24" placeholder="Bijv. Tim" autocomplete="off"><button class="go">Toevoegen</button></form>
+    <label for="co-name">Wie helpt er mee?</label>
+    <form class="row" id="co-form"><input id="co-name" maxlength="24" placeholder="Bijv. Tim" autocomplete="off"><button class="go">Naam toevoegen</button></form>
     <details class="more"><summary>Uitleg</summary>
-    <p class="hint">Het feest is bij jou. Je helpers staan er apart onder: in de welkomstshow en op het bedankscherm. Op de gastenpagina zien gasten aan wie ze hulp kunnen vragen.
-      Meedoen op de gastenpagina hoeft niet. Doet een helper daar wel mee onder dezelfde naam, dan komt er vanzelf een ster achter bij berichten en in de stand. Heten meer gasten zo, dan kies je hier wie de ster krijgt.
-      Een helper kan niet in dit dashboard: daarvoor blijft je PIN nodig.</p></details>
+    <p class="hint">Het feest is bij jou. Wie meehelpt, staat er apart onder: in de welkomstshow en op het bedankscherm. Op de gastenpagina zien gasten aan wie ze hulp kunnen vragen.
+      Meedoen op de gastenpagina hoeft niet. Doet iemand die meehelpt daar wel mee onder dezelfde naam, dan komt er vanzelf een ster achter bij berichten en in de stand. Heten meer gasten zo, dan kies je hier wie de ster krijgt.
+      Zij kunnen niet in dit dashboard: daarvoor blijft je PIN nodig.</p></details>
     </div>
     <p class="msg" id="co-msg"></p>
   </section>
@@ -2167,7 +2167,7 @@ const TV = (() => {
   function welcome() {
     const help = ((state && state.party && state.party.cohosts_on && state.party.cohosts) || []).map(c => c.name);
     const host = val("h-host"), text = val("wl-text"), rules = Rules.on();
-    const helpers = help.length ? `<span>${help.length > 1 ? "Helpers" : "Helper"}: ${esc(help.join(", "))}</span>` : "";
+    const helpers = help.length ? `<span>Samen met ${esc(new Intl.ListFormat("nl").format(help))}</span>` : "";
     const slides = [
       host || !text ? `<small>Welkom${host ? " bij" : ""}</small><b>${esc(host || "Fijn dat je er bent")}</b>${text ? `<span>${Icon.rich(text)}</span>` : ""}${helpers}` : `<b>${Icon.rich(text)}</b>${helpers}`,
       `<small>Zo doe je mee</small>${code}<span>Scan, vul je naam in en doe mee</span>`,
@@ -3906,18 +3906,18 @@ const Hosts = {
         <div class="acts">${c.star && !many ? `<button data-star="${c.id}" data-key="">Ster weg</button>` : give}${what === "Host" ? "" : `<button data-del="${c.id}" aria-label="${n} weghalen">${Icon.svg("x")}</button>`}</div></div>`;
     };
     $("host-row").innerHTML = pa.host_star ? row(pa.host_star, "Host") : "";
-    $("co-list").innerHTML = l.map(c => row(c, "Helper")).join("");
+    $("co-list").innerHTML = l.map(c => row(c, "Helpt mee")).join("");
     $("co-form").hidden = l.length >= 4;
   },
   async send(body, done) {
     try { state.party = await api("cohosts", body); this.render(state.party); msg("co-msg", done); } catch (e) { msg("co-msg", e.message, true); }
   },
 };
-$("co-on").onchange = () => Hosts.send({ on: $("co-on").checked }, $("co-on").checked ? "Helpers staan aan." : "Helpers staan uit. De namen blijven bewaard.");
+$("co-on").onchange = () => Hosts.send({ on: $("co-on").checked }, $("co-on").checked ? "Staat aan. Typ wie er meehelpt." : "Staat uit. De namen blijven bewaard.");
 $("co-form").onsubmit = async ev => {
   ev.preventDefault();
   const n = $("co-name").value.trim();
-  await Hosts.send({ add: n }, `${n} is nu helper.`);
+  await Hosts.send({ add: n }, `${n} helpt nu mee.`);
   if ((state.party.cohosts || []).some(c => c.name === n)) $("co-name").value = "";
 };
 $("host-row").onclick = $("co-list").onclick = ev => {

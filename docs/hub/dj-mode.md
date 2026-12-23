@@ -73,7 +73,7 @@ De DJ zet rechtsboven **Gasten mogen aanvragen** aan, of jij doet het in het das
 
 Bij **Bericht naar de host** typt de DJ een berichtje. Het verschijnt in het dashboard bij **Wacht op jou**, en als melding in de Android-app. De host antwoordt met **Oké** of **Nu niet**, en de DJ ziet dat antwoord op zijn pagina.
 
-**Dringend** stuurt het bericht ook naar je [helpers](hub-dashboard.md#helpers). Een helper met een ster ziet het boven aan de gastenpagina, met een geluidje, en tikt op **Ik kom eraan**. Het bericht knippert, ook in het dashboard, tot er iemand komt of de host antwoordt. De DJ en de host zien dan wie er komt. De helper moet de gastenpagina wel open hebben; de DJ-pagina laat zien welke helpers dat nu zijn.
+**Dringend** stuurt het bericht ook naar [wie er meehelpt](hub-dashboard.md#wie-helpt-er-mee). Zij zien het, als ze een ster hebben, boven aan de gastenpagina, met een geluidje, en tikken op **Ik kom eraan**. Het bericht knippert, ook in het dashboard, tot er iemand komt of de host antwoordt. De DJ en de host zien dan wie er komt. Ze moeten de gastenpagina wel open hebben; de DJ-pagina laat zien wie dat nu heeft.
 
 ### Geluidjes voor de DJ
 

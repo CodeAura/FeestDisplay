@@ -145,10 +145,10 @@ const Reveal = (() => {
     ["next", "vote", "Stem op het volgende nummer"], ["skip", "skip-forward", "Skip-stemmen"], ["msg", "message-square-text", "Berichten op het scherm"],
     ["photos", "camera", "Foto's delen"]];
 
-  /** The helpers by name, each with a round initial; "" without them. ask: tell guests they can go to them. */
-  const helperRow = (l, ask) => {
+  /** The helpers by name, each with a round initial; "" without them. */
+  const helperRow = l => {
     l = (l || []).filter(h => h.co);
-    return l.length ? `<div class="helpers"><b${ask ? ' class="ask"' : ""}>${ask ? `Hulp nodig? Je kunt ook bij de ${l.length > 1 ? "helpers" : "helper"} terecht` : l.length > 1 ? "Helpers" : "Helper"}</b>${l.map(h =>
+    return l.length ? `<div class="helpers"><b>Samen met</b>${l.map(h =>
       `<span><i style="--c:${/^#[0-9a-f]{6}$/.test(h.c) ? h.c : "#a1cca5"}">${esc([...h.n][0].toUpperCase())}</i>${esc(h.n)}</span>`).join("")}</div>` : "";
   };
 
@@ -171,7 +171,7 @@ const Reveal = (() => {
     play(gs, {
       // "Welkom bij Sanne" with the host's own line under it; without a host name the line itself is the big one
       intro: `<div class="eyebrow">Welkom${who ? " bij" : ""}</div><div class="ver name"><span class="new">${who ? esc(who) : Icon.rich(w.text || "op het feest")}</span></div>` +
-        (who && w.text ? `<div class="lead">${Icon.rich(w.text)}</div>` : "") + helperRow(w.hosts, true),
+        (who && w.text ? `<div class="lead">${Icon.rich(w.text)}</div>` : "") + helperRow(w.hosts),
       items, show: 5, seen: "", day: true, outro: ["Veel plezier vanavond", d.guest ? "Scan de QR-code op het scherm en doe mee" : ""],
     });
   }
@@ -230,7 +230,7 @@ const Reveal = (() => {
       // The logo goes to the corner, the intro leaves: the stage is free for the new things.
       .to($(".intro"), { y: "-6cqh", opacity: 0, duration: .5, ease: "power2.in" }, go)
       .to(mark, { left: "6cqw", top: document.getElementById("decor-lights") ? "15cqh" : "7cqh", width: "8cqmin", marginTop: 0, duration: .8, ease: "power3.inOut" }, go + .05)
-      .to($(".spot"), { opacity: .45, duration: .8 }, go + .05)
+      .to($(".spot"), { opacity: .45, marginTop: 0, duration: .8 }, go + .05)
       .to($(".prog"), { opacity: 1, duration: .5 }, go + .4);
 
     let at = go + .6;

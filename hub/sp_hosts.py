@@ -133,7 +133,7 @@ def update(cfg, b, names) -> str:
         if not name:
             return "Vul eerst een naam in."
         if len(cos) >= MAX:
-            return f"Je kunt hooguit {MAX} helpers toevoegen."
+            return f"Je kunt hooguit {MAX} namen toevoegen."
         if name.casefold() in {c["name"].casefold() for c in cos} | {str(cfg.get("host") or "").strip().casefold()}:
             return f"{name} staat er al bij."
         cos.append({"id": "", "name": name, "voter": ""})
@@ -142,7 +142,7 @@ def update(cfg, b, names) -> str:
     elif "star" in b:
         c = next((c for c in cos + [_host(cfg)] if c and c["id"] == str(b["star"])), None)
         if not c:
-            return "Die helper staat er niet meer bij."
+            return "Die naam staat er niet meer bij."
         want = str(b.get("key") or "")
         voter = next((v for v in names if key(v) == want), "")
         if want not in ("", "auto") and not voter:
