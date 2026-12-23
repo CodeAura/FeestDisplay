@@ -403,8 +403,12 @@ class Hub:
                     due = self.welcome_due or (every and time.time() - max(self.welcome_at / 1000, self.welcome_base) >= every * 60)
                     game = (pa.quiz_on or pa.year_on or pa.buzz_on or pa.nooit_on or pa.trivia_on or pa.wod_on or pa.rad_on or pa.tek_on
                             or pa.bingo or (self.party.screen(self.now_ms()) or {}).get("winner")) if due else True
-                    if due and not busy and not game and pl and pl.get("playing"):
+                    # Without a screen on nobody would see it: then it waits for the first one.
+                    seen = any(time.time() - s["seen"] < ONLINE_S for s in self.screens.values())
+                    if due and not busy and not game and seen and pl and pl.get("playing"):
                         self.welcome_at, self.welcome_due = self.now_ms(), False
+                        self.cfg["welcome_day"] = time.strftime("%Y-%m-%d")
+                        self._save()
 
                 state["last_queue"], state["last_jam_test"] = last_queue, last_jam_test
             except Exception as e:   # noqa: BLE001 - this loop must keep running
@@ -539,13 +543,12 @@ class Hub:
             e, p = self.end, self.party
             if now["welcome"] != was["welcome"]:
                 out.append(("welkomstshow", {}))
-            # The welcome show by itself: when the first song of the day plays (and after a Party Break, below)
+            # The welcome show by itself: when the first song of the day plays (and after a Party Break, below). The day
+            # is noted once it really plays, so a restart (an update) before that doesn't lose it.
             pl = self.src.player
             if (self.cfg.get("welcome_auto", True) and pl and pl.get("id") and pl.get("playing") and not self.end
                     and time.time() - pl["at"] < 15 and self.cfg.get("welcome_day") != time.strftime("%Y-%m-%d")):
-                self.cfg["welcome_day"] = time.strftime("%Y-%m-%d")
                 self.welcome_due = True
-                self._save()
             if now["end"] != was["end"]:
                 if now["end"]:
                     kind, phase = now["end"]

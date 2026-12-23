@@ -1,11 +1,16 @@
 {
-  "version": "5.12.1",
-  "title": "Een mooier welkom",
-  "lead": "Het welkomstscherm staat strakker en kleurt mee met de cover, en wie er meehelpt staat er gewoon met zijn naam.",
+  "version": "5.12.2",
+  "title": "De welkomstshow komt altijd",
+  "lead": "De welkomstshow valt niet meer weg na een update of als er nog geen scherm aanstaat.",
   "sections": [
     {
       "kind": "tiles",
       "items": [
+        [
+          "party-popper",
+          "Welkomstshow",
+          "Staat er bij het eerste nummer nog geen scherm aan, dan wacht de show op het eerste scherm. Ook na een update of herstart komt hij alsnog."
+        ],
         [
           "sparkles",
           "Welkomstscherm",

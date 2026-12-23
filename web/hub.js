@@ -675,13 +675,20 @@ const Hub = (() => {
     }
   }
 
+  let welcomeAt = "";
+  const welcomeSeen = at => {
+    if (at) { welcomeAt = at; try { sessionStorage.setItem("party.welcome_seen", at); } catch {} }   // also after a reload
+    try { return welcomeAt || sessionStorage.getItem("party.welcome_seen"); } catch { return welcomeAt; }
+  };
+
   function apply(d) {
     if (d) { wantLite = typeof d.lite === "boolean" ? d.lite : null; setLite(); }
     if (d) reveal = d.reveal !== false;   // an older Hub doesn't say: then it may
-    // The welcome show, once per start by the host (or the first guests); not with "Alleen de muziek"
+    // The welcome show, once per start by the host (or the first guests); not with "Alleen de muziek". Another show still
+    // running ("Nieuw in FeestDisplay")? Then right after it. Remembered per window: two screens in one browser both play it.
     const wel = d && d.welcome;
-    if (wel && wel.at && String(wel.at) !== store.get("welcome_seen") && !d.clean && typeof Reveal !== "undefined" && Reveal.welcome) {
-      store.set("welcome_seen", String(wel.at));
+    if (wel && wel.at && String(wel.at) !== welcomeSeen() && !d.clean && !document.getElementById("reveal") && typeof Reveal !== "undefined" && Reveal.welcome) {
+      welcomeSeen(String(wel.at));
       Reveal.welcome(typeof Motion !== "undefined" ? Motion : null, wel, d);
     }
     if (d) document.body.classList.toggle("clean", !!d.clean);   // "Alleen de muziek": no QR codes
