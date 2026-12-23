@@ -50,7 +50,7 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 | **Gasten** | De gastenpagina (met de QR-code), Berichten, Foto's en slideshow, Gasten-wifi en Huisregels |
 | **Scherm & sfeer** | Welkomstshow, Scherm & songtekst, Melding op het scherm, Decoratie, Geluid, Lampen en Home Assistant |
 | **Pauze & afsluiten** | Korte pauze, Afsluiten en Party Break; wat er loopt, staat bovenaan |
-| **Instellingen** | De naam van de hub, de [host en wie er meehelpt](#wie-helpt-er-mee) (gasten zien "Feest bij" met de naam van de host), PIN, updates, of de schermen na een update de nieuwe spellen één keer laten zien, en de back-up |
+| **Instellingen** | De naam van de hub, de [host en wie er meehelpt](#wie-helpt-er-mee) (gasten zien "Feest bij" met de naam van de host), PIN, updates, of de schermen na een update één keer laten zien wat gasten kunnen doen, en de back-up |
 
 **Wacht op jou** staat bovenaan het overzicht zodra een gast een nummer aanvraagt of een bericht stuurt dat je moet goedkeuren. Keur het daar meteen goed of wijs het af. Een verzoeknummer en een bericht hebben elk hun eigen geluidje, en ook een scherm dat wegvalt hoor je (uit te zetten met **Belletje bij iets nieuws**, of bij **Geluid**), en de titel van het tabblad toont hoeveel er wachten.
 
@@ -80,9 +80,11 @@ Voor het feest begint vraagt het dashboard welke bron de schermen volgen: **Spot
 
 * **Intro:** net als de schermen en de gastenpagina opent het dashboard met het logo en de naam. Dat gebeurt één keer per bezoek; tik erop om het over te slaan.
 
-* **Rondleiding:** de eerste keer dat je het dashboard opent, loopt een korte uitleg langs alle onderdelen. Het onderdeel waar het over gaat licht op, de rest wordt donker. Klik op **Volgende** (of gebruik de pijltjestoetsen), of op **Tutorial overslaan** om meteen te beginnen. Terugzien kan altijd met **Uitleg** rechtsboven.
+* **Rondleiding:** de eerste keer dat je het dashboard opent, loopt een korte uitleg langs alle pagina's. Het onderdeel waar het over gaat licht op, de rest wordt donker. Klik op **Volgende** (of gebruik de pijltjestoetsen), of op **Uitleg overslaan** om meteen te beginnen. Terugzien kan altijd met **Uitleg** rechtsboven.
 * **Aan de slag:** op het overzicht staan dezelfde drie stappen zolang ze niet allemaal klaar zijn. Met **Startwizard** open je de wizard opnieuw. Is alles klaar, of klik je op **Verbergen**, dan verdwijnt de lijst.
 * **Snel naar een onderdeel:** met de zijbalk links (op een telefoon de balk bovenaan).
+
+* **Wat is er nieuw:** na een update zie je één keer wat er nieuw is sinds je vorige versie. Klik op een tegel om naar die pagina te gaan. Teruglezen kan bij **Instellingen**, onder **Updates**.
 
 Of je de uitleg al hebt gezien, onthoudt elke browser zelf: op je telefoon zie je hem dus ook één keer.
 

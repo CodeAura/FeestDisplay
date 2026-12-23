@@ -176,6 +176,43 @@ const Hub = (() => {
   const soundDo = (fn, ...a) => { if (heard && typeof Sound !== "undefined") Sound[fn](...a); };   // count, ladder
   let rulesN = -1, leaderWas = null, queuedKey = "", endKind = "", brkKey = "", pillKind = "", skipN = 0, brkLeft = 0;
   /** A guest's message in the pill above the lyrics; the vote card under the song; bingo in a pill under Hierna. */
+  /** With the New Year decoration: how long until the new year, top centre. The Hub's clock counts, not this screen's. */
+  let yc = null, ycTimer = 0;
+  function yearclock(y) {
+    if (!y) yc = null;
+    else {
+      const off = y.now - Date.now();   // the answer travelled a moment, so the highest one seen is the best; a big step is a clock set right
+      yc = { at: y.at, year: y.year, off: yc && Math.abs(off - yc.off) < 2000 ? Math.max(off, yc.off) : off };
+    }
+    ycTick();
+  }
+  function ycTick() {
+    clearTimeout(ycTimer);
+    const el = $("yearclock"), ms = yc ? yc.at - Date.now() - yc.off : 0, left = Math.ceil(ms / 1000);
+    el.hidden = left <= 0;
+    if (left <= 0) return;
+    ycTimer = setTimeout(ycTick, ms - (left - 1) * 1000 + 15);   // right on the next second
+    const parts = [[Math.floor(left / 86400), "dag", "dagen"], [Math.floor(left / 3600) % 24, "uur", "uur"],
+      [Math.floor(left / 60) % 60, "minuut", "minuten"], [left % 60, "seconde", "seconden"]];
+    while (parts.length > 2 && !parts[0][0]) parts.shift();   // no "0 dagen" on the last day
+    const t = el.querySelector(".t"), title = `Aftellen naar ${yc.year}`, small = el.querySelector("small");
+    if (small.textContent !== title) small.textContent = title;
+    if (t.children.length !== parts.length) t.innerHTML = parts.map(() => `<div class="u"><b></b><span></span></div>`).join("");   // the last one: the seconds, see index.html
+    el.style.setProperty("--run", (60 - left % 60) % 60 / 60);   // the line underneath: how far this minute is
+    const still = document.body.classList.contains("lite");
+    parts.forEach(([n, one, more], i) => {
+      const b = t.children[i].firstChild, s = more === "dagen" ? String(n) : String(n).padStart(2, "0");   // 8 : 04 : 09 : 31
+      if (b.dataset.n === s) return;
+      const was = b.dataset.n || "";
+      b.dataset.n = s;
+      t.children[i].lastChild.textContent = n === 1 ? one : more;
+      if (was.length !== s.length) b.innerHTML = [...s].map(c => `<i><u>${c}</u></i>`).join("");
+      else [...s].forEach((c, k) => {   // only the figures that change roll on: the old one up and out, the new one in from below
+        if (c !== was[k]) b.children[k].innerHTML = still ? `<u>${c}</u>` : `<u class="out">${was[k]}</u><u class="in">${c}</u>`;
+      });
+    });
+  }
+
   let shoutId = "";
   const star = lv => `<span class="costar${lv === 2 ? " gold" : ""}">${Icon.svg("star")}</span>`;   // 2: the host, 1: a helper
   function applyGames(p) {
@@ -709,6 +746,7 @@ const Hub = (() => {
       }
       Decor.newyear(d && d.newyear || null);
     }
+    yearclock(d && d.yearclock || null);
     // DJ Mode: the music comes from VirtualDJ on the DJ's computer.
     const dj = d && d.dj || null, wasDj = document.body.classList.contains("dj");
     document.body.classList.toggle("dj", !!dj);

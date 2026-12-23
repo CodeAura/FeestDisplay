@@ -756,7 +756,7 @@ class Hub:
                                      "playing", "next", "device", "id")}
         # During the quiz no "Hierna": it would give the next answer away.
         n = 0 if self.party.quiz_on else max(0, min(3, int(self.cfg.get("upnext", 3))))
-        out["upnext"] = (p.get("upnext") or [])[:n]
+        out["upnext"] = self.party.name_requests((p.get("upnext") or [])[:n])
         out["lyric_delay"] = int(self.cfg.get("lyric_delay", 0))
         out["lyrics"] = bool(self.cfg.get("lyrics_on", True))   # the dashboard can switch lyrics off on every screen
         out["karaoke"] = bool(self.cfg.get("karaoke"))           # each word lights up as it is sung
@@ -914,6 +914,15 @@ class Hub:
             if at - 120 <= now <= at + 120:
                 return {"at": round(at * 1000), "now": round(now * 1000), "year": y}
         return None
+
+    def yearclock(self, now=None):
+        """How long until the new year, for the clock at the top of the screens: in December, with the New Year decoration on. By
+        the Hub's clock, like newyear()."""
+        now = time.time() if now is None else now
+        day = datetime.date.fromtimestamp(now)
+        if day.month != 12 or self.decor() != "oudnieuw" or not self.cfg.get("yearclock", True):
+            return None
+        return {"at": round(datetime.datetime(day.year + 1, 1, 1).timestamp() * 1000), "now": round(now * 1000), "year": day.year + 1}
 
     def guest_action(self, action, body):
         b = body if isinstance(body, dict) else {}
@@ -1308,6 +1317,7 @@ class Hub:
                               "here": self.cfg.get("sound_screen", "") in ("", sid),
                               "test": self.sound_test["id"] if self.sound_test and time.time() - self.sound_test["at"] < 15 else ""},
                        clean=bool(self.cfg.get("clean")),   # only the music: no QR codes on the screens   # "Nieuw in FeestDisplay" once after an update
+                       yearclock=self.yearclock(),   # the days down to the seconds, top centre
                        newyear=self.newyear(),   # the countdown to midnight on New Year's Eve
                        # With skip votes or the quiz on, the screens' QR code leads to the guest page (Jam there too).
                        guest=self.guest_url() if self.guest_page_on() else "",
@@ -1715,7 +1725,7 @@ class Hub:
                     self.cfg["lyrics_on"] = bool(b["lyrics_on"])
                 if "clean" in b:
                     self.cfg["clean"] = bool(b["clean"])
-                for k in ("sound_on", "sound_loud", "sound_follow", "duck_on", "tap_on"):
+                for k in ("sound_on", "sound_loud", "sound_follow", "duck_on", "tap_on", "yearclock"):
                     if k in b:
                         self.cfg[k] = bool(b[k])
                 if "sound_vol" in b:
@@ -2229,7 +2239,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                     "hub.js": "text/javascript; charset=utf-8", "qr.js": "text/javascript; charset=utf-8",
                     "icons.js": "text/javascript; charset=utf-8", "gsap.min.js": "text/javascript; charset=utf-8",
                     "Flip.min.js": "text/javascript; charset=utf-8", "decor.js": "text/javascript; charset=utf-8",
-                    "reveal.js": "text/javascript; charset=utf-8", "sound.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
+                    "reveal.js": "text/javascript; charset=utf-8", "fireworks.js": "text/javascript; charset=utf-8", "sound.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
 
     def __init__(self, hub, *a, **kw):
         self.hub = hub

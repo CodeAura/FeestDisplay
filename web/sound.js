@@ -1,10 +1,10 @@
-// FeestDisplay's sounds, made in code (Web Audio): no sound files, nobody else's recordings. One family of soft,
+// FeestDisplay's sounds, made in code (Web Audio): no sound files; only the bangs of the fireworks are a recording (fireworks.js). One family of soft,
 // round tones (a sine with a touch of its octave, a quick attack and a ringing tail), so a ding, a fanfare and the
 // wheel's ticks sound like they belong together. Short on purpose: the music plays from the speaker, these only mark
 // a moment. The screens play them when the Hub says so (one screen, or all); the guest page only a tap under a finger.
 "use strict";
 const Sound = (() => {
-  let ctx = null, master = null, out = null, on = false, vol = 0.4, hint = null, hintTimer = 0, theme = "";
+  let ctx = null, master = null, out = null, on = false, vol = 0.4, hint = null, hintTimer = 0, theme = "", big = 0, cap = false;
 
   function audio() {
     if (ctx) return ctx;
@@ -21,13 +21,13 @@ const Sound = (() => {
     // The volume comes after the limiter: that one makes everything about 9 dB louder by itself (its "makeup gain"),
     // and before it half the volume was not half as loud.
     out = ctx.createGain();
-    out.gain.value = vol;
+    out.gain.value = level();
     // "Harder dan Spotify" would push the peaks past what a speaker can play: a second limiter holds only those. Below
     // its threshold nothing changes, so its own makeup gain (1.7 dB) is taken off again.
-    const top = ctx.createDynamicsCompressor(), level = ctx.createGain();
+    const top = ctx.createDynamicsCompressor(), trim = ctx.createGain();
     top.threshold.value = -3; top.knee.value = 0; top.ratio.value = 20; top.attack.value = 0.001; top.release.value = 0.1;
-    level.gain.value = 0.821;
-    master.connect(lim); lim.connect(out); out.connect(top); top.connect(level); level.connect(ctx.destination);
+    trim.gain.value = 0.821;
+    master.connect(lim); lim.connect(out); out.connect(top); top.connect(trim); trim.connect(ctx.destination);
     return ctx;
   }
 
@@ -43,9 +43,18 @@ const Sound = (() => {
   function configure(o) {
     on = !!(o && o.on);
     vol = o && o.near ? 1.2 : Math.max(0, Math.min(6.25, ((o && o.vol) ?? 50) / 100)) * 0.8;
-    if (out) out.gain.setTargetAtTime(vol, ctx.currentTime, 0.05);
+    if (out) out.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
     if (!on) hideHint();
   }
+  /** New Year's Eve has its own volume, whatever the slider says: v is the level (2.8 is loud), 0 is the Hub's setting
+   *  again. With most the setting counts, but never above v. */
+  function loud(v, most = false) {
+    if (v) warm();
+    if (v === big && most === cap) return;
+    big = v; cap = most;
+    if (out) out.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
+  }
+  const level = () => !big ? vol : cap ? Math.min(vol, big) : big;
 
   // A browser that blocks sound: a small note on the screen, once, that a click or a key turns it on.
   function showHint() {
@@ -121,8 +130,6 @@ const Sound = (() => {
     },
     // Snelle ronde: someone pressed first. A low, round buzz.
     buzz: c => { tone(c, 196, 0, 0.45, 0.4, "soft", "square"); tone(c, 147, 0, 0.45, 0.3, "soft", "sawtooth"); },
-    // The midnight countdown, the last ten seconds.
-    count: c => tone(c, N.A5, 0, 0.18, 0.22, "soft"),
     // The wheel's pointer passing a segment, and the stop.
     tick: c => noise(c, 0, 0.025, 0.5, 3200),
     clack: c => { noise(c, 0, 0.12, 0.9, 900); tone(c, 140, 0, 0.25, 0.35, "soft"); tone(c, N.C6, 0.08, 0.9, 0.22); },
@@ -360,6 +367,146 @@ const Sound = (() => {
     for (let i = 0; i < Math.min(rows, scale.length); i++) tone(c, scale[i], delay + i * gap, 0.3, 0.16, "bell", "triangle");
   }
 
+  /** A low thud that falls in pitch, from f0 to f1: a big drum, a shell going off. The same three times as high rides
+   *  along: a tv's small speakers can't play the low part, and this is what makes the drum heard there. */
+  function thud(c, f0, f1, t, len, g) {
+    [[1, 1, len], [3, 0.4, len * 0.6]].forEach(([k, part, l]) => {
+      const at = c.currentTime + t, o = c.createOscillator(), a = c.createGain();
+      o.type = k === 1 ? "sine" : "triangle";
+      o.frequency.setValueAtTime(f0 * k, at); o.frequency.exponentialRampToValueAtTime(f1 * k, at + l * 0.5);
+      a.gain.setValueAtTime(0.0001, at); a.gain.exponentialRampToValueAtTime(g * part, at + 0.004); a.gain.exponentialRampToValueAtTime(0.0001, at + l);
+      o.connect(a); a.connect(master); o.start(at); o.stop(at + l + 0.05);
+    });
+  }
+  /** Tension: air and a low string that swell and climb for len seconds, and stop dead. */
+  function riser(c, len) {
+    const at = c.currentTime, n = c.sampleRate, buf = c.createBuffer(1, n, n), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), o = c.createOscillator(), low = c.createBiquadFilter(), a = c.createGain(), b = c.createGain();
+    s.buffer = buf; s.loop = true; f.type = "bandpass"; f.Q.value = 1.5;
+    f.frequency.setValueAtTime(300, at); f.frequency.exponentialRampToValueAtTime(5000, at + len);
+    o.type = "sawtooth"; o.frequency.setValueAtTime(87, at); o.frequency.exponentialRampToValueAtTime(349, at + len);
+    low.type = "lowpass"; low.frequency.setValueAtTime(200, at); low.frequency.exponentialRampToValueAtTime(2400, at + len);
+    [[a, 0.5], [b, 0.16]].forEach(([e, g]) => { e.gain.setValueAtTime(0.01, at); e.gain.exponentialRampToValueAtTime(g, at + len - 0.03); e.gain.linearRampToValueAtTime(0, at + len); });
+    s.connect(f); f.connect(a); a.connect(master); o.connect(low); low.connect(b); b.connect(master);
+    s.start(at); o.start(at); s.stop(at + len); o.stop(at + len);
+  }
+
+  /** The big bang: a deep hit, a cymbal and a wide chord. */
+  function blast(c) {
+    thud(c, 170, 32, 0, 2.6, 1); noise(c, 0, 0.9, 1.4, 110); noise(c, 0, 2.2, 0.5, 6500);
+    [53, 60, 65, 69, 72, 77].forEach(k => tone(c, F(k), 0.02, 1.8, 0.1, "soft", "sawtooth"));
+  }
+
+  /** The New Year countdown, one call a second with the seconds left. A deep gong opens the minute, a heartbeat comes in
+   *  at 30, from 20 a big drum with a note that climbs, from 10 a double beat with brass, from 5 the tension swells and
+   *  the last three have a roll. 0: the big bang, a cymbal and a chord, then the day's fanfare. */
+  function countdown(secs) {
+    if (!on) return;
+    const c = ready();
+    if (!c) return;
+    if (secs === 60) { thud(c, 110, 55, 0, 2.6, 0.22); [220, 331, 467].forEach(f => tone(c, f, 0, 2.4, 0.06)); }
+    else if (secs > 20) { if (secs <= 30) { thud(c, 70, 45, 0, 0.22, 0.24); thud(c, 62, 42, 0.24, 0.26, 0.17); } }
+    else if (secs > 10) { thud(c, 130, 55, 0, 0.6, 0.6); noise(c, 0, 0.12, 0.9, 300); tone(c, F(65 + 20 - secs), 0, 0.45, 0.22, "soft", "triangle"); }
+    else if (secs > 0) {
+      const m = 65 + (10 - secs);   // F, a step higher every second: at midnight the chord it was climbing to
+      thud(c, 150, 45, 0, 0.7, 0.9); noise(c, 0, 0.14, 0.9, 200); thud(c, 120, 50, 0.5, 0.3, 0.45);
+      [m - 12, m - 5, m].forEach(k => tone(c, F(k), 0, 0.5, 0.13, "soft", "sawtooth"));
+      if (secs === 5) riser(c, 5);
+      if (secs <= 3) for (let i = 0; i < 12; i++) noise(c, 0.08 + i * 0.075, 0.05, 0.25 + 0.1 * (3 - secs) + i * 0.015, 1900);
+    } else {
+      blast(c);
+      setTimeout(() => play("fanfare"), 1500);
+    }
+  }
+
+  /** The maker's logo flying in: the tension on its own, len seconds, until it slams down. */
+  function whoosh(len) { const c = on && ready(); if (c) riser(c, len); }
+
+  function bang() { const c = on && ready(); if (c) blast(c); }
+  /** The maker's words, landing one by one: a drum and a brass chord each, climbing to the last (i: 0 to 4). */
+  function word(i) {
+    const c = on && ready();
+    if (!c) return;
+    const end = i === 4;
+    thud(c, 150, 45, 0, end ? 1.2 : 0.7, 1); noise(c, 0, end ? 1.2 : 0.2, end ? 0.5 : 1.2, end ? 6000 : 220);
+    [[41, 53, 60, 65, 69], [46, 53, 62, 65, 70], [43, 55, 62, 67, 71], [48, 55, 64, 67, 72], [41, 53, 65, 72, 77]][i]
+      .forEach(k => tone(c, F(k), 0.01, end ? 1.6 : 0.6, end ? 0.13 : 0.2, "soft", "sawtooth"));
+  }
+  /** A run of small bells going up. */
+  function sparkle() {
+    const c = on && ready();
+    if (c) [77, 81, 84, 89, 93, 96, 101].forEach((k, i) => tone(c, F(k), i * 0.07, 1.1, 0.16));
+  }
+  /** The maker's name: the bang, a roll that swells under it, and the chord once more. */
+  function finale() {
+    const c = on && ready();
+    if (!c) return;
+    blast(c); [84, 89, 93].forEach((k, i) => tone(c, F(k), 0.05 + i * 0.06, 2.2, 0.16, "bell", "triangle"));
+    for (let i = 0; i < 9; i++) thud(c, 110, 60, 0.5 + i * 0.09, 0.2, 0.2 + i * 0.05);
+    thud(c, 150, 38, 1.35, 1.6, 0.9); noise(c, 1.35, 1.5, 0.4, 6500);
+    [53, 60, 65, 72, 77, 81].forEach(k => tone(c, F(k), 1.35, 1.8, 0.1, "soft", "sawtooth"));
+  }
+
+  /** Fireworks: a real recording (fireworks.js, only on the screens), cut into its bangs. */
+  const BANGS = [[1.39, 0.5], [2.17, 0.65], [2.82, 0.5], [3.33, 1.5]], HISS = 0.4;   // [start, length] in the recording; how loud a rocket is
+  let fire = null, asked = false;
+  /** Unpacks the recording, once. The countdown calls this well before the first rocket goes. */
+  function warm() {
+    if (asked || !ctx || !on || typeof FIREWORKS === "undefined") return;
+    asked = true;
+    const raw = atob(FIREWORKS), bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    ctx.decodeAudioData(bytes.buffer, (b) => { fire = b; }, () => { /* no fireworks to hear, the rest goes on */ });
+  }
+  /** Plays a piece of it, g: how loud. Far away (a small `near`, 0 to 1) it is a little duller. */
+  function piece(c, from, len, g, near, rate) {
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(), at = c.currentTime, end = at + len / rate;
+    s.buffer = fire; s.playbackRate.value = rate;
+    f.type = "lowpass"; f.frequency.value = 4000 + 14000 * near;
+    a.gain.setValueAtTime(g, at); a.gain.setValueAtTime(g, end - 0.1); a.gain.linearRampToValueAtTime(0, end);
+    s.connect(f); f.connect(a); a.connect(master); s.start(at, from, len);
+  }
+  /** A rocket going up (it takes len seconds): a puff as it leaves, then a sputtering hiss that climbs and dies away. Made
+   *  here, of noise only: the one in the recording screams. g: how loud and near, 0 to 1. */
+  let hissing = null;
+  function hiss(c) {   // two seconds of it, made once
+    if (hissing) return hissing;
+    const n = c.sampleRate * 2, d = (hissing = c.createBuffer(1, n, c.sampleRate)).getChannelData(0);
+    let burn = 1, to = 1, slow = 0;
+    for (let i = 0; i < n; i++) {
+      if (i % 420 === 0) to = 0.45 + Math.random() * 0.55;   // the powder burns unevenly, some hundred times a second
+      burn += (to - burn) * 0.01;
+      const w = Math.random() * 2 - 1;
+      slow += (w - slow) * 0.12;   // softer than plain white noise
+      d[i] = (slow * 1.6 + w * 0.22) * burn;
+    }
+    return hissing;
+  }
+  function rocket(len, g = 1) {
+    const c = on && ready();
+    if (!c) return;
+    warm();
+    const at = c.currentTime, end = at + len, pitch = 0.85 + Math.random() * 0.3;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), low = c.createBiquadFilter(), a = c.createGain();
+    s.buffer = hiss(c); s.loop = true; s.playbackRate.value = pitch;
+    low.type = "highpass"; low.frequency.value = 350;
+    f.type = "bandpass"; f.Q.value = 0.45;   // wide: a narrow one would whistle
+    f.frequency.setValueAtTime(700 * pitch, at); f.frequency.exponentialRampToValueAtTime(3200 * pitch, end);
+    a.gain.setValueAtTime(0.0001, at); a.gain.exponentialRampToValueAtTime(HISS * g, at + Math.min(0.09, len / 4));
+    a.gain.exponentialRampToValueAtTime(HISS * g * 0.18, end - 0.03); a.gain.linearRampToValueAtTime(0, end);
+    s.connect(low); low.connect(f); f.connect(a); a.connect(master);
+    s.start(at, Math.random()); s.stop(end);
+    noise(c, 0, 0.13, 0.5 * g, 210);
+  }
+  function shell(g = 1) {
+    const c = on && ready();
+    if (!c) return;
+    warm();
+    const [from, len] = BANGS[Math.floor(Math.random() * BANGS.length)];
+    if (fire) piece(c, from, len, 2 * g, g, 0.88 + Math.random() * 0.24);
+  }
+
   /** A vote to skip the song: a pop that climbs an octave as the votes (part, 0 to 1) get close to enough. */
   function vote(part) {
     if (!on) return;
@@ -381,5 +528,5 @@ const Sound = (() => {
     play("tap");
   }
 
-  return { configure, play, spin, tap, count, ladder, vote, feel, setTheme };
+  return { configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, loud, whoosh, bang, word, sparkle, finale };
 })();

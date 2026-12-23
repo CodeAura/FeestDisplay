@@ -1,18 +1,31 @@
-// "Nieuw in FeestDisplay": when there is a new game, right after the startup screen, the screen shows the new games. The logo
-// lands with a shockwave, the version rolls over, then every game gets the whole screen with a small live demo: the
-// wheel spins, the percentage counts up, the cards turn over. Under 20 seconds and nobody stands at the screen to skip
-// it, so short. It plays until a screen has shown it to the end once; a new game in ITEMS plays it once more.
+// "Dit kun jij op het feest": right after the startup screen, the screen shows what guests can do, the new things too.
+// The logo lands with a shockwave, the version rolls over, then every new thing gets the whole screen with a small live
+// demo. The best ones are epic: first the words slam in over turning rays, then the demo, with sparks when it lands.
+// The handy things in between are short, so all of it takes about a minute; a click or tap ends it. A screen shows each thing until it has played to
+// the end once: something new in ITEMS plays by itself, without what that screen has shown before.
 // ?reveal=1 always plays it, ?reveal=0 never (and not in the Home Assistant card).
 "use strict";
 const Reveal = (() => {
-  const VERSION = ["5.5", "5.6"];
-  // Only what is new: the demos of older games stay below, for when they are needed.
+  const VERSION = ["5.5", "5.14"];
+  // What guests can do: a short handy thing, then an epic one, and the best last. [demo, title, line, the words of an
+  // epic one: two short sentences].
   const ITEMS = [
-    ["tek", "Tekenen en raden", "Eén gast tekent op de telefoon, live op dit scherm. De rest raadt wat het is."],
+    ["scan", "Zo op de wifi", "Staat de wifi groot in beeld? Scan de code en je bent verbonden."],
+    ["wheel", "Rad van fortuin", "Zet jezelf op het rad en wacht af wie het wordt.", "Durf jij? Het rad beslist."],
+    ["next", "Kies wat er hierna komt", "Stem op je telefoon. Het populairste nummer wint."],
+    ["trivia", "PubQuiz", "Er komt een vraag op dit scherm. Kies je antwoord op je telefoon.", "Wie weet het? Goed is 25 punten."],
+    ["skip", "Niks aan?", "Stem om over te slaan. Genoeg stemmen, volgende nummer."],
+    ["wod", "Waarheid of durven", "Doe mee op je telefoon. Ben je aan de beurt, dan kies jij.", "Waarheid? Of durf je?"],
+    ["msg", "Zet iets op het scherm", "Stuur een berichtje vanaf je telefoon."],
+    ["nooit", "Ik heb nog nooit…", "Antwoord eerlijk. Het scherm laat zien hoeveel gasten het wel deden.", "Eerlijk zijn. Iedereen kijkt."],
+    ["photos", "Deel je foto's", "Ze komen in het album van de avond."],
+    ["tek", "Tekenen en raden", "Eén gast tekent op de telefoon, live op dit scherm. De rest raadt wat het is.", "Jij tekent. Iedereen raadt."],
+    ["help", "Hulp nodig?", "Op de gastenpagina zie je bij wie je terechtkunt."],
+    ["req", "Vraag je nummer aan", "Zoek het op je telefoon. Is het goedgekeurd, dan staat je naam erbij onder Hierna.", "Jouw nummer. Jouw naam."],
   ];
-  // Which games it shows: add a game to ITEMS and every screen plays it once more, by itself.
-  const ID = "games:" + ITEMS.map(([k]) => k).join(",");
-  const SHOW = 3.8;   // seconds per game
+  const ID = "games:" + ITEMS.map(([k]) => k).join(",");   // what a screen remembers once it has shown them all
+  const fresh = () => { const seen = (store.get("reveal_seen") || "").replace(/^games:/, "").split(","); return ITEMS.filter(([k]) => !seen.includes(k)); };
+  const SHOW = 2.9, EPIC = 1.8;   // seconds per handy thing, and for the big words before an epic one (its demo gets longer)
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const arc = (r0, r1, a0, a1) => {   // a ring segment, angles in degrees from the top, clockwise
@@ -73,6 +86,64 @@ const Reveal = (() => {
         .from(box.querySelector("svg"), { scale: .8, opacity: 0, duration: .5, ease: "back.out(1.4)" })
         .fromTo(box.querySelectorAll("path"), { strokeDashoffset: 1.05 }, { strokeDashoffset: 0, duration: .5, ease: "power1.inOut", stagger: .42 }, .4)
         .from(box.querySelector(".say"), { y: 24, scale: .8, opacity: 0, duration: .45, ease: "back.out(2)" }, 2.3);
+      return [box, tl];
+    },
+    scan(gs) {   // a phone moves over the code, and it is connected
+      const box = el("div", "demo scan", `<div class="code">${ic("qr-code")}<i></i></div><div class="ok">${ic("wifi")}<b>Verbonden</b></div>`);
+      const tl = gs.timeline()
+        .from(box.querySelector(".code"), { scale: .6, opacity: 0, duration: .6, ease: "back.out(1.6)" })
+        .fromTo(box.querySelector("i"), { top: "8%", opacity: 1 }, { top: "90%", duration: .6, ease: "power1.inOut", yoyo: true, repeat: 1 }, .5)
+        .to(box.querySelector("i"), { opacity: 0, duration: .2 }, 1.7)
+        .from(box.querySelector(".ok"), { y: 24, scale: .8, opacity: 0, duration: .45, ease: "back.out(2)" }, 1.8);
+      return [box, tl];
+    },
+    next(gs) {   // three songs race for the most votes
+      const box = el("div", "demo next", [["Zomeravond", 9], ["Neonlicht", 5], ["Laatste ronde", 3]].map(([t, n]) => `<div><i></i><b>${t}</b><span>${n}</span></div>`).join(""));
+      const bars = box.querySelectorAll("i");
+      const tl = gs.timeline()
+        .from(box.children, { y: 24, opacity: 0, duration: .4, ease: "power3.out", stagger: .08 })
+        .fromTo(bars, { scaleX: 0 }, { scaleX: i => [.95, .55, .33][i], duration: 1.2, ease: "power2.out" }, .3)
+        .add(() => box.firstElementChild.classList.add("on"), 1.5)
+        .to(box.firstElementChild, { scale: 1.05, duration: .3, ease: "back.out(3)" }, 1.5);
+      return [box, tl];
+    },
+    skip(gs) {
+      const box = el("div", "demo skip", `<div class="th">${ic("thumbs-down")}</div><div class="n"><b>1</b>/4</div><div class="ok">${ic("skip-forward")}<b>Volgende nummer</b></div>`);
+      const n = box.querySelector(".n b"), th = box.querySelector(".th"), tl = gs.timeline().from(th, { scale: .4, opacity: 0, duration: .4, ease: "back.out(2)" });
+      [2, 3, 4].forEach((v, i) => tl.add(() => { n.textContent = v; }, .55 + i * .35).fromTo(th, { rotation: 0, scale: 1 }, { rotation: -14, scale: 1.15, duration: .12, yoyo: true, repeat: 1 }, .55 + i * .35));
+      return [box, tl.from(box.querySelector(".ok"), { y: 24, scale: .8, opacity: 0, duration: .4, ease: "back.out(2)" }, 1.6)];
+    },
+    msg(gs) {
+      const box = el("div", "demo msg", `<div class="b"><b>Sanne</b>Gefeliciteerd Tim!</div><div class="b"><b>Noor</b>Dansen jullie mee?</div>`);
+      return [box, gs.timeline().from(box.children, { y: 120, scale: .4, opacity: 0, duration: .6, ease: "back.out(1.6)", stagger: .55 }, .1)];
+    },
+    photos(gs) {
+      const box = el("div", "demo photos", ["#6d8f71", "#b98c5a", "var(--accent)"].map(c => `<div><i style="background:linear-gradient(160deg,${c},#1b2a1d)">${ic("users")}</i></div>`).join(""));
+      return [box, gs.timeline().fromTo(box.children, { y: "60cqh", rotation: 40, opacity: 0 },
+        { y: 0, x: i => (i - 1) * 9 + "cqmin", rotation: i => [-13, 7, -3][i], opacity: 1, duration: .65, ease: "back.out(1.3)", stagger: .28 }, .05)];
+    },
+    help(gs) {
+      const box = el("div", "demo help", [["Sanne", "Host", "#a1cca5"], ["Tim", "Helpt mee", "#e0b15c"], ["Noor", "Helpt mee", "#8fb8de"]].map(([n, what, c]) =>
+        `<div><i style="--c:${c}">${n[0]}</i><b>${n}</b><small>${ic("star")}${what}</small></div>`).join(""));
+      const tl = gs.timeline()
+        .from(box.children, { x: -40, opacity: 0, duration: .6, ease: "power3.out", stagger: .18 })
+        .from(box.querySelectorAll("i"), { scale: 0, duration: .5, ease: "back.out(2.4)", stagger: .18 }, .2);
+      return [box, tl];
+    },
+    req(gs) {   // typed on a phone, thrown at the tv, and there it is with the name
+      const row = (t, a, by) => `<div class="r${by ? " me" : ""}"><i></i><span>${by ? `<small>Aangevraagd door ${by}</small>` : ""}<b>${t}</b> · ${a}</span></div>`;
+      const box = el("div", "demo req", `<div class="tvs"><h4>Hierna</h4>${row("Zomeravond", "De Voorbeelden", "Lisa")}${row("Neonlicht", "Stadslichten")}${row("Laatste ronde", "Het Vreugdeteam")}</div>` +
+        `<div class="ph"><div class="in"><span></span></div><div class="hit"><i></i><b>Zomeravond</b></div><div class="bt">Aanvragen</div></div>`);
+      const q = s => box.querySelector(s), typed = q(".in span"), n = { v: 0 }, me = q(".me");
+      const tl = gs.timeline()
+        .from(q(".tvs"), { scale: .85, opacity: 0, duration: .5, ease: "back.out(1.4)" })
+        .from(q(".ph"), { y: 120, rotation: 10, opacity: 0, duration: .6, ease: "back.out(1.5)" }, .15)
+        .to(n, { v: 5, duration: .6, ease: "none", onUpdate: () => { typed.textContent = "Zomer".slice(0, Math.round(n.v)); } }, .6)
+        .from(q(".hit"), { y: 20, opacity: 0, duration: .35, ease: "back.out(2)" }, 1.2)
+        .to(q(".bt"), { scale: .88, duration: .1, yoyo: true, repeat: 1 }, 1.7)
+        .to(q(".hit"), { y: -160, scale: .4, opacity: 0, duration: .45, ease: "power3.in" }, 1.85)
+        .fromTo(me, { height: 0, opacity: 0 }, { height: "auto", opacity: 1, duration: .4, ease: "power3.out" }, 2.2)
+        .from(me.querySelector("small"), { scale: 2.6, opacity: 0, transformOrigin: "0 50%", duration: .4, ease: "power4.in" }, 2.35);
       return [box, tl];
     },
     wod(gs) {
@@ -176,13 +247,40 @@ const Reveal = (() => {
     });
   }
 
+  /** Sparks from the middle of a box, in the accent colour and white. A slow screen (lite) gets fewer. */
+  function sparks(gs, host, count) {
+    const lite = document.body.classList.contains("lite"), box = el("div", "sparks"), scr = host.closest("#reveal"), unit = Math.min(scr.clientWidth, scr.clientHeight) / 100;   // over the screen: past the edges of the demo
+    for (let i = 0; i < (lite ? count / 3 : count); i++) box.append(el("i"));
+    host.append(box);
+    gs.to(box.children, { scale: 0, duration: .7, delay: .8, ease: "power2.in" });
+    gs.fromTo(box.children, { x: 0, y: 0 }, { duration: "random(1, 1.7)", ease: "power3.out", rotation: "random(-360, 360)",
+      x: i => Math.cos(i * 2.4) * (25 + i * 47 % 60) * unit, y: i => (Math.sin(i * 2.4) * (20 + i * 31 % 45) + 8) * unit, onComplete: () => box.remove() });
+  }
+  /** The words of an epic one: each word slams onto the screen with a shockwave, over rays that turn behind it. */
+  function slam(gs, root, text) {
+    const parts = text.match(/[^.?]+[.?]?/g).map(s => s.trim());
+    const box = el("div", "epic", `<div class="rays"></div>${parts.map(() => `<div class="ring"></div>`).join("")}<div class="say">${parts.map(s => `<b>${esc(s)}</b>`).join("")}</div>`);
+    root.append(box);
+    const say = box.querySelector(".say"), rings = box.querySelectorAll(".ring"), tl = gs.timeline({ onComplete: () => box.remove() });
+    tl.fromTo(box.querySelector(".rays"), { opacity: 0, rotation: 0, scale: .6 }, { opacity: 1, rotation: 24, scale: 1.1, duration: EPIC, ease: "power2.out" }, 0);
+    [...say.children].forEach((b, i) => {
+      const at = .1 + i * .6;
+      tl.fromTo(b, { scale: 3.4, opacity: 0 }, { scale: 1, opacity: 1, duration: .3, ease: "power4.in" }, at)
+        .call(() => { sound(i ? "special" : "land"); sparks(gs, box, 36); }, null, at + .28)
+        .fromTo(rings[i], { scale: .1, opacity: .9 }, { scale: 1, opacity: 0, duration: .9, ease: "power2.out" }, at + .28)
+        .fromTo(say, { y: "1.6cqh" }, { y: 0, duration: .45, ease: "elastic.out(1.2, .3)" }, at + .3);
+    });
+    return tl.to(say, { scale: 1.5, opacity: 0, duration: .3, ease: "power3.in" }, EPIC - .3)
+      .to(box.querySelector(".rays"), { opacity: 0, duration: .3 }, EPIC - .3);
+  }
+
   // ---------- the whole show ----------
   function play(gs, show) {
-    show = show || { intro: `<div class="eyebrow">Nieuw in FeestDisplay</div>` +
+    show = show || { intro: `<div class="eyebrow">Dit kun jij op het feest</div>` +
         `<div class="ver"><span class="old">${VERSION[0]}</span><span class="new">${VERSION[1]}</span></div>`,
-      items: ITEMS.map(([demo, title, line]) => [DEMOS[demo], title, line]), show: SHOW, seen: ID,
-      outro: ["Veel plezier vanavond", "Scan de QR-code op het scherm en doe mee"] };
-    const items = show.items, SHOW_S = show.show;
+      items: (fresh().length ? fresh() : ITEMS).map(([demo, title, line, epic]) => [DEMOS[demo], title, line, epic]), show: SHOW, seen: ID,
+      outro: ["Veel plezier vanavond", "Scan de QR-code en kijk wat er nu aanstaat"] };
+    const items = show.items;
     const root = el("div", "", "");
     root.id = "reveal";
     const logo = document.querySelector("#idlemark svg, #splash .logo");
@@ -209,6 +307,7 @@ const Reveal = (() => {
     };
 
     const tl = gs.timeline({ onComplete: end });
+    if (!show.day) root.onclick = end;
     // The logo lands: it drops in big, the dot snaps on, two shockwaves run over the screen.
     tl.from($(".spot"), { opacity: 0, scale: .4, duration: 1.2, ease: "power2.out" }, 0)
       .from(mark, { scale: 3.2, opacity: 0, rotation: -18, duration: .7, ease: "power4.in" }, .1)
@@ -234,8 +333,15 @@ const Reveal = (() => {
       .to($(".prog"), { opacity: 1, duration: .5 }, go + .4);
 
     let at = go + .6;
-    items.forEach(([demo, title, line], i) => {
-      const bar = root.querySelectorAll(".prog b")[i];
+    items.forEach(([demo, title, line, epic], i) => {
+      const bar = root.querySelectorAll(".prog b")[i], from = at, lead = epic ? EPIC - .15 : 0;
+      if (epic) {
+        tl.add(() => { slot.replaceChildren(); num.textContent = h2.textContent = p.textContent = ""; slam(gs, root, epic); }, at)
+          .to(mark, { opacity: 0, duration: .2 }, at).to(mark, { opacity: 1, duration: .4 }, at + lead)
+          .call(() => { sound("yes"); sparks(gs, slot, 48); }, null, at + lead + 2.7);   // where the demos of the epic ones land
+        at += lead;
+      }
+      const SHOW_S = show.show + (epic ? 1.1 : 0);
       tl.add(() => {
         const [box, dtl] = demo(gs);
         if (show.day) sound("card");
@@ -254,7 +360,7 @@ const Reveal = (() => {
           .fromTo(p, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .7, ease: "power3.out" }, .35)
           .add(dtl, .1);
       }, at)
-        .fromTo(bar, { scaleX: 0 }, { scaleX: 1, transformOrigin: "0 50%", duration: SHOW_S, ease: "none" }, at)
+        .fromTo(bar, { scaleX: 0 }, { scaleX: 1, transformOrigin: "0 50%", duration: SHOW_S + lead, ease: "none" }, from)
         .to([slot, $(".txt")], { opacity: 0, y: "-4cqh", duration: .45, ease: "power2.in" }, at + SHOW_S - .45)
         .set([slot, $(".txt")], { opacity: 1, y: 0 }, at + SHOW_S);
       at += SHOW_S;
@@ -275,7 +381,7 @@ const Reveal = (() => {
   /** After the startup screen: plays it when this screen hasn't seen this version yet. */
   function maybe(gs) {
     const ask = params.get("reveal");
-    if (ask === "0" || (ask !== "1" && (store.get("reveal_seen") === ID || params.get("splash") === "0"))) return;
+    if (ask === "0" || (ask !== "1" && (!fresh().length || params.get("splash") === "0"))) return;
     if (typeof HA !== "undefined" && HA.embedded() && ask !== "1") return;   // a small card on a dashboard: not there
     if (!gs) return;   // reduced motion: the dashboard's "Wat is er nieuw" tells it too
     // The host can switch it off in the dashboard (Scherm & songtekst). Wait a moment for the Hub's first answer;

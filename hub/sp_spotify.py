@@ -523,7 +523,7 @@ class Spotify:
                 for item in n[:5]:
                     who = ", ".join(a.get("name", "") for a in item.get("artists", [])) or (item.get("show") or {}).get("name", "")
                     imgs = (item.get("album") or {}).get("images") or item.get("images") or []
-                    up.append({"title": item.get("name", ""), "artist": who,
+                    up.append({"id": item.get("id") or "", "title": item.get("name", ""), "artist": who,
                                "art": imgs[-1]["url"] if imgs else ""})   # the smallest cover: a round thumb
                 self.player["upnext"] = up
                 self.player["next"] = (up[0]["title"] + (" · " + up[0]["artist"] if up[0]["artist"] else "")) if up else ""

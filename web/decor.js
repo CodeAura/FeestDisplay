@@ -6,9 +6,11 @@
 const Decor = (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const NAMES = "kerst|oudnieuw|koningsdag|carnaval|halloween|verjaardag";
-  const preview = /[?&]aftellen\b/.test(location.search);   // ?aftellen: the New Year countdown, starting in 12 s
+  const preview = /[?&]aftellen\b/.test(location.search);   // ?aftellen: the New Year countdown, the whole minute; ?aftellen=20 the last 20 s, ?aftellen=-55 the thank-you, ?aftellen=-90 its end
   const forced = preview ? "oudnieuw" : (location.search.match(new RegExp(`[?&](${NAMES})\\b`)) || [])[1] || null;
-  let now = "", raf = 0, rush = 0;   // rush: until when the fireworks go off one after the other (midnight)
+  let now = "", raf = 0, rush = 0, hush = 0, salvo = 0, soft = 0, tails = [], pops = [];   // rush: until when the fireworks go off one after the other (midnight); hush: until when
+  // there are none (the last ten seconds before it); salvo: how many at once at midnight;
+  // soft: until when they go on calmly (beside the maker's words); tails: what flies with a tail of sparks; pops: bursts to set off
 
   document.head.insertAdjacentHTML("beforeend", `<style>
     #decor-lights { position: fixed; inset: 0 0 auto 0; width: 100%; height: 9vmin; z-index: 9000; pointer-events: none; }
@@ -53,19 +55,95 @@ const Decor = (() => {
       -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: decor-fade .8s both; pointer-events: none;
       font-variant-numeric: tabular-nums; text-shadow: 0 .4vmin 3vmin #000a; }
     #decor-ny.out { animation: decor-fade .8s reverse both; }
-    #decor-ny small { font-size: 4.2vmin; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #ffd166; }
-    #decor-ny b { display: block; font-size: 42vmin; line-height: 1; font-weight: 800; }
-    #decor-ny b.tick { animation: decor-tick .9s cubic-bezier(.2, .9, .25, 1) both; }
-    #decor-ny b.last { color: #ffd166; }
-    #decor-ny.happy b { font-size: 12vmin; line-height: 1.1; background: linear-gradient(90deg, #ffd166, #fff, #cdb4db, #ffd166);
-      background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-      animation: decor-pop 1.1s cubic-bezier(.2, 1.4, .3, 1) both, decor-shine 4s linear infinite; text-shadow: none; }
-    #decor-ny.happy span { display: block; font-size: 22vmin; font-weight: 800; line-height: 1; margin-top: 2vmin;
-      animation: decor-pop 1.1s .25s cubic-bezier(.2, 1.4, .3, 1) both; }
+    #decor-ny > * { grid-area: 1 / 1; place-self: center; }
+    #decor-ny small { display: block; font-size: 4.6vmin; font-weight: 600; color: #ffd166; }
+    #decor-ny b { display: block; line-height: 1; font-weight: 800; }
+    /* 60 to 21: a ring that runs empty around the seconds. */
+    #decor-ny .ring { width: 74vmin; height: 74vmin; transform: rotate(-90deg); }
+    #decor-ny .ring circle { fill: none; stroke: #ffffff1f; stroke-width: 3; }
+    #decor-ny .ring .left { stroke: #ffd166; stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset .12s linear; }
+    #decor-ny .wait b { font-size: 30vmin; }
+    /* The small clock at the top (hub.js) flies to the middle and becomes the 60 (clockIn); then the ring opens around it. */
+    #decor-fly { position: fixed; inset: 0; z-index: 8999; display: grid; place-content: center; text-align: center; pointer-events: none;
+      font-variant-numeric: tabular-nums; color: #fff; }
+    #decor-dim { position: absolute; inset: 0; z-index: 6; background: #000; opacity: 0; transition: opacity .8s linear; pointer-events: none; }
+    #decor-dim[hidden] { display: none; }
+    #decor-fly small { display: block; font-size: 4.6vmin; font-weight: 600; visibility: hidden; }
+    #decor-fly b { display: block; font-size: 30vmin; line-height: 1; font-weight: 800; }
+    #decor-fly em { position: relative; display: inline-block; font-style: normal; color: transparent; }
+    #decor-fly i { position: absolute; inset: 0; font-style: normal; }
+    #decor-fly u { position: absolute; inset: 0; text-decoration: none; color: #fff; }
+    #decor-fly u:first-child { background: linear-gradient(180deg, #fff 25%, var(--accent, #ffd166) 88%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #decor-ny.land .ring { animation: decor-open 1s cubic-bezier(.2, 1.2, .3, 1) both; }
+    #decor-ny.land .wait small { animation: decor-rise .6s .35s ease-out both; }
+    #decor-ny.land .wait .tick { animation: none; }
+    @keyframes decor-open { from { transform: rotate(-330deg) scale(.2); opacity: 0; } }
+    #decor-ny .tick { animation: decor-tick .9s cubic-bezier(.2, .9, .25, 1) both; }
+    /* 20 to 1: everyone counts along. Every number lands with a shockwave, the last ten bigger, on turning rays. */
+    #decor-ny .rays { width: 220vmax; height: 220vmax; opacity: .16; background: repeating-conic-gradient(#ffd166 0 7deg, transparent 7deg 18deg);
+      -webkit-mask-image: radial-gradient(circle, #000 5%, transparent 55%); mask-image: radial-gradient(circle, #000 5%, transparent 55%); animation: decor-turn 40s linear infinite; }
+    #decor-ny .say { position: relative; }
+    #decor-ny .say small { font-size: 7vmin; font-weight: 700; color: #fff; }
+    #decor-ny .say b { font-size: 52vmin; color: #ffd166; animation: decor-slam .5s cubic-bezier(.2, .9, .25, 1) both; }
+    #decor-ny.ten .say b { font-size: 70vmin; }
+    #decor-ny.ten .rays { opacity: .3; animation-duration: 14s; }
+    #decor-ny.three .say b { color: #fff; }
+    #decor-ny .wave { width: 60vmin; height: 60vmin; border-radius: 50%; border: 1.2vmin solid #ffd166; opacity: 0; animation: decor-wave .9s ease-out both; }
+    /* Midnight: a flash, the old year is knocked out by the new one. */
+    #decor-ny .flash { width: 100vw; height: 100vh; background: #fff; opacity: 0; animation: decor-flash 1.3s ease-out both; }
+    #decor-ny .wave.two { animation: decor-wave 1.6s .15s ease-out forwards; }
+    #decor-ny .year { position: relative; font-size: min(40vmin, 34vw); font-weight: 800; line-height: 1; }
+    #decor-ny .year i { position: absolute; inset: 0; font-style: normal; opacity: 0; animation: decor-old .7s ease-in both; }
+    #decor-ny .year span { display: block; color: #ffd166; animation: decor-slam .7s .35s cubic-bezier(.2, 1.3, .3, 1) both; }
+    #decor-ny .wish { font-size: min(11vmin, 9.4vw); font-weight: 800; line-height: 1.15; margin-top: 2vmin; animation: decor-pop 1.1s .9s cubic-bezier(.2, 1.4, .3, 1) both; }
+    /* Its end (yearOut): the figures whirl together into a golden star, and the logo comes back from where that shoots off to. */
+    #decor-ny .year em { display: inline-block; font-style: normal; }
+    #decor-ny .star { width: 5vmin; height: 5vmin; border-radius: 50%; background: #fff3cf; box-shadow: 0 0 3vmin 1.4vmin #ffd166, 0 0 12vmin 4vmin #ffd16688; }
+    /* A minute later: a quiet thank-you. */
+    #decor-ny .note { width: min(88vw, 130vmin); }
+    #decor-ny .note > :not(.mk) { animation: decor-rise .9s 4.3s cubic-bezier(.2, .9, .25, 1) both; }
+    #decor-ny .note b { font-size: min(9.6vmin, 9.2vw); line-height: 1.08; margin: 1.6vmin 0 2.6vmin; text-wrap: balance; }
+    #decor-ny .note p { margin: 0 auto; font-size: 4.4vmin; line-height: 1.4; text-wrap: balance; }
+    #decor-ny .note p.more { margin-bottom: 4vmin; font-size: 5vmin; font-weight: 600; }
+    /* The words: the thank-you lands word by word, each on a beat (flyIn plays it), gold first and then white, and a gleam
+       runs over it now and then. The promise comes in as a wave, and the name last, with a line drawn under it. */
+    #decor-ny .note > :is(b, p.more) { animation: none; }
+    #decor-ny .w { display: inline-block; }
+    #decor-ny .note b .w { animation: decor-word .45s calc(4.5s + var(--i) * .28s) cubic-bezier(.3, 0, .3, 1) both, decor-gleam 7s calc(10s + var(--i) * .14s) infinite; }
+    #decor-ny .note .more .w { animation: decor-wavein .6s calc(6.3s + var(--i) * .07s) cubic-bezier(.2, 1.4, .4, 1) both; }
+    #decor-ny .note > .sign { animation: decor-slam .7s 7.7s cubic-bezier(.2, .9, .25, 1) both; }
+    #decor-ny .sign strong { display: inline-block; position: relative; font-size: 1.25em; padding-bottom: .12em; margin-bottom: .18em; }
+    #decor-ny .sign strong::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .08em; border-radius: 9px; background: #ffd166; animation: decor-line .9s 8.2s cubic-bezier(.6, 0, .2, 1) both; }
+    #decor-ny .bye { font-size: min(6vmin, 5.4vw); font-weight: 600; transform: translateY(33vmin); }
+    #decor-ny .bye .w { animation: decor-wavein .6s calc(var(--i) * .1s) cubic-bezier(.2, 1.4, .4, 1) both; }
+    body.lite #decor-ny .note b .w { animation: decor-word .45s calc(4.5s + var(--i) * .28s) cubic-bezier(.3, 0, .3, 1) both; }
+    @keyframes decor-word { from { opacity: 0; transform: translateY(-3vmin) scale(3.2) rotate(-8deg); color: #ffd166; } 55% { opacity: 1; transform: scale(.93); color: #ffd166; } }
+    @keyframes decor-gleam { 6% { color: #ffd166; } 14% { color: #fff; } }
+    @keyframes decor-wavein { from { opacity: 0; transform: translateY(5vmin) rotate(6deg); } }
+    @keyframes decor-line { from { transform: scaleX(0); } }
+    /* First the logo flies in (flyIn, below), and then it moves up (--dy: how far) to make room for the words. */
+    #decor-ny .mk { position: relative; width: 19vmin; height: 19vmin; margin: 0 auto 2.4vmin; animation: decor-up .9s 3.6s cubic-bezier(.6, 0, .2, 1) both; }
+    #decor-ny .mk svg { position: relative; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 .4vmin 2vmin #000a); }
+    #decor-ny .mk .px { fill: #ffd166; }
+    #decor-ny .mk .pow { transform-box: fill-box; transform-origin: center; stroke: #ffd166; stroke-width: 7; stroke-linecap: round; opacity: 0; }
+    #decor-ny .mk .pow.go { animation: decor-pow .9s ease-out both; }
+    #decor-ny .mk .wave { position: absolute; inset: 0; width: auto; height: auto; border-width: .8vmin; border-color: #fff; animation: decor-shock 1.1s ease-out both; }
+    #decor-ny .mk .wave.late { animation: decor-shock 1.5s .18s ease-out forwards; }
+    #decor-ny .mk .wave.gold { border-color: #ffd166; }
+    @keyframes decor-up { from { transform: translateY(var(--dy, 0)) scale(2.4); } }
+    @keyframes decor-pow { from { opacity: 1; transform: scale(.3) rotate(-20deg); } to { opacity: 0; transform: scale(2.4); } }
+    @keyframes decor-shock { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(5); } }
+    @keyframes decor-rise { from { opacity: 0; transform: translateY(4vmin); } }
+    body.lite #decor-ny { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(0 0 0 / .82); }
+    body.lite #decor-ny .rays { display: none; }
+    @keyframes decor-turn { to { transform: rotate(360deg); } }
+    @keyframes decor-slam { from { opacity: 0; transform: scale(2.6); } 60% { opacity: 1; transform: scale(.94); } }
+    @keyframes decor-wave { from { opacity: .9; transform: scale(.5); } to { opacity: 0; transform: scale(2.6); } }
+    @keyframes decor-flash { from { opacity: 1; } }
+    @keyframes decor-old { from { opacity: 1; } to { opacity: 0; transform: translateY(60vh) rotate(24deg); } }
     @keyframes decor-fade { from { opacity: 0; } }
     @keyframes decor-tick { from { opacity: .3; transform: scale(1.35); } }
     @keyframes decor-pop { from { opacity: 0; transform: scale(.4) rotate(-4deg); } }
-    @keyframes decor-shine { to { background-position: 300% 0; } }
     @media (prefers-reduced-motion: reduce) { #decor-lights .b, #decor-lights .glow, #decor-lights .f, #decor-ny * { animation: none !important; } }
   </style>`);
 
@@ -189,7 +267,7 @@ const Decor = (() => {
     document.body.append(cv);
     const g = cv.getContext("2d");
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
-    let W, H, U, items = [], sparks = [], next = 0, drawn = 0;
+    let W, H, U, items = [], sparks = [], rockets = [], next = 0, drawn = 0;
     const light = lite(), k = light ? 2 : 1;   // light: 30 frames a second, each step twice as big, half as many
     const make = (anywhere) => {
       const it = { x: Math.random() * W, y: anywhere ? Math.random() * H : -20 * U, d: Math.random() * 6.28 };
@@ -209,14 +287,27 @@ const Decor = (() => {
     };
     size();
     addEventListener("resize", size);
-    const burst = () => {
-      const x = W * (.15 + Math.random() * .7), y = H * (.12 + Math.random() * .35);
-      const big = performance.now() < rush ? 1.7 : 1;   // midnight: bigger, fuller bursts
-      const hue = [45, 330, 200, 280, 0][Math.floor(Math.random() * 5)], n = Math.round((50 + Math.random() * 30) * big / k);
+    const burst = (x = W * (.15 + Math.random() * .7), y = H * (.12 + Math.random() * .35)) => {
+      const t0 = performance.now(), big = t0 < rush ? 1.7 : t0 < soft ? 1.3 : 1;   // midnight: bigger, fuller bursts
+      const type = t0 < rush || t0 < soft ? Math.floor(Math.random() * 3) : 0,
+        hue = [45, 330, 200, 280, 0][Math.floor(Math.random() * 5)], n = Math.round((50 + Math.random() * 30) * big / k);
       for (let i = 0; i < n; i++) {
-        const a = (i / n) * 6.28, v = (2 + Math.random() * 3) * U * big;
-        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue });
+        // At midnight every shell is one of three: a ring, a full ball, or a golden willow that hangs and falls slowly.
+        const a = (i / n) * 6.28, v = (type === 1 ? 5 * Math.sqrt(Math.random()) : type === 2 ? 1 + Math.random() * 3 : 2 + Math.random() * 3) * U * big;
+        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: type === 2 ? 1.5 : 1, hue: type === 2 ? 42 : hue });
       }
+    };
+    // Midnight: a rocket climbs with a tail and goes off at the top, with its whistle and its bang. The bangs get softer
+    // after the first 20 seconds, so the party can hear each other and the music again.
+    const launch = (t) => {
+      const len = 650 + Math.random() * 350;
+      let x = .1 + Math.random() * .8, y = .1 + Math.random() * .4;
+      if (t >= rush) {   // beside the maker's words, or above and below them on an upright screen
+        if (W > H) x = Math.random() < .5 ? .04 + Math.random() * .12 : .84 + Math.random() * .12;
+        else y = Math.random() < .5 ? .07 + Math.random() * .1 : .84 + Math.random() * .06;
+      }
+      rockets.push({ x: W * x, y: H * y, t, len, sway: (Math.random() - .5) * W * (t < rush ? .12 : .04) });
+      noisy((S) => S.rocket(len / 1000, t < rush - 40000 ? 1 : t < rush ? .5 : .35));
     };
     const bat = (b, t) => {
       const s = b.r, f = Math.sin(t / 90 + b.d) * .6;   // wings up and down
@@ -287,12 +378,28 @@ const Decor = (() => {
         }
         items = items.filter((b) => b.x > -80 * U && b.x < W + 80 * U);
       } else {
-        if (!calm && t > next) {
-          burst();
-          if (t < rush && Math.random() < .5) burst();   // midnight: two at once now and then
-          next = t + (t < rush ? 150 + Math.random() * 350 : 900 + Math.random() * 1600);
+        if (!calm && salvo) { while (salvo) { burst(); salvo--; } next = t + 400; }
+        if (!calm && t > next && t > hush) {
+          if (t < rush) { launch(t); if (Math.random() < .35) launch(t); }   // midnight: two at once now and then
+          else if (t < soft) launch(t);
+          else burst();
+          next = t + (t < rush ? 300 + Math.random() * 500 : t < soft ? 600 + Math.random() * 700 : 900 + Math.random() * 1600);
         }
         g.globalCompositeOperation = "lighter";
+        while (pops.length) burst(...pops.pop());
+        for (const e of tails) {
+          const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, w = Math.min(b.width, 60 * U) / 2;
+          for (let i = 0; i < 7 / k; i++) sparks.push({ x: x + (Math.random() - .5) * w, y: y + (Math.random() - .5) * w, vx: (Math.random() - .5) * 2 * U, vy: (Math.random() - .3) * 2 * U, life: .4 + Math.random() * .5, hue: 42 });
+        }
+        rockets = rockets.filter((r) => {
+          const p = Math.min(1, (t - r.t) / r.len), up = 1 - (1 - p) * (1 - p);
+          const x = r.x + r.sway * (1 - up), y = H + (r.y - H) * up;
+          for (let i = 0; i < 2; i++) sparks.push({ x, y, vx: (Math.random() - .5) * U, vy: (1 + Math.random()) * U, life: .45, hue: 42 });
+          if (p < 1) return true;
+          burst(r.x, r.y);
+          noisy((S) => S.shell(t < rush - 40000 ? 1 : t < rush ? .5 : .35));
+          return false;
+        });
         for (const s of sparks) {
           for (let i = 0; i < k; i++) { s.x += s.vx; s.y += s.vy; s.vy += .03; s.vx *= .985; s.vy *= .985; s.life -= .009; }
           const r = (1.2 + 2 * s.life) * U;
@@ -370,46 +477,257 @@ const Decor = (() => {
     unsky = sky(th);
   }
 
-  // The countdown to midnight on New Year's Eve: the last minute in big numbers on the screens, then "Gelukkig
-  // nieuwjaar!" with the year and a minute of fireworks. The Hub sends the moment by its own clock (and its time now),
+  // The countdown to midnight on New Year's Eve: the last minute on the screens (a ring that runs empty, the last 20
+  // seconds in huge numbers to count along with), then the new year, "Gelukkig nieuwjaar!" and a minute of fireworks. The Hub sends the moment by its own clock (and its time now),
   // so every screen shows the same second whatever its own clock says.
+  const BYE = 108000, THANKS = 114800;   // ms after midnight: until BYE (8 seconds to come in, 40 to stand), then the logo flies off. It is the thank-you from FeestDisplay's maker
   let ny = null, nyTimer = 0, nyEl = null, nyShown = "";
   function newyear(info) {
     if (preview && info !== true) return;   // the preview ignores the Hub
-    if (info === true) info = { at: Date.now() + 12000, now: Date.now(), year: new Date().getFullYear() + 1 };
+    if (info === true) info = { at: Date.now() + 1000 * Math.min(60, +(location.search.match(/[?&]aftellen=(-?\d+)/) || [])[1] || 60), now: Date.now(), year: new Date().getFullYear() + 1 };
     if (!info) { ny = null; nyTick(); return; }
     ny = { at: info.at, off: info.now - Date.now(), year: info.year };
-    if (!nyTimer) nyTimer = setInterval(nyTick, 200);
+    if (!nyTimer) nyTimer = setInterval(nyTick, 100);
     nyTick();
+  }
+  /** The maker's logo flies in. The f comes from far away in a spiral with a tail of sparks, straight at you, and slams
+   *  down in the middle of the screen. The yellow dot follows like a rocket, circles it and goes off in its place. */
+  const words = (t) => t.split(" ").map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(" ");
+  const later = (el) => (ms, fn) => setTimeout(() => { if (nyEl === el) fn(); }, ms);   // unless the countdown is gone by then
+  const path = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(i / n));
+  const pop = (e, n) => { const b = e.getBoundingClientRect(); for (let i = 0; i < n; i++) pops.push([b.x + b.width / 2, b.y + b.height / 2]); };
+  /** The new year leaves: the wish drops away, 2027 whirls into one golden star in the middle, and that shoots off to the
+   *  top left, where the logo comes flying in from (flyIn). */
+  const YEAR_OUT = 2400;
+  function yearOut(el) {
+    const year = el.querySelector(".year span"), wish = el.querySelector(".wish");
+    if (!year) return;
+    if (calm) { year.parentElement.parentElement.animate({ opacity: 0 }, { duration: 800, delay: YEAR_OUT - 900, fill: "forwards" }); return; }
+    const at = (ms, fn) => later(el)(ms, () => { if (year.isConnected) fn(); });   // not once the logo is there
+    if (wish) wish.animate({ opacity: 0, transform: "translateY(10vmin) scale(.8)" }, { duration: 420, easing: "ease-in", fill: "forwards" });
+    year.innerHTML = [...year.textContent].map((c) => `<em>${c}</em>`).join("");
+    const figs = [...year.children];
+    figs.map((e) => e.getBoundingClientRect()).forEach((b, i) => {
+      const x = b.x + b.width / 2 - innerWidth / 2, y = b.y + b.height / 2 - innerHeight / 2, R = Math.hypot(x, y), a = Math.atan2(y, x);
+      figs[i].animate(path(40, (p) => {   // out a little first, then round and round to the middle
+        const q = Math.max(0, (p - .2) / .8), d = R * (1 + .25 * Math.sin(Math.min(1, p / .35) * Math.PI)) * (1 - q * q), t = a + q * q * 7;
+        return { transform: `translate(${Math.cos(t) * d - x}px, ${Math.sin(t) * d - y}px) rotate(${q * q * 500}deg) scale(${1 - q * q * .93})` };
+      }), { duration: 1200, delay: 150, fill: "forwards" });
+    });
+    noisy((S) => S.whoosh(1.35));
+    at(450, () => { tails = figs; });
+    at(1350, () => {
+      tails = []; year.style.visibility = "hidden";
+      hush = performance.now() + YEAR_OUT;   // from here on the stage is for the logo
+      el.insertAdjacentHTML("beforeend", `<div class="wave"></div><div class="star"></div>`);
+      const star = el.querySelector(".star");
+      el.querySelector(".rays").animate({ opacity: 0 }, { duration: 900, fill: "forwards" });
+      pop(star, 2);
+      noisy((S) => { S.shell(1); S.sparkle(); });
+      star.animate([{ transform: "scale(0)" }, { transform: "scale(2.6)", offset: .5 }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
+      at(420, () => {
+        star.animate(path(20, (p) => ({ transform: `translate(${-.56 * p * p * innerWidth}px, ${(.1 * Math.sin(p * Math.PI) - .34 * p * p) * innerHeight}px) scale(${1 - .5 * p})` })), { duration: 580, fill: "forwards" });
+        tails = [star];
+        noisy((S) => S.rocket(.58));
+      });
+    });
+  }
+  /** The goodbye: the words fall away, the logo comes back to the middle with one last line, then it takes off in a loop
+   *  and goes off as fireworks, high up on the right. */
+  function flyOut(el) {
+    const line = "Veel plezier met je nieuwjaarsfeest!", note = el.querySelector(".note"), mk = el.querySelector(".mk");
+    if (!mk) return;
+    if (calm) { note.querySelector("small").textContent = line; return; }
+    const at = later(el), svg = mk.querySelector("svg"), unit = 1 / 2.4;
+    hush = performance.now() + 5200;
+    [...note.children].filter((e) => e !== mk).reverse().forEach((e, i) => e.animate({ opacity: 0, transform: "translateY(6vmin)" }, { duration: 450, delay: i * 70, easing: "ease-in", fill: "forwards" }));
+    mk.animate([{ transform: "none" }, { transform: `translateY(${innerHeight / 2 - mk.offsetTop - mk.offsetHeight / 2}px) scale(2.4)` }],
+      { duration: 900, delay: 350, easing: "cubic-bezier(.6, 0, .2, 1)", fill: "forwards" });
+    at(1000, () => { el.insertAdjacentHTML("beforeend", `<div class="bye">${words(line)}</div>`); noisy((S) => S.sparkle()); });
+    at(3300, () => {
+      svg.animate(path(60, (p) => {   // first a small dip, then a loop up and away
+        const q = Math.max(0, (p - .15) / .85), dip = Math.sin(Math.min(1, p / .15) * Math.PI) * .05, a = q * 6.28;
+        const x = q * q * .34 + Math.sin(a) * .17 * (1 - q * .5), y = -q * q * .3 - (1 - Math.cos(a)) * .12 * (1 - q * .5) + dip;
+        return { transform: `translate(${x * innerWidth * unit}px, ${y * innerHeight * unit}px) scale(${1 - q * .88}) rotate(${q * q * 540}deg)` };
+      }), { duration: 1500, easing: "cubic-bezier(.4, 0, .8, .7)", fill: "forwards" });
+      tails = [svg];
+      noisy((S) => { S.whoosh(1.5); S.rocket(1.5); });
+    });
+    at(4800, () => {
+      tails = [];
+      pop(svg, 5); mk.style.visibility = "hidden";
+      el.insertAdjacentHTML("beforeend", `<div class="flash"></div>`);
+      noisy((S) => { S.bang(); S.shell(1); });
+    });
+  }
+  const FLY = 1500, DOT = 1150;
+  function flyIn(el, mk) {
+    const f = mk.querySelector(".f"), dot = mk.querySelector(".px"), pow = mk.querySelector(".pow"), note = mk.parentElement;
+    const at = later(el);
+    const unit = 256 / (mk.offsetWidth * 2.4);   // screen pixels in the logo's own units (it stands 2.4 times as big here)
+    const fan = (cls) => mk.insertAdjacentHTML("afterbegin", `<div class="wave ${cls}"></div>`);
+    hush = performance.now() + FLY + DOT + 900;   // the stage is for the logo
+    f.style.transformBox = dot.style.transformBox = "fill-box";
+    f.style.transformOrigin = dot.style.transformOrigin = "center";
+    f.animate(path(48, (p) => {
+      const q = 1 - p, a = -2.6 + p * 7.6, d = Math.pow(q, 1.1) * .62;
+      const size = p < .8 ? .06 + 1.9 * Math.pow(p / .8, 2.6) : 1 + .96 * Math.pow((1 - p) / .2, 2);
+      return { opacity: Math.min(1, p * 8), transform: `translate(${Math.cos(a) * d * innerWidth * unit}px, ${Math.sin(a) * d * innerHeight * unit}px) scale(${size}) rotate(${-430 * q * q}deg)` };
+    }), { duration: FLY, fill: "backwards" });
+    tails = [f];
+    dot.animate([{ opacity: 0 }, { opacity: 0 }], { duration: FLY + 150 });
+    noisy((S) => S.whoosh(FLY / 1000));
+    at(FLY, () => {   // the slam
+      tails = [];
+      fan(""); fan("late");
+      el.insertAdjacentHTML("beforeend", `<div class="flash"></div>`);
+      note.animate(path(10, (p) => ({ transform: `translate(${(Math.random() - .5) * 5 * (1 - p)}vmin, ${(Math.random() - .5) * 5 * (1 - p)}vmin)` })).concat({ transform: "none" }), { duration: 480 });
+      pop(f, 3);
+      noisy((S) => S.bang());
+    });
+    at(FLY + 150, () => {   // the dot: from below, one and a half times around the f
+      const end = Math.atan2(44 - 128, 202 - 103), R = Math.hypot(44 - 128, 202 - 103);
+      dot.animate(path(48, (p) => {
+        const q = Math.pow(1 - p, 1.6), a = end - q * 9.4, d = R + q * q * 700;
+        return { transform: `translate(${103 + Math.cos(a) * d - 202}px, ${128 + Math.sin(a) * d - 44}px) scale(${1 + .5 * q})` };
+      }), { duration: DOT });
+      tails = [dot];
+      noisy((S) => S.rocket(DOT / 1000));
+    });
+    at(FLY + 150 + DOT, () => {
+      tails = [];
+      fan("gold"); pow.classList.add("go"); pop(dot, 2);
+      noisy((S) => { S.shell(1); S.sparkle(); });
+    });
+    for (let i = 0; i < 5; i++) at(4750 + i * 280, () => noisy((S) => S.word(i)));   // the words landing (decor-word)
+    at(6300, () => noisy((S) => S.sparkle()));
+    at(7950, () => { pop(note.querySelector(".sign"), 1); noisy((S) => S.finale()); });
+    at(9900, () => noisy((S) => S.play("outro")));
+  }
+  const noisy = (f) => { if (typeof Hub !== "undefined" && typeof Sound !== "undefined") f(Sound); };   // the screens only
+  /** One second before the big countdown: the figures of the small clock leave their place, swing to the middle with a tail
+   *  of sparks, grow, and turn into the 60 on the way. They land as the countdown starts, exactly where its own 60 stands. */
+  let flight = 0;   // when the last one took off
+  /** The last two minutes: the screen dims slowly around the small clock, which stays bright; a good deal faster in the
+   *  last five seconds before the big countdown, whose own background then takes over. Not while something else has the
+   *  whole screen: the clock is gone then too. */
+  function dim(left) {
+    const el = document.getElementById("yearclock");
+    let d = document.getElementById("decor-dim");
+    if (left > 120000 || left <= 60000) {
+      if (d && !d.dataset.end) { d.dataset.end = 1; d.style.opacity = 0; setTimeout(() => d.remove(), 900); }
+      return;
+    }
+    if (!el) return;
+    if (!d || d.dataset.end) {
+      if (d) d.remove();
+      d = document.createElement("div");
+      d.id = "decor-dim";
+      el.before(d);   // over the song and the lyrics, just under the clock
+      d.getBoundingClientRect();   // so it fades in from nothing
+    }
+    d.hidden = !el.getClientRects().length;
+    d.style.opacity = (left > 65000 ? .42 * Math.pow((120000 - left) / 55000, 1.5) : .42 + .23 * (65000 - left) / 5000).toFixed(3);
+  }
+  function clockIn(ms) {
+    const el = document.getElementById("yearclock"), src = el ? [...el.querySelectorAll(".u b i")].slice(-4) : [];
+    if (calm || ms < 700 || performance.now() - flight < 5000 || src.length < 4 || !src[0].getClientRects().length) return;
+    flight = performance.now();
+    const fly = document.createElement("div"), to = [..."6600"];   // two figures on top of each other become one
+    fly.id = "decor-fly";
+    fly.style.setProperty("--accent", getComputedStyle(el).getPropertyValue("--accent"));
+    fly.innerHTML = `<div><small>Nog even</small><b><em>6</em><em>0</em></b></div>`;
+    document.body.append(fly);
+    const ems = fly.querySelectorAll("em"), size = parseFloat(getComputedStyle(src[0]).fontSize) / parseFloat(getComputedStyle(ems[0]).fontSize);
+    const figs = src.map((s, n) => {
+      const a = s.getBoundingClientRect(), em = ems[n >> 1], z = em.getBoundingClientRect(), i = document.createElement("i");
+      const x = a.x + a.width / 2 - z.x - z.width / 2, y = a.y + a.height / 2 - z.y - z.height / 2, side = n % 2 ? 1 : -1;
+      i.innerHTML = `<u>${s.lastElementChild.textContent}</u><u>${to[n]}</u>`;
+      em.append(i);
+      i.animate(path(40, (p) => {
+        const e = p * p * (3 - 2 * p), swing = Math.sin(p * Math.PI) * side * .13 * innerWidth;
+        const scale = (size + (1 - size) * e) * (1 + .25 * Math.sin(Math.max(0, (p - .6) / .4) * Math.PI));
+        return { transform: `translate(${x * (1 - e) + swing}px, ${y * (1 - e) + Math.sin(p * Math.PI) * side * .05 * innerHeight}px) rotate(${side * 360 * e}deg) scale(${scale})` };
+      }), { duration: ms, fill: "both" });
+      i.firstChild.animate([{ opacity: 1, offset: .5 }, { opacity: 0, offset: .8 }, { opacity: 0 }], { duration: ms, fill: "both" });
+      i.lastChild.animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1, offset: .8 }, { opacity: 1 }], { duration: ms, fill: "both" });
+      return i;
+    });
+    const gone = el.animate({ opacity: [0, 0] }, { duration: ms + 5000 });   // the clock itself: its figures are in the air
+    tails = figs;
+    noisy((S) => S.whoosh(ms / 1000));
+    setTimeout(() => { if (tails === figs) tails = []; }, ms);
+    setTimeout(() => { fly.remove(); }, ms + 850);   // by then the countdown's own 60 has faded in underneath
+    setTimeout(() => gone.cancel(), ms + 1500);
   }
   function nyTick() {
     const left = ny ? ny.at - (Date.now() + ny.off) : -Infinity;
-    if (left > 60000 || left < -60000) {   // not yet, or over
+    noisy((S) => {   // 2027 is the loudest: as it lands and as it goes. The maker's part is a good deal softer.
+      if (left > 60000 || left < -THANKS) S.loud(0);
+      else if (left > 150) S.loud(2.4);
+      else if (left > -60000) S.loud(left > -6000 || left < YEAR_OUT - 60000 ? 4.5 : 2.8);
+      else S.loud(1.2, left < -72000 && left > -BYE);   // beside the words that stand there: never above the Hub's setting
+    });
+    dim(left);
+    if (left > 60000 && left < 61300) clockIn(left - 60000);
+    if (left > 60000 || left < -THANKS) {   // not yet, or over
       if (nyEl && !nyEl.classList.contains("out")) {
         const el = nyEl; el.classList.add("out"); setTimeout(() => el.remove(), 800);
         nyEl = null; nyShown = "";
       }
-      if (left < -60000) { clearInterval(nyTimer); nyTimer = 0; ny = null; }
+      if (left < -THANKS) { clearInterval(nyTimer); nyTimer = 0; ny = null; }
       return;
     }
+    if (!nyEl && left < 15000 - BYE) return;   // a screen that comes on this late: not worth starting any more
+    if (nyEl && left < YEAR_OUT - 60000 && left > YEAR_OUT - 60400 && !nyEl.dataset.end) { nyEl.dataset.end = 1; yearOut(nyEl); }
+    if (nyEl && left < -BYE && !nyEl.dataset.bye) { nyEl.dataset.bye = 1; flyOut(nyEl); }
     if (!nyEl) {
       nyEl = document.createElement("div");
       nyEl.id = "decor-ny";
       document.body.append(nyEl);
     }
-    const secs = Math.ceil(left / 1000), show = left > 0 ? String(secs) : "happy";
+    const secs = Math.ceil(left / 1000), show = left > 0 ? String(secs) : left > -60000 ? "happy" : "thanks";
+    const hand = nyEl.querySelector(".ring .left");
+    if (hand && secs > 20) hand.style.strokeDashoffset = 100 - left / 600;   // the ring runs empty over the minute
     if (show === nyShown) return;
     nyShown = show;
-    const ring = name => { if (typeof Hub !== "undefined" && typeof Sound !== "undefined") Sound.play(name); };   // screens only
-    if (left > 0) {
-      if (secs <= 10) ring("count");
-      nyEl.className = "";
-      nyEl.innerHTML = `<small>Nog even tot ${ny.year}</small><b class="tick${secs <= 10 ? " last" : ""}">${secs}</b>`;
+    if (left > -2000) noisy((S) => S.countdown(Math.max(0, secs)));
+    if (secs > 20) {
+      if (!hand) nyEl.innerHTML = `<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/><circle class="left" cx="50" cy="50" r="47" pathLength="100" style="stroke-dashoffset:${100 - left / 600}"/></svg><div class="wait"><small>Nog even tot ${ny.year}</small><b></b></div>`;
+      if (secs === 60 && performance.now() - flight < 2000) {   // the small clock just landed here
+        const el = nyEl;
+        el.className = "land"; el.insertAdjacentHTML("beforeend", `<div class="wave"></div><div class="wave two"></div>`);
+        pop(el.querySelector(".ring"), 2);
+        setTimeout(() => el.classList.remove("land"), 1000);
+      }
+      nyEl.querySelector("b").outerHTML = `<b class="tick">${secs}</b>`;
+    } else if (left > 0) {
+      if (secs <= 10) hush = performance.now() + left;   // no fireworks in the last ten seconds: they wait for midnight
+      nyEl.className = secs <= 3 ? "ten three" : secs <= 10 ? "ten" : "";
+      if (!nyEl.querySelector(".rays")) nyEl.innerHTML = `<div class="rays"></div><div class="hit"></div><div class="say"><small>Tel hardop mee!</small><b></b></div>`;
+      nyEl.querySelector(".hit").outerHTML = `<div class="hit wave"></div>`;
+      nyEl.querySelector("b").outerHTML = `<b>${secs}</b>`;
+    } else if (show === "thanks") {
+      nyEl.className = "thanks";
+      const rays = Array.from({ length: 12 }, (_, n) => { const a = n * Math.PI / 6, x = Math.cos(a), y = Math.sin(a);
+        return `<path d="M${202 + 34 * x} ${44 + 34 * y}L${202 + 62 * x} ${44 + 62 * y}"/>`; }).join("");
+      nyEl.innerHTML = `<div class="note"><div class="mk"><svg viewBox="4 0 256 256">
+        <path class="f" fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/>
+        <g class="pow">${rays}</g><circle class="px" cx="202" cy="44" r="20"/></svg></div>
+        <small>Een bericht van de Maker</small><b>${words("Bedankt dat je FeestDisplay gebruikt.")}</b>
+        <p class="more">${words("Mijn goede voornemen: FeestDisplay dit jaar nog leuker en beter maken voor jullie.")}</p><p class="sign"><strong>Mike den Hertog</strong><br>ontwikkelaar FeestDisplay</p></div>`;
+      const mk = nyEl.querySelector(".mk"), el = nyEl;
+      mk.style.setProperty("--dy", innerHeight / 2 - mk.offsetTop - mk.offsetHeight / 2 + "px");   // from the middle of the screen
+      soft = performance.now() + left + BYE - 500;   // calmer fireworks beside the words, until just before the end
+      if (calm) noisy((S) => S.play("outro"));
+      else flyIn(el, mk);
     } else {
+      const fresh = left > -2000;   // a screen that comes on after midnight: no flash or bang any more
       nyEl.className = "happy";
-      nyEl.innerHTML = `<b>Gelukkig nieuwjaar!</b><span>${ny.year}</span>`;
-      rush = performance.now() + 25000;   // fireworks, one after the other
-      ring("fanfare");
+      nyEl.innerHTML = `<div class="rays"></div>${fresh ? `<div class="wave"></div><div class="wave two"></div>` : ""}<div class="say"><div class="year">${fresh ? `<i>${ny.year - 1}</i>` : ""}<span>${ny.year}</span></div><div class="wish">Gelukkig nieuwjaar!</div></div>${fresh ? `<div class="flash"></div>` : ""}`;
+      hush = 0;
+      rush = performance.now() + 60000 + Math.max(left, -60000);   // fireworks, one after the other, for the whole minute
+      if (fresh) { salvo = 7; }
     }
   }
 

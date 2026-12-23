@@ -167,6 +167,11 @@ function renderNext(list, note) {
       a.textContent = " · " + x.artist;
       t.append(a);
     }
+    if (x.by) {   // a guest asked for this one: the name, small above the title
+      const s = document.createElement("small");
+      s.textContent = "Aangevraagd door " + x.by;
+      t.prepend(s);
+    }
     parent.append(t);
   };
   if (list.length === 1 || note) {

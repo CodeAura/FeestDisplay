@@ -1413,22 +1413,31 @@ refresh().then(() => setTimeout(onboard, 400));   // the tour or Wat is er nieuw
 // Every 2 s while the page is in view; a tab in the background asks nothing (it would use up the phone's share).
 setInterval(() => { if (!document.hidden) refresh(); }, 2000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
-// ---------- Uitleg and Wat is er nieuw ----------
+// ---------- Uitleg ----------
 // A guest's first visit: a short tour over the parts of this page that are on now, with a button to skip it.
-// Later visits: once per version, a short "Wat is er nieuw" from the bottom. The ? at the top plays the tour again.
+// The ? at the top plays it again. [section, title, text (or a function), when it shows]
+const shown = id => () => !$(id).hidden;
+const who = () => state && state.dj ? "DJ" : "host";
 const TOUR = [
-  ["me", "Je naam", "Vul je naam in en tik op Doe mee. Die naam zie je op het scherm bij spellen en berichten.", () => !$("me-form").hidden],
-  ["tonight", "Vanavond aan", "Hier staat wat er nu aanstaat. Tik op een tegel en je gaat er meteen heen.", () => !$("tonight").hidden],
-  ["now", "Nu speelt", "Het nummer dat nu speelt. Bevalt het? Sla het op in je eigen Spotify.", () => !$("now").hidden],
-  [null, "Meespelen", "Hier speel je mee met het spel van nu. Kijk ook op het grote scherm: daar zie je wat er gebeurt.",
-    () => !!gameSection()],
-  [null, "Muziek en berichten", "Vraag een nummer aan of stuur een bericht naar het scherm.", () => !!askSection()],
-  [null, "Klaar", "Zoek je iets? Tik bovenaan op het vraagteken en je ziet deze uitleg opnieuw.", () => true, "tour-btn"],
+  ["me", "Je naam", "Vul je naam in en tik op Doe mee. Die naam zie je op het scherm, bij spellen, berichten en nummers die je aanvraagt.", () => !$("me-form").hidden],
+  ["hosts", "Hulp nodig?", "Bij deze mensen kun je terecht als je iets wilt vragen.", shown("hosts")],
+  ["tonight", "Vanavond aan", "Dit kun je nu doen. Tik op een tegel en je gaat er meteen heen. Licht er een op, dan ben jij aan zet.", shown("tonight")],
+  ["rules", "Huisregels", "Even lezen: zo blijft het voor iedereen een leuk feest.", shown("rules")],
+  ["now", "Nu speelt", () => $("song-save").hidden ? "Het nummer dat je nu hoort." : "Het nummer dat je nu hoort. Bevalt het? Bewaar het in je eigen Spotify.", shown("now")],
+  ["jam", "Spotify Jam", "Heb je Spotify? Open de Jam en zet zelf nummers in de wachtrij.", shown("jam")],
+  ["vote", "Overslaan", () => "Vind je dit nummer niks? Tik op Skip. " + (who() === "DJ" ? "De DJ ziet hoeveel gasten dat vinden."
+    : "Bij genoeg stemmen gaat het volgende nummer aan."), shown("vote")],
+  [() => gameSection(), "Meespelen", "Hier speel je mee. Kijk ook op het grote scherm: daar zie je de vraag en de uitslag. Met goede antwoorden verdien je punten.", () => !!gameSection()],
+  ["next", "Kies wat er hierna komt", "Tik op je favoriet. Het nummer met de meeste stemmen gaat in de wachtrij.", shown("next")],
+  ["req", "Vraag een nummer aan", () => who() === "DJ" ? "Zoek een titel of artiest en vraag het aan. De DJ kijkt ernaar."
+    : "Zoek een titel of artiest en vraag het aan. Vindt de host het goed, dan staat jouw naam op het scherm bij Hierna.", shown("req")],
+  ["message", "Stuur een bericht", () => "Typ een berichtje voor op het grote scherm" + (state && state.photos_on === false ? "." : ", met een foto als je wilt."), shown("message")],
+  ["photos", "Foto's van vanavond", "Bekijk alle foto's, of download ze in één keer.", shown("photos")],
+  ["tour-btn", "Klaar", "Zoek je iets? Tik op dit vraagteken en je ziet de uitleg opnieuw.", () => true],
 ];
-const gameSection = () => ["quiz", "year", "buzz", "nooit", "trivia", "rad", "wod", "tek", "bingo", "next", "vote"].find(id => !$(id).hidden);
-const askSection = () => ["req", "message"].find(id => !$(id).hidden);
+const gameSection = () => ["quiz", "year", "buzz", "nooit", "trivia", "rad", "wod", "tek", "bingo"].find(id => !$(id).hidden);
 let tourSteps = [], tourAt = 0;
-function tourTarget(st) { return $(st[4] || st[0] || (st[1] === "Meespelen" ? gameSection() : askSection())); }
+function tourTarget(st) { const id = typeof st[0] === "function" ? st[0]() : st[0]; return id && $(id); }
 function tourStart() {
   tourSteps = TOUR.filter(st => st[3]());
   tourAt = 0;
@@ -1451,7 +1460,7 @@ function tourShow(i) {
   const st = tourSteps[i], el = $("tour"), t = tourTarget(st);
   el.querySelector(".step").textContent = `${i + 1} van ${tourSteps.length}`;
   el.querySelector("h3").textContent = st[1];
-  el.querySelector("p").textContent = st[2];
+  el.querySelector("p").textContent = typeof st[2] === "function" ? st[2]() : st[2];
   el.querySelector(".next").textContent = i + 1 < tourSteps.length ? "Volgende" : "Aan de slag";
   el.querySelector(".skip").hidden = i + 1 === tourSteps.length;
   if (t) t.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -1478,7 +1487,7 @@ function tourEnd() {
 // Overslaan to stop. A new guest then gets the choice of the tour.
 const REVEAL_ALL = [
   ["vote", "Kies wat er hierna komt", "Stem op het volgende nummer. Het nummer met de meeste stemmen wint."],
-  ["req", "Vraag je nummer aan", "Zoek een nummer en zet het in de wachtrij."],
+  ["req", "Vraag je nummer aan", "Zoek een nummer. Je naam staat erbij op het scherm."],
   ["msg", "Zet iets op het scherm", "Stuur een bericht, het komt groot op de tv."],
   ["games", "Speel mee", "Raad het nummer, bingo, de snelle ronde, Ik heb nog nooit…, de PubQuiz en Waarheid of durven."],
   ["rad", "Waag je aan het rad", "Zet jezelf op het Rad van fortuin. Je ziet hier wanneer het weer draait."],

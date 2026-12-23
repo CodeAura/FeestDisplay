@@ -1,236 +1,245 @@
 {
-  "version": "5.13.1",
-  "title": "Netter onder de slinger",
-  "lead": "De melding om een nummer over te slaan is weer goed leesbaar als er versiering hangt.",
-  "sections": [
+  "version": "5.14.0",
+  "title": "Wie vroeg dit nummer aan?",
+  "lead": "De naam van de gast staat nu bij Hierna. En de uitleg is helemaal bijgewerkt.",
+  "releases": [
     {
-      "kind": "tiles",
+      "version": "5.14",
       "items": [
         [
-          "thumbs-down",
-          "Overslaan",
-          "De stemmen om een nummer over te slaan staan naast het logo, even hoog, en de slinger loopt er netjes omheen. Zonder versiering is het kaartje erachter weg."
-        ],
-        [
-          "volume-2",
-          "Harder dan Spotify",
-          "Kies bij Scherm & sfeer, onder Geluid, of de geluidjes onder de muziek blijven of erbovenuit komen. Met de schuif stel je het daarna precies af."
+          "list-music",
+          "Wie vroeg dit aan?",
+          "Bij Hierna staat klein boven een aangevraagd nummer de naam van de gast, op de schermen en in het dashboard.",
+          "muziek"
         ],
         [
           "party-popper",
-          "Welkomstshow",
-          "Staat er bij het eerste nummer nog geen scherm aan, dan wacht de show op het eerste scherm. Ook na een update of herstart komt hij alsnog."
+          "Show voor je gasten",
+          "De schermen laten één keer zien wat gasten allemaal kunnen, met de spellen extra groot. Uitzetten kan bij Instellingen, onder Updates.",
+          "hub"
         ],
         [
           "sparkles",
-          "Welkomstscherm",
-          "Het logo en de ringen staan nu precies in het midden, en de stip krijgt de kleur van de cover."
+          "Aftellen naar 2027",
+          "Op oudejaarsavond telt iedereen de laatste 20 seconden hardop mee met reusachtige cijfers. Om middernacht barst het vuurwerk los. Met de decoratie Oud & nieuw telt een klok bovenaan het scherm de dagen al af.",
+          "sfeer"
+        ],
+        [
+          "circle-help",
+          "Nieuwe uitleg",
+          "De rondleiding is bijgewerkt en loopt nu elke pagina langs. Je start hem met Uitleg rechtsboven."
+        ],
+        [
+          "smartphone",
+          "Uitleg voor gasten",
+          "Op de gastenpagina legt het vraagteken nu precies uit wat er vanavond aanstaat.",
+          "gasten"
+        ],
+        [
+          "sparkles",
+          "Kort nieuws",
+          "Je ziet voortaan alleen wat er nieuw is sinds je vorige update. Teruglezen kan bij Instellingen, onder Updates.",
+          "hub"
+        ]
+      ]
+    },
+    {
+      "version": "5.13",
+      "items": [
+        [
+          "volume-2",
+          "Harder dan Spotify",
+          "Kies bij Scherm & sfeer, onder Geluid, of de geluidjes onder de muziek blijven of erbovenuit komen. Met de schuif stel je het daarna precies af.",
+          "sfeer"
+        ],
+        [
+          "thumbs-down",
+          "Overslaan",
+          "De stemmen om een nummer over te slaan staan naast het logo, even hoog, en de slinger loopt er netjes omheen. Zonder versiering is het kaartje erachter weg.",
+          "muziek"
+        ]
+      ]
+    },
+    {
+      "version": "5.12",
+      "items": [
+        [
+          "headphones",
+          "Bericht van de DJ",
+          "De DJ typt op zijn pagina een berichtje aan jou en jij antwoordt met Oké of Nu niet. Dringend gaat ook naar wie er meehelpt, op de gastenpagina, en knippert tot er iemand reageert.",
+          "muziek"
         ],
         [
           "users",
           "Samen met",
-          "Helpt er iemand mee op je feest? Typ bij Instellingen hun namen. Ze staan onder jouw naam in de welkomstshow en op het bedankscherm, en gasten lezen op de gastenpagina aan wie ze hulp kunnen vragen."
-        ],
-        [
-          "headphones",
-          "Bericht van de DJ",
-          "De DJ typt op zijn pagina een berichtje aan jou en jij antwoordt met Oké of Nu niet. Dringend gaat ook naar wie er meehelpt, op de gastenpagina, en knippert tot er iemand reageert."
+          "Helpt er iemand mee op je feest? Typ bij Instellingen hun namen. Ze staan onder jouw naam in de welkomstshow en op het bedankscherm, en gasten lezen op de gastenpagina aan wie ze hulp kunnen vragen.",
+          "hub"
         ],
         [
           "bell",
           "Geluidjes voor jou en de DJ",
-          "Een verzoeknummer, een bericht en een scherm dat wegvalt klinken nu elk anders. In het dashboard zet je ze aan of uit bij Geluid; de DJ doet dat op zijn eigen pagina."
+          "Een verzoeknummer, een bericht en een scherm dat wegvalt klinken nu elk anders. In het dashboard zet je ze aan of uit bij Geluid; de DJ doet dat op zijn eigen pagina.",
+          "sfeer"
         ],
         [
           "smartphone",
           "Aparte meldingen op Android",
-          "De app FeestDisplay Hub gebruikt dezelfde geluidjes als het dashboard. In Android zet je elk soort melding apart stil, en je ziet het ook als een scherm wegvalt."
+          "De app FeestDisplay Hub gebruikt dezelfde geluidjes als het dashboard. In Android zet je elk soort melding apart stil, en je ziet het ook als een scherm wegvalt.",
+          "hub"
+        ]
+      ]
+    },
+    {
+      "version": "5.11",
+      "items": [
+        [
+          "wifi",
+          "Wifi groot in beeld",
+          "Een grote QR-code met de netwerknaam en het wachtwoord, 5 minuten op alle schermen. De knop staat op Overzicht bij Snel doen, en bij Gasten onder Gasten-wifi.",
+          "gasten"
         ],
         [
           "bell",
           "Nieuwe geluidjes",
-          "Als de wifi groot in beeld komt, bij het laatste nummer, als de Party Break eraan komt, in de laatste seconden van een pauze en bij elke stem om over te slaan. Luister bij Geluid testen."
-        ],
-        [
-          "wifi",
-          "Wifi groot in beeld",
-          "Een grote QR-code met de netwerknaam en het wachtwoord, 5 minuten op alle schermen. De knop staat op Overzicht bij Snel doen, en bij Gasten onder Gasten-wifi."
-        ],
-        [
-          "smartphone",
-          "Eerst de wifi",
-          "Bij Doe mee en in de welkomstshow lezen gasten nu dat ze de wifi nodig hebben."
-        ],
+          "Als de wifi groot in beeld komt, bij het laatste nummer, als de Party Break eraan komt, in de laatste seconden van een pauze en bij elke stem om over te slaan. Luister bij Geluid testen.",
+          "sfeer"
+        ]
+      ]
+    },
+    {
+      "version": "5.10",
+      "items": [
         [
           "volume-2",
           "Geluid volgt Spotify",
-          "Zet je Spotify zachter, dan worden de geluidjes op het scherm dat ook. Hoe hard ze zijn naast de muziek kies je bij Scherm & sfeer, onder Geluid."
+          "Zet je Spotify zachter, dan worden de geluidjes op het scherm dat ook. Hoe hard ze zijn naast de muziek kies je bij Scherm & sfeer, onder Geluid.",
+          "sfeer"
         ],
         [
           "star",
           "Een ster achter je naam",
-          "Goud voor de host, groen voor wie er meehelpt: bij berichten en in de stand. Hij komt vanzelf als je onder je eigen naam meedoet."
+          "Goud voor de host, groen voor wie er meehelpt: bij berichten en in de stand. Hij komt vanzelf als je onder je eigen naam meedoet.",
+          "hub"
+        ]
+      ]
+    },
+    {
+      "version": "5.9",
+      "items": [
+        [
+          "megaphone",
+          "Snel doen",
+          "Een melding, de welkomstshow, 10 minuten pauze en de tussenstand, zonder van pagina te wisselen.",
+          "overzicht"
         ],
         [
           "party-popper",
-          "Welkomstshow met themageluid",
-          "Arrenbellen met kerst, vuurwerk met oud en nieuw, feesttoeters op een verjaardag. De show volgt je keuze bij Decoratie."
-        ],
-        [
-          "sparkles",
-          "Slinger van rand tot rand",
-          "De lampjes en vlaggetjes lopen over het hele scherm, met het logo in een eigen kaartje. Op de telefoon van gasten hangen ze netjes boven het logo."
-        ],
-        [
-          "download",
-          "Raspberry Pi werkt zichzelf bij",
-          "Elke nacht, als er geen muziek speelt. Is de Pi je Hub, dan kan het ook met de knop bij Instellingen. Een Pi 3 draait vanzelf in de lichte stand op 720p, met een vloeiende achtergrond."
-        ],
-        [
-          "house",
-          "Lichte stand in Home Assistant",
-          "Voor een wandtablet die hapert. Vanzelf, met lite: true in de kaart, of met één tik in de Hub-kaart."
+          "Nu bezig",
+          "Het spel dat loopt, met zijn kleine demo en meteen de goede knop, zoals Volgende vraag.",
+          "overzicht"
         ],
         [
           "sparkles",
           "Lichte stand",
-          "Zuinigere effecten voor een tv of scherm dat hapert. Op Android TV staat hij vanzelf aan. Aan of uit zet je hem bij Overzicht, onder Schermen."
+          "Zuinigere effecten voor een tv of scherm dat hapert. Op Android TV staat hij vanzelf aan. Aan of uit zet je hem bij Overzicht, onder Schermen.",
+          "overzicht"
         ],
         [
-          "wifi",
-          "Beter zoeken",
-          "Schermen vinden je Hub ook als het wifi hapert of als hij een nieuw adres kreeg."
+          "download",
+          "Raspberry Pi werkt zichzelf bij",
+          "Elke nacht, als er geen muziek speelt. Is de Pi je Hub, dan kan het ook met de knop bij Instellingen. Een Pi 3 draait vanzelf in de lichte stand op 720p, met een vloeiende achtergrond.",
+          "hub"
+        ],
+        [
+          "party-popper",
+          "Welkomstshow met themageluid",
+          "Arrenbellen met kerst, vuurwerk met oud en nieuw, feesttoeters op een verjaardag. De show volgt je keuze bij Decoratie.",
+          "sfeer"
         ],
         [
           "monitor",
           "Hubs op je netwerk",
           "In de app voor Windows, Mac en Linux zie je alle Hubs en kies je er een."
-        ],
-        [
-          "tv",
-          "Tv-app downloaden",
-          "De app voor Android TV staat nu klaar bij elke release. Je hoeft hem niet meer zelf te bouwen."
-        ],
-        [
-          "music",
-          "Nu speelt",
-          "De hoes staat groot in beeld en kleurt de kaart, net als op de tv, met Hierna eronder."
-        ],
-        [
-          "party-popper",
-          "Nu bezig",
-          "Het spel dat loopt, met zijn kleine demo en meteen de goede knop, zoals Volgende vraag."
-        ],
-        [
-          "megaphone",
-          "Snel doen",
-          "Een melding, de welkomstshow, 10 minuten pauze en de tussenstand, zonder van pagina te wisselen."
-        ],
-        [
-          "tv",
-          "Schermen als tv'tjes",
-          "Elk scherm in de kleuren van het nummer. Een melding haal je nu ook in het dashboard weer weg."
-        ],
-        [
-          "smartphone",
-          "Logo op je beginscherm",
-          "Zet je het dashboard of de gastenpagina op het beginscherm van je telefoon, dan krijgt het nu het FeestDisplay-logo. Stond het er al? Verwijder het en zet het er opnieuw op."
-        ],
-        [
-          "volume-2",
-          "Elke feestdag klinkt anders",
-          "De geluiden passen nu duidelijk bij de decoratie: arrenbellen en Jingle Bells met kerst, vuurwerk met oud en nieuw. Kies je een decoratie, dan hoor je hem meteen."
-        ],
+        ]
+      ]
+    },
+    {
+      "version": "5.8",
+      "items": [
         [
           "house",
           "Huisregels aantikken",
-          "Kies kant-en-klare regels of typ er zelf een. Elke regel krijgt een icoon, en je kunt ze verslepen, aanpassen of uitzetten."
+          "Kies kant-en-klare regels of typ er zelf een. Elke regel krijgt een icoon, en je kunt ze verslepen, aanpassen of uitzetten.",
+          "gasten"
         ],
         [
           "timer",
           "Een regel op tijd",
-          "Vul 23:00 in bij \"Ramen dicht\" en de regel komt dan vanzelf op de tv. Met Nu tonen zet je hem er meteen op."
+          "Vul 23:00 in bij \"Ramen dicht\" en de regel komt dan vanzelf op de tv. Met Nu tonen zet je hem er meteen op.",
+          "gasten"
         ],
         [
           "sparkles",
           "Dikke en schuine letters",
           "Typ **dik** of *schuin* in huisregels, meldingen, berichten, pauzes en eigen vragen."
-        ],
-        [
-          "tv",
-          "Zie het vooraf",
-          "Bij een melding, de welkomstshow, de songtekst, de decoratie en de pauzes laat een klein tv-scherm zien wat er in beeld komt terwijl je typt."
-        ],
-        [
-          "house",
-          "Wat gebeurt er nu",
-          "De knoppen op Overzicht laten zien wat er op elke pagina loopt, zoals een spel, een verzoeknummer of de versiering."
-        ],
-        [
-          "timer",
-          "Party Break apart",
-          "De Party Break heeft een eigen kaart. Wat loopt of gepland is, staat bovenaan bij Pauze & afsluiten."
-        ],
-        [
-          "party-popper",
-          "Spellen in één oogopslag",
-          "Elk spel heeft een eigen kaart met een kleine demo. Wat loopt, staat bovenaan met de knoppen die je nodig hebt."
-        ],
-        [
-          "volume-2",
-          "Geluid bij een nieuw spel",
-          "Start je een spel, dan klinkt er een kort geluid op de schermen."
-        ],
-        [
-          "pencil",
-          "Tekenen en raden",
-          "Start het bij Spellen. De Hub kiest wie er tekent, die kiest een woord en heeft 80 seconden. Snel raden levert tot 100 punten op."
-        ],
-        [
-          "users",
-          "Jij raadt mee",
-          "Het woord staat niet in het dashboard. Met Tekening weg haal je een tekening meteen van het scherm, en met Automatisch loopt het spel vanzelf."
-        ],
-        [
-          "smartphone",
-          "Hub-app voor Android",
-          "Scan de QR-code bij Instellingen. Je krijgt een melding bij elk verzoeknummer, bericht en elke foto, en keurt het daar meteen goed. Nieuwe versies meldt de app zelf."
-        ],
-        [
-          "volume-2",
-          "Geluiden per feestdag",
-          "Met kerst arrenbellen en Jingle Bells voor de winnaar, op Koningsdag trompetten. Bij Geluid testen kies je welk geluid je hoort."
-        ],
-        [
-          "house",
-          "Home Assistant bedient je feest",
-          "Draai het rad, start een spel of toon de welkomstshow met een knop. Kopieer de regels bij Home Assistant."
-        ],
-        [
-          "bell",
-          "Meer events",
-          "Home Assistant hoort nu ook over verzoeknummers, vragen, uitslagen, het rad en een nieuwe koploper."
-        ],
-        [
-          "music",
-          "De muziek blijft in beeld",
-          "Op een Hub die lang aanstaat verdwenen het nummer en Hierna soms van de schermen. Dat is opgelost."
-        ],
-        [
-          "house",
-          "Huisregels op de gastenpagina",
-          "Gasten zien je huisregels nu ook op hun telefoon."
-        ],
-        [
-          "tv",
-          "Rustig opstarten",
-          "Tijdens het opstartscherm staan het logo en de wifi-balk er niet meer overheen, en de welkomstshow wacht tot het opstartscherm weg is."
         ]
       ]
     },
     {
-      "title": "Even regelen",
-      "kind": "todo",
+      "version": "5.7",
+      "items": [
+        [
+          "tv",
+          "Zie het vooraf",
+          "Bij een melding, de welkomstshow, de songtekst, de decoratie en de pauzes laat een klein tv-scherm zien wat er in beeld komt terwijl je typt.",
+          "sfeer"
+        ],
+        [
+          "timer",
+          "Party Break apart",
+          "De Party Break heeft een eigen kaart. Wat loopt of gepland is, staat bovenaan bij Pauze & afsluiten.",
+          "pauze"
+        ]
+      ]
+    },
+    {
+      "version": "5.6",
+      "items": [
+        [
+          "pencil",
+          "Tekenen en raden",
+          "Start het bij Spellen. De Hub kiest wie er tekent, die kiest een woord en heeft 80 seconden. Snel raden levert tot 100 punten op.",
+          "spellen"
+        ],
+        [
+          "party-popper",
+          "Spellen in één oogopslag",
+          "Elk spel heeft een eigen kaart met een kleine demo. Wat loopt, staat bovenaan met de knoppen die je nodig hebt.",
+          "spellen"
+        ]
+      ]
+    },
+    {
+      "version": "5.5",
+      "items": [
+        [
+          "smartphone",
+          "Hub-app voor Android",
+          "Scan de QR-code bij Instellingen. Je krijgt een melding bij elk verzoeknummer, bericht en elke foto, en keurt het daar meteen goed. Nieuwe versies meldt de app zelf.",
+          "hub"
+        ],
+        [
+          "house",
+          "Home Assistant bedient je feest",
+          "Draai het rad, start een spel of toon de welkomstshow met een knop. Kopieer de regels bij Home Assistant.",
+          "sfeer"
+        ]
+      ]
+    }
+  ],
+  "todo": [
+    {
+      "version": "5.1.1",
       "items": [
         [
           "settings",
@@ -239,9 +248,5 @@
         ]
       ]
     }
-  ],
-  "link": {
-    "label": "Naar Overzicht",
-    "page": "overzicht"
-  }
+  ]
 }

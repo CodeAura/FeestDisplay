@@ -12,7 +12,9 @@ Scenes: screen, next (the next song, Neonlicht), pause (the music paused), games
 year (Raad het jaar), yearreveal, buzz (Snelle ronde: Daan pressed first), buzzok, dj (DJ Mode with VirtualDJ),
 djhistory (DJ Mode from VirtualDJ's tracklist: no position, no cover), djpage (DJ Mode with requests, votes and messages for
 the DJ page /dj#demo), choose (no music source chosen yet), nooit, pubquiz, wod, rad and tek (the newer party games),
-kerst (the Christmas decoration).
+kerst (the Christmas decoration), oudnieuw (New Year, with its clock in December),
+skip (two want to skip). bijna (two minutes to midnight on New Year's Eve; bijna70: 70 seconds).
+A decoration goes with any scene: "notice+oudnieuw".
 """
 import argparse
 import math
@@ -154,6 +156,14 @@ def pool_tracks():
 
 def set_scene(hub, scene):
     p, now = hub.party, time.time()
+    scene, _, decor = scene.partition("+")
+    for k in ("newyear", "yearclock"):   # back to the Hub's own
+        hub.__dict__.pop(k, None)
+    if scene.startswith("bijna"):   # as if it is 23:58 on New Year's Eve: the clock, the big countdown and all that follows
+        decor, at, year = "oudnieuw", round((now + int(scene[5:] or 120)) * 1000), time.localtime(now).tm_year + 1
+        info = lambda: {"at": at, "now": round(time.time() * 1000), "year": year}
+        hub.newyear = lambda *_: info() if abs(at - time.time() * 1000) <= 120000 else None
+        hub.yearclock = lambda *_: info() if at > time.time() * 1000 else None
     with hub.lock:
         hub.notice = None
         hub.cfg.update(vote_on=False, msg_on=False, vote_needed=4)
@@ -176,7 +186,7 @@ def set_scene(hub, scene):
         p.nooit = p.trivia = p.wod = p.rad = p.tek = None
         p.rad_rules = []
         p.guests_seen = {v: now + 3600 for v, _, _ in GUESTS}   # they are here
-        hub.cfg.update(decor="kerst" if scene == "kerst" else "off", welcome_auto=False)
+        hub.cfg.update(decor=decor or (scene if scene in ("kerst", "oudnieuw") else "off"), welcome_auto=False)
         p.scores = {v: {"name": n, "pts": pts, "quiz": pts // 2, "bingo": pts // 3, "next": pts - pts // 2 - pts // 3}
                     for v, n, pts in GUESTS}
         p.names = {v: n for v, n, _ in GUESTS}
@@ -191,6 +201,9 @@ def set_scene(hub, scene):
         sp.playing = scene != "pause"
         sp.refresh()
         p.song = sp.song["id"]
+        t = sp.upnext[1]   # Lisa asked for the second one: her name stands above it in Hierna
+        p.reqs = [{"id": "rq2", "voter": "g-demo-lisa-00006", "name": "Lisa", "uri": "spotify:track:demo", "title": t["title"],
+                   "artist": t["artist"], "art": "", "at": now - 300, "votes": set(), "state": "ok"}]
         p.set_pool("Feestje!", pool_tracks())
         hub.cfg["pool_url"] = "https://open.spotify.com/playlist/0DemoFeestje0000000000"   # the thank-you screen's QR
         if scene == "games":
@@ -209,6 +222,8 @@ def set_scene(hub, scene):
             p.bingo["cards"][GUESTS[0][0]] = [3, 4, 5, 9, 0, 6, 10, 11, 7, 12, 8, 13, 14, 15, 16, 17]
             for v, _, _ in GUESTS[1:]:
                 p._card(v)
+        elif scene == "skip":
+            hub.cfg["vote_on"], p.voters = True, {GUESTS[1][0], GUESTS[3][0]}
         elif scene == "notice":
             hub.notice = {"id": "demo", "text": "De pizza's zijn er!", "style": "party", "secs": 0, "until": 0, "targets": []}
         elif scene == "quiz":

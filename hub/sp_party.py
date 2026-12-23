@@ -1519,6 +1519,21 @@ class Party:
         self.req_now = {"id": r["id"], "voter": r["voter"], "name": r["name"], "title": r["title"], "artist": r["artist"],
                         "at": time.time()}
 
+    def name_requests(self, upnext: list) -> list:
+        """The next songs, with "by" (who asked for it) on every approved request. Each request counts once, so a song
+        that is in the queue twice only gets the name twice when two guests asked for it. Spotify can swap a track for
+        the same one on another album: then the id differs, and title and artist decide."""
+        left, out = [r for r in list(self.reqs) if r["state"] == "ok"], []
+        for t in upnext:
+            same = [r for r in left if t.get("id") and r["uri"].endswith(":" + t["id"])] or \
+                   [r for r in left if (r["title"], r["artist"]) == (_clean(t.get("title", ""), 80), _clean(t.get("artist", ""), 80))]
+            t = {k: v for k, v in t.items() if k != "id"}
+            if same:
+                left.remove(same[0])
+                t["by"] = same[0]["name"]
+            out.append(t)
+        return out
+
     def request_take(self, req_id: str):
         """The waiting request with this id, or None."""
         return next((r for r in self.reqs if r["id"] == req_id and r["state"] == "wait"), None)
@@ -1919,7 +1934,7 @@ class Party:
 
     def admin(self) -> dict:
         b = self.bingo
-        return {"upnext": self.cfg.get("upnext", 3), "lyric_delay": self.cfg.get("lyric_delay", 0), "decor": self.cfg.get("decor", "auto"),
+        return {"upnext": self.cfg.get("upnext", 3), "lyric_delay": self.cfg.get("lyric_delay", 0), "decor": self.cfg.get("decor", "auto"), "yearclock": self.cfg.get("yearclock", True),
                 "lyrics_on": self.cfg.get("lyrics_on", True), "reveal_on": self.cfg.get("reveal_on", True),
                 "welcome_text": self.cfg.get("welcome_text", ""), "house_rules": [{**r, "ic": sp_rules.icon(r)} for r in sp_rules.clean(self.cfg.get("house_rules"))],
                 "welcome_auto": self.cfg.get("welcome_auto", True), "welcome_every": self.cfg.get("welcome_every", 0), "clean": bool(self.cfg.get("clean")),
