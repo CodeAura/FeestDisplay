@@ -63,10 +63,10 @@ with tempfile.TemporaryDirectory() as tmp:
     screen = hub.screen_poll({"id": "scherm-1", "name": "tv", "kind": "pc"}, "127.0.0.1")[1]
     assert screen["dj"] is None and screen["spotify"] and screen["site"] == "juicewrld.io" and screen["jam"] == ""
 
-    # ---- the 999-stand: on by default, instead of the decoration, and only with this source
+    # ---- the 999-stand: on by default, with the decoration over it, and only with this source
     see = lambda: hub.screen_poll({"id": "scherm-1", "name": "tv", "kind": "pc"}, "127.0.0.1")[1]
     hub.admin("party", {"decor": "kerst"})
-    assert see()["nine"] and see()["decor"] == ""
+    assert see()["nine"] and see()["decor"] == "kerst"
     hub.admin("party", {"nine_on": False})
     assert not see()["nine"] and see()["decor"] == "kerst" and hub.party.admin()["nine_on"] is False
     hub.admin("party", {"nine_on": True})
@@ -77,12 +77,17 @@ with tempfile.TemporaryDirectory() as tmp:
     playing, hub.dj.player = hub.dj.player, None
     assert not see()["nine"] and see()["decor"] == "kerst", "just started: no song yet"
     hub.dj.player = playing
-    assert see()["nine"] and see()["decor"] == ""
+    assert see()["nine"] and see()["decor"] == "kerst"
     hub.dj.player = {**playing, "title": ""}
     assert see()["nine"], "between two songs"
     hub.nine_at -= 31
     assert not see()["nine"] and see()["decor"] == "kerst"
     hub.dj.player = playing
+    # Every decoration goes over it, and with New Year the countdown and its fireworks.
+    for theme in ("oudnieuw", "koningsdag", "carnaval", "halloween", "verjaardag", "kerst"):
+        hub.admin("party", {"decor": theme})
+        assert see()["nine"] and see()["decor"] == theme
+    assert hub.waiting()["dj"] is True, "the phone's widget: no music buttons that can't work"
 
     # ---- the Hub's functions
     for game in ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek"):

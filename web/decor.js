@@ -57,12 +57,18 @@ const Decor = (() => {
       font-variant-numeric: tabular-nums; text-shadow: 0 .4vmin 3vmin #000a; }
     #decor-ny.out { animation: decor-fade .8s reverse both; }
     #decor-ny > * { grid-area: 1 / 1; place-self: center; }
-    #decor-ny small { display: block; font-size: 4.6vmin; font-weight: 600; color: #ffd166; }
+    /* The cover's colour (party.js; purple with the 999-stand), a little lighter so a dark one stays readable. Gold without a cover. */
+    #decor-ny { --ny: var(--accent, #ffd166); --ny-glow: var(--ny); --ny-star: #fff; }
+    @supports (color: color-mix(in srgb, red, blue)) {
+      #decor-ny { --ny: color-mix(in srgb, var(--accent, #ffd166) 66%, #fff); --ny-glow: color-mix(in srgb, var(--accent, #ffd166) 53%, transparent); --ny-star: color-mix(in srgb, var(--accent, #ffd166) 20%, #fff); }
+    }
+    body:is(.noart, .idle):not(.nine) #decor-ny { --ny: #ffd166; --ny-glow: #ffd16688; --ny-star: #fff3cf; }
+    #decor-ny small { display: block; font-size: 4.6vmin; font-weight: 600; color: var(--ny, #ffd166); }
     #decor-ny b { display: block; line-height: 1; font-weight: 800; }
     /* 60 to 21: a ring that runs empty around the seconds. */
     #decor-ny .ring { width: 74vmin; height: 74vmin; transform: rotate(-90deg); }
     #decor-ny .ring circle { fill: none; stroke: #ffffff1f; stroke-width: 3; }
-    #decor-ny .ring .left { stroke: #ffd166; stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset .12s linear; }
+    #decor-ny .ring .left { stroke: var(--ny, #ffd166); stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset .12s linear; }
     #decor-ny .wait b { font-size: 30vmin; }
     /* The small clock at the top (hub.js) flies to the middle and becomes the 60 (clockIn); then the ring opens around it. */
     #decor-fly { position: fixed; inset: 0; z-index: 8999; display: grid; place-content: center; text-align: center; pointer-events: none;
@@ -81,25 +87,25 @@ const Decor = (() => {
     @keyframes decor-open { from { transform: rotate(-330deg) scale(.2); opacity: 0; } }
     #decor-ny .tick { animation: decor-tick .9s cubic-bezier(.2, .9, .25, 1) both; }
     /* 20 to 1: everyone counts along. Every number lands with a shockwave, the last ten bigger, on turning rays. */
-    #decor-ny .rays { width: 220vmax; height: 220vmax; opacity: .16; background: repeating-conic-gradient(#ffd166 0 7deg, transparent 7deg 18deg);
+    #decor-ny .rays { width: 220vmax; height: 220vmax; opacity: .16; background: repeating-conic-gradient(var(--ny, #ffd166) 0 7deg, transparent 7deg 18deg);
       -webkit-mask-image: radial-gradient(circle, #000 5%, transparent 55%); mask-image: radial-gradient(circle, #000 5%, transparent 55%); animation: decor-turn 40s linear infinite; }
     #decor-ny .say { position: relative; }
     #decor-ny .say small { font-size: 7vmin; font-weight: 700; color: #fff; }
-    #decor-ny .say b { font-size: 52vmin; color: #ffd166; animation: decor-slam .5s cubic-bezier(.2, .9, .25, 1) both; }
+    #decor-ny .say b { font-size: 52vmin; color: var(--ny, #ffd166); animation: decor-slam .5s cubic-bezier(.2, .9, .25, 1) both; }
     #decor-ny.ten .say b { font-size: 70vmin; }
     #decor-ny.ten .rays { opacity: .3; animation-duration: 14s; }
     #decor-ny.three .say b { color: #fff; }
-    #decor-ny .wave { width: 60vmin; height: 60vmin; border-radius: 50%; border: 1.2vmin solid #ffd166; opacity: 0; animation: decor-wave .9s ease-out both; }
+    #decor-ny .wave { width: 60vmin; height: 60vmin; border-radius: 50%; border: 1.2vmin solid var(--ny, #ffd166); opacity: 0; animation: decor-wave .9s ease-out both; }
     /* Midnight: a flash, the old year is knocked out by the new one. */
     #decor-ny .flash { width: 100vw; height: 100vh; background: #fff; opacity: 0; animation: decor-flash 1.3s ease-out both; }
     #decor-ny .wave.two { animation: decor-wave 1.6s .15s ease-out forwards; }
     #decor-ny .year { position: relative; font-size: min(40vmin, 34vw); font-weight: 800; line-height: 1; }
     #decor-ny .year i { position: absolute; inset: 0; font-style: normal; opacity: 0; animation: decor-old .7s ease-in both; }
-    #decor-ny .year span { display: block; color: #ffd166; animation: decor-slam .7s .35s cubic-bezier(.2, 1.3, .3, 1) both; }
+    #decor-ny .year span { display: block; color: var(--ny, #ffd166); animation: decor-slam .7s .35s cubic-bezier(.2, 1.3, .3, 1) both; }
     #decor-ny .wish { font-size: min(11vmin, 9.4vw); font-weight: 800; line-height: 1.15; margin-top: 2vmin; animation: decor-pop 1.1s .9s cubic-bezier(.2, 1.4, .3, 1) both; }
     /* Its end (yearOut): the figures whirl together into a golden star, and the logo comes back from where that shoots off to. */
     #decor-ny .year em { display: inline-block; font-style: normal; }
-    #decor-ny .star { width: 5vmin; height: 5vmin; border-radius: 50%; background: #fff3cf; box-shadow: 0 0 3vmin 1.4vmin #ffd166, 0 0 12vmin 4vmin #ffd16688; }
+    #decor-ny .star { width: 5vmin; height: 5vmin; border-radius: 50%; background: var(--ny-star, #fff3cf); box-shadow: 0 0 3vmin 1.4vmin var(--ny, #ffd166), 0 0 12vmin 4vmin var(--ny-glow, var(--ny, #ffd166)88); }
     /* A minute later: a quiet thank-you. */
     #decor-ny .note { width: min(88vw, 130vmin); }
     #decor-ny .note > :not(.mk) { animation: decor-rise .9s 4.3s cubic-bezier(.2, .9, .25, 1) both; }
@@ -114,23 +120,23 @@ const Decor = (() => {
     #decor-ny .note .more .w { animation: decor-wavein .6s calc(6.3s + var(--i) * .07s) cubic-bezier(.2, 1.4, .4, 1) both; }
     #decor-ny .note > .sign { animation: decor-slam .7s 7.7s cubic-bezier(.2, .9, .25, 1) both; }
     #decor-ny .sign strong { display: inline-block; position: relative; font-size: 1.25em; padding-bottom: .12em; margin-bottom: .18em; }
-    #decor-ny .sign strong::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .08em; border-radius: 9px; background: #ffd166; animation: decor-line .9s 8.2s cubic-bezier(.6, 0, .2, 1) both; }
+    #decor-ny .sign strong::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .08em; border-radius: 9px; background: var(--ny, #ffd166); animation: decor-line .9s 8.2s cubic-bezier(.6, 0, .2, 1) both; }
     #decor-ny .bye { font-size: min(6vmin, 5.4vw); font-weight: 600; transform: translateY(33vmin); }
     #decor-ny .bye .w { animation: decor-wavein .6s calc(var(--i) * .1s) cubic-bezier(.2, 1.4, .4, 1) both; }
     body.lite #decor-ny .note b .w { animation: decor-word .45s calc(4.5s + var(--i) * .28s) cubic-bezier(.3, 0, .3, 1) both; }
-    @keyframes decor-word { from { opacity: 0; transform: translateY(-3vmin) scale(3.2) rotate(-8deg); color: #ffd166; } 55% { opacity: 1; transform: scale(.93); color: #ffd166; } }
-    @keyframes decor-gleam { 6% { color: #ffd166; } 14% { color: #fff; } }
+    @keyframes decor-word { from { opacity: 0; transform: translateY(-3vmin) scale(3.2) rotate(-8deg); color: var(--ny, #ffd166); } 55% { opacity: 1; transform: scale(.93); color: var(--ny, #ffd166); } }
+    @keyframes decor-gleam { 6% { color: var(--ny, #ffd166); } 14% { color: #fff; } }
     @keyframes decor-wavein { from { opacity: 0; transform: translateY(5vmin) rotate(6deg); } }
     @keyframes decor-line { from { transform: scaleX(0); } }
     /* First the logo flies in (flyIn, below), and then it moves up (--dy: how far) to make room for the words. */
     #decor-ny .mk { position: relative; width: 19vmin; height: 19vmin; margin: 0 auto 2.4vmin; animation: decor-up .9s 3.6s cubic-bezier(.6, 0, .2, 1) both; }
     #decor-ny .mk svg { position: relative; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 .4vmin 2vmin #000a); }
-    #decor-ny .mk .px { fill: #ffd166; }
-    #decor-ny .mk .pow { transform-box: fill-box; transform-origin: center; stroke: #ffd166; stroke-width: 7; stroke-linecap: round; opacity: 0; }
+    #decor-ny .mk .px { fill: var(--ny, #ffd166); }
+    #decor-ny .mk .pow { transform-box: fill-box; transform-origin: center; stroke: var(--ny, #ffd166); stroke-width: 7; stroke-linecap: round; opacity: 0; }
     #decor-ny .mk .pow.go { animation: decor-pow .9s ease-out both; }
     #decor-ny .mk .wave { position: absolute; inset: 0; width: auto; height: auto; border-width: .8vmin; border-color: #fff; animation: decor-shock 1.1s ease-out both; }
     #decor-ny .mk .wave.late { animation: decor-shock 1.5s .18s ease-out forwards; }
-    #decor-ny .mk .wave.gold { border-color: #ffd166; }
+    #decor-ny .mk .wave.gold { border-color: var(--ny, #ffd166); }
     @keyframes decor-up { from { transform: translateY(var(--dy, 0)) scale(2.4); } }
     @keyframes decor-pow { from { opacity: 1; transform: scale(.3) rotate(-20deg); } to { opacity: 0; transform: scale(2.4); } }
     @keyframes decor-shock { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(5); } }
@@ -193,6 +199,19 @@ const Decor = (() => {
     },
   };
 
+  // With the 999-stand (juicewrld.io) every theme keeps its shapes and gets his colours: its lights or flags, what falls or
+  // flies, the hat and the fireworks.
+  const PURPLE = ["#b47bff", "#f1eaff", "#7c4dff", "#e05cff"];
+  function purple(th) {
+    const seen = [], keep = ["#1b1b2f", "#2d1e4f", "#ffffff"];
+    const hat = th.hat.replace(/#[0-9a-f]{6}/g, (c) => {
+      if (keep.includes(c)) return c;
+      if (!seen.includes(c)) seen.push(c);
+      return ["#7c4dff", "#d9c2ff", "#e05cff"][seen.indexOf(c) % 3];
+    });
+    return { ...th, colors: PURPLE, confetti: PURPLE, hat, nine: true };
+  }
+
   // The garland along the top, drawn for its real width so bulbs and flags keep their shape on any screen. It sags
   // in arcs of about 260 units (the svg is 80 units high); lights hang along the wire, tilted a little with it.
   function garland(th) {
@@ -235,12 +254,12 @@ const Decor = (() => {
           + `<path d="M-3.8 3 H3.8 M-3.8 5.5 H3.8" stroke="#454c47" stroke-width=".9"/></g></g>`;
       }
     }
-    const wireColor = flags ? "#f1f1f1b0" : "#1d2b1f";
+    const wireColor = flags ? "#f1f1f1b0" : th.nine ? "#1c1230" : "#1d2b1f";
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.setAttribute("preserveAspectRatio", "none");
     svg.innerHTML = `<defs>${defs}</defs>`
       + `<path d="${wire}" fill="none" stroke="${wireColor}" stroke-width="${flags ? 1.6 : 2.4}" stroke-linecap="round"/>`
-      + (flags ? "" : `<path d="${wire}" fill="none" stroke="#2f4733" stroke-width="1" stroke-dasharray="5 4" transform="translate(0 .8)"/>`)
+      + (flags ? "" : `<path d="${wire}" fill="none" stroke="${th.nine ? "#3f2a70" : "#2f4733"}" stroke-width="1" stroke-dasharray="5 4" transform="translate(0 .8)"/>`)
       + items;
     underVotes();
   }
@@ -267,6 +286,7 @@ const Decor = (() => {
     cv.id = "decor-sky";
     document.body.append(cv);
     const g = cv.getContext("2d");
+    const gold = th.nine ? 268 : 42, hues = th.nine ? [262, 275, 288, 312, 250] : [45, 330, 200, 280, 0];
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
     let W, H, U, items = [], sparks = [], rockets = [], next = 0, drawn = 0;
     const light = lite(), k = light ? 2 : 1;   // light: 30 frames a second, each step twice as big, half as many
@@ -291,11 +311,11 @@ const Decor = (() => {
     const burst = (x = W * (.15 + Math.random() * .7), y = H * (.12 + Math.random() * .35)) => {
       const t0 = performance.now(), big = t0 < rush ? 1.7 : t0 < soft ? 1.3 : 1 + .3 * heat;   // midnight: bigger, fuller bursts
       const type = t0 < rush || t0 < soft || Math.random() < heat ? Math.floor(Math.random() * 3) : 0,
-        hue = [45, 330, 200, 280, 0][Math.floor(Math.random() * 5)], n = Math.round((50 + Math.random() * 30) * big / k);
+        hue = hues[Math.floor(Math.random() * 5)], n = Math.round((50 + Math.random() * 30) * big / k);
       for (let i = 0; i < n; i++) {
         // At midnight every shell is one of three: a ring, a full ball, or a golden willow that hangs and falls slowly.
         const a = (i / n) * 6.28, v = (type === 1 ? 5 * Math.sqrt(Math.random()) : type === 2 ? 1 + Math.random() * 3 : 2 + Math.random() * 3) * U * big;
-        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: type === 2 ? 1.5 : 1, hue: type === 2 ? 42 : hue });
+        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: type === 2 ? 1.5 : 1, hue: type === 2 ? gold : hue });
       }
     };
     // Midnight: a rocket climbs with a tail and goes off at the top, with its whistle and its bang. The bangs get softer
@@ -315,7 +335,7 @@ const Decor = (() => {
     };
     const bat = (b, t) => {
       const s = b.r, f = Math.sin(t / 90 + b.d) * .6;   // wings up and down
-      g.save(); g.translate(b.x, b.y); g.fillStyle = "#14101f";
+      g.save(); g.translate(b.x, b.y); g.fillStyle = th.nine ? "#6a3fd0" : "#14101f";
       g.beginPath();
       g.moveTo(0, 0);
       g.quadraticCurveTo(-s * .6, -s * (.2 + f), -s * 1.4, -s * f);
@@ -333,7 +353,7 @@ const Decor = (() => {
       drawn = t;
       g.clearRect(0, 0, W, H);
       if (kind === "snow") {
-        g.fillStyle = "rgba(255,255,255,.8)";
+        g.fillStyle = th.nine ? "rgba(222,204,255,.85)" : "rgba(255,255,255,.8)";
         g.beginPath();
         for (const f of items) {
           if (!calm) {
@@ -393,12 +413,12 @@ const Decor = (() => {
         while (pops.length) burst(...pops.pop());
         for (const e of tails) {
           const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, w = Math.min(b.width, 60 * U) / 2;
-          for (let i = 0; i < 7 / k; i++) sparks.push({ x: x + (Math.random() - .5) * w, y: y + (Math.random() - .5) * w, vx: (Math.random() - .5) * 2 * U, vy: (Math.random() - .3) * 2 * U, life: .4 + Math.random() * .5, hue: 42 });
+          for (let i = 0; i < 7 / k; i++) sparks.push({ x: x + (Math.random() - .5) * w, y: y + (Math.random() - .5) * w, vx: (Math.random() - .5) * 2 * U, vy: (Math.random() - .3) * 2 * U, life: .4 + Math.random() * .5, hue: gold });
         }
         rockets = rockets.filter((r) => {
           const p = Math.min(1, (t - r.t) / r.len), up = 1 - (1 - p) * (1 - p);
           const x = r.x + r.sway * (1 - up), y = H + (r.y - H) * up;
-          for (let i = 0; i < 2; i++) sparks.push({ x, y, vx: (Math.random() - .5) * U, vy: (1 + Math.random()) * U, life: .45, hue: 42 });
+          for (let i = 0; i < 2; i++) sparks.push({ x, y, vx: (Math.random() - .5) * U, vy: (1 + Math.random()) * U, life: .45, hue: gold });
           if (p < 1) return true;
           burst(r.x, r.y);
           if (near(t)) noisy((S) => S.shell(near(t)));
@@ -423,7 +443,7 @@ const Decor = (() => {
     return () => removeEventListener("resize", size);
   }
 
-  let unsky = null, wasLite = false;
+  let unsky = null, wasLite = false, wasNine = false;
   function clear() {
     cancelAnimationFrame(raf);
     if (unsky) unsky();
@@ -436,14 +456,14 @@ const Decor = (() => {
     for (const k in THEMES) document.body.classList.remove("decor-" + k);
   }
 
-  function set(name) {
+  function set(name, nine = false) {
     name = forced || (THEMES[name] ? name : "");
-    if (name === now && lite() === wasLite) return;
-    now = name;
+    if (name === now && nine === wasNine && lite() === wasLite) return;
+    now = name; wasNine = nine;
     wasLite = lite();
     clear();
     if (!name) return;
-    const th = THEMES[name];
+    const th = nine ? purple(THEMES[name]) : THEMES[name];
     document.body.classList.add("decor-" + name);
     document.body.insertAdjacentHTML("beforeend", garland(th));
     redraw = () => drawGarland(th);

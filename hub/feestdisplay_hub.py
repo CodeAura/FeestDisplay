@@ -1354,7 +1354,7 @@ class Hub:
                        dj={"app": sp_dj.NAMES[self.dj.kind], "name": self.cfg.get("dj_name", "")} if self.dj.on else None,   # DJ Mode
                        party=self.party.screen(self.now_ms()),
                        album=self.slideshow(),
-                       decor="" if self.nine() else self.decor(),   # the 999-stand has its own background
+                       decor=self.decor(),   # also over the 999-stand
                        nine=self.nine(),
                        lite=self.cfg.get("lite", {}).get(sid),   # the host's choice; None: the screen decides
                        reveal=bool(self.cfg.get("reveal_on", True)),
@@ -1541,7 +1541,8 @@ class Hub:
             # For the app's widget, and "busy": a round is on the screens, so what isn't urgent can wait a moment.
             song = (self.dj.now() if self.dj.on else self.src.player) or {}
             now = {"title": song.get("title", ""), "artist": song.get("artist", ""), "playing": bool(song.get("playing"))}
-            return {"items": djs + reqs + msgs, "screens": screens, "busy": self.party.round_on(), "now": now, "dj": bool(self.dj.on),
+            return {"items": djs + reqs + msgs, "screens": screens, "busy": self.party.round_on(), "now": now, "dj": self.dj.live,   # someone else has the music: no buttons for it
+                    
                     "brk": bool(self.brk), "wifi_big": self.wifi_big > self.now_ms()}
 
     def admin_state(self):

@@ -1006,7 +1006,6 @@ const Hub = (() => {
       welcomeSeen(String(wel.at));
       Reveal.welcome(typeof Motion !== "undefined" ? Motion : null, wel, d);
     }
-    const nineWas = document.body.classList.contains("nine");
     if (d) document.body.classList.toggle("nine", !!d.nine);   // the 999-stand
     if (d) document.body.classList.toggle("clean", !!d.clean);   // "Alleen de muziek": no QR codes
     // Sound: when the Hub has it on and this is the screen that plays it ("Alleen de muziek" keeps it quiet too).
@@ -1018,10 +1017,10 @@ const Hub = (() => {
     } else if (d && d.sound && !d.sound.test) soundTest = "";
     applyMusic(d && d.music);
     if (typeof Decor !== "undefined") {   // Christmas, New Year and more, and the countdown to midnight (decor.js)
-      Decor.set(d && d.decor || "");
+      Decor.set(d && d.decor || "", !!(d && d.nine));
       if (d && typeof Sound !== "undefined") {   // the moments sound like the holiday; a new decoration is heard at once
         Sound.setTheme(d.decor || "");
-        if (decorWas !== null && decorWas !== (d.decor || "") && nineWas === !!d.nine) sound("decor");   // not when the 999-stand comes or goes
+        if (decorWas !== null && decorWas !== (d.decor || "")) sound("decor");
         decorWas = d.decor || "";
       }
       Decor.newyear(d && d.newyear || null);

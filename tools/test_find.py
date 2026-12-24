@@ -101,3 +101,14 @@ with tempfile.TemporaryDirectory() as d:
     (pathlib.Path(d) / "hub.json").write_text('{"pin": "x"}')
     assert App.own_pin()
 print("ok  verhuizen")
+
+# No other Hub on the network: the whole of it is knocked on less and less; one found: every five minutes again.
+scans, found = [], {}
+F.scan, F.broadcast = lambda: scans.append(1) or dict(found), lambda: {}
+o = F.Others(8770)
+assert o(False) == "" and o(False) == "" and len(scans) == 1 and o.every == 600
+o.scanned -= 601
+assert o(False) == "" and len(scans) == 2 and o.every == 1200
+found["10.9.9.9:8770"], o.scanned = "Server", o.scanned - 1201
+assert o(False) == "10.9.9.9:8770" and o.every == 300 and o(True) == "10.9.9.9:8770"
+print("ok: rustig zoeken naar een andere Hub")
