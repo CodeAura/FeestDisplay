@@ -73,6 +73,16 @@ with tempfile.TemporaryDirectory() as tmp:
     hub.dj.kind = "spotify"
     assert not see()["nine"] and see()["decor"] == "kerst"
     hub.dj.kind = "juicewrld"
+    # Not before the first song is in; between two songs it stays, and half a minute without one ends it.
+    playing, hub.dj.player = hub.dj.player, None
+    assert not see()["nine"] and see()["decor"] == "kerst", "just started: no song yet"
+    hub.dj.player = playing
+    assert see()["nine"] and see()["decor"] == ""
+    hub.dj.player = {**playing, "title": ""}
+    assert see()["nine"], "between two songs"
+    hub.nine_at -= 31
+    assert not see()["nine"] and see()["decor"] == "kerst"
+    hub.dj.player = playing
 
     # ---- the Hub's functions
     for game in ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek"):

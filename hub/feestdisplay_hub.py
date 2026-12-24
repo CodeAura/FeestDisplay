@@ -190,6 +190,7 @@ class Hub:
         # The account's music: the Hub's own Spotify login controls whatever device the account plays on.
         self.spotify = sp_spotify.Spotify(self.cfg, self._save_locked, port)
         self.dj = sp_dj.DJ(self.cfg)   # DJ Mode: the music comes from VirtualDJ instead
+        self.nine_at = 0.0         # the last song from juicewrld.io: see nine()
         self.admin_seen = 0.0   # the dashboard was open then: keep "now playing" fresh
         # Skip votes and the "Raad het nummer" quiz, played from the guests' phones (/gast).
         self.party = sp_party.Party(self.cfg)
@@ -917,8 +918,13 @@ class Hub:
             return out
 
     def nine(self):
-        """The 999-stand: the look for juicewrld.io, on unless the host switched it off."""
-        return self.dj.kind == "juicewrld" and bool(self.cfg.get("nine_on", True))
+        """The 999-stand: the look for juicewrld.io, on unless the host switched it off. It comes in with the first song and
+        stays for 30 seconds without one, so it doesn't blink between two songs."""
+        if self.dj.kind != "juicewrld" or not self.cfg.get("nine_on", True):
+            self.nine_at = 0.0
+        elif (self.dj.player or {}).get("title"):
+            self.nine_at = time.time()
+        return time.time() - self.nine_at < 30
 
     def decor(self):
         """The decoration the screens and the guest page show: what the host chose, or "auto" (see holiday())."""

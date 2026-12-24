@@ -35,7 +35,7 @@ Staan er meer spelers open, dan volgt de Hub de speler die echt speelt. Andere m
 
 ## De 999-stand
 
-Met deze bron krijgen de schermen een eigen uiterlijk: paars, met een grote 999 achter de songtekst, een hartslaglijn en regen. De stand staat vanzelf aan en vervangt je decoratie. Uitzetten doe je bij **Muziek → 999-stand op de schermen**. Op een scherm met zuinigere effecten beweegt de achtergrond niet.
+Met deze bron krijgen de schermen een eigen uiterlijk: paars, met een grote 999 achter de songtekst, een hartslaglijn en regen. De stand komt vanzelf zodra het eerste nummer binnen is, en vervangt dan je decoratie. Speelt er een halve minuut niets meer, dan zien de schermen er weer gewoon uit. Uitzetten doe je bij **Muziek → 999-stand op de schermen**. Op een scherm met zuinigere effecten beweegt de achtergrond niet.
 
 ## Wat werkt er?
 

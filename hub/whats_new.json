@@ -1,8 +1,19 @@
 {
-  "version": "5.18.0",
-  "title": "Juice WRLD op je feest",
-  "lead": "juicewrld.io is een nieuwe muziekbron, en je schermen krijgen er een eigen look bij.",
+  "version": "5.18.1",
+  "title": "De 999-stand wacht op de muziek",
+  "lead": "Je schermen worden pas paars als het eerste nummer van juicewrld.io binnen is.",
   "releases": [
+    {
+      "version": "5.18.1",
+      "items": [
+        [
+          "sparkles",
+          "999-stand vanaf het eerste nummer",
+          "Bij het opstarten zie je je gewone scherm, tot er muziek van juicewrld.io binnenkomt. Speelt er een halve minuut niets meer, dan komt het gewone scherm terug.",
+          "muziek"
+        ]
+      ]
+    },
     {
       "version": "5.18",
       "items": [
