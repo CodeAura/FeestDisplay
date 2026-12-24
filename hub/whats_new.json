@@ -1,8 +1,19 @@
 {
-  "version": "5.15.0",
-  "title": "Twee spellen voor de feestdagen",
-  "lead": "De Pakjesrace voor kerst en Vuurpijl op scherp voor oud en nieuw. Daarna zijn ze vanzelf weer weg.",
+  "version": "5.15.1",
+  "title": "Vuurwerk dat opbouwt",
+  "lead": "Vanaf twee minuten voor middernacht komt er steeds meer vuurwerk op je schermen.",
   "releases": [
+    {
+      "version": "5.15.1",
+      "items": [
+        [
+          "party-popper",
+          "Opbouw naar middernacht",
+          "Het vuurwerk begint twee minuten van tevoren rustig en wordt steeds drukker. Tijdens het grote aftellen is het vuurwerk stil, zodat de knal om middernacht extra opvalt.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "5.15",
       "items": [

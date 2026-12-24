@@ -8,8 +8,9 @@ const Decor = (() => {
   const NAMES = "kerst|oudnieuw|koningsdag|carnaval|halloween|verjaardag";
   const preview = /[?&]aftellen\b/.test(location.search);   // ?aftellen: the New Year countdown, the whole minute; ?aftellen=20 the last 20 s, ?aftellen=-55 the thank-you, ?aftellen=-90 its end
   const forced = preview ? "oudnieuw" : (location.search.match(new RegExp(`[?&](${NAMES})\\b`)) || [])[1] || null;
-  let now = "", raf = 0, rush = 0, hush = 0, salvo = 0, soft = 0, tails = [], pops = [];   // rush: until when the fireworks go off one after the other (midnight); hush: until when
+  let now = "", raf = 0, rush = 0, hush = 0, salvo = 0, soft = 0, heat = 0, tails = [], pops = [];   // rush: until when the fireworks go off one after the other (midnight); hush: until when
   // there are none (the last ten seconds before it); salvo: how many at once at midnight;
+  // heat: 0 to 1 over the last two minutes, how busy they are by then
   // soft: until when they go on calmly (beside the maker's words); tails: what flies with a tail of sparks; pops: bursts to set off
 
   document.head.insertAdjacentHTML("beforeend", `<style>
@@ -288,8 +289,8 @@ const Decor = (() => {
     size();
     addEventListener("resize", size);
     const burst = (x = W * (.15 + Math.random() * .7), y = H * (.12 + Math.random() * .35)) => {
-      const t0 = performance.now(), big = t0 < rush ? 1.7 : t0 < soft ? 1.3 : 1;   // midnight: bigger, fuller bursts
-      const type = t0 < rush || t0 < soft ? Math.floor(Math.random() * 3) : 0,
+      const t0 = performance.now(), big = t0 < rush ? 1.7 : t0 < soft ? 1.3 : 1 + .3 * heat;   // midnight: bigger, fuller bursts
+      const type = t0 < rush || t0 < soft || Math.random() < heat ? Math.floor(Math.random() * 3) : 0,
         hue = [45, 330, 200, 280, 0][Math.floor(Math.random() * 5)], n = Math.round((50 + Math.random() * 30) * big / k);
       for (let i = 0; i < n; i++) {
         // At midnight every shell is one of three: a ring, a full ball, or a golden willow that hangs and falls slowly.
@@ -299,15 +300,18 @@ const Decor = (() => {
     };
     // Midnight: a rocket climbs with a tail and goes off at the top, with its whistle and its bang. The bangs get softer
     // after the first 20 seconds, so the party can hear each other and the music again.
+    // How loud: in the last two minutes far away at first, then nearer. Silent during the big countdown: that is for the drums and everybody counting.
+    const near = (t) => t < rush - 40000 ? 1 : t < rush ? .5 : heat ? (nyEl ? 0 : .25 + .6 * heat) : .35;
     const launch = (t) => {
       const len = 650 + Math.random() * 350;
       let x = .1 + Math.random() * .8, y = .1 + Math.random() * .4;
       if (t >= rush) {   // beside the maker's words, or above and below them on an upright screen
-        if (W > H) x = Math.random() < .5 ? .04 + Math.random() * .12 : .84 + Math.random() * .12;
+        const side = heat ? .24 : .12;   // counting down there is more room around the figures
+        if (W > H) x = Math.random() < .5 ? .04 + Math.random() * side : .96 - Math.random() * side;
         else y = Math.random() < .5 ? .07 + Math.random() * .1 : .84 + Math.random() * .06;
       }
       rockets.push({ x: W * x, y: H * y, t, len, sway: (Math.random() - .5) * W * (t < rush ? .12 : .04) });
-      noisy((S) => S.rocket(len / 1000, t < rush - 40000 ? 1 : t < rush ? .5 : .35));
+      if (near(t)) noisy((S) => S.rocket(len / 1000, near(t)));
     };
     const bat = (b, t) => {
       const s = b.r, f = Math.sin(t / 90 + b.d) * .6;   // wings up and down
@@ -381,9 +385,9 @@ const Decor = (() => {
         if (!calm && salvo) { while (salvo) { burst(); salvo--; } next = t + 400; }
         if (!calm && t > next && t > hush) {
           if (t < rush) { launch(t); if (Math.random() < .35) launch(t); }   // midnight: two at once now and then
-          else if (t < soft) launch(t);
+          else if (t < soft || Math.random() < heat * 1.6 + .1 * !!heat) launch(t);   // the last two minutes: more and more real rockets
           else burst();
-          next = t + (t < rush ? 300 + Math.random() * 500 : t < soft ? 600 + Math.random() * 700 : 900 + Math.random() * 1600);
+          next = t + (t < rush ? 300 + Math.random() * 500 : t < soft ? 600 + Math.random() * 700 : (900 + Math.random() * 1600) * (1 - .66 * heat));
         }
         g.globalCompositeOperation = "lighter";
         while (pops.length) burst(...pops.pop());
@@ -397,7 +401,7 @@ const Decor = (() => {
           for (let i = 0; i < 2; i++) sparks.push({ x, y, vx: (Math.random() - .5) * U, vy: (1 + Math.random()) * U, life: .45, hue: 42 });
           if (p < 1) return true;
           burst(r.x, r.y);
-          noisy((S) => S.shell(t < rush - 40000 ? 1 : t < rush ? .5 : .35));
+          if (near(t)) noisy((S) => S.shell(near(t)));
           return false;
         });
         for (const s of sparks) {
@@ -669,6 +673,9 @@ const Decor = (() => {
       else S.loud(1.2, left < -72000 && left > -BYE);   // beside the words that stand there: never above the Hub's setting
     });
     dim(left);
+    // The fireworks build up along with it, not while a game or a message has the whole screen.
+    const small = document.getElementById("yearclock");
+    heat = left > 120000 || left <= 0 || (left > 60000 && !(small && small.getClientRects().length)) ? 0 : Math.min(1, .02 + (120000 - left) / 110000);
     if (left > 60000 && left < 61300) clockIn(left - 60000);
     if (left > 60000 || left < -THANKS) {   // not yet, or over
       if (nyEl && !nyEl.classList.contains("out")) {
