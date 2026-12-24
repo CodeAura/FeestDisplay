@@ -483,8 +483,8 @@
   #src.open { display: grid; }
   #src .card { width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: #162418;
     border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
-  #src h3 { margin: 0 0 4px; font-size: 19px; } #src p { color: #d7e3d8; font-size: 14px; }
-  #src .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 14px 0 4px; }
+  #src h3 { margin: 0 0 4px; font-size: 19px; } #src p { color: #d7e3d8; font-size: 14px; } #src ol { margin: 0; padding-left: 22px; color: #d7e3d8; font-size: 14px; line-height: 1.5; } #src li + li { margin-top: 6px; }
+  #src .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 4px; }
   #src .opts label { display: grid; justify-items: center; gap: 4px; margin: 0; padding: 16px 8px; border: 1px solid var(--line);
     border-radius: 14px; color: #fff; cursor: pointer; text-align: center; }
   #src .opts input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -497,10 +497,12 @@
   .djpage { display: flex; gap: 16px; align-items: flex-start; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
   a.btn { display: inline-block; padding: 8px 16px; border-radius: 8px; background: #26352a; color: #fff; font-size: 14px; text-decoration: none; }
   a.btn.go { background: var(--accent); color: #000; font-weight: 600; }
+  .djpage[hidden] { display: none; }
   .djpage canvas { width: 110px; height: 110px; flex: none; }
   .djpage > div { flex: 1; min-width: 0; }
   .djpage .msg { overflow-wrap: anywhere; }
   @media (max-width: 520px) { .djpage { flex-direction: column; } }
+  body.sitemode :is(#s-requests, #s-skip) { display: none; }   /* nobody there to grant them */
   body.djmode .no-dj { display: none !important; }   /* these work through Spotify's queue and buttons */
 
   /* Aan de slag: what still needs doing, with a button to each card */
@@ -1010,6 +1012,11 @@
       <div class="nowplaying" id="m-dj-song"></div>
       <p id="m-dj-text"></p>
       <div class="msg" id="m-dj-msg"></div>
+      <div id="m-nine" hidden>
+        <label class="check"><input type="checkbox" id="m-nine-on"> 999-stand op de schermen</label>
+        <p>Paars, met de 999 op de achtergrond. Zolang hij aan staat, zie je je eigen decoratie niet.</p>
+        <div class="msg" id="m-nine-msg"></div>
+      </div>
       <div class="djpage">
         <canvas id="dj-qr" width="220" height="220" role="img" aria-label="QR-code naar de DJ-pagina"></canvas>
         <div><b>Pagina voor de DJ</b>
@@ -1564,6 +1571,7 @@
     <div class="opts">
       <label><input type="radio" name="src" value="spotify"><i data-icon="logo-spotify"></i><b>Spotify</b><span>Jouw account of een Jam</span></label>
       <label><input type="radio" name="src" value="virtualdj"><i data-icon="logo-virtualdj"></i><b>VirtualDJ</b><span>DJ Mode</span></label>
+      <label><input type="radio" name="src" value="juicewrld"><i data-icon="logo-juicewrld"></i><b>juicewrld.io</b><span>Via een Windows-pc</span></label>
     </div>
     <div id="src-vdj" hidden>
       <p>Zet in VirtualDJ de plugin <b>Network Control</b> aan (bij Master Effects, met een Pro-licentie). Vul hier het adres
@@ -1573,6 +1581,15 @@
         <label style="flex:2">Adres<input id="src-address" autocomplete="off" spellcheck="false" placeholder="192.168.1.20:8080"></label>
         <label style="flex:1">Wachtwoord<input id="src-password" type="password" autocomplete="new-password"></label>
       </div>
+    </div>
+    <div id="src-juice" hidden>
+      <p><b>Dit heb je nodig</b></p>
+      <ol>
+        <li><b>Een Windows-pc die de muziek afspeelt.</b> Een Mac, telefoon of tablet werkt hier niet voor.</li>
+        <li><b>juicewrld.io op die pc.</b> <a href="https://juicewrld.io/app" target="_blank" rel="noopener">Installeer de Windows-app</a>, of open <a href="https://juicewrld.io" target="_blank" rel="noopener">juicewrld.io</a> in de browser.</li>
+        <li><b>FeestDisplay op diezelfde pc.</b> <a href="https://github.com/CodeAura/FeestDisplay/releases/latest" target="_blank" rel="noopener">Download FeestDisplay voor Windows</a> en laat het aanstaan. Draait deze Hub al op die pc? Dan is dit al klaar.</li>
+      </ol>
+      <p>Speel daarna een nummer af. Staat de Hub ergens anders, zoals op een server? Dan vindt de pc hem vanzelf, als ze op hetzelfde netwerk zitten.</p>
     </div>
     <div id="src-name" hidden>
       <label>Naam van de DJ (mag leeg)<input id="src-dj" maxlength="40" autocomplete="off" placeholder="DJ Sanne"></label>
@@ -2427,14 +2444,16 @@ $("sp-cancel").onclick = e => { e.preventDefault(); addingAccount = false; rende
 
 // ---------- Waar komt de muziek vandaan: Spotify, or DJ Mode with VirtualDJ ----------
 const djOn = s => !!(s.dj && s.dj.name);
-const playerOf = s => djOn(s) ? s.dj.player : s.spotify && s.spotify.player;
+const siteOf = s => s.dj && s.dj.site || "";   // juicewrld.io: the Hub follows what this PC plays, without a DJ
+const playerOf = s => djOn(s) || siteOf(s) ? s.dj.player : s.spotify && s.spotify.player;
 const Source = (() => {
   const box = $("src"), form = box.querySelector("form"), pick = () => (form.querySelector("[name=src]:checked") || {}).value;
   let after = null;
   function show() {
     const k = pick();
     $("src-vdj").hidden = k !== "virtualdj";
-    $("src-name").hidden = k === "spotify" || !k;
+    $("src-juice").hidden = k !== "juicewrld";
+    $("src-name").hidden = k !== "virtualdj";
   }
   /** then: what to do once it is chosen. Without a choice yet there is nothing to cancel. */
   function open(then) {
@@ -2456,7 +2475,7 @@ const Source = (() => {
   form.onsubmit = async e => {
     e.preventDefault();
     const k = pick(), b = { source: k };
-    if (k !== "spotify") b.dj = $("src-dj").value;
+    if (k === "virtualdj") b.dj = $("src-dj").value;
     if (k === "virtualdj") {
       b.address = $("src-address").value;
       // An empty field keeps the stored password, unless the address changed: then it is another computer's.
@@ -2476,22 +2495,31 @@ const Source = (() => {
 })();
 
 function renderSource() {
-  const d = state.dj || {}, on = djOn(state), p = d.player;
-  document.body.classList.toggle("djmode", on);
+  const d = state.dj || {}, on = djOn(state), site = siteOf(state), p = d.player;
+  document.body.classList.toggle("djmode", on || !!site);
+  document.body.classList.toggle("sitemode", !!site);
   const b = $("m-src");
-  b.querySelector("b").textContent = on ? `DJ Mode met ${d.name}` : "Spotify";
-  const logo = Icon.svg(on ? "logo-virtualdj" : "logo-spotify");
+  b.querySelector("b").textContent = on ? `DJ Mode met ${d.name}` : site || "Spotify";
+  const logo = Icon.svg(on ? "logo-virtualdj" : site ? "logo-juicewrld" : "logo-spotify");
   if ($("m-src-logo").innerHTML !== logo) $("m-src-logo").innerHTML = logo;
-  b.querySelector(":scope > div span").textContent = on ? (d.dj || "De DJ bedient de muziek") : "Je account, op elk apparaat";
-  $("m-dj").hidden = !on;
-  if (!on) return;
-  if ($("dj-open").getAttribute("href") !== d.page) { $("dj-open").href = d.page; Qr.paint($("dj-qr"), d.page); }
+  b.querySelector(":scope > div span").textContent = on ? (d.dj || "De DJ bedient de muziek") : site ? (d.pc ? "Speelt op " + d.via : "Speelt op je Windows-pc") : "Je account, op elk apparaat";
+  $("m-dj").hidden = !on && !site;
+  document.querySelector("#m-dj .djpage").hidden = !on;
+  $("m-nine").hidden = !site;
+  $("m-nine-on").checked = (state.party || {}).nine_on !== false;
+  if (!on && !site) return;
+  if (on && $("dj-open").getAttribute("href") !== d.page) { $("dj-open").href = d.page; Qr.paint($("dj-qr"), d.page); }
   $("m-dj-song").textContent = p && p.title ? p.title + (p.artist ? " – " + p.artist : "") : "Er speelt niets";
   $("m-dj-text").textContent = d.error ? "" : d.via === "network" ? "Verbonden met VirtualDJ. De schermen volgen de plaat die op de master staat."
-    : d.via === "tracklist" ? "De Hub leest de tracklist van VirtualDJ op deze computer. Een nieuw nummer komt ongeveer 45 seconden later op het scherm." : "";
+    : d.via === "tracklist" ? "De Hub leest de tracklist van VirtualDJ op deze computer. Een nieuw nummer komt ongeveer 45 seconden later op het scherm."
+    : site ? "De schermen volgen wat je op juicewrld.io afspeelt. Pauze en volgende bedien je daar." : "";
   msg("m-dj-msg", d.error || "", !!d.error);
 }
 
+$("m-nine-on").onchange = async e => {
+  try { await api("party", { nine_on: e.target.checked }); msg("m-nine-msg", e.target.checked ? "De 999-stand staat aan." : "De schermen zien er weer gewoon uit."); }
+  catch (err) { e.target.checked = !e.target.checked; msg("m-nine-msg", err.message, true); }
+};
 $("dj-copy").onclick = async () => {
   const link = $("dj-open").href;
   try { await navigator.clipboard.writeText(link); msg("dj-page-msg", "Gekopieerd."); }
@@ -2506,9 +2534,9 @@ $("dj-renew").onclick = async () => {
 function renderPlayer() {
   const sp = state.spotify || {};
   renderSource();
-  if (djOn(state)) {
+  if (djOn(state) || siteOf(state)) {
     $("m-linked").hidden = $("m-unlinked").hidden = $("k-player").hidden = true;
-    $("m-acct").textContent = state.dj.name;
+    $("m-acct").textContent = state.dj.name || siteOf(state);
     return;
   }
   renderAccounts(sp);
@@ -3587,6 +3615,8 @@ const Wizard = (() => {
     return [
       djOn(s) ? { key: "music", done: !!(s.dj.player && s.dj.player.title), title: `Verbind ${s.dj.name}`,
         text: s.dj.error || "Laat de DJ een plaat draaien: die komt dan op de schermen.", btn: "Naar Muziek" }
+      : siteOf(s) ? { key: "music", done: !!(s.dj.player && s.dj.player.title), title: "Zet muziek aan op juicewrld.io",
+        text: s.dj.error || "Speel een nummer af op de Windows-pc: dat komt dan op de schermen.", btn: "Naar Muziek" }
       : { key: "music", done: !!sp.linked, title: "Koppel je Spotify",
         text: "Dan zien de schermen wat er speelt en bedien je de muziek vanaf hier.", btn: "Spotify koppelen" },
       { key: "screen", done: s.screens.some(x => x.online), title: "Koppel een scherm",
@@ -3691,8 +3721,8 @@ const Status = (() => {
   const agoText = sec => sec < 120 ? `${sec} seconden` : sec < 7200 ? `${Math.round(sec / 60)} minuten` : `${Math.round(sec / 3600)} uur`;
   function problems(s) {
     const out = [], sp = s.spotify || {}, screens = s.screens || [];
-    if (djOn(s)) {
-      if (s.dj.error) out.push({ lv: "warn", title: `${s.dj.name} reageert niet`, text: s.dj.error, go: "s-music", btn: "Naar Muziek" });
+    if (djOn(s) || siteOf(s)) {
+      if (s.dj.error) out.push({ lv: "warn", title: `${s.dj.name || siteOf(s)} reageert niet`, text: s.dj.error, go: "s-music", btn: "Naar Muziek" });
     } else if (!sp.linked) {
       out.push({ lv: "bad", title: "Spotify is niet gekoppeld", text: "Zonder Spotify zien de schermen niet wat er speelt.", go: "s-music", btn: "Spotify koppelen" });
     } else if (sp.error) {

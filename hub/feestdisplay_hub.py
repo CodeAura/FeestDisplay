@@ -39,6 +39,7 @@ import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import sp_dj  # noqa: E402
+import sp_juice  # noqa: E402
 import sp_key  # noqa: E402
 import sp_spotify  # noqa: E402
 import sp_party  # noqa: E402
@@ -274,22 +275,33 @@ class Hub:
 
     @property
     def src(self):
-        """Where the music comes from: the DJ's software (DJ Mode) or the Spotify account."""
-        return self.dj if self.dj.on else self.spotify
+        """Where the music comes from: the DJ's software (DJ Mode), juicewrld.io or the Spotify account."""
+        return self.dj if self.dj.live else self.spotify
 
     def acct(self):
         """Can the Hub control the music? Only on a Spotify account: in DJ Mode the DJ does."""
-        return not self.dj.on and self.spotify.linked()
+        return not self.dj.live and self.spotify.linked()
 
     def jam_now(self):
         """The Jam for screens and guests. It shows the queue, so not during the quiz; a DJ has no Jam."""
-        return "" if self.party.quiz_on or self.dj.on else self.jam
+        return "" if self.party.quiz_on or self.dj.live else self.jam
+
+    def juice_in(self, pc, body):
+        """A Windows PC that is a screen of this Hub, with what juicewrld.io plays there. Taken straight away while that is
+        the source the host chose. Answers whether to go on sending."""
+        if not re.fullmatch(r"[0-9a-f]{32}", pc):
+            return 400, {"error": "pc"}
+        with self.lock:
+            want = self.dj.kind == "juicewrld"
+            if want and "song" in body:
+                self.dj.reader.feed(pc, sp_party._clean(body.get("name", ""), 40) or "een Windows-pc", body["song"])
+        return 200, {"want": want}
 
     def set_source(self, b):
         """"Waar komt de muziek vandaan?": chosen before the party, changeable any time. Returns what is wrong, or ""."""
         kind = b.get("source")
         if kind not in sp_dj.SOURCES:
-            return "Kies Spotify of VirtualDJ."
+            return "Kies Spotify, VirtualDJ of juicewrld.io."
         address = sp_dj.vdj_address(b.get("address", ""))
         if str(b.get("address", "")).strip() and not address:
             return "Dat is geen geldig adres. Bijvoorbeeld 192.168.1.20:8080."
@@ -304,9 +316,11 @@ class Hub:
             self._save()
             self.dj.setup()
             self.held = False
-            if self.dj.on:   # these work through Spotify's queue and buttons (skip votes: only when you switch them on again)
+            if self.dj.live:   # these work through Spotify's queue and buttons (skip votes: only when you switch them on again)
                 self.cfg["vote_on"] = False
                 self.party.set_next(False)
+                if not self.dj.on:   # a site has no queue and no DJ either
+                    self.cfg["req_on"] = False
                 self._save()
         self.src.refresh()
         return ""
@@ -364,9 +378,9 @@ class Hub:
                 screens_on = any(t - s["seen"] < ONLINE_S for s in list(self.screens.values()))
                 busy = t - self.admin_seen < 90 or bool(self.brk) or bool(self.end) or screens_on
                 p = self.src.player
-                if busy and (self.dj.on or self.spotify.linked()) and (not p or t - p["at"] >= 4):
+                if busy and (self.dj.live or self.spotify.linked()) and (not p or t - p["at"] >= (1 if self.dj.kind in sp_dj.SITES else 4)):
                     queue = t - last_queue >= 20
-                    if self.dj.on:
+                    if self.dj.live:
                         self.dj.refresh()
                     else:
                         self.spotify.refresh(with_queue=queue)
@@ -600,8 +614,8 @@ class Hub:
         if resume and not re.fullmatch(r"\d{1,2}:\d{2}", resume):
             return "Vul de tijd in als 14:30."
         last = b.get("last") if b.get("last") in ("now", "vote", "none") else "now"
-        if last == "vote" and self.dj.on:
-            return "Stemmen kan niet in DJ Mode: de DJ kiest het laatste nummer."
+        if last == "vote" and self.dj.live:
+            return self._no_vote()
         if last == "vote" and not self.spotify.linked():
             return "Koppel eerst Spotify bij Muziek bedienen: de Hub zet het gekozen nummer in de wachtrij."
         start = str(b.get("start", "")).strip()
@@ -635,10 +649,14 @@ class Hub:
             t += datetime.timedelta(days=1)
         return t.timestamp()
 
+    def _no_vote(self):
+        return "Stemmen kan niet in DJ Mode: de DJ kiest het laatste nummer." if self.dj.on else \
+            f"Stemmen kan niet met {self.dj.device}: de Hub kan daar geen nummer klaarzetten."
+
     def _pause_last(self, e):
         """Under the lock. The countdown is over (or there was none): the last song before the pause."""
         p = self.src.player or {}
-        playing = (self.dj.on or self.spotify.linked()) and p.get("title") and p.get("playing")
+        playing = (self.dj.live or self.spotify.linked()) and p.get("title") and p.get("playing")
         if e["last"] == "vote" and self.acct():
             was = self.party.next_on
             if not self.party.set_next(True):
@@ -665,12 +683,12 @@ class Hub:
         self.cfg["end_profile"] = profile
         self._save()
         p = self.src.player or {}
-        playing = (self.dj.on or self.spotify.linked()) and p.get("title") and p.get("playing")
+        playing = (self.dj.live or self.spotify.linked()) and p.get("title") and p.get("playing")
         e = {"id": secrets.token_hex(4), "kind": "end", "profile": profile, "delay": int(self.cfg.get("end_delay", 10)),
              "last": last, "phase": "last", "last_id": self.party.song, "at": time.time()}
         if last == "vote":
-            if self.dj.on:
-                return "Stemmen kan niet in DJ Mode: de DJ kiest het laatste nummer."
+            if self.dj.live:
+                return self._no_vote()
             if not self.spotify.linked():
                 return "Koppel eerst Spotify bij Muziek bedienen: de Hub zet het gekozen nummer in de wachtrij."
             was = self.party.next_on
@@ -737,7 +755,7 @@ class Hub:
                    host=sp_hosts.host(self.cfg), hosts=sp_hosts.marks(self.cfg))
         show = self.album and self.cfg.get("photos_on", True)
         out["album"] = f"http://{lan_addresses()[0]}:{self.port}/album?k={self.cfg['album_key']}" if show else ""
-        out["playlist"] = (self.src.player or {}).get("playlist") or ("" if self.dj.on else self.cfg.get("pool_url", ""))
+        out["playlist"] = (self.src.player or {}).get("playlist") or ("" if self.dj.live else self.cfg.get("pool_url", ""))
         if e["kind"] == "pause":
             out.update(title=e["title"], text=e["text"], resume=e["resume"])
         return out
@@ -756,7 +774,7 @@ class Hub:
         if p.get("id"):   # a new song starts its quiz round before any screen or phone sees it
             self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""), p.get("year", 0))
         out = {k: p.get(k) for k in ("title", "artist", "album", "art", "duration", "progress", "progress_at",
-                                     "playing", "next", "device", "id")}
+                                     "playing", "next", "device", "id", "lrc")}
         # During the quiz no "Hierna": it would give the next answer away.
         n = 0 if self.party.quiz_on else max(0, min(3, int(self.cfg.get("upnext", 3))))
         out["upnext"] = self.party.name_requests((p.get("upnext") or [])[:n])
@@ -897,6 +915,10 @@ class Hub:
             out["decor"] = self.decor()
             out["tap"] = bool(self.cfg.get("tap_on", True))   # a soft tap and a buzz under the finger
             return out
+
+    def nine(self):
+        """The 999-stand: the look for juicewrld.io, on unless the host switched it off."""
+        return self.dj.kind == "juicewrld" and bool(self.cfg.get("nine_on", True))
 
     def decor(self):
         """The decoration the screens and the guest page show: what the host chose, or "auto" (see holiday())."""
@@ -1216,8 +1238,8 @@ class Hub:
         screen with its own Spotify login): what the screens report, a song on them and none of them playing."""
         if self.dj.on:   # a deck standing still is the DJ's business, not a paused party
             return False
-        if self.spotify.linked():
-            p = self.spotify.player
+        if self.dj.live or self.spotify.linked():
+            p = self.src.player
             if p and p.get("title"):
                 self.held = not p.get("playing")
             return self.held
@@ -1271,7 +1293,7 @@ class Hub:
     def _resolve(self, targets, need_ctl=True):
         """The screens a command goes to: the chosen ones, or every online screen that can control its music (in DJ
         Mode none can: the music is the DJ's)."""
-        if need_ctl and self.dj.on:
+        if need_ctl and self.dj.live:
             return []
         t = time.time()
         ids = targets or [k for k, s in self.screens.items() if t - s["seen"] < ONLINE_S]
@@ -1321,11 +1343,13 @@ class Hub:
                        # one, not whatever account happens to be signed in on the TV or in the browser.
                        music=self.music(),
                        # Spotify is linked at the hub only; screens without it say "Koppel je Spotify aan de Hub".
-                       spotify=self.dj.on or self.spotify.linked(),
+                       spotify=self.dj.live or self.spotify.linked(),
+                       site=sp_dj.SITES.get(self.dj.kind, ""),   # what the empty screen asks for
                        dj={"app": sp_dj.NAMES[self.dj.kind], "name": self.cfg.get("dj_name", "")} if self.dj.on else None,   # DJ Mode
                        party=self.party.screen(self.now_ms()),
                        album=self.slideshow(),
-                       decor=self.decor(),
+                       decor="" if self.nine() else self.decor(),   # the 999-stand has its own background
+                       nine=self.nine(),
                        lite=self.cfg.get("lite", {}).get(sid),   # the host's choice; None: the screen decides
                        reveal=bool(self.cfg.get("reveal_on", True)),
                        # Sounds: on or off, how loud, and whether this screen plays them (one screen, or all).
@@ -1377,7 +1401,7 @@ class Hub:
         vol = float(self.cfg.get("sound_vol", 50))
         if self.cfg.get("sound_loud"):
             vol = 375 + 2.5 * vol
-        if not self.cfg.get("sound_follow", True) or self.dj.on or not self.spotify.linked():
+        if not self.cfg.get("sound_follow", True) or self.dj.live or not self.spotify.linked():
             return vol
         now = self.duck_orig if self.duck_orig is not None else (self.spotify.player or {}).get("volume")
         if now is not None:
@@ -1509,7 +1533,7 @@ class Hub:
             djs = [{"kind": "dj", "id": m["id"], "urgent": m["urgent"], "title": f"Dringend: {dj} heeft je nodig" if m["urgent"] else f"{dj} stuurt je een bericht",
                     "text": sp_rules.plain(m["text"]), "yes": "Oké", "no": "Nu niet", "reply": True} for m in self.party.dj_msgs if not m["answer"]]
             # For the app's widget, and "busy": a round is on the screens, so what isn't urgent can wait a moment.
-            song = (self.dj.now() if self.dj.on else self.spotify.player) or {}
+            song = (self.dj.now() if self.dj.on else self.src.player) or {}
             now = {"title": song.get("title", ""), "artist": song.get("artist", ""), "playing": bool(song.get("playing"))}
             return {"items": djs + reqs + msgs, "screens": screens, "busy": self.party.round_on(), "now": now, "dj": bool(self.dj.on),
                     "brk": bool(self.brk), "wifi_big": self.wifi_big > self.now_ms()}
@@ -1596,6 +1620,9 @@ class Hub:
 
     def admin(self, action, body):
         b = body if isinstance(body, dict) else {}
+        if self.dj.kind in sp_dj.SITES and (action == "media" or action in ("requests", "next") and b.get("on")
+                                            or action == "party" and b.get("vote_on")):
+            return 400, {"error": f"Dat kan niet met {self.dj.device}: de Hub volgt die muziek, maar bedient hem niet."}
         self.admin_seen = time.time()
         # A new Jam link is tried first (a network call, so outside the lock).
         if action == "jam":
@@ -1754,6 +1781,8 @@ class Hub:
                     self.cfg["sound_vol"] = max(0, min(100, int(b["sound_vol"])))
                 if "sound_screen" in b:
                     self.cfg["sound_screen"] = str(b["sound_screen"] or "")[:64]
+                if "nine_on" in b:
+                    self.cfg["nine_on"] = bool(b["nine_on"])
                 if "reveal_on" in b:
                     self.cfg["reveal_on"] = bool(b["reveal_on"])
                 # The welcome show: the host's own line, the house rules, and whether the first guests start it
@@ -2223,6 +2252,7 @@ class Hub:
                     pass
 
     def stop(self):
+        self.dj.stop()
         if self.httpd:
             self.httpd.shutdown()
             self.httpd.server_close()
@@ -2354,6 +2384,12 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
         if url.path == "/api/screen":
             code, obj = self.hub.screen_poll(q, self.client_address[0])
             return self._send(code, obj, cors=True)
+        if url.path == "/api/cover":   # juicewrld.io: a cover the screens may read the colour of
+            try:
+                raw = sp_juice.cover(q.get("n", ""))
+            except OSError:
+                raw = None
+            return self._send(200, raw=raw, ctype="image/jpeg", cors=True, cache=True) if raw else self._send(404, {"error": "niet gevonden"}, cors=True)
         if url.path == "/api/ink":   # Tekenen en raden: what was drawn since item "from", for the screens
             with self.hub.lock:
                 return self._send(200, self.hub.party.tek_ink_from(q.get("id", ""), int(q["from"]) if q.get("from", "").isdecimal() else 0), cors=True)
@@ -2493,6 +2529,14 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 return self._send(429, {"error": "Even rustig aan."})
             code, obj = self.hub.guest_action(url.path[len("/api/guest/"):], body)
             return self._send(code, obj)
+        if url.path == "/api/juice":   # a header of our own, as for the DJ below
+            body = self._body(4096)
+            if body is None:
+                return self._send(400, {"error": "json"})
+            try:
+                return self._send(*self.hub.juice_in(self.headers.get("X-FeestDisplay-PC", ""), body))
+            except (TypeError, ValueError):
+                return self._send(400, {"error": "Ongeldige invoer."})
         if url.path.startswith("/api/dj/"):
             # The key in a header of our own: another website can't send that, so it can't act for the DJ.
             if not self.hub.dj_ok(self.headers.get("X-FeestDisplay-DJ", "")):

@@ -27,6 +27,7 @@
   * [Hub en admin-dashboard](hub/hub-dashboard.md)
   * [De Hub op je telefoon (Android)](hub/hub-app.md)
   * [DJ Mode (VirtualDJ)](hub/dj-mode.md)
+  * [juicewrld.io](hub/juicewrld.md)
   * [Feestspellen](hub/feestspellen.md)
   * [Hub op een Linux-server](hub/linux-server.md)
   * [Hub op Proxmox](hub/proxmox.md)

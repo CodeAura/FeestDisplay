@@ -91,6 +91,26 @@ def scan(nets=None, port: int = HTTP_PORT) -> dict:
         return dict(r for r in ex.map(knock, ips) if r)
 
 
+class Others:
+    """The other Hubs on the network, one after another, for a computer that is a Hub itself: one of them (on a server) may
+    want the music that plays here (sp_juice.Sender). keep: the same one again."""
+    def __init__(self, port: int):
+        self.port, self.at, self.known, self.todo, self.scanned = port, "", {}, [], None
+
+    def __call__(self, keep: bool) -> str:
+        if keep:
+            return self.at
+        if not self.todo:
+            mine = {f"{ip}:{self.port}" for ip in own_addresses()}
+            self.known.update({a: n for a, n in broadcast().items() if a not in mine})
+            if self.scanned is None or time.monotonic() - self.scanned > 300:   # a broadcast doesn't reach a Hub in Docker; also drops the gone ones
+                self.scanned = time.monotonic()
+                self.known = {a: n for a, n in {**scan(), **broadcast()}.items() if a not in mine}
+            self.todo = list(self.known)
+        self.at = self.todo.pop() if self.todo else ""
+        return self.at
+
+
 def pick(hubs: dict, name: str, others: bool = True):
     """(address, name) of the Hub with this name, else (when others are welcome too) the first; None when there is none."""
     same = [(a, n) for a, n in hubs.items() if name and n == name]

@@ -96,7 +96,45 @@
     transparent 19%), repeating-radial-gradient(circle, #17241a 0 1.1%, #0d160f 1.6% 2.2%); border-radius: 50%; }
   body.notime #bar { visibility: hidden; }
   #bar { height: max(3px, .5cqh); border-radius: .5cqh; background: #fff3; margin-top: 2.4cqh; overflow: hidden; }
+  #credit { font-size: clamp(10px, 1.7cqh, 18px); color: #fff9; margin-top: .8em; }
   #bar > div { height: 100%; width: 0; background: var(--accent); }
+
+  /* 999-stand: the look for juicewrld.io (body.nine, hub.js). Purple night, the 999 behind the lyrics, a heartbeat below. */
+  #nine, #ninetag { display: none; }
+  :root:has(body.nine) { --accent: #a78bff !important; }   /* over the cover's colour that party.js sets */
+  body.nine #reveal { --accent: #a1cca5; }   /* the show keeps FeestDisplay's own colour; only its part about juicewrld.io is purple */
+  body.nine .backdrop { filter: blur(15px) saturate(.55) brightness(.6); }
+  body.nine #shade { background: radial-gradient(70% 90% at 72% 42%, #5a2bd066, transparent 70%),
+    radial-gradient(60% 70% at 8% 100%, #8b3dff40, transparent 70%), linear-gradient(90deg, #07040fe0, #0b0618b0 50%, #07040fd0); }
+  /* Games, notices and the breaks: the same night behind the card, not the cover. */
+  body.nine .coverbg::before { background: radial-gradient(circle at 60% 45%, #3a1d86, #12092b 60%, #07040f) !important; filter: none !important; }
+  body.nine #nine { display: block; position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  #nine .big { position: absolute; left: 35cqw; top: 15cqh; width: 60cqw; overflow: visible; animation: nine-beat 2.4s ease-in-out infinite; }
+  #nine .big use { fill: #7c4dff; fill-opacity: .2; stroke: #a78bff; stroke-width: .7; opacity: .62; filter: drop-shadow(0 0 1.4px #7c4dff); }
+  #nine .rain { position: absolute; inset: -20% 0 0; opacity: .5; animation: nine-rain .9s linear infinite;
+    background: repeating-linear-gradient(100deg, transparent 0 58px, #cbbcff14 58px 59px, transparent 59px 97px);
+    -webkit-mask: repeating-linear-gradient(180deg, #000 0 60px, transparent 60px 150px); mask: repeating-linear-gradient(180deg, #000 0 60px, transparent 60px 150px); }
+  #nine .ecg { position: absolute; left: 0; bottom: 2cqh; width: 58cqw; height: 10cqh; overflow: visible; }
+  #nine .ecg path { fill: none; stroke: #b47bff; stroke-width: 2.5; stroke-linejoin: round; filter: drop-shadow(0 0 6px #8b3dff);
+    stroke-dasharray: 260 740; animation: nine-run 2.4s linear infinite; }
+  #nine .ecg .dim { stroke-dasharray: none; animation: none; opacity: .16; filter: none; }
+  body.nine #ninetag { display: block; width: 13cqh; height: 8.4cqh; margin-top: 2.6cqh; fill: #a066ff; }
+  #ninetag .w { fill: #fff; }
+  body.nine #cover { border-radius: 3%; box-shadow: 0 0 0 2px #ffffff1f, -1.1cqh 1.1cqh 0 #5b21d6cc, 1.1cqh -1.1cqh 0 #b47bffcc, 0 3cqh 8cqh #000c; }
+  body.nine #title { margin-top: 1cqh; font-weight: 900; font-style: italic; text-transform: uppercase; padding-right: .1em; }
+  body.nine #artist { color: #cbbcff; }
+  body.nine #bar > div { background: linear-gradient(90deg, #6d3bff, #c79bff); }
+  body.nine #lyrics .l1 { font-weight: 800; text-shadow: 0 .2cqh 1cqh #000c; }
+  /* A tall screen has the lyrics under the song, so the 999 goes there too. */
+  @media (max-aspect-ratio: 1/1) { #nine .big { left: 8cqw; top: auto; bottom: 14cqh; width: 84cqw; } #nine .ecg { width: 100cqw; }
+    body.nine #ninetag { display: none; } }   /* no room above the title there */
+  @keyframes nine-beat { 0%, 14%, 28%, 100% { transform: none; } 8% { transform: scale(1.018); } 20% { transform: scale(1.01); } }
+  @keyframes nine-rain { to { transform: translate(-26px, 150px); } }
+  @keyframes nine-run { from { stroke-dashoffset: 260; } to { stroke-dashoffset: -740; } }
+  body.lite #nine .rain, body.lite #nine .ecg path:not(.dim) { display: none; }
+  body.lite #nine * { animation: none; filter: none; }
+  body.lite #nine .ecg .dim { opacity: .5; }
+  @media (prefers-reduced-motion: reduce) { #nine * { animation: none !important; } }
 
   /* A new song: the cover swings in, the title and artist rise. */
   #song.swap #cover { animation: cover-in .9s cubic-bezier(.2, .9, .25, 1); }
@@ -868,6 +906,43 @@
   #reveal .paint .name span { padding: .3em .8em; border-radius: 99px; background: #1b1f1c; color: #fff; font-size: .38em; font-weight: 600; letter-spacing: 0; }
   #reveal .paint .sparks i:nth-child(3n) { background: #f08a24; }
   #reveal .paint .flash { position: absolute; inset: 0; z-index: 8; background: #fff; opacity: 0; pointer-events: none; }
+  /* juicewrld.io: black with the site's logo first, then his purple night */
+  #reveal .juice { --accent: #a78bff; position: absolute; inset: 0; z-index: 7; overflow: hidden; color: #fff; background: #000; clip-path: circle(100% at 50% 50%); }
+  #reveal .juice .night { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, #4a22ab, #150a35 55%, #07040f); }
+  #reveal .juice .rain { position: absolute; inset: -20% 0 0; opacity: 0; animation: nine-rain .9s linear infinite;
+    background: repeating-linear-gradient(100deg, transparent 0 58px, #cbbcff30 58px 59px, transparent 59px 97px);
+    -webkit-mask: repeating-linear-gradient(180deg, #000 0 60px, transparent 60px 150px); mask: repeating-linear-gradient(180deg, #000 0 60px, transparent 60px 150px); }
+  #reveal .juice .rays { opacity: 0; }
+  #reveal .juice .pulse { position: absolute; left: 0; top: 50cqh; width: 100%; height: 26cqh; margin-top: -13cqh; overflow: visible; }
+  #reveal .juice .pulse path { fill: none; stroke: #fff; stroke-width: 4; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 8px #ffffff90); }
+  #reveal .juice .wait { position: absolute; left: 0; right: 0; top: 24cqh; text-align: center; font-size: clamp(18px, 5cqmin, 60px); color: #ffffffb3; }
+  #reveal .juice .logo { position: absolute; z-index: 5; left: 50%; top: 50%; width: min(110cqh, 86cqw); aspect-ratio: 191 / 124; margin: calc(min(110cqh, 86cqw) / -3.08) 0 0 calc(min(110cqh, 86cqw) / -2); overflow: visible; fill: #a066ff; filter: drop-shadow(0 0 2.4cqmin #7c3dff); }
+  #reveal .juice .logo .w { fill: #fff; }
+  #reveal .juice .site { position: absolute; z-index: 5; inset: 0; display: grid; align-content: center; justify-items: center; gap: 2cqmin; padding: 0 4cqw; text-align: center; }
+  #reveal .juice .site img { display: block; width: 38cqmin; border-radius: 25%; box-shadow: 0 0 9cqmin #ffffff38; }
+  #reveal .juice .site svg { width: min(78cqmin, 84cqw); margin-top: 2.4cqmin; fill: #fff; }
+  #reveal .juice .site p { margin: 0; font-size: clamp(16px, 4.4cqmin, 54px); color: #ffffffd9; }
+  #reveal .juice .site span { margin-top: 1cqmin; padding: 1.2cqmin 3cqmin; border-radius: 99px; background: #fff; color: #000; font-size: clamp(14px, 3.4cqmin, 42px); font-weight: 600; }
+  /* The same places and sizes as the screen itself with body.nine */
+  #reveal .juice .look { position: absolute; z-index: 5; inset: 0; visibility: hidden; display: flex; align-items: center; gap: 5cqw; padding: 0 5cqw;
+    background: radial-gradient(70% 90% at 72% 42%, #5a2bd066, transparent 70%), radial-gradient(60% 70% at 8% 100%, #8b3dff40, transparent 70%); }
+  #reveal .juice .bg { position: absolute; left: 35cqw; top: 15cqh; width: 60cqw; overflow: visible; fill: #7c4dff; fill-opacity: .2; stroke: #a78bff; stroke-width: .7; filter: drop-shadow(0 0 1.4cqmin #7c4dff); }
+  #reveal .juice .ecg { position: absolute; left: 0; bottom: 2cqh; width: 58cqw; height: 10cqh; overflow: visible; }
+  #reveal .juice .ecg path { fill: none; stroke: #b47bff; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px #8b3dff); }
+  #reveal .juice .song { position: relative; flex: none; width: min(42cqh, 34cqw); }
+  #reveal .juice .cov { display: grid; place-items: center; aspect-ratio: 1; border-radius: 3%; background: radial-gradient(circle at 20% 10%, #a78bff, transparent 60%), radial-gradient(circle at 90% 90%, #a8487a, transparent 45%), #3a1d9c; box-shadow: 0 0 0 2px #ffffff1f, -1.1cqh 1.1cqh 0 #5b21d6, 1.1cqh -1.1cqh 0 #b47bff, 0 3cqh 8cqh #000c; }
+  #reveal .juice .cov svg { width: 78%; fill: #fff; }
+  #reveal .juice .tag { display: block; width: 13cqh; height: 8.4cqh; margin-top: 2.6cqh; fill: #a066ff; } #reveal .juice .tag .w { fill: #fff; }
+  #reveal .juice .song b { display: block; margin-top: 1cqh; font-size: clamp(16px, 4.6cqh, 52px); font-weight: 900; font-style: italic; line-height: 1.15; text-transform: uppercase; }
+  #reveal .juice .song span { display: block; margin-top: .4em; font-size: clamp(13px, 3cqh, 32px); color: #cbbcff; }
+  #reveal .juice .song em { display: block; height: max(3px, .5cqh); margin-top: 2.4cqh; border-radius: .5cqh; background: #fff3; overflow: hidden; }
+  #reveal .juice .song em i { display: block; height: 100%; background: linear-gradient(90deg, #6d3bff, #c79bff); }
+  #reveal .juice .ly { position: relative; flex: 1; min-width: 0; margin-top: -10cqh; }
+  #reveal .juice .ly p { margin: .35em 0; font-size: clamp(13px, 3.8cqh, 40px); } #reveal .juice .ly .on { font-size: clamp(20px, min(7.4cqh, 5cqw), 80px); font-weight: 800; line-height: 1.3; text-shadow: 0 .2cqh 1cqh #000c; }
+  @media (max-aspect-ratio: 1/1) { #reveal .juice .look { flex-direction: column; justify-content: center; gap: 6cqh; } #reveal .juice .song { width: 56cqw; } #reveal .juice .ly { flex: none; margin: 0 0 12cqh; text-align: center; } #reveal .juice .ly .on { font-size: 8.4cqw; }
+    #reveal .juice .bg { left: 8cqw; top: auto; bottom: 17cqh; width: 84cqw; } #reveal .juice .ecg { width: 100cqw; } }
+  #reveal .juice .flash { position: absolute; inset: 0; z-index: 9; background: #e9deff; opacity: 0; pointer-events: none; }
+  body.lite #reveal .juice .rain { display: none; } body.lite #reveal .juice :is(.logo, .bg, svg path) { filter: none; }
   /* The big reveal of the holiday games: completely black first, the garland and the snow too */
   body.blackout :is(#decor-lights, #decor-sky) { opacity: 0 !important; transition: opacity .6s; }
   /* Father Christmas before the show: night sky, the moon, and the wish under the sleigh */
@@ -1106,14 +1181,22 @@
 <div class="backdrop" id="backdrop"></div>
 <div class="backdrop" id="backdrop2"></div>
 <div id="shade"></div>
+<!-- 999-stand (juicewrld.io): the big 999, the rain and the heartbeat behind everything. -->
+<div id="nine" aria-hidden="true">
+  <div class="rain"></div>
+  <svg class="big" viewBox="54.5 125 190.5 87"><defs><path id="nine-one" fill-rule="evenodd" d="M210.3,211.0 210.0,211.3 209.1,211.0 204.0,208.4 199.0,206.5 194.0,205.9 189.0,206.7 184.0,209.8 183.6,209.0 185.7,204.0 189.0,199.9 194.0,195.9 199.0,193.9 204.0,193.4 210.0,193.7 215.0,196.0 220.0,199.6 222.0,199.4 222.7,198.0 222.6,176.0 222.0,175.3 215.0,179.6 207.0,186.2 205.0,184.5 200.0,181.5 196.0,179.8 192.0,178.5 185.0,178.3 184.4,178.0 184.7,177.0 186.8,174.0 189.0,171.8 190.0,171.5 191.6,170.0 191.6,142.0 189.6,137.0 190.0,136.3 201.0,135.5 211.0,133.5 220.0,130.5 226.0,127.6 226.6,127.0 227.0,125.9 231.0,130.9 236.0,135.3 239.0,136.5 241.0,136.5 243.0,135.6 244.0,135.6 244.4,136.0 244.3,138.0 243.3,140.0 238.2,145.0 238.1,200.0 238.6,203.0 239.7,205.0 239.0,205.4 236.0,204.6 234.0,204.4 226.0,204.5 221.0,205.6 216.0,207.5zM216.0,172.2 220.0,169.6 221.0,169.5 222.6,168.0 222.6,146.0 222.6,145.0 222.0,144.2 218.0,142.3 214.0,138.4 212.0,139.2 208.0,139.8 206.6,141.0 206.5,168.0 208.0,169.4 210.0,169.8 214.0,172.6 215.0,172.7z"/></defs><use href="#nine-one" transform="translate(-128.1)"/><use href="#nine-one" transform="translate(-64.1)"/><use href="#nine-one" transform="translate(0)"/></svg>
+  <svg class="ecg" viewBox="0 0 1000 120" preserveAspectRatio="none"><path class="dim" d="M0 60H180l14-10 12 10h30l10 8 14-62 16 98 12-44h40l16-14 16 14H680l14-10 12 10h30l10 8 14-62 16 98 12-44h40l16-14 16 14H1000"/><path pathLength="1000" d="M0 60H180l14-10 12 10h30l10 8 14-62 16 98 12-44h40l16-14 16 14H680l14-10 12 10h30l10 8 14-62 16 98 12-44h40l16-14 16 14H1000"/></svg>
+</div>
 
 <main id="stage">
   <section id="song">
     <div id="cover"></div>
     <div id="djmode" class="glass" hidden><i data-icon="headphones"></i><b>DJ Mode</b><span></span></div>
+    <svg id="ninetag" viewBox="54 88 191 124" role="img" aria-label="Juice WRLD 999"><path class="w" fill-rule="evenodd" d="M241.1,121.0 239.0,121.5 230.0,121.6 226.0,121.6 225.0,121.0 225.0,90.0 226.0,89.5 239.0,89.5 242.0,90.7 243.1,92.0 244.4,95.0 244.5,96.0 244.5,116.0 243.4,119.0zM222.3,121.0 222.0,121.4 221.0,121.6 209.0,121.6 207.9,121.0 207.9,91.0 208.0,90.0 209.0,89.5 212.0,89.5 212.7,90.0 212.7,118.0 213.0,118.4 214.0,118.7 222.0,118.9zM203.6,121.0 203.0,121.6 200.0,121.6 198.8,121.0 198.5,110.0 196.0,107.6 192.0,107.5 191.3,107.0 191.3,106.0 192.0,105.0 195.0,105.0 197.0,104.5 198.3,103.0 198.5,95.0 197.0,92.7 194.0,92.5 190.0,92.5 189.4,93.0 189.4,121.0 189.0,121.4 187.0,121.6 185.0,121.6 184.5,121.0 184.5,90.0 185.0,89.5 198.0,89.5 201.0,90.6 202.4,92.0 203.5,95.0 203.4,102.0 203.2,103.0 202.0,104.9 200.5,106.0 202.3,108.0 203.3,110.0zM176.9,121.0 176.0,121.6 170.0,121.6 168.7,121.0 168.4,116.0 167.7,113.0 166.3,99.0 165.0,93.1 164.4,99.0 163.6,103.0 163.4,107.0 162.7,110.0 162.3,115.0 161.6,118.0 161.5,121.0 161.0,121.5 157.0,121.6 154.0,121.6 153.3,121.0 152.7,119.0 151.3,107.0 150.7,105.0 150.4,101.0 148.6,91.0 148.6,90.0 149.0,89.6 153.0,89.5 153.8,90.0 154.3,92.0 154.6,97.0 156.4,109.0 156.7,114.0 157.0,115.4 158.0,115.6 158.7,109.0 159.3,106.0 159.7,101.0 160.3,98.0 160.7,93.0 161.4,90.0 162.0,89.5 164.0,89.5 168.0,89.5 169.3,90.0 170.7,103.0 171.4,106.0 171.7,111.0 173.0,118.1 174.4,110.0 175.6,98.0 176.4,95.0 176.7,90.0 179.0,89.5 181.0,89.5 181.6,90.0 181.4,93.0 180.6,96.0 180.3,100.0 179.6,103.0 179.4,106.0 178.6,109.0 178.3,113.0 177.7,115.0 177.4,119.0zM145.4,121.0 145.0,121.5 144.0,121.6 132.0,121.5 130.0,120.5 128.7,119.0 128.0,114.0 128.0,104.0 128.7,99.0 131.0,96.7 134.0,96.4 143.0,96.5 144.0,96.7 145.0,97.3 146.5,99.0 147.1,101.0 147.3,106.0 146.3,109.0 145.0,110.1 141.0,111.2 136.3,111.0 135.7,110.0 135.7,109.0 137.0,108.5 140.0,108.3 142.0,107.0 142.4,106.0 142.4,102.0 142.4,101.0 141.7,100.0 141.0,99.4 139.0,99.1 135.0,99.3 133.5,100.0 132.6,102.0 132.6,116.0 133.5,118.0 134.0,118.4 136.0,118.7 145.0,118.8 145.4,120.0zM124.7,121.0 124.0,121.6 113.0,121.5 111.0,120.4 109.8,119.0 109.2,115.0 109.2,103.0 109.5,100.0 109.7,99.0 112.0,96.8 115.0,96.4 124.0,96.4 124.7,97.0 124.7,98.0 124.0,99.0 117.0,99.1 115.0,99.5 114.5,100.0 113.6,103.0 113.6,114.0 113.7,116.0 115.0,118.4 124.0,118.7 124.5,119.0zM104.8,121.0 104.0,121.6 101.0,121.6 100.3,121.0 100.3,97.0 101.0,96.4 104.0,96.4 104.8,97.0zM95.5,121.0 95.0,121.6 82.0,121.6 80.0,121.4 77.7,120.0 76.6,118.0 76.5,116.0 76.4,97.0 77.0,96.4 80.0,96.4 81.0,97.0 81.2,116.0 82.0,118.3 85.0,118.7 90.0,118.7 90.7,118.0 90.7,97.0 92.0,96.4 95.0,96.4 95.5,97.0zM69.0,121.0 68.0,121.5 61.0,121.6 58.0,121.6 57.1,121.0 57.4,119.0 58.0,118.7 64.0,118.7 66.0,118.3 67.5,116.0 67.6,93.0 67.0,92.5 65.0,92.5 64.2,92.0 64.2,90.0 65.0,89.5 72.0,89.5 72.5,90.0 72.4,116.0 71.3,119.0 70.0,120.4zM238.0,118.4 239.1,117.0 239.5,115.0 239.4,95.0 238.0,92.7 236.0,92.5 230.0,92.7 229.7,94.0 229.7,118.0 231.0,118.7zM104.4,93.0 104.0,93.3 100.7,93.0 100.3,92.0 100.4,89.0 101.0,88.6 103.0,88.6 104.0,88.6 104.7,89.0 104.8,92.0z"/><use href="#nine-one" transform="translate(-128.1)"/><use href="#nine-one" transform="translate(-64.1)"/><use href="#nine-one" transform="translate(0)"/></svg>
     <div id="title"></div>
     <div id="artist"></div>
     <div id="bar"><div></div></div>
+    <div id="credit" hidden>Songtekst en hoes: juicewrld.io</div>
     <div id="reqby" hidden><i data-icon="party-popper"></i><span></span></div>
     <div id="next" hidden></div>
     <div id="bingo" class="glass" hidden><i data-icon="grid-3x3"></i><span class="lbl">Bingo</span><span class="stat"></span></div>

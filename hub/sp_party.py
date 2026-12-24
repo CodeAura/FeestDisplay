@@ -1998,6 +1998,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         b = self.bingo
         return {"upnext": self.cfg.get("upnext", 3), "lyric_delay": self.cfg.get("lyric_delay", 0), "decor": self.cfg.get("decor", "auto"), "yearclock": self.cfg.get("yearclock", True),
                 "lyrics_on": self.cfg.get("lyrics_on", True), "reveal_on": self.cfg.get("reveal_on", True),
+                "nine_on": self.cfg.get("nine_on", True),
                 "welcome_text": self.cfg.get("welcome_text", ""), "house_rules": [{**r, "ic": sp_rules.icon(r)} for r in sp_rules.clean(self.cfg.get("house_rules"))],
                 "welcome_auto": self.cfg.get("welcome_auto", True), "welcome_every": self.cfg.get("welcome_every", 0), "clean": bool(self.cfg.get("clean")),
                 "sound_on": self.cfg.get("sound_on", True), "sound_vol": self.cfg.get("sound_vol", 50), "sound_loud": bool(self.cfg.get("sound_loud")),

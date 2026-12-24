@@ -197,16 +197,18 @@ class FeestDisplayHubCard extends HTMLElement {
   _panel(s) {
     // DJ Mode: VirtualDJ plays and the DJ controls the music; Spotify's buttons, queue and "Stem het volgende" don't apply.
     const dj = !!(s.dj && s.dj.name);
-    const p = (dj ? s.dj.player : s.spotify && s.spotify.player) || null, pa = s.party || {}, on = (s.screens || []).filter((x) => x.online).length;
+    const site = s.dj && s.dj.site || "";   // juicewrld.io: the Hub only follows it
+    const p = (dj || site ? s.dj.player : s.spotify && s.spotify.player) || null, pa = s.party || {}, on = (s.screens || []).filter((x) => x.online).length;
     const b = s.brk, left = b && !b.resumed ? Math.max(0, Math.ceil((b.until - s.now) / 60000)) : 0;
     const toggle = (a, label, isOn) => `<button class="chip ${isOn ? "on" : ""}" data-a="${a}" data-on="${isOn ? 0 : 1}">${label}</button>`;
     return `
       <div class="now">
         ${p && p.title ? `${p.art ? `<img src="${hubEsc(p.art)}" alt="">` : `<div class="art"></div>`}
           <div class="song"><b>${hubEsc(p.title)}</b><small>${hubEsc(p.artist)}${p.playing ? "" : " · gepauzeerd"}</small></div>`
-        : `<div class="song"><b>Er speelt niets</b><small>${dj ? `DJ Mode met ${hubEsc(s.dj.name)}: wacht op de eerste plaat` : s.spotify && s.spotify.linked ? "Zet muziek aan in Spotify" : "Koppel Spotify in het dashboard van de Hub"}</small></div>`}
+        : `<div class="song"><b>Er speelt niets</b><small>${dj ? `DJ Mode met ${hubEsc(s.dj.name)}: wacht op de eerste plaat` : site ? `Zet muziek aan op ${hubEsc(site)}` : s.spotify && s.spotify.linked ? "Zet muziek aan in Spotify" : "Koppel Spotify in het dashboard van de Hub"}</small></div>`}
       </div>
       ${dj ? `<p class="st">DJ Mode met ${hubEsc(s.dj.name)}${s.dj.dj ? ` · ${hubEsc(s.dj.dj)}` : ""}: de DJ bedient de muziek.</p>
+      ${s.dj.error ? `<p class="err">${hubEsc(s.dj.error)}</p>` : ""}` : site ? `<p class="st">Muziek van ${hubEsc(site)}: bedien je op de pc waar hij speelt.</p>
       ${s.dj.error ? `<p class="err">${hubEsc(s.dj.error)}</p>` : ""}` : `<div class="media">
         <button class="icon" data-a="media" data-cmd="volume_down" title="Zachter">${hubIcon("down")}</button>
         <button class="icon" data-a="media" data-cmd="previous" title="Vorige">${hubIcon("prev")}</button>
@@ -234,7 +236,7 @@ class FeestDisplayHubCard extends HTMLElement {
       <h4>Feestspellen</h4>
       <div class="chips">
         ${toggle("quiz", "Raad het nummer", pa.quiz_on)}
-        ${dj ? "" : toggle("next", "Stem het volgende nummer", pa.next_on)}
+        ${dj || site ? "" : toggle("next", "Stem het volgende nummer", pa.next_on)}
         ${toggle("bingo", "Muziekbingo", !!pa.bingo)}
         ${toggle("year", "Raad het jaar", pa.year_on)}
         ${toggle("buzz", "Snelle ronde", pa.buzz_on)}

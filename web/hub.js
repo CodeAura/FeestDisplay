@@ -140,10 +140,10 @@ const Hub = (() => {
     document.body.classList.toggle("nolyrics", m.lyrics === false);   // the dashboard switched lyrics off
     document.body.classList.toggle("karaoke", m.karaoke === true);     // the dashboard switched karaoke on
     setNow({
-      key: m.artist + "\n" + m.title, title: m.title, artist: m.artist || "", album: m.album || "",
+      key: m.artist + "\n" + m.title + (m.lrc ? "\n" + m.lrc : ""), title: m.title, artist: m.artist || "", album: m.album || "",
       durationMs: m.duration || 0, positionMs: m.progress || 0,
       sampledAt: (m.progress_at || Date.now() + offset) - offset,   // the hub's clock to this screen's
-      playing: !!m.playing, art: m.art || "",
+      playing: !!m.playing, art: (m.art || "").replace(/^https:\/\/juicewrld\.io\/art\//, base() + "/api/cover?n="), lrc: m.lrc || "", site: m.device === "juicewrld.io",
     });
     // The next songs in the account's queue, as many as the dashboard says (0, 1, 3 or 5).
     const list = Array.isArray(m.upnext) ? m.upnext : m.next ? [{ title: m.next }] : [];
@@ -1006,6 +1006,7 @@ const Hub = (() => {
       welcomeSeen(String(wel.at));
       Reveal.welcome(typeof Motion !== "undefined" ? Motion : null, wel, d);
     }
+    if (d) document.body.classList.toggle("nine", !!d.nine);   // the 999-stand
     if (d) document.body.classList.toggle("clean", !!d.clean);   // "Alleen de muziek": no QR codes
     // Sound: when the Hub has it on and this is the screen that plays it ("Alleen de muziek" keeps it quiet too).
     if (d && typeof Sound !== "undefined")
@@ -1034,7 +1035,7 @@ const Hub = (() => {
     // What the empty screen says: Spotify is linked at the Hub only.
     if (source !== "ha") {
       $("idle").textContent = !d ? "Geen FeestDisplay Hub gevonden. Start FeestDisplay op de pc met de Hub."
-        : dj ? `DJ Mode: wacht op de eerste plaat${dj.name ? " van " + dj.name : ""}` : d.spotify === false ? HUB_NEEDED : "Zet muziek aan in Spotify";
+        : dj ? `DJ Mode: wacht op de eerste plaat${dj.name ? " van " + dj.name : ""}` : d.site ? "Zet muziek aan op " + d.site : d.spotify === false ? HUB_NEEDED : "Zet muziek aan in Spotify";
     }
     // The Jam link set in the dashboard counts on every screen.
     const jam = d && d.jam && isSpotifyLink(d.jam) ? d.jam : "";

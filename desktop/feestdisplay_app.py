@@ -457,7 +457,7 @@ def main():
     # One Hub for the whole network. This computer is the Hub when the host said so or set its own Hub up (a PIN).
     # Otherwise it looks for one at every start: missing the real Hub once (wifi not up yet, a server that restarts) must
     # not make this computer a second Hub for good.
-    cfg = load_role()
+    cfg, sender = load_role(), None
     if not (cfg.get("role") == "hub" and (cfg.get("chosen") or own_pin())) and not (not cfg.get("role") and own_pin()):
         saved, name = (cfg.get("hub") or "", cfg.get("name") or "") if cfg.get("role") == "screen" else ("", "")
         chosen = bool(saved and cfg.get("chosen"))
@@ -469,6 +469,9 @@ def main():
             REMOTE = Remote(saved, name, chosen)   # the Hub is off for now: wait for it, don't become a second one
         if REMOTE:
             threading.Thread(target=REMOTE.watch, daemon=True, name="hub-watch").start()
+    if platform.system() == "Windows":   # juicewrld.io may play here for a Hub elsewhere, also when this PC has a Hub of its own
+        sender = feestdisplay_hub.sp_juice.Sender((lambda keep: REMOTE.addr) if REMOTE else sp_find.Others(feestdisplay_hub.PORT), platform.node())
+        threading.Thread(target=sender.run, daemon=True, name="juice-sender").start()
     remote = REMOTE.addr if REMOTE else None   # "ip:port" of the Hub this computer is a screen of
     hub, hub_busy = None, None
     if remote:
@@ -595,6 +598,8 @@ def main():
                       ("Volume lager", lambda: music("volume_down"), ok)]
         elif remote:
             items.append((f"Scherm van de Hub {REMOTE.name or REMOTE.addr}", None, False))
+        if sender and sender.reader:
+            items.append(("Stuurt juicewrld.io door naar een andere Hub" if hub else "Stuurt juicewrld.io door naar de Hub", None, False))
         if setting_up():
             items += [None, ("Hub instellen (kies je PIN)", lambda: open_url(dash()), True),
                       ("Scherm openen", open_screen, False)]

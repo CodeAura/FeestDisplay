@@ -663,6 +663,101 @@ const Sound = (() => {
     }
   }
 
+  // The reveal of juicewrld.io: a dark cathedral with the amps turned up. The tower bell, a pipe
+  // organ and a choir in C minor, under them a torn guitar, an 808 and trap drums.
+  let gbus = null, pipes = null, nave = null;
+  /** part: "warm" (get the bell and the echo ready), "beat" (a heart), "rise" (the choir swells, 1.1 s), "site" (the first
+   *  blow), "nine" (i: 0 to 2, a chord each), "name" (home in C minor), "look" (the organ in full), "stop" (clicked away). */
+  function gothic(part, i = 0) {
+    if (part === "stop") { if (gbus) gbus.gain.setTargetAtTime(0, ctx.currentTime, 0.15); gbus = null; return; }
+    const c = on && ready();
+    if (!c) return;
+    const b = bells(c), now = c.currentTime + 0.02;
+    if (!gbus) {
+      if (!nave) {
+        nave = c.createBuffer(2, Math.ceil(c.sampleRate * 3.6), c.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {   // stone: the high part of the echo dies first
+          const d = nave.getChannelData(ch); let y = 0;
+          for (let n = 0; n < d.length; n++) { const p = n / d.length; y += (Math.random() * 2 - 1 - y) * (0.55 - 0.45 * p); d[n] = y * Math.exp(-5.5 * p); }
+        }
+        // One pipe with its stops: 16, 8, 4, 2 2/3 and 2 foot, and a little mixture on top.
+        const re = new Float32Array(25), im = new Float32Array(25);
+        [[1, 0.55], [2, 1], [4, 0.6], [6, 0.24], [8, 0.34], [12, 0.12], [16, 0.12], [24, 0.05]].forEach(([k, g]) => { im[k] = g; });
+        pipes = c.createPeriodicWave(re, im);
+      }
+      const echo = c.createConvolver(), wet = c.createGain();
+      gbus = c.createGain(); echo.buffer = nave; wet.gain.value = 0.55;
+      gbus.connect(master); gbus.connect(echo); echo.connect(wet); wet.connect(master);
+    }
+    const swell = (t, len, g, up, down) => {
+      const a = c.createGain();
+      a.gain.setValueAtTime(0, now + t); a.gain.linearRampToValueAtTime(g, now + t + up);
+      a.gain.setValueAtTime(g, now + t + Math.max(up, len - down)); a.gain.linearRampToValueAtTime(0, now + t + len);
+      a.connect(gbus);
+      return a;
+    };
+    const voice = (to, f, t, len, off, wave) => {
+      const o = c.createOscillator();
+      if (wave) o.type = wave; else o.setPeriodicWave(pipes);
+      o.frequency.value = f; o.detune.value = off; o.connect(to); o.start(now + t); o.stop(now + t + len + 0.02);
+      return o;
+    };
+    const organ = (notes, t, len, g) => { const a = swell(t, len, g / notes.length, 0.03, Math.min(0.4, len * 0.4)); notes.forEach(m => { voice(a, F(m) / 2, t, len, -4); voice(a, F(m) / 2, t, len, 4); }); };
+    const choir = (notes, t, len, g, up, down) => {   // "aah": buzzing voices through the resonances of a throat
+      const a = swell(t, len, g / notes.length, up, down), wob = c.createOscillator(), deep = c.createGain();
+      wob.frequency.value = 5.2; deep.gain.value = 14; wob.connect(deep); wob.start(now + t); wob.stop(now + t + len + 0.02);
+      const throat = [[620, 5, 1], [1050, 7, 0.6], [2600, 9, 0.2]].map(([f, q, v]) => {
+        const p = c.createBiquadFilter(), e = c.createGain();
+        p.type = "bandpass"; p.frequency.value = f; p.Q.value = q; e.gain.value = v; p.connect(e); e.connect(a);
+        return p;
+      });
+      const all = c.createGain(); throat.forEach(p => all.connect(p));
+      notes.forEach(m => [-11, 0, 9].forEach(off => deep.connect(voice(all, F(m), t, len, off, "sawtooth").detune)));
+    };
+    const toll = (t, g, rate = 1) => {
+      const s = c.createBufferSource(), a = c.createGain();
+      s.buffer = b.tower; s.playbackRate.value = rate; a.gain.value = g; s.connect(a); a.connect(gbus); s.start(now + t);
+    };
+    const torn = drive => {   // overdriven: the tops of the wave are cut off
+      const w = c.createWaveShaper(), curve = new Float32Array(1025);
+      for (let n = 0; n < 1025; n++) curve[n] = Math.tanh((n / 512 - 1) * drive);
+      w.curve = curve; w.oversample = "2x";
+      return w;
+    };
+    const guitar = (root, t, len, g) => {   // a power chord: no third, so it fits the organ whatever that plays
+      const a = swell(t, len, g, 0.006, Math.min(0.5, len * 0.5)), box = c.createBiquadFilter(), cut = c.createBiquadFilter(), w = torn(14), pre = c.createGain();
+      cut.type = "highpass"; cut.frequency.value = 90; box.type = "lowpass"; box.frequency.value = 3400; pre.gain.value = 0.3;
+      pre.connect(cut); cut.connect(w); w.connect(box); box.connect(a);
+      [0, 7, 12].forEach(k => [-7, 7].forEach(off => voice(pre, F(root + k), t, len, off, "sawtooth")));
+    };
+    const sub = (m, t, len, g) => {   // the 808: a sine that drops, a little torn, so a small speaker has it too
+      const at = now + t, o = c.createOscillator(), a = c.createGain(), w = torn(3), v = c.createGain();
+      o.frequency.setValueAtTime(F(m) * 3, at); o.frequency.exponentialRampToValueAtTime(F(m), at + 0.07);
+      a.gain.setValueAtTime(1, at); a.gain.exponentialRampToValueAtTime(0.02, at + len); a.gain.linearRampToValueAtTime(0, at + len + 0.03); v.gain.value = g;
+      o.connect(a); a.connect(w); w.connect(v); v.connect(master); o.start(at); o.stop(at + len + 0.05);
+    };
+    const hat = (t, g) => noise(c, t, 0.035, g, 9000), snare = t => { noise(c, t, 0.2, 1.1, 1900); noise(c, t + 0.012, 0.12, 0.7, 4200); thud(c, 210, 120, t, 0.12, 0.5); };
+    const glitch = t => { for (let n = 0; n < 7; n++) noise(c, t + n * 0.028, 0.018, n % 3 ? 0.55 : 0.9, [5200, 900, 7400, 2600][n % 4]); };
+    if (part === "beat") { glitch(0.42); sub(24, 0, 0.5, 0.35); thud(c, 72, 38, 0, 0.4, 0.8); thud(c, 62, 36, 0.2, 0.45, 0.5); toll(0, 0.35, 0.5); }
+    else if (part === "rise") { choir([48, 55, 60, 63, 66, 72], 0, 1.15, 1.9, 1.05, 0.08); organ([36, 42], 0, 1.1, 0.35); for (let n = 0; n < 16; n++) hat(1.1 * (1 - Math.pow(1 - n / 16, 1.6)), 0.12 + n * 0.04); }
+    else if (part === "site") { sub(24, 0, 1.8, 0.75); guitar(36, 0, 2.4, 0.42); glitch(0.5); thud(c, 130, 30, 0, 2.4, 1); toll(0, 1.5); toll(0, 0.9, 0.5); organ([36, 48, 55, 60, 63, 67], 0, 2.6, 0.75); choir([60, 63, 67], 0.25, 3.4, 1.1, 0.8, 1.6); toll(2.2, 0.8); }
+    else if (part === "nine") { sub([24, 20, 19][i], 0, 0.5, 0.7); guitar([36, 32, 31][i], 0, i < 2 ? 0.34 : 0.6, 0.45); snare(0); glitch(0.2); thud(c, 140, 40, 0, 0.8, 0.9); toll(0, 0.9, [1, 0.794, 0.749][i]); organ([[36, 48, 55, 60, 63, 72], [32, 44, 56, 60, 63, 72], [31, 43, 55, 59, 65, 74]][i], 0, i < 2 ? 0.52 : 0.75, 0.8); }
+    else if (part === "name") { sub(24, 0, 2.2, 0.8); guitar(36, 0, 2.3, 0.5); snare(0); thud(c, 150, 28, 0, 2.6, 1); toll(0, 1.6); toll(0, 1, 0.5); organ([36, 43, 48, 60, 63, 67, 75], 0, 2.2, 0.85); choir([60, 63, 67, 72, 75], 0, 2.4, 2, 0.12, 0.9); }
+    else if (part === "look") {
+      // A run down the minor scale, and the whole organ lands under it: Ab, Bb and home.
+      [84, 83, 80, 79, 77, 75, 74, 72].forEach((m, n) => organ([m, m - 12], n * 0.085, 0.13, 0.42));
+      thud(c, 140, 28, 0, 1.6, 0.9);
+      [[0.72, 1.1, [32, 44, 56, 60, 63, 68]], [1.82, 1.1, [34, 46, 58, 62, 65, 70]], [2.92, 3.2, [36, 43, 48, 60, 63, 67, 72]]].forEach(([t, len, notes], n) => {
+        guitar([32, 34, 36][n], t, len, 0.4); organ(notes, t, len, 0.7); choir(notes.slice(-3), t, len + 0.3, 1.5, 0.2, 0.5); toll(t, n === 2 ? 1.4 : 0.8, [0.794, 0.891, 1][n]); thud(c, 110, 32, t, 1, 0.6);
+      });
+      // Trap under it, at 140: the 808, a snare on the three, and hats that roll.
+      const q = 60 / 140 / 2;
+      [[0.72, 20], [1.82, 22], [2.92, 24], [2.92 + 3 * q, 24], [2.92 + 8 * q, 24], [2.92 + 11 * q, 31]].forEach(([t, m]) => sub(m, t, 0.75, 0.6));
+      [1.27, 2.37, 2.92 + 4 * q, 2.92 + 12 * q].forEach(snare);
+      for (let n = 0; n < 16; n++) { const t = 2.92 + n * q; hat(t, 0.34); if (n % 8 === 6) [1, 2, 3].forEach(k => hat(t + k * q / 4, 0.24)); else if (n % 8 === 3) [1, 2].forEach(k => hat(t + k * q / 3, 0.24)); }
+    }
+  }
+
   /** A vote to skip the song: a pop that climbs an octave as the votes (part, 0 to 1) get close to enough. */
   function vote(part) {
     if (!on) return;
@@ -684,5 +779,5 @@ const Sound = (() => {
     play("tap");
   }
 
-  return { configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, loud, whoosh, bang, word, sparkle, finale, climb, santa };
+  return { configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, loud, whoosh, bang, word, sparkle, finale, climb, santa, gothic };
 })();

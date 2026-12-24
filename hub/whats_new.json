@@ -1,8 +1,31 @@
 {
-  "version": "5.17.2",
-  "title": "De kerstman doet wat zachter",
-  "lead": "De kerstgroet bij het opstarten klinkt zachter. Je andere geluiden blijven even hard.",
+  "version": "5.18.0",
+  "title": "Juice WRLD op je feest",
+  "lead": "juicewrld.io is een nieuwe muziekbron, en je schermen krijgen er een eigen look bij.",
   "releases": [
+    {
+      "version": "5.18",
+      "items": [
+        [
+          "logo-juicewrld",
+          "juicewrld.io als muziekbron",
+          "Speel muziek af op juicewrld.io op een Windows-pc, en de schermen volgen met hoes en songtekst. Kies hem bij Muziek, met Wijzigen. Daar staat ook wat je nodig hebt.",
+          "muziek"
+        ],
+        [
+          "sparkles",
+          "De 999-stand",
+          "Met juicewrld.io worden je schermen paars, met een grote 999, een hartslag en regen. Uitzetten kan bij Muziek.",
+          "muziek"
+        ],
+        [
+          "monitor",
+          "Ook met een Hub op een server",
+          "Laat FeestDisplay aanstaan op de Windows-pc waar de muziek speelt. Die vindt de Hub op je netwerk en stuurt het nummer vanzelf door.",
+          "muziek"
+        ]
+      ]
+    },
     {
       "version": "5.17.2",
       "items": [

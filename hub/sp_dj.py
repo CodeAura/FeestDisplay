@@ -27,10 +27,12 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
+import sp_juice
 import sp_key
 
-SOURCES = ("spotify", "virtualdj")
-NAMES = {"virtualdj": "VirtualDJ"}
+SOURCES = ("spotify", "virtualdj", "juicewrld")
+NAMES = {"virtualdj": "VirtualDJ"}   # DJ Mode
+SITES = {"juicewrld": "juicewrld.io"}   # the host plays it on this PC: the Hub follows, without a DJ
 STALE_S = 20 * 60        # a song from a history (no position) is still "playing" this long after it was written
 TIMEOUT = 3
 
@@ -220,7 +222,7 @@ class DJ:
     """The DJ's music, with the parts of sp_spotify.Spotify the Hub reads."""
     def __init__(self, cfg):
         self.cfg = cfg
-        self.player, self.player_err = None, ""
+        self.player, self.player_err, self.reader = None, "", None
         self.known = {}      # song id -> {art, album, year}
         self.retry = {}      # song id -> when to look again (no internet just now)
         self.online = sp_key.Online()
@@ -232,11 +234,25 @@ class DJ:
         if self.cfg.get("source") not in SOURCES:   # rekordbox (5.0 test builds; gone): the dashboard asks again
             self.cfg["source"] = ""
         self.kind = self.cfg["source"]
-        self.reader = VirtualDJ(self.cfg.get("vdj_address", ""), self.cfg.get("vdj_password", ""))
+        self.stop()
+        self.reader = sp_juice.Juice() if self.kind in SITES else VirtualDJ(self.cfg.get("vdj_address", ""), self.cfg.get("vdj_password", ""))
 
     @property
     def on(self):
         return self.kind in NAMES
+
+    @property
+    def live(self):
+        """The music comes from here, not from Spotify: DJ Mode or a site."""
+        return self.on or self.kind in SITES
+
+    @property
+    def device(self):
+        return NAMES.get(self.kind) or SITES.get(self.kind, "")
+
+    def stop(self):
+        if isinstance(self.reader, sp_juice.Juice):
+            self.reader.stop()
 
     def refresh(self):
         reader = self.reader
@@ -246,7 +262,7 @@ class DJ:
             song = reader.read()
             at = (t0 + time.time()) / 2
             err = ""
-        except DJError as e:
+        except (DJError, sp_juice.JuiceError) as e:
             song, err = None, str(e)
         if reader is not self.reader:   # the host chose another source meanwhile
             return
@@ -255,20 +271,21 @@ class DJ:
             self.player = dict(self.player, at=time.time())   # a hiccup: the song stays
             return
         if not song:
-            self.player = {"title": "", "artist": "", "playing": False, "device": NAMES.get(self.kind, ""), "volume": None,
+            self.player = {"title": "", "artist": "", "playing": False, "device": self.device, "volume": None,
                            "at": time.time()}
             return
-        sid = "dj-" + hashlib.sha1(f"{song['artist']}\n{song['title']}".lower().encode()).hexdigest()[:16]
+        site = self.kind in SITES   # there one title has many versions, each with its own length and lyrics
+        sid = "dj-" + hashlib.sha1((f"{song['artist']}\n{song['title']}" + (f"\n{song['duration'] // 1000}" if site else "")).lower().encode()).hexdigest()[:16]
         if sid not in self.known and time.time() >= self.retry.get(sid, 0):
             try:
                 if len(self.known) > 2000:
                     self.known.clear()
-                self.known[sid] = details(song["artist"], song["title"])
+                self.known[sid] = reader.details(song) if site else details(song["artist"], song["title"])
             except (OSError, ValueError):
                 self.retry[sid] = time.time() + 30
         more = self.known.get(sid) or {}
         self.player = {**song, "title": simple(song["title"]), "id": sid, "album": more.get("album", ""), "year": more.get("year", 0),
-                       "art": more.get("art", ""), "device": NAMES.get(self.kind, ""), "volume": None,
+                       "art": more.get("art", ""), "lrc": more.get("lrc", ""), "device": self.device, "volume": None,
                        "progress_at": int(at * 1000), "at": time.time(), "heard": time.time(), "next": "", "upnext": [],
                        "playlist": ""}
 
@@ -297,6 +314,7 @@ class DJ:
 
     def admin(self):
         """For the dashboard; the password stays here."""
-        return {"source": self.kind, "name": NAMES.get(self.kind, ""), "player": self.player if self.on else None,
-                "error": self.player_err if self.on else "", "via": self.reader.via if self.on else "",
+        return {"source": self.kind, "name": NAMES.get(self.kind, ""), "site": SITES.get(self.kind, ""),
+                "player": self.player if self.live else None,
+                "error": self.player_err if self.live else "", "via": self.reader.via if self.live else "", "pc": getattr(self.reader, "pc", ""),
                 "dj": self.cfg.get("dj_name", ""), "address": self.cfg.get("vdj_address", ""), "has_password": bool(self.cfg.get("vdj_password"))}

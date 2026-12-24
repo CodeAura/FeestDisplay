@@ -72,6 +72,7 @@ function setNow(track) {
   if (!first) swapAnim();
   $("title").textContent = now.title;
   $("artist").textContent = now.artist;
+  $("credit").hidden = !now.site;
   loadLyrics(now);
   setTimeout(() => Spotify.pollQueue(), 1500);   // a new song moved the queue
 }
@@ -289,7 +290,7 @@ async function loadLyrics(t) {
   // (An empty entry stored by an older version counts as not stored.)
   let found = store.get(cacheKey, null) || null;
   if (found === null && !(Date.now() - (lyricMiss.get(cacheKey) || 0) < 600000)) {
-    try { found = await fetchLyrics(t.artist, t.title, t.album, Math.round(t.durationMs / 1000)); } catch { found = ""; }
+    try { found = await siteLyrics(t.lrc) || await fetchLyrics(t.artist, t.title, t.album, Math.round(t.durationMs / 1000)); } catch { found = ""; }
     // Kept only when the length was known: without it, lrclib may give another version with other timing.
     if (found) { if (t.durationMs > 0) cacheLyrics(cacheKey, found); lyricMiss.delete(cacheKey); } else lyricMiss.set(cacheKey, Date.now());
   }
@@ -302,6 +303,12 @@ async function loadLyrics(t) {
   if (!lyr.synced) showLines(0);
 }
 
+/** The timed lyrics juicewrld.io has for exactly this version, or "". */
+async function siteLyrics(url) {
+  if (!/^https:\/\/juicewrld\.io\/api\//.test(url || "")) return "";
+  const r = await fetch(url).catch(() => null), text = r && r.ok ? await r.text() : "";
+  return /^\[\d+:\d/m.test(text) ? "S" + text : "";
+}
 async function fetchLyrics(artist, title, album, seconds) {
   const api = "https://lrclib.net/api/";
   const q = new URLSearchParams({ artist_name: artist, track_name: title });
