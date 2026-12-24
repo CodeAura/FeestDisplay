@@ -27,7 +27,9 @@ const Sound = (() => {
     const top = ctx.createDynamicsCompressor(), trim = ctx.createGain();
     top.threshold.value = -3; top.knee.value = 0; top.ratio.value = 20; top.attack.value = 0.001; top.release.value = 0.1;
     trim.gain.value = 0.821;
-    master.connect(lim); lim.connect(out); out.connect(top); top.connect(trim); trim.connect(ctx.destination);
+    master.connect(lim); lim.connect(out); out.connect(top); top.connect(trim);
+    last = ctx.createGain(); last.gain.value = soft;   // after both limiters, or they would lift it again
+    trim.connect(last); last.connect(ctx.destination);
     return ctx;
   }
 
@@ -54,6 +56,7 @@ const Sound = (() => {
     big = v; cap = most;
     if (out) out.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
   }
+  let soft = 1, softTimer = 0, last = null;   // Father Christmas: see santa()
   const level = () => !big ? vol : cap ? Math.min(vol, big) : big;
 
   // A browser that blocks sound: a small note on the screen, once, that a click or a key turns it on.
@@ -598,15 +601,20 @@ const Sound = (() => {
     if (!T || !window.SpeechSynthesisUtterance) return;
     const u = new SpeechSynthesisUtterance("Merry Christmas!"), en = T.getVoices().filter(v => /^en/i.test(v.lang));
     u.voice = en.find(v => /daniel|arthur|male|david|george|guy|ryan|reed|rocko|grandpa/i.test(v.name) && !/female/i.test(v.name)) || en[0] || null;
-    u.lang = u.voice ? u.voice.lang : "en-GB"; u.pitch = 0.45; u.rate = 0.85; u.volume = Math.min(1, level() * 1.6);
+    u.lang = u.voice ? u.voice.lang : "en-GB"; u.pitch = 0.45; u.rate = 0.85; u.volume = Math.min(1, level() * 1.6) * soft;
     T.speak(u);
   }
   /** part: "ho" (he calls), "say" (he wishes), "far" (they pass the moon), "in" (they come closer), "merry" (Jingle Bells on handbells), "bye" (away
    *  again), "stop" (clicked away). */
   function santa(part) {
+    // He comes at every start, so a little under everything else (4 dB), until a moment after his last sound.
+    const low = v => { soft = v; if (last) last.gain.setTargetAtTime(v, ctx.currentTime, 0.05); };
+    clearTimeout(softTimer);
+    softTimer = setTimeout(low, { stop: 600, merry: 10000, bye: 2600 }[part] || 4000, 1);
     if (part === "stop") { if (window.speechSynthesis) speechSynthesis.cancel(); if (xbus) xbus.gain.setTargetAtTime(0, ctx.currentTime, 0.15); xbus = null; return; }
     const c = on && ready();
     if (!c) return;
+    low(0.63);
     const b = bells(c), now = c.currentTime + 0.03;
     if (!xbus) {
       const echo = c.createConvolver(), wet = c.createGain();

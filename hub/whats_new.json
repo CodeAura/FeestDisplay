@@ -1,8 +1,19 @@
 {
-  "version": "5.17.1",
-  "title": "Je hoort een nieuwe versie",
-  "lead": "Het dashboard en het FeestDisplay-venster maken één keer een geluidje als er een update klaarstaat.",
+  "version": "5.17.2",
+  "title": "De kerstman doet wat zachter",
+  "lead": "De kerstgroet bij het opstarten klinkt zachter. Je andere geluiden blijven even hard.",
   "releases": [
+    {
+      "version": "5.17.2",
+      "items": [
+        [
+          "bell",
+          "Zachtere kerstman",
+          "De belletjes, het Ho ho ho en Jingle Bells bij het opstarten klinken zachter, op elke volumestand.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "5.17.1",
       "items": [
