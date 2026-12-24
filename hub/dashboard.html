@@ -696,6 +696,7 @@
 
 <main>
   <div id="remote-notice"></div>
+  <div id="pc-update"></div>
   <div id="end-due"></div>
   <section class="wide" id="s-wait" hidden>
     <h2><i data-icon="bell"></i>Wacht op jou <small id="wait-count"></small>
@@ -1170,9 +1171,9 @@
       <p><b>Muziek zachter:</b> bij een melding op Belangrijk is de muziek 5 seconden bijna stil.</p>
     </details>
     <h3>Geluidjes voor jou</h3>
-    <p>Bij een verzoeknummer of bericht dat op jou wacht, een bericht van de DJ, en als een scherm wegvalt. Je hoort ze op dit apparaat, zolang het dashboard open staat.</p>
+    <p>Bij een verzoeknummer of bericht dat op jou wacht, een bericht van de DJ, als een scherm wegvalt en als er een update klaarstaat. Je hoort ze op dit apparaat, zolang het dashboard open staat.</p>
     <label class="check"><input type="checkbox" id="snd-dash"> Geluidjes in dit dashboard</label>
-    <div class="row" id="snd-dash-try"><button data-snd="hostreq">Verzoeknummer</button><button data-snd="hostmsg">Bericht</button><button data-snd="hostdj">DJ</button><button data-snd="alert">DJ, dringend</button><button data-snd="hostgone">Scherm valt weg</button></div>
+    <div class="row" id="snd-dash-try"><button data-snd="hostreq">Verzoeknummer</button><button data-snd="hostmsg">Bericht</button><button data-snd="hostdj">DJ</button><button data-snd="alert">DJ, dringend</button><button data-snd="hostgone">Scherm valt weg</button><button data-snd="hostupdate">Update</button></div>
   </section>
   <section id="s-ha">
     <h2>Home Assistant</h2>
@@ -2056,7 +2057,12 @@ function renderDots(s) {
  *  does the work; the Hub restarts and this page reloads itself with the new version). */
 let upFrom = "", upLatest = "", upAt = 0;   // upAt: when "Nu bijwerken" was pressed (s)
 function renderUpdate(u) {
-  const server = !!(u && u.server);
+  const server = !!(u && u.server), ready = u && !u.server && u.ready || "";
+  // On a PC or Mac FeestDisplay's own window installs it; here only the news.
+  if ($("pc-update").dataset.v !== ready) {
+    $("pc-update").dataset.v = ready;
+    $("pc-update").innerHTML = ready ? `<div class="live"><div><b>Versie ${esc(ready)} staat klaar</b>Klik op Nu bijwerken in het FeestDisplay-venster op de computer, of start FeestDisplay daar straks opnieuw.</div></div>` : "";
+  }
   $("up-line").hidden = !server;
   if (!server) { $("up").classList.remove("open"); return; }
   $("up-cur").textContent = "Versie " + (u.version || "?");
@@ -3528,12 +3534,22 @@ const HostSound = (() => {
       online: s.screens.filter(x => x.online).map(x => x.id) };
     const b = was;
     was = now;
-    if (!b || !on()) return;
+    if (!on()) return;
+    if (!b) { newVersion(s); return; }
     // One sound per look, the most urgent. A screen you made the Hub forget is not in the list: no sound.
     const name = now.urgent.some(id => !b.urgent.includes(id)) ? "alert"
       : b.online.some(id => s.screens.some(x => x.id === id && !x.online)) ? "hostgone"
       : now.dj.some(id => !b.dj.includes(id)) ? "hostdj" : now.reqs.some(id => !b.reqs.includes(id)) ? "hostreq" : now.msgs.some(id => !b.msgs.includes(id)) ? "hostmsg" : "";
-    if (name) { setup(s.decor_now || ""); Sound.play(name); }
+    if (name) { setup(s.decor_now || ""); Sound.play(name); } else newVersion(s);
+  }
+  /** Once for each version on this device, also when the update came while the dashboard was closed. A browser plays nothing
+      before the first click or key: then it waits for that. */
+  function newVersion(s) {
+    const u = s.update || {}, here = ["localhost", "127.0.0.1"].includes(location.hostname);   // there FeestDisplay's own window rings
+    const v = u.server ? (u.latest !== u.version && u.latest) || "" : !here && u.ready || "";
+    if (!v || v === store.get("update-rang") || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
+    store.set("update-rang", v);
+    play("hostupdate");
   }
   const play = name => { setup(state && state.decor_now || ""); Sound.play(name); };
   boxes.forEach(b => {

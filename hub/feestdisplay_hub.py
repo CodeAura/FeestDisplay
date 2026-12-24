@@ -230,6 +230,7 @@ class Hub:
         self.end = None
         self.end_dismissed = ""  # the end time the host said "Later" to: not suggested again tonight
         self.held = False       # the last song Spotify reported was paused (it may report none after a while)
+        self.ready_update = ""   # on a PC or Mac: the version FeestDisplay's window has ready (desktop/feestdisplay_app.py)
         self._latest_tag, self._latest_at = "", 0.0   # the newest release on GitHub (servers: "Nu bijwerken")
         self.ident = {}         # screen id -> until (ms)
         # The music a little softer for a moment (a notice, a bingo, the winner, midnight): see _duck().
@@ -1482,7 +1483,7 @@ class Hub:
 
     def update_state(self):
         if not self.updater():
-            return {"server": False}
+            return {"server": False, "ready": self.ready_update}
         try:
             status = json.loads((self.data_dir / "update-status.json").read_text("utf-8"))
         except (OSError, ValueError):

@@ -29,7 +29,7 @@ Bij de eerste start zet FeestDisplay zichzelf in je **app-menu**. Daarna werkt h
 
 Draait er al een Hub op je netwerk (een andere pc, een Raspberry Pi, een server)? Dan wordt deze computer vanzelf een scherm van die Hub.
 
-**Updaten gaat vanzelf.** Staat er een nieuwe versie klaar, dan zie je dat in het FeestDisplay-venster. Die wordt geïnstalleerd bij de volgende start, of meteen met **Nu bijwerken**. FeestDisplay vervangt dan zijn eigen AppImage-bestand. Zet het bestand daarom in een map waar je zelf mag schrijven.
+**Updaten gaat vanzelf.** Staat er een nieuwe versie klaar, dan zie je dat in het FeestDisplay-venster en hoor je één keer een geluidje. Die wordt geïnstalleerd bij de volgende start, of meteen met **Nu bijwerken**. FeestDisplay vervangt dan zijn eigen AppImage-bestand. Zet het bestand daarom in een map waar je zelf mag schrijven.
 
 ## Steam Deck en Bazzite in Game Mode
 

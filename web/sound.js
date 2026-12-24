@@ -209,6 +209,11 @@ const Sound = (() => {
     hostgone: c => { tone(c, N.A5, 0, 0.3, 0.34, "bell", "triangle"); tone(c, N.D5, 0.24, 0.9, 0.34, "bell", "triangle"); },
     // The DJ writes to the host (an urgent one is "alert"), and the host's answer on the DJ page: a little turn.
     hostdj: c => { [N.G5, N.C6, N.G5].forEach((f, i) => tone(c, f, i * 0.11, i === 2 ? 0.7 : 0.16, 0.32, "bell", "triangle")); },
+    // A new version is ready: two steps up and an open chord that shines, unlike anything that waits for an answer.
+    hostupdate: c => {
+      [N.C5, N.G5, N.E5, N.C6].forEach((f, i) => tone(c, f, i * 0.13, 0.32, 0.28, "bell", "triangle"));
+      [N.E6, N.G6].forEach((f, i) => tone(c, f, 0.56 + i * 0.05, 1.3, 0.2)); tone(c, N.C7, 0.74, 1.2, 0.1);
+    },
     // Your turn, on the phone: three quick, bright notes you hear in a pocket.
     turn: c => [N.E6, N.G6, N.C7].forEach((f, i) => tone(c, f, i * 0.1, i === 2 ? 0.7 : 0.18, 0.34, "bell", "triangle")),
   };

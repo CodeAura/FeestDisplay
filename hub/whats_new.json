@@ -1,8 +1,19 @@
 {
-  "version": "5.17.0",
-  "title": "Emoji's op het scherm",
-  "lead": "Gasten laten ze vanaf hun telefoon over het scherm zweven. En de Android-app kan een stuk meer.",
+  "version": "5.17.1",
+  "title": "Je hoort een nieuwe versie",
+  "lead": "Het dashboard en het FeestDisplay-venster maken één keer een geluidje als er een update klaarstaat.",
   "releases": [
+    {
+      "version": "5.17.1",
+      "items": [
+        [
+          "bell",
+          "Geluidje bij een update",
+          "Eén keer per nieuwe versie, in het dashboard en in het FeestDisplay-venster op je pc, Mac of Steam Deck. In het dashboard zet je het uit bij Geluid, in het venster onder Nu bijwerken.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "5.17",
       "items": [

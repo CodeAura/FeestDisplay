@@ -70,6 +70,7 @@ def web_root() -> pathlib.Path:
 sys.path.insert(0, str(bundle_dir("hub")))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import feestdisplay_hub  # noqa: E402
+import sp_sound  # noqa: E402
 import sp_tray  # noqa: E402
 import sp_window  # noqa: E402
 import sp_find  # noqa: E402
@@ -639,6 +640,18 @@ def main():
 
         bar_btn = sp_window.Button(box, "Nu bijwerken", install_now, font(10, "bold"), bg=sp_window.CARD2,
                                    padx=14, pady=6)
+        # A sound when an update is ready, once for each version; the switch stands where you hear it.
+        bell = sp_sound.Bell(data_dir(), None if platform.system() == "Windows" else sp_update._clean_env())
+
+        def bell_text():
+            bar_bell.config(text="Geluidje bij een update uitzetten" if bell.on else "Geluidje bij een update aanzetten")
+
+        def bell_switch():
+            bell.switch(not bell.on)
+            bell_text()
+
+        bar_bell = sp_window.link(box, "", bell_switch, font(9), bg=sp_window.CARD2)
+        bell_text()
         # A message from the makers (hub/sp_notice.py), e.g. "download the new version and install it again"
         shown = {}
 
@@ -658,6 +671,10 @@ def main():
         threading.Thread(target=check_loop, daemon=True, name="updater").start()
 
         def show():
+            if ctx.hub:   # the dashboard says it too, with a sound
+                ctx.hub.ready_update = upd.ready[0] if upd.ready else ""
+            if not upd.ready or upd.progress or installing:
+                bar_bell.pack_forget()
             note = sp_notice.notice.get(VERSION, "app")
             if not (note and note["url"]) or upd.progress or upd.ready or installing:
                 bar_link.pack_forget()
@@ -676,7 +693,9 @@ def main():
                 bar_text.config(text=f"Versie {upd.ready[0]} staat klaar. Hij wordt bij de volgende start vanzelf "
                                      "geïnstalleerd, of nu (de muziek stopt even).")
                 bar_btn.pack(anchor="w", pady=(10, 0))
+                bar_bell.pack(anchor="w", pady=(8, 0))
                 bar.pack(pady=(12, 0))
+                bell.ready(upd.ready[0])
             elif upd.status:
                 bar_text.config(text=upd.status)
                 bar_btn.pack_forget()
