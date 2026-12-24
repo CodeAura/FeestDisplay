@@ -263,7 +263,7 @@ De Hub stuurt het event `feestdisplay`. In de data staat bij `type` wat er gebeu
 | `koploper` | Iemand anders staat bovenaan in de stand | `name` |
 | `nieuwjaar` | Middernacht op oudejaarsavond (met de versiering Oud en nieuw) | `year` |
 
-Bij `game` staat een van deze namen: `raad_het_nummer`, `raad_het_jaar`, `snelle_ronde`, `ik_heb_nog_nooit`, `pubquiz`, `waarheid_of_durven`, `rad_van_fortuin`, `tekenen_en_raden` of `bingo`.
+Bij `game` staat een van deze namen: `raad_het_nummer`, `raad_het_jaar`, `snelle_ronde`, `ik_heb_nog_nooit`, `pubquiz`, `waarheid_of_durven`, `rad_van_fortuin`, `tekenen_en_raden`, `pakjesrace` (alleen van 19 tot en met 27 december), `vuurpijl_op_scherp` (alleen van 28 december tot en met 2 januari) of `bingo`.
 
 Een voorbeeld: een melding op je telefoon als een gast een nummer aanvraagt. Dat werkt met de Home Assistant-app, ook op een iPhone. Vervang `notify.mobile_app_jouw_telefoon` door je eigen telefoon.
 

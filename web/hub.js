@@ -352,6 +352,205 @@ const Hub = (() => {
     };
   })();
 
+  const art = {};   // the sleigh and the rocket, for the reveal show too
+  /** The Pakjesrace (only with Christmas, hub/sp_race.py): a lane with a sleigh for everyone. While it runs the screen asks the Hub about three times a second how far everyone is. */
+  const Race = (() => {
+    const COLORS = ["#e5484d", "#46a758", "#3b9eff", "#ffc53d", "#ab6bff", "#ff8b3e", "#ff6fb5", "#2ec4b6"];
+    const SLEIGH = art.sleigh = c => `<svg viewBox="0 0 190 80"><g class="puff" fill="#fff"><circle cx="4" cy="66" r="6"/><circle cx="-8" cy="60" r="4"/><circle cx="-16" cy="68" r="3"/></g>
+      <path d="M10 68h84c12 0 17-6 17-15" fill="none" stroke="#8a5a34" stroke-width="5" stroke-linecap="round"/><path d="M30 55v12M80 55v12" stroke="#8a5a34" stroke-width="5"/>
+      <rect x="24" y="10" width="24" height="29" rx="3" fill="#fff" stroke="#9fb3c4" stroke-width="1.5"/><path d="M36 10v29M24 22h24" stroke="${c}" stroke-width="5"/>
+      <rect x="49" y="18" width="22" height="21" rx="3" fill="#ffd75e"/><path d="M60 18v21" stroke="#c8323a" stroke-width="5"/><path d="M60 17c-9-11-13 0 0 0c13 0 9-11 0 0" fill="none" stroke="#c8323a" stroke-width="3"/>
+      <path d="M9 23c-5 20 4 34 20 34h54c15 0 21-10 19-27c-11 3-11 10-21 10H35c-13 0-10-17-26-17z" fill="${c}"/><path d="M8 24c8 0 9 6 12 10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M26 48h56" stroke="#ffffff80" stroke-width="4" stroke-linecap="round"/>
+      <path d="M102 38L138 42" stroke="#5b3a21" stroke-width="2.5"/>
+      <g fill="none" stroke="#7a4a28" stroke-width="5" stroke-linecap="round"><path class="leg" d="M131 54l-5 16"/><path class="leg b" d="M136 54l4 16"/><path class="leg" d="M154 54l-3 16"/><path class="leg b" d="M158 53l7 15"/></g>
+      <path d="M124 45c0-8 8-10 17-10h12c5 0 7-5 10-12l9 4c-1 12-5 30-16 30h-20c-8 0-12-4-12-12z" fill="#9a6236"/><path d="M125 40l-6-5" stroke="#f6f0e4" stroke-width="5" stroke-linecap="round"/>
+      <path d="M160 27c-2-9 5-14 12-12l11 6c4 3 2 9-3 9l-9 1z" fill="#9a6236"/><circle cx="184" cy="24" r="4.5" fill="#ff3b30"/><circle cx="172" cy="20" r="1.8" fill="#1b1f1c"/>
+      <path d="M165 15c-3-6-9-6-11-12M161 8l-7 2M168 14c0-6 5-7 5-13M169 7l6 1" fill="none" stroke="#6b4a2f" stroke-width="2.6" stroke-linecap="round"/><path d="M146 35v21" stroke="#c8323a" stroke-width="5"/></svg>`;
+    let d = null, box = null, asked = 0, timer = 0, places = new Set(), count = "", trot = 0;
+    function draw() {
+      const lanes = box.querySelector(".lanes"), key = d.runners.map(r => r[0]).join("\n");
+      if (lanes.dataset.key !== key) {   // someone joined at the start line
+        lanes.dataset.key = key;
+        lanes.style.setProperty("--n", Math.max(4, d.runners.length));
+        lanes.innerHTML = `<div class="wood"><b>Finish</b></div>` + d.runners.map((_, i) => `<div class="lane"><b></b><div class="track"><div class="run">${SLEIGH(COLORS[i % 8])}</div></div><em></em></div>`).join("");
+        d.runners.forEach(([name], i) => { lanes.children[i + 1].firstChild.textContent = name; });
+      }
+      d.runners.forEach(([, n, place], i) => {
+        const l = lanes.children[i + 1];   // the wood comes first
+        l.querySelector(".run").style.transform = `translateX(${n / d.goal * 100}%)`;
+        l.classList.toggle("moving", d.phase === "run" && n > 0 && !place);
+        if (d.phase !== "run" || !place || places.has(i)) return;
+        places.add(i);
+        l.classList.add("in");
+        l.lastChild.textContent = place;
+        sound("racein");
+      });
+    }
+    async function look() {
+      clearTimeout(asked);
+      const id = d && d.id;
+      if (!id || !box.isConnected) return stop();
+      try {
+        const ctl = new AbortController(), late = setTimeout(() => ctl.abort(), 3000);
+        const got = await (await fetch(`${base()}/api/race`, { cache: "no-store", signal: ctl.signal })).json();
+        clearTimeout(late);
+        if (!d || d.id !== id) return;
+        if (got.id !== id || got.phase === "done") return;   // the result comes with the screen's own look
+        d = got;
+        draw();
+      } catch { /* the Hub is away for a moment */ }
+      if (d && d.id === id) { clearTimeout(asked); asked = setTimeout(look, 350); }
+    }
+    /** Ten times a second: the count at the start line, and the clock. The Hub's clock counts, so all screens go together. */
+    function clock() {
+      if (!d || !box.isConnected) return stop();
+      const now = Date.now() + offset, go = Math.ceil((d.go - now) / 1000), left = Math.max(0, Math.ceil((d.until - now) / 1000));
+      const big = go > 3 ? "" : go > 0 ? String(go) : now - d.go < 900 ? "Go!" : "";
+      if (big !== count) {
+        count = big;
+        const c = box.querySelector(".count");
+        c.textContent = big;
+        c.style.animation = "none"; void c.offsetWidth; c.style.animation = "";
+        if (big) sound(big === "Go!" ? "racego" : big === "1" ? "tockLast" : "tock");
+      }
+      box.querySelector(".left").textContent = go > 0 ? "" : left;
+      box.querySelector(".hint").textContent = go > 0 ? `Meedoen? Scan de QR-code. Start over ${go}` : "Tik zo snel je kunt!";
+      if (go > 0) return;
+      clockSound(left);
+      // Hooves and bells as long as someone runs, quicker towards the end.
+      if (Date.now() >= trot && now - d.go > 900 && box.querySelector(".moving")) { trot = Date.now() + (left > 10 ? 640 : 520); sound("racetrot"); }
+    }
+    function stop() { clearTimeout(asked); clearInterval(timer); d = null; }
+    return {
+      /** The card with the lanes. */
+      card(r) {
+        stop();
+        d = r; places = new Set(); count = "";
+        box = document.createElement("div");
+        box.className = "race";
+        box.innerHTML = `<div class="racetop"><span class="hint"></span><span class="left"></span></div><div class="lanes"></div><div class="count"></div>`;
+        setTimeout(() => { if (d) { draw(); clock(); look(); timer = setInterval(clock, 100); } }, 0);   // once it stands in the page
+        return box;
+      },
+    };
+  })();
+
+  /** Vuurpijl op scherp (only with New Year, hub/sp_pijl.py): a rocket climbs with the points until it goes off. The Hub
+   *  says when just before, so every screen has the bang at the same moment. */
+  const Pijl = (() => {
+    const ROCKET = art.rocket = `<svg viewBox="0 0 60 200"><path d="M30 90v106" stroke="#a9794a" stroke-width="5" stroke-linecap="round"/><path class="fire" d="M20 112c-3 18 6 24 10 44c4-20 13-26 10-44z" fill="#ffb02e"/><path class="fire" d="M25 112c-1 10 3 14 5 26c2-12 6-16 5-26z" fill="#fff6d0"/>
+      <rect x="15" y="42" width="30" height="70" rx="4" fill="#c8323a"/><path d="M15 60l30-14v12L15 72zM15 88l30-14v12l-30 14z" fill="#ffd75e"/><path d="M30 4L50 44H10z" fill="#ffd75e"/><path d="M30 4l6 40H10z" fill="#ffe9a3"/></svg>`;
+    const TOWN = `<svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60V38h22V26l12-10 12 10v12h20V22h26v14h16V30l14-20 14 20v10h24V24h30v16h18V18h20v18h22V28l13-11 13 11v10h26V20h28v18h20V30h24v8H400V60z" fill="#0b1422"/>
+      <path d="M28 30h4v5h-4zM72 28h5v5h-5zM82 28h5v5h-5zM120 34h5v5h-5zM166 30h5v5h-5zM178 30h5v5h-5zM212 24h5v5h-5zM250 32h5v5h-5zM300 26h5v5h-5zM312 34h5v5h-5zM350 36h5v5h-5z" fill="#ffd98a"/></svg>`;
+    const COLORS = ["#ffd75e", "#ff6b5e", "#ffffff", "#8ad6ff", "#ff9be0"];
+    let d = null, box = null, asked = 0, frame = 0, bits = [], stars = [], shown = 0, beat = 0, count = "", up = false, gone = false, trail = 0;
+    const points = t => Math.max(1, Math.min(100, Math.floor(100 * Math.pow(Math.max(0, t) / 20, 1.5))));   // the Hub's own sum
+    function list() {
+      const l = box.querySelector(".safe");
+      const now = Date.now() + offset, left = d.n - d.won.length;
+      box.querySelector(".in").textContent = now < d.go ? `${d.n} ${d.n === 1 ? "gast doet" : "gasten doen"} mee`
+        : d.boom && now >= d.boom ? (left ? `${left} te laat` : "Iedereen op tijd") : `Nog ${left} in de lucht`;
+      if (d.won.length === shown) return;
+      if (d.won.length > shown) sound("pop");
+      shown = d.won.length;
+      l.replaceChildren(...d.won.slice(0, 7).map(([name, pts]) => {   // the most points first
+        const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("b");
+        s.textContent = name; b.textContent = `+${pts}`;
+        li.append(s, b);
+        return li;
+      }));
+    }
+    async function look() {
+      clearTimeout(asked);
+      const id = d && d.id;
+      if (!id || !box.isConnected) return stop();
+      try {
+        const ctl = new AbortController(), late = setTimeout(() => ctl.abort(), 3000);
+        const got = await (await fetch(`${base()}/api/pijl`, { cache: "no-store", signal: ctl.signal })).json();
+        clearTimeout(late);
+        if (!d || d.id !== id) return;
+        if (got.id === id && got.phase !== "done") { d = got; list(); }
+      } catch { /* the Hub is away for a moment */ }
+      if (d && d.id === id) { clearTimeout(asked); asked = setTimeout(look, 300); }
+    }
+    function burst(x, y, w) {
+      const n = document.body.classList.contains("lite") ? 60 : 190;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.283, v = (i % 3 ? .75 + Math.random() * .25 : Math.random() * .6) * w * .34;
+        bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: w * (.0022 + Math.random() * .0022), t: 0, len: 1.2 + Math.random() * .9, c: COLORS[i % COLORS.length], g: w * .12 });
+      }
+    }
+    let last = 0;
+    function draw(at) {
+      if (!d || !box.isConnected) return stop();
+      frame = requestAnimationFrame(draw);
+      const dt = Math.min(.05, (at - last) / 1000 || 0), now = Date.now() + offset, t = (now - d.go) / 1000, cv = box.querySelector("canvas"), g = cv.getContext("2d");
+      last = at;
+      const W = cv.width, H = cv.height, sky = box.querySelector(".sky"), body = box.querySelector(".pijl-rocket"), big = box.querySelector(".pts"), lite = document.body.classList.contains("lite");
+      const boom = d.boom && now >= d.boom, flying = t >= 0 && !boom, speed = flying ? Math.min(1, t / 6) : 0;
+      // The start line's count, then the points.
+      const go = Math.ceil(-t), say = t < 0 ? String(go) : boom ? "Boem!" : String(points(t));
+      if (say !== count) {
+        count = say; big.textContent = say;
+        if (t < 0 && go <= 3) sound(go === 1 ? "tockLast" : "tock");
+      }
+      big.classList.toggle("wait", t < 0);
+      big.classList.toggle("bang", !!boom);
+      box.querySelector(".hint").textContent = t < 0 ? "Meedoen? Scan de QR-code" : boom ? "" : "Druk op Stop voordat hij knalt!";
+      if (flying && !up) { up = true; soundDo("rocket", 2.4, 1); beat = now + 700; }
+      if (flying && now >= beat) { const k = Math.min(1, t / 20); beat = now + 620 - 380 * k; soundDo("climb", k); }
+      // It climbs quickly to its place, and then the sky moves past.
+      const y = .1 + .5 * (1 - Math.exp(-Math.max(0, t) / 3)), shake = flying ? Math.min(1, t / 16) : 0;
+      const x = .5 + (flying ? Math.sin(t * 9) * .003 + (Math.random() - .5) * .008 * shake : 0);
+      body.style.transform = `translate(${(x - .5) * W / (cv.width / sky.clientWidth)}px, ${-y * sky.clientHeight}px)`;
+      body.classList.toggle("lit", flying);
+      box.querySelector(".town").style.transform = `translateY(${Math.min(130, Math.max(0, t) * 22)}%)`;
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = "#fff";
+      for (const s of stars) {
+        s.y = (s.y + speed * dt * s.z * .55) % 1;
+        g.globalAlpha = .25 + s.z * .6;
+        g.fillRect(s.x * W, s.y * H, s.z * 3, s.z * 3 * (1 + speed * (lite ? 0 : 5)));
+      }
+      const rx = x * W, tail = H - y * H - H * .02;
+      if (flying && (!lite || ++trail % 3 === 0)) for (let i = 0; i < (lite ? 1 : 3); i++)
+        bits.push({ x: rx + (Math.random() - .5) * W * .006, y: tail, vx: (Math.random() - .5) * W * .05, vy: H * (.35 + Math.random() * .3), r: W * .0022, t: 0, len: .5 + Math.random() * .4, c: i % 2 ? "#ffd75e" : "#ff8b3e", g: 0 });
+      if (boom && !gone) {
+        gone = true;
+        body.style.opacity = 0;
+        list();
+        if (now - d.boom < 1500) { burst(rx, tail - H * .16, W); soundDo("shell", 1); setTimeout(() => soundDo("shell", .7), 180); sky.classList.add("boom"); }
+      }
+      bits = bits.filter(b => (b.t += dt) < b.len);
+      for (const b of bits) {
+        b.vx *= 1 - 1.6 * dt * (b.g ? 1 : 0); b.vy = b.vy * (1 - 1.6 * dt * (b.g ? 1 : 0)) + b.g * dt;
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        g.globalAlpha = 1 - b.t / b.len; g.fillStyle = b.c;
+        g.beginPath(); g.arc(b.x, b.y, b.r, 0, 6.3); g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+    function stop() { clearTimeout(asked); cancelAnimationFrame(frame); d = null; }
+    return {
+      card(p) {
+        stop();
+        d = p; bits = []; shown = 0; count = ""; up = gone = false; last = 0;
+        if (Date.now() + offset >= d.go) up = true;   // the screen came in halfway: no launch
+        stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .7 }));
+        box = document.createElement("div");
+        box.className = "pijl";
+        box.innerHTML = `<div class="sky"><canvas></canvas><div class="town">${TOWN}</div><div class="pijl-rocket">${ROCKET}</div><div class="pts"></div><div class="hint"></div><div class="in"></div><ul class="safe"></ul></div>`;
+        setTimeout(() => {
+          if (!d) return;
+          const c = box.querySelector("canvas");
+          c.width = Math.min(1280, c.clientWidth); c.height = Math.round(c.width * c.clientHeight / Math.max(1, c.clientWidth));
+          list(); look(); frame = requestAnimationFrame(draw);
+        }, 0);
+        return box;
+      },
+    };
+  })();
+
   /** What fills the screen: the quiz first, then a bingo, then the winner of the evening. */
   function overlay(p) {
     if (!p) return null;
@@ -361,6 +560,8 @@ const Hub = (() => {
     if (p.rad) return { ...p.rad, phase: "rad-" + p.rad.phase };
     if (p.wod) return { ...p.wod, phase: "wod-" + p.wod.phase };
     if (p.tek) return { ...p.tek, phase: "tek-" + p.tek.phase };
+    if (p.race) return { ...p.race, phase: p.race.phase === "done" ? "race-done" : "race-run" };
+    if (p.pijl) return { ...p.pijl, phase: p.pijl.phase === "done" ? "pijl-done" : "pijl-fly" };
     if (p.nooit) return { ...p.nooit, phase: "nooit-" + p.nooit.phase };
     if (p.trivia) return { ...p.trivia, phase: "trivia-" + p.trivia.phase };
     if (p.bingo && p.bingo.show) return { phase: "bingo", id: "b" + p.bingo.show.name + p.bingo.show.rank, ...p.bingo.show };
@@ -413,8 +614,11 @@ const Hub = (() => {
     else if (q.phase === "winner") sound(q.kind === "stand" ? "roll" : "fanfare");
     else if (q.phase === "buzz-who") sound("buzz");
     else if (q.phase === "buzz-open") sound("go");
-    else if (["guess", "buzz-wait", "nooit-ask", "trivia-ask", "wod-choose", "tek-choose"].includes(q.phase)) sound("question");
+    else if (["guess", "buzz-wait", "nooit-ask", "trivia-ask", "wod-choose", "tek-choose", "pijl-fly"].includes(q.phase)) sound("question");
+    else if (q.phase === "pijl-done") sound(q.won.length ? "yes" : "womp");
     else if (q.phase === "tek-draw") sound("go");
+    else if (q.phase === "race-run") sound("raceline");
+    else if (q.phase === "race-done") setTimeout(() => sound("racewin"), clockLeft === 0 ? 700 : 0);
     else if (q.phase === "tek-done") setTimeout(() => sound(q.n ? "yes" : "womp"), clockLeft === 0 ? 700 : 0);
     else if (["reveal", "year", "nooit-result", "trivia-result", "wod-truth", "wod-dare"].includes(q.phase))
       setTimeout(() => sound("reveal"), clockLeft === 0 ? 700 : 0);   // after time's up, not on top of it
@@ -423,6 +627,7 @@ const Hub = (() => {
     const card = box.querySelector(".card");
     card.replaceChildren();
     card.classList.toggle("tek", q.phase === "tek-draw" || q.phase === "tek-done");
+    card.classList.toggle("racing", q.phase === "race-run" || q.phase === "pijl-fly");
     card.classList.toggle("over", q.phase === "tek-done");
     const add = (cls, text, icon) => {
       const e = document.createElement("div");
@@ -573,6 +778,49 @@ const Hub = (() => {
           li.innerHTML = `<span class="n">${k + 1}</span>`;
           s.textContent = n;
           b.textContent = `+${pts}`;
+          li.append(s, b);
+          ol.append(li);
+        });
+        card.append(ol);
+      }
+    } else if (q.phase === "race-run") {
+      add("q", "Pakjesrace", "sparkles");
+      if (q.prize) addRich("sub prize", "De winnaar: " + q.prize, "trophy");
+      card.append(Race.card(q));
+    } else if (q.phase === "pijl-fly") {
+      add("q", "Vuurpijl op scherp", "rocket");
+      card.append(Pijl.card(q));
+    } else if (q.phase === "pijl-done") {
+      const best = q.won.slice(0, 3);
+      add("q", `Geknald bij ${q.at}`, "rocket");
+      add("big", best.length ? best[0][0] : "Iedereen te laat");
+      add("sub", best.length ? "durfde het langst te wachten" : "Niemand drukte op tijd op Stop", best.length ? "crown" : "timer");
+      if (best.length) {
+        const ol = document.createElement("ol");
+        best.forEach(([name, pts], k) => {
+          const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("b");
+          li.innerHTML = `<span class="n">${k + 1}</span>`;
+          s.textContent = name;
+          b.textContent = `+${pts}`;
+          li.append(s, b);
+          ol.append(li);
+        });
+        card.append(ol);
+        if (q.lost.length) add("sub fris", `Te laat: ${q.lost.slice(0, 6).join(", ")}${q.lost.length > 6 ? ` en nog ${q.lost.length - 6}` : ""}`);
+      }
+    } else if (q.phase === "race-done") {
+      const best = q.runners.filter(r => r[1]).slice(0, 3);
+      add("q", "Pakjesrace", "trophy");
+      add("big", best.length ? best[0][0] : "Niemand tikte");
+      add("sub", best.length ? (best[0][1] >= q.goal ? "is als eerste bij de finish" : "kwam het verst") : "Volgende keer beter", best.length ? "crown" : "timer");
+      if (best.length && q.prize) addRich("sub prize", q.prize, "trophy");
+      if (best.length) {
+        const ol = document.createElement("ol");
+        best.forEach(([name], k) => {
+          const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("b");
+          li.innerHTML = `<span class="n">${k + 1}</span>`;
+          s.textContent = name;
+          b.textContent = `+${q.points[k]}`;
           li.append(s, b);
           ol.append(li);
         });
@@ -1024,8 +1272,8 @@ const Hub = (() => {
   const GUEST_NAMES = { jam: "de Spotify Jam", skip: "Overslaan", quiz: "Raad het nummer", msg: "Berichten sturen",
     photos: "Foto's sturen", next: "Stem het volgende nummer", bingo: "Muziekbingo", req: "Verzoeknummers",
     year: "Raad het jaar", buzz: "Snelle ronde", nooit: "Ik heb nog nooit…", trivia: "PubQuiz", wod: "Waarheid of durven",
-    rad: "Rad van fortuin", tek: "Tekenen en raden" };
-  const GAME_KEYS = ["quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek", "bingo", "next"];   // these also get a sound
+    rad: "Rad van fortuin", tek: "Tekenen en raden", race: "Pakjesrace", pijl: "Vuurpijl op scherp" };
+  const GAME_KEYS = ["quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek", "race", "pijl", "bingo", "next"];   // these also get a sound
   let guestHasSeen = null, newTimer = 0;
   function newOnGuestPage(has) {
     if (!has) return;
@@ -1149,5 +1397,5 @@ const Hub = (() => {
   start();
   /** Whether the Hub lets the screens show "Nieuw in FeestDisplay": true or false, null before the Hub has answered. */
   const revealOn = () => reveal;
-  return { fillSettings, revealOn };
+  return { fillSettings, revealOn, art };
 })();

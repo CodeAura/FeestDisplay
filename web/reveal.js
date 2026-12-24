@@ -6,7 +6,7 @@
 // ?reveal=1 always plays it, ?reveal=0 never (and not in the Home Assistant card).
 "use strict";
 const Reveal = (() => {
-  const VERSION = ["5.5", "5.14"];
+  const VERSION = ["5.14", "5.15"];
   // What guests can do: a short handy thing, then an epic one, and the best last. [demo, title, line, the words of an
   // epic one: two short sentences].
   const ITEMS = [
@@ -19,12 +19,27 @@ const Reveal = (() => {
     ["msg", "Zet iets op het scherm", "Stuur een berichtje vanaf je telefoon."],
     ["nooit", "Ik heb nog nooit…", "Antwoord eerlijk. Het scherm laat zien hoeveel gasten het wel deden.", "Eerlijk zijn. Iedereen kijkt."],
     ["photos", "Deel je foto's", "Ze komen in het album van de avond."],
-    ["tek", "Tekenen en raden", "Eén gast tekent op de telefoon, live op dit scherm. De rest raadt wat het is.", "Jij tekent. Iedereen raadt."],
     ["help", "Hulp nodig?", "Op de gastenpagina zie je bij wie je terechtkunt."],
     ["req", "Vraag je nummer aan", "Zoek het op je telefoon. Is het goedgekeurd, dan staat je naam erbij onder Hierna.", "Jouw nummer. Jouw naam."],
+    ["teken", "Tekenen en raden", "Eén gast tekent op de telefoon, live op dit scherm. De rest raadt wat het is.", "Jij tekent. Iedereen raadt."],
   ];
-  const ID = "games:" + ITEMS.map(([k]) => k).join(",");   // what a screen remembers once it has shown them all
-  const fresh = () => { const seen = (store.get("reveal_seen") || "").replace(/^games:/, "").split(","); return ITEMS.filter(([k]) => !seen.includes(k)); };
+  // The holiday games: the big reveal at the end, on a screen that went completely dark. Only while they are there or
+  // coming up (hub/sp_race.py, hub/sp_pijl.py): the race from 19 to 27 December, the rocket from 19 December to 2 January.
+  // [key, title, line, when]
+  const HOLIDAY = [
+    ["race", "Pakjesrace", "Tik je slee als eerste over de finish.", "Tijdelijk, t/m 27 december"],
+    ["pijl", "Vuurpijl op scherp", "Pak je punten voordat hij knalt.", "Tijdelijk, van 28 december t/m 2 januari"],
+  ];
+  function holiday() {
+    if (params.get("reveal") === "1" && params.get("tijdelijk") === "1") return HOLIDAY;   // for testing, on any day
+    const n = new Date(), m = n.getMonth() + 1, d = n.getDate();
+    return HOLIDAY.filter(([k]) => m === 12 && d >= 19 ? k === "pijl" || d <= 27 : m === 1 && d <= 2 && k === "pijl");
+  }
+  const seen = () => (store.get("reveal_seen") || "").replace(/^games:/, "").split(",");
+  const unseen = list => { const s = params.get("reveal") === "1" ? [] : seen();   // ?reveal=1: always all of it
+    return list.filter(([k]) => !s.includes(k)); };
+  const fresh = () => unseen(ITEMS), all = () => [...fresh(), ...unseen(holiday())];
+  const ID = () => "games:" + [...ITEMS, ...holiday()].map(([k]) => k).join(",");   // what a screen remembers once it has shown them all
   const SHOW = 2.9, EPIC = 1.8;   // seconds per handy thing, and for the big words before an epic one (its demo gets longer)
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -76,16 +91,6 @@ const Reveal = (() => {
         .from(box.querySelector(".q"), { y: 24, opacity: 0, duration: .6, ease: "power3.out" })
         .from(box.querySelectorAll("li"), { x: -40, opacity: 0, duration: .6, ease: "power3.out", stagger: .25 }, .9)
         .add(() => box.querySelector("li").classList.add("on"), 1.9);
-      return [box, tl];
-    },
-    tek(gs) {   // a house, drawn stroke by stroke, and then someone has it
-      const lines = [["M60 118h80v62H60z", "#1b1f1c"], ["M48 122l52-46 52 46", "#d93a32"], ["M92 180v-34h18v34", "#8a5a34"], ["M176 44a15 15 0 1 1-.1 0", "#f08a24"]];
-      const box = el("div", "demo tek", `<svg viewBox="0 0 220 200"><rect width="220" height="200" rx="10" fill="#f6f7f2"/>` +
-        lines.map(([d, c]) => `<path d="${d}" stroke="${c}" pathLength="1"/>`).join("") + `</svg><div class="say"><b>Lisa</b> Een huis!<span>+84</span></div>`);
-      const tl = gs.timeline()
-        .from(box.querySelector("svg"), { scale: .8, opacity: 0, duration: .5, ease: "back.out(1.4)" })
-        .fromTo(box.querySelectorAll("path"), { strokeDashoffset: 1.05 }, { strokeDashoffset: 0, duration: .5, ease: "power1.inOut", stagger: .42 }, .4)
-        .from(box.querySelector(".say"), { y: 24, scale: .8, opacity: 0, duration: .45, ease: "back.out(2)" }, 2.3);
       return [box, tl];
     },
     scan(gs) {   // a phone moves over the code, and it is connected
@@ -274,11 +279,126 @@ const Reveal = (() => {
       .to(box.querySelector(".rays"), { opacity: 0, duration: .3 }, EPIC - .3);
   }
 
+  /** Tekenen en raden, over the whole screen: it turns into a sheet of paper, a giant pencil draws, the guesses fly in,
+   *  and then someone has it and the drawing comes alive. Returns the timeline. */
+  const PAINT = 7.6;
+  function paint(gs, root, title) {
+    const S = typeof Sound !== "undefined" ? Sound : null;
+    const lines = [["M60 118h80v62H60z", "#1b1f1c", .75], ["M46 122l54-48 54 48", "#d93a32", .5], ["M90 180v-36h20v36", "#8a5a34", .4], ["M118 130h14v14h-14z", "#2f7fd6", .35],
+      ["M126 96v-22h12v32", "#1b1f1c", .3], ["M184 30a15 15 0 1 1-.1 0", "#f08a24", .4]];
+    const box = el("div", "paint", `<svg viewBox="0 0 220 200"><g class="rays2" stroke="#f08a24">${[...Array(10)].map((_, i) => `<path d="M184 21v-9" transform="rotate(${i * 36} 184 45)"/>`).join("")}</g>` +
+      `<g class="smoke"><circle cx="133" cy="66" r="5"/><circle cx="139" cy="54" r="7"/><circle cx="134" cy="38" r="9"/></g><rect class="lamp" x="118" y="130" width="14" height="14"/>` +
+      lines.map(([d, c]) => `<path class="l" d="${d}" stroke="${c}" pathLength="1"/>`).join("") +
+      `<g class="pen"><g transform="rotate(35)"><path d="M0 0l-6-15h12z" fill="#f3d3a2"/><path d="M0 0l-2.2-5.5h4.4z" fill="#1b1f1c"/><path d="M-6-15h12v-62h-12z" fill="#ffc83d"/><path d="M-2-15h4v-62h-4z" fill="#ffdf85"/><path d="M-6-77h12v-6h-12z" fill="#b9c0c7"/><path d="M-6-83h12v-7q0-4-6-4t-6 4z" fill="#ef7d8a"/></g></g></svg>` +
+      `<div class="gs a"><b>Daan</b>Een tent?</div><div class="gs b"><b>Noor</b>Een kasteel?</div><div class="gs c"><b>Tim</b>Een vogelhuisje?</div>` +
+      `<div class="hit"><small>Lisa heeft het</small><b>Een huis!</b><span>+84</span></div><div class="flash"></div><div class="name"><b>${esc(title)}</b><span>Nieuw</span></div>`);
+    root.append(box);
+    const q = x => box.querySelector(x), all = x => box.querySelectorAll(x), pen = q(".pen"), tl = gs.timeline({ onComplete: () => box.remove() });
+    const at = (x, y) => pen.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    at(230, -40);
+    tl.fromTo(box, { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(75% at 50% 50%)", duration: .55, ease: "power3.in" }, 0)
+      .call(() => sound("special"), null, .1);
+    let t = .5, from = [230, -40];
+    all(".l").forEach((path, i) => {   // the pencil goes to where the line starts, and draws it
+      const len = path.getTotalLength(), a = path.getPointAtLength(0), b = path.getPointAtLength(len), f = from, go = { v: 0 }, d = { v: 0 }, long = lines[i][2];
+      tl.to(go, { v: 1, duration: .16, ease: "power2.inOut", onUpdate: () => at(f[0] + (a.x - f[0]) * go.v, f[1] + (a.y - f[1]) * go.v) }, t)
+        .fromTo(path, { strokeDashoffset: 1.05 }, { strokeDashoffset: 0, duration: long, ease: "none" }, t + .16)
+        .to(d, { v: 1, duration: long, ease: "none", onUpdate: () => { const p = path.getPointAtLength(len * d.v); at(p.x, p.y); } }, t + .16);
+      from = [b.x, b.y];
+      t += .16 + long;
+    });
+    [[".a", 1.5], [".b", 2.4], [".c", 3.3]].forEach(([c, w]) => tl.call(() => sound("pop"), null, w)
+      .fromTo(q(c), { scale: 0, rotation: -14 }, { scale: 1, rotation: 0, duration: .4, ease: "back.out(2.4)" }, w)
+      .to(q(c), { x: "1.2cqmin", duration: .06, yoyo: true, repeat: 5 }, w + .5)   // no…
+      .to(q(c), { opacity: .45, scale: .88, duration: .25 }, w + .8));
+    const hit = t + .25;
+    tl.to(pen, { opacity: 0, duration: .15 }, hit - .15)
+      .call(() => { if (S) S.bang(); sound("yes"); sparks(gs, box, 80); setTimeout(() => box.isConnected && sparks(gs, box, 50), 300); }, null, hit)
+      .fromTo(q(".flash"), { opacity: 1 }, { opacity: 0, duration: .6, immediateRender: false }, hit)
+      .to(all(".gs"), { opacity: 0, scale: 0, duration: .2 }, hit - .1)
+      .fromTo(q(".hit"), { scale: 5, opacity: 0, rotation: 8 }, { scale: 1, opacity: 1, rotation: -4, duration: .32, ease: "power4.in" }, hit - .28)
+      .fromTo(q("svg"), { scale: 1 }, { scale: 1.06, duration: .5, ease: "elastic.out(1.4, .35)" }, hit)
+      .to(q(".lamp"), { opacity: 1, duration: .2 }, hit + .1)   // the house comes alive
+      .fromTo(q(".rays2"), { opacity: 0, rotation: 0, svgOrigin: "184 45" }, { opacity: 1, rotation: 60, svgOrigin: "184 45", duration: 2.4, ease: "none" }, hit)
+      .fromTo(all(".smoke circle"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .6, stagger: .3 }, hit + .1)
+      .fromTo(q(".hit span"), { scale: 0 }, { scale: 1, duration: .45, ease: "back.out(3)" }, hit + .5)
+      .fromTo(q(".name"), { y: "14cqh", opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: "back.out(1.5)" }, .9)
+      .to(box, { clipPath: "circle(0% at 50% 50%)", duration: .4, ease: "power3.in" }, PAINT - .4);
+    return tl;
+  }
+
+  /** The big reveal: everything goes black and quiet, a heartbeat, and then each holiday game crashes in.
+   *  Returns [timeline, seconds]. */
+  function bigReveal(gs, root, games) {
+    const lite = document.body.classList.contains("lite"), S = typeof Sound !== "undefined" ? Sound : null;
+    const art = typeof Hub !== "undefined" && Hub.art ? Hub.art : { sleigh: () => "", rocket: "" };
+    const box = el("div", "big", `<div class="wait">${games.length > 1 ? "Wacht. Er is nog iets…" : "Wacht. Er is nog één ding…"}</div><div class="scene"></div><div class="flash"></div>`);
+    root.append(box);
+    const scene = box.querySelector(".scene"), wait = box.querySelector(".wait"), flash = box.querySelector(".flash"), tl = gs.timeline();
+    const beat = at => tl.call(() => { if (S) S.climb(0); }, null, at).call(() => { if (S) S.climb(.1); }, null, at + .22)
+      .fromTo(wait, { scale: 1 }, { scale: 1.05, duration: .12, yoyo: true, repeat: 1, ease: "power1.out" }, at);
+    tl.call(() => document.body.classList.add("blackout"), null, 0)   // the garland and the snow go out too
+      .fromTo(box, { opacity: 0 }, { opacity: 1, duration: .7, ease: "power1.in" }, 0)
+      .fromTo(wait, { opacity: 0 }, { opacity: 1, duration: .8 }, 1.5);
+    beat(1.9); beat(2.8); beat(3.5);
+    tl.to(wait, { opacity: 0, duration: .3 }, 4.1).call(() => { if (S) S.whoosh(1); }, null, 3.7);
+    let at = 4.6;
+    games.forEach(([key, title, line, when], i) => {
+      const race = key === "race", hit = at + (race ? 1.5 : 1.3), out = hit + 4.2, s = el("div", "g " + key,
+        `<div class="rays"></div><div class="ring"></div><div class="ring"></div>` +
+        (race ? `<div class="run">${["#2f8f4e", "#3b82d6", "#e0a92e"].map(c => `<div>${art.sleigh(c)}</div>`).join("")}</div>` : `<div class="stars">${"<i></i>".repeat(lite ? 20 : 50)}</div>`) +
+        `<div class="art">${race ? art.sleigh("#c8323a") : art.rocket}</div>` +
+        `<div class="say"><b>${esc(title)}</b><p>${esc(line)}</p><span>${esc(when)}</span></div>`);
+      const q = x => s.querySelector(x), pic = q(".art");
+      s.style.visibility = "hidden";
+      scene.append(s);
+      tl.set(s, { visibility: "visible" }, at);
+      if (race) {   // three sleighs shoot past in the dark, and then the big one comes in
+        tl.call(() => { sound("racego"); if (S) S.whoosh(1.2); }, null, at)
+          .fromTo(s.querySelectorAll(".run > div"), { x: "-60cqw" }, { x: "150cqw", duration: 1.15, ease: "power1.in", stagger: .16 }, at)
+          .fromTo(pic, { x: "-120cqw", rotation: -8 }, { x: 0, rotation: 0, duration: .5, ease: "power3.in" }, hit - .5)
+          .to(pic, { y: "-1.4cqmin", rotation: -1.5, duration: .22, yoyo: true, repeat: 15, ease: "sine.inOut" }, hit + .3);
+      } else {      // the rocket climbs out of the dark and goes off
+        s.querySelectorAll(".stars i").forEach(e => { e.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;opacity:${.2 + Math.random() * .6}`; });
+        tl.call(() => { if (S) S.rocket(1.3, 1); }, null, at)
+          .fromTo(pic, { y: "95cqh" }, { y: 0, duration: 1.3, ease: "power2.out" }, at)
+          .fromTo(pic, { rotation: -2 }, { rotation: 2, duration: .08, yoyo: true, repeat: 15 }, at)
+          .fromTo(q(".stars"), { y: "-20cqh" }, { y: "6cqh", duration: 5.5, ease: "power1.out" }, at);
+      }
+      tl.call(() => { if (S) { if (race) S.bang(); else { S.shell(1); setTimeout(() => S.shell(.8), 190); } } sparks(gs, s, 90); setTimeout(() => s.isConnected && sparks(gs, s, 60), 260); }, null, hit)
+        .fromTo(flash, { opacity: 1 }, { opacity: 0, duration: .8, ease: "power2.out", immediateRender: false }, hit)
+        .fromTo(q(".rays"), { opacity: 0, scale: .5, rotation: 0 }, { opacity: 1, scale: 1.1, duration: .7, ease: "power3.out" }, hit)
+        .to(q(".rays"), { rotation: 40, duration: 4.2, ease: "none" }, hit)
+        .fromTo(s.querySelectorAll(".ring"), { scale: .05, opacity: 1 }, { scale: 1, opacity: 0, duration: 1.1, ease: "power2.out", stagger: .16, immediateRender: false }, hit)
+        .fromTo(q("b"), { scale: 5, opacity: 0 }, { scale: 1, opacity: 1, duration: .32, ease: "power4.in" }, hit - .28)
+        .fromTo(scene, { x: 0, y: 0 }, { keyframes: [{ x: "1.6cqmin", y: "-1.2cqmin" }, { x: "-1.4cqmin", y: "1cqmin" }, { x: ".8cqmin", y: ".6cqmin" }, { x: 0, y: 0 }], duration: .4 }, hit)
+        .fromTo(q("p"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: "power3.out" }, hit + .6)
+        .fromTo(q("span"), { scale: 0 }, { scale: 1, duration: .5, ease: "back.out(2.4)" }, hit + 1.1)
+        .call(() => { if (S) S.sparkle(); }, null, hit + 1.1)
+        .to(s, { opacity: 0, duration: .45, ease: "power2.in" }, out - .45);
+      if (!race) {   // it is gone: only fireworks, left and right of the words
+        tl.to(pic, { scale: 1.6, opacity: 0, duration: .12 }, hit);
+        [[1.3, "22%", "24%"], [2, "79%", "28%"], [2.7, "30%", "80%"], [3.1, "72%", "78%"]].forEach(([t, left, top]) => tl.call(() => {
+          const spot = el("div", "pop");
+          spot.style.cssText = `left:${left};top:${top}`;
+          s.append(spot);
+          if (S) S.shell(.6);
+          sparks(gs, spot, 36);
+        }, null, hit + t));
+      }
+      if (i < games.length - 1) beat(out + .25);   // dark again, one heartbeat
+      at = out + (i < games.length - 1 ? 1 : 0);
+    });
+    tl.call(() => document.body.classList.remove("blackout"), null, at).to(box, { opacity: 0, duration: .6, onComplete: () => box.remove() }, at);
+    return [tl, at + .2];
+  }
+
   // ---------- the whole show ----------
   function play(gs, show) {
     show = show || { intro: `<div class="eyebrow">Dit kun jij op het feest</div>` +
         `<div class="ver"><span class="old">${VERSION[0]}</span><span class="new">${VERSION[1]}</span></div>`,
-      items: (fresh().length ? fresh() : ITEMS).map(([demo, title, line, epic]) => [DEMOS[demo], title, line, epic]), show: SHOW, seen: ID,
+      items: (all().length ? fresh() : ITEMS).map(([demo, title, line, epic]) => [DEMOS[demo] || null, title, line, epic]), show: SHOW, seen: ID(),
+      big: all().length ? unseen(holiday()) : holiday(),
       outro: ["Veel plezier vanavond", "Scan de QR-code en kijk wat er nu aanstaat"] };
     const items = show.items;
     const root = el("div", "", "");
@@ -298,12 +418,14 @@ const Reveal = (() => {
     document.body.append(root);
     const $ = s => root.querySelector(s), mark = $(".mark"), svg = mark.querySelector("svg");
     const slot = $(".slot"), num = $(".num"), h2 = $("h2"), p = $(".txt p");
-    let ended = false;
+    let ended = false, big = null;
     const end = () => {
       if (ended) return;
       ended = true;
       if (show.seen) store.set("reveal_seen", show.seen);   // only once it was seen to the end: cut off, it plays again at the next start
-      gs.to(root, { opacity: 0, duration: .7, ease: "power1.out", onComplete: () => { tl.kill(); root.remove(); } });
+      gs.to(root, { opacity: 0, duration: .7, ease: "power1.out", onComplete: () => { tl.kill(); if (big) big.kill(); root.remove(); } });
+      document.body.classList.remove("blackout");
+      if (big) big.pause();   // no more bangs after a click
     };
 
     const tl = gs.timeline({ onComplete: end });
@@ -338,11 +460,12 @@ const Reveal = (() => {
       if (epic) {
         tl.add(() => { slot.replaceChildren(); num.textContent = h2.textContent = p.textContent = ""; slam(gs, root, epic); }, at)
           .to(mark, { opacity: 0, duration: .2 }, at).to(mark, { opacity: 1, duration: .4 }, at + lead)
-          .call(() => { sound("yes"); sparks(gs, slot, 48); }, null, at + lead + 2.7);   // where the demos of the epic ones land
+          .call(() => { if (demo) { sound("yes"); sparks(gs, slot, 48); } }, null, at + lead + 2.7);   // where the demos of the epic ones land
         at += lead;
       }
-      const SHOW_S = show.show + (epic ? 1.1 : 0);
+      const SHOW_S = demo ? show.show + (epic ? 1.1 : 0) : PAINT;
       tl.add(() => {
+        if (!demo) { big = paint(gs, root, title); return; }   // the whole screen instead of the stage
         const [box, dtl] = demo(gs);
         if (show.day) sound("card");
         slot.replaceChildren(box);
@@ -366,6 +489,13 @@ const Reveal = (() => {
       at += SHOW_S;
     });
 
+    if (show.big && show.big.length) {
+      const probe = bigReveal(gs, el("div"), show.big);   // only for how long it takes
+      probe[0].kill();
+      tl.add(() => { slot.replaceChildren(); num.textContent = h2.textContent = p.textContent = ""; big = bigReveal(gs, root, show.big)[0]; }, at);
+      at += probe[1];
+    }
+
     // The end: the logo comes back to the middle, one line, and the party screen appears.
     tl.add(() => { slot.replaceChildren(); if (show.day) sound("bye"); }, at)
       .to([$(".prog"), $(".stage")], { opacity: 0, duration: .4 }, at)
@@ -381,7 +511,7 @@ const Reveal = (() => {
   /** After the startup screen: plays it when this screen hasn't seen this version yet. */
   function maybe(gs) {
     const ask = params.get("reveal");
-    if (ask === "0" || (ask !== "1" && (!fresh().length || params.get("splash") === "0"))) return;
+    if (ask === "0" || (ask !== "1" && (!all().length || params.get("splash") === "0"))) return;
     if (typeof HA !== "undefined" && HA.embedded() && ask !== "1") return;   // a small card on a dashboard: not there
     if (!gs) return;   // reduced motion: the dashboard's "Wat is er nieuw" tells it too
     // The host can switch it off in the dashboard (Scherm & songtekst). Wait a moment for the Hub's first answer;

@@ -248,6 +248,10 @@ class FeestDisplayHubCard extends HTMLElement {
         ${toggle("tek", "Tekenen en raden", pa.tek_on)}
         ${pa.tek_on ? `<button class="chip" data-a="tek-pick">Volgende tekenaar</button>` : ""}
         ${pa.tek ? `<button class="chip" data-a="tek-stop">Tekening weg</button>` : ""}
+        ${pa.race_season ? toggle("race", "Pakjesrace", pa.race_on) : ""}
+        ${pa.race_on ? `<button class="chip" data-a="race-go">Race starten</button>` : ""}
+        ${pa.pijl_season ? toggle("pijl", "Vuurpijl op scherp", pa.pijl_on) : ""}
+        ${pa.pijl_on ? `<button class="chip" data-a="pijl-go">Aansteken</button>` : ""}
         ${toggle("spicy", "Pittig (18+)", pa.spicy)}
       </div>
       ${this._games(pa)}
@@ -453,10 +457,12 @@ class FeestDisplayHubCard extends HTMLElement {
     if (a === "bigpause-go") return this._do("bigpause-go", {}, "Dit is het laatste nummer voor de Party Break.");
     if (a === "rad-spin") return this._do("rad", {}, "Het rad draait op de schermen.");
     if (a === "wod-pick") return this._do("wod", {}, "De volgende speler is gekozen.");
+    if (a === "pijl-go") return this._do("pijl", {}, "De schermen tellen af. Over 10 seconden gaat hij de lucht in.");
+    if (a === "race-go") return this._do("race", {}, "De schermen tellen af. Over 10 seconden begint het.");
     if (a === "tek-pick") return this._do("tek", {}, "De volgende tekenaar is gekozen.");
     if (a === "tek-stop") return this._do("tek", { stop: true }, "De tekening is van de schermen.");
     if (a === "wod-ok" || a === "wod-skip") return this._do("wod", { ok: a === "wod-ok" }, a === "wod-ok" ? "Gedaan: 25 punten." : "Overgeslagen.");
-    if (["quiz", "next", "bingo", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek"].includes(a)) return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
+    if (["quiz", "next", "bingo", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek", "race", "pijl"].includes(a)) return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
     if (a === "requests") return this._do("requests", { on }, on ? "Gasten kunnen nummers aanvragen." : "Verzoeknummers staan uit.");
     if (a === "request") return this._do("request", { id: b.dataset.id, ok: on }, !on ? "Afgewezen." : this._state && this._state.dj && this._state.dj.name ? "Staat op de DJ-pagina bij Straks draaien." : "Staat in de wachtrij.");
     if (a === "winner") return this._do("winner", { kind: b.dataset.kind }, "Staat 30 seconden op alle schermen.");

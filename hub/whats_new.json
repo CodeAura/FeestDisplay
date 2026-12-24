@@ -1,8 +1,25 @@
 {
-  "version": "5.14.0",
-  "title": "Wie vroeg dit nummer aan?",
-  "lead": "De naam van de gast staat nu bij Hierna. En de uitleg is helemaal bijgewerkt.",
+  "version": "5.15.0",
+  "title": "Twee spellen voor de feestdagen",
+  "lead": "De Pakjesrace voor kerst en Vuurpijl op scherp voor oud en nieuw. Daarna zijn ze vanzelf weer weg.",
   "releases": [
+    {
+      "version": "5.15",
+      "items": [
+        [
+          "sparkles",
+          "Pakjesrace",
+          "Gasten racen met hun telefoon in een slee met rendier naar de finish op het grote scherm. Jij vult de prijs in. Tijdelijk, tot en met 27 december.",
+          "spellen"
+        ],
+        [
+          "rocket",
+          "Vuurpijl op scherp",
+          "De punten stijgen met de vuurpijl mee. Druk op Stop voordat hij knalt, anders heb je niets. Tijdelijk, van 28 december tot en met 2 januari.",
+          "spellen"
+        ]
+      ]
+    },
     {
       "version": "5.14",
       "items": [

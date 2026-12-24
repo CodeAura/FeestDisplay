@@ -235,9 +235,33 @@ Opent een gast de gastenpagina voor het eerst, dan ziet hij **Dit kun jij vanavo
 
 Na een update met iets nieuws voor gasten ziet iedere gast **Dit kun jij vanavond** nog één keer.
 
+## Pakjesrace (alleen met kerst)
+
+De Pakjesrace is een **tijdelijk spel**. Van **19 tot en met 27 december** staat het in het dashboard bij **Spellen**. Daarna verdwijnt het vanzelf: uit het dashboard, van de gastenpagina, van de schermen en uit de kaart voor Home Assistant. Loopt er dan nog een race, dan stopt die. De Hub kijkt naar de datum van de computer waar hij op draait, welke decoratie je ook kiest.
+
+1. Klik op **Starten**. Gasten zetten op hun telefoon **Ik doe mee** aan.
+2. Klik op **Race starten**. De schermen tellen 10 seconden af; tot dan kan iedereen nog aansluiten.
+3. De hele telefoon wordt één grote knop: wie het snelst tikt, ziet zijn slee het hardst vooruitgaan.
+
+Op de schermen trekken rendieren de sleeën door de sneeuw, met rinkelende bellen erbij en Jingle Bells voor de winnaar. Op trage tv's bewegen de sleeën wel, maar draven de rendieren niet.
+
+Wie als eerste 150 keer tikt, wint. Is er na 30 seconden nog niemand binnen, dan wint wie het verst is. De eerste drie krijgen **100**, **60** en **30 punten**. Er passen 16 gasten op de baan; zijn er meer, dan gaan de volgende keer de gasten voor die nog niet meededen. Meer dan 14 tikken per seconde telt de Hub niet mee.
+
+Bij **Prijs voor de winnaar** vul je zelf een prijs in, bijvoorbeeld _Mag het eerste cadeautje openmaken_. Die staat op de telefoons, bij de start op de schermen en daarna bij de winnaar. Laat je het leeg, dan gaat het alleen om de punten.
+
+## Vuurpijl op scherp (alleen met oud & nieuw)
+
+Ook dit is een **tijdelijk spel**: het staat er van **28 december tot en met 2 januari** en verdwijnt daarna vanzelf overal.
+
+1. Klik op **Starten**. Gasten zetten op hun telefoon **Ik doe mee** aan.
+2. Klik op **Aansteken**. Na 10 seconden aftellen gaat de vuurpijl omhoog en lopen de punten op: eerst langzaam, dan steeds sneller.
+3. Wie op zijn telefoon op **Stop** drukt, houdt de punten van dat moment. Knalt de vuurpijl eerst, dan krijgt hij niets.
+
+De vuurpijl knalt ergens tussen 2,5 en 20 seconden, elke keer op een ander moment. Na 10 seconden is hij 35 punten waard, na 20 seconden 100. Op de schermen zie je wie er al gestopt is en hoeveel er nog in de lucht zijn. Heeft iedereen op Stop gedrukt, dan knalt hij meteen.
+
 ## Stand van de avond
 
-Alle punten van **Raad het nummer**, **Raad het jaar**, de **Snelle ronde**, **Muziekbingo**, **Stem het volgende nummer**, **PubQuiz**, **Waarheid of durven** en **Tekenen en raden** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Halverwege laat **Tussenstand tonen** de stand tot nu toe 30 seconden op alle schermen zien. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
+Alle punten van **Raad het nummer**, **Raad het jaar**, de **Snelle ronde**, **Muziekbingo**, **Stem het volgende nummer**, **PubQuiz**, **Waarheid of durven**, **Tekenen en raden** en de tijdelijke spellen **Pakjesrace** en **Vuurpijl op scherp** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Halverwege laat **Tussenstand tonen** de stand tot nu toe 30 seconden op alle schermen zien. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
 
 De stand staat alleen in het geheugen van de Hub; stopt de Hub, dan is hij weg.
 

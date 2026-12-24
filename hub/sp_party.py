@@ -31,6 +31,8 @@ import time
 import unicodedata
 
 import sp_hosts
+import sp_pijl
+import sp_race
 import sp_rules
 
 QUIZ_GUESS_S = 15      # title, cover and lyrics stay hidden this long after a song starts
@@ -441,7 +443,7 @@ def _clean(text: str, n: int) -> str:
     return re.sub(r"\s+", " ", text).strip()[:n]
 
 
-class Party:
+class Party(sp_race.Race, sp_pijl.Pijl):
     def __init__(self, cfg: dict):
         self.cfg = cfg
         cfg.setdefault("upnext", 3)          # how many upcoming songs the screens show
@@ -523,6 +525,8 @@ class Party:
         self.tek_turns = {}                  # voter -> how often picked tonight
         self.tek_used = []
         self.tek_next = 0.0
+        self.race_init()                     # the Pakjesrace, with Christmas only (sp_race.py)
+        self.pijl_init()                     # Vuurpijl op scherp, with New Year only (sp_pijl.py)
         # Rad van fortuin
         self.rad_on = False
         self.rad_in = set()                  # voters who signed up
@@ -661,7 +665,7 @@ class Party:
 
     # ---------- quiz ----------
     # One game at a time: starting one stops whichever was on. ("Stem het volgende nummer" is not a game here.)
-    GAMES = ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek", "bingo")
+    GAMES = ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek", "race", "pijl", "bingo")
 
     def games_on(self):
         return [g for g in self.GAMES if (self.bingo is not None if g == "bingo" else getattr(self, g + "_on"))]
@@ -980,7 +984,7 @@ class Party:
     def _screen_busy(self, now) -> bool:
         """Something else fills the screen now: a quiz round, another game, a bingo or the winner."""
         s = self.screen(int(now * 1000)) or {}
-        return any(k in s for k in ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek", "winner")) or \
+        return any(k in s for k in ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek", "race", "pijl", "winner")) or \
             bool((s.get("bingo") or {}).get("show"))
 
     def games_auto(self, busy=False) -> bool:
@@ -990,6 +994,8 @@ class Party:
         now = time.time()
         self._trivia_settle(now)
         self._tek_settle(now)
+        self.race_tick(now)
+        self.pijl_tick(now)
         for game, go in (("rad", self.rad_spin), ("nooit", self.nooit_ask), ("trivia", self.trivia_ask),
                          ("wod", self.wod_pick), ("tek", self.tek_pick)):
             mins = int(self.cfg.get(game + "_auto", 0) or 0)
@@ -1663,7 +1669,7 @@ class Party:
     # ---------- Home Assistant: what happens in the games and what guests send, as events ----------
     HA_GAMES = {"quiz": "raad_het_nummer", "year": "raad_het_jaar", "buzz": "snelle_ronde", "nooit": "ik_heb_nog_nooit",
                 "trivia": "pubquiz", "wod": "waarheid_of_durven", "rad": "rad_van_fortuin",
-                "tek": "tekenen_en_raden", "bingo": "bingo"}
+                "tek": "tekenen_en_raden", "race": "pakjesrace", "pijl": "vuurpijl_op_scherp", "bingo": "bingo"}
 
     def _ha(self, kind, **data):
         self.ha_new = (self.ha_new + [(kind, data)])[-50:]
@@ -1829,6 +1835,12 @@ class Party:
                           "n": len(t["right"]), "ink": len(t["ink"]), **({"hint": self._tek_hint(now)} if phase == "draw" else {}),
                           **({"word": t["word"], "right": [[n, p] for _, n, p in t["right"][:5]],
                               "points": min(100, TEK_DRAWER * len(t["right"]))} if phase == "done" else {})}
+        race = self.race_screen(now)
+        if race["id"]:
+            out["race"] = race
+        pijl = self.pijl_screen(now)
+        if pijl["id"]:
+            out["pijl"] = pijl
         if now < self.winner_until and self.scores:
             out["winner"] = {"until": int(self.winner_until * 1000), "top": self.top(), "kind": self.winner_kind}
         return out or None
@@ -1906,6 +1918,8 @@ class Party:
                           "text": w["text"], "swapped": w["swapped"], "live": self.wod_live(now),
                           "left": max(0, int(w["until"] - now + 0.99)),
                           "done": w["done"]["ok"] if w["done"] else None} if w else None
+        out.update(self.race_guest(voter, now))
+        out.update(self.pijl_guest(voter, now))
         out["tek_on"] = self.tek_on
         if self.tek_on:
             self._tek_settle(now)
@@ -1953,7 +1967,7 @@ class Party:
                 if self.buzz_on and self.buzz else None,
                 "scores": [{"name": s["name"], "pts": s["pts"], "quiz": s.get("quiz", 0), "bingo": s.get("bingo", 0),
                             "next": s.get("next", 0), "year": s.get("year", 0), "buzz": s.get("buzz", 0),
-                            "wod": s.get("wod", 0), "trivia": s.get("trivia", 0), "tek": s.get("tek", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
+                            "wod": s.get("wod", 0), "trivia": s.get("trivia", 0), "tek": s.get("tek", 0), "race": s.get("race", 0), "pijl": s.get("pijl", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
                 "winner_showing": time.time() < self.winner_until, "winner_kind": self.winner_kind,
                 "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
                 "photos_on": bool(self.cfg.get("photos_on", True)), "album_show": self.cfg.get("album_show", "off"),
@@ -1995,6 +2009,7 @@ class Party:
                 "wod": {"name": self.wod["name"], "choice": self.wod["choice"], "text": self.wod["text"],
                         "live": self.wod_live(), "done": self.wod["done"]["ok"] if self.wod["done"] else None}
                 if self.wod_on and self.wod else None,
+                **self.race_admin(), **self.pijl_admin(),
                 "tek_on": self.tek_on, "tek_players": len(self.tek_here()),
                 "tek_auto": int(self.cfg.get("tek_auto", 0) or 0), "tek_next": self._next_ms("tek"),
                 # Not the word: the host plays along.

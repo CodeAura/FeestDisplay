@@ -203,6 +203,68 @@
   #quiz .card.tek.over .paper { width: min(46cqh, 66cqw); }
   #quiz .card.tek.over .big { font-size: clamp(26px, 8cqh, 100px); margin: .5cqh 0; }
   #quiz .card.tek.over ol { margin-top: 1.4cqh; }
+  /* The Pakjesrace (Christmas only): a lane each, name in front, finish at the end */
+  #quiz .card.racing { width: 90cqw; max-width: none; padding: 2.6cqh 3cqw; margin-top: 9cqh; }
+  #quiz .prize { width: fit-content; max-width: 80cqw; margin: 1cqh auto 0; padding: .3em 1em; border-radius: 99px; background: color-mix(in srgb, var(--accent) 24%, transparent); color: #fff; font-weight: 600; }
+  #quiz .race { position: relative; text-align: left; }
+  #quiz .racetop { display: flex; align-items: center; justify-content: space-between; min-height: 6cqh; font-size: clamp(13px, 3cqh, 34px); color: #fffc; }
+  #quiz .racetop .left { font-size: clamp(22px, 5.6cqh, 70px); font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+  #quiz .lanes { --h: min(8.4cqh, 45cqh / var(--n, 4)); --w: calc(var(--h) * 2.2); }   /* --w: a sleigh with its reindeer */
+  /* The edge of the wood: snowy pines under a moon, with the finish sign at the end */
+  #quiz .wood { position: relative; height: 8.5cqh; margin: 0 calc(var(--h) * .7 + 1.4cqw) 0 16.4cqw; border-radius: 1.6cqh 1.6cqh 0 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 100%22%3E%3Cpath d=%22M30 40l10 22h-5l8 18h-5l8 17H13l8-17h-5l8-18h-5z%22 fill=%22%231c4a38%22/%3E%3Cpath d=%22M30 40l10 22q-4 3-7 0t-7 0t-7 0z%22 fill=%22%23f4f9fd%22/%3E%3Cpath d=%22M39 78q-5 5-9 0t-9 0%22 fill=%22none%22 stroke=%22%23f4f9fd%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M82 8l16 33h-7l13 28h-7l12 26H56l12-26h-7l13-28h-7z%22 fill=%22%23235c44%22/%3E%3Cpath d=%22M82 8l16 33q-6 5-10 0t-11 0t-10 0z%22 fill=%22%23f4f9fd%22/%3E%3Cpath d=%22M96 67q-7 7-14 0t-14 0%22 fill=%22none%22 stroke=%22%23f4f9fd%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M128 48l9 19h-4l7 16h-4l7 15H113l7-15h-4l7-16h-4z%22 fill=%22%2318402f%22/%3E%3Cpath d=%22M128 48l9 19q-3 3-6 0t-6 0t-6 0z%22 fill=%22%23f4f9fd%22/%3E%3Cpath d=%22M136 81q-4 4-8 0t-8 0%22 fill=%22none%22 stroke=%22%23f4f9fd%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M170 24l13 27h-6l11 23h-6l10 21H149l10-21h-6l11-23h-6z%22 fill=%22%231f523d%22/%3E%3Cpath d=%22M170 24l13 27q-5 4-8 0t-9 0t-8 0z%22 fill=%22%23f4f9fd%22/%3E%3Cpath d=%22M181 73q-6 6-11 0t-11 0%22 fill=%22none%22 stroke=%22%23f4f9fd%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M228 2l17 35h-8l14 29h-8l13 27H201l13-27h-8l14-29h-8z%22 fill=%22%2326654a%22/%3E%3Cpath d=%22M228 2l17 35q-6 5-11 0t-12 0t-11 0z%22 fill=%22%23f4f9fd%22/%3E%3Cpath d=%22M243 65q-8 8-15 0t-15 0%22 fill=%22none%22 stroke=%22%23f4f9fd%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M280 42l10 21h-5l8 17h-5l8 16H264l8-16h-5l8-17h-5z%22 fill=%22%231a4533%22/%3E%3Cpath d=%22M280 42l10 21q-3 3-6 0t-7 0t-6 0z%22 fill=%22%23f4f9fd%22/%3E%3Cpath d=%22M289 79q-5 5-9 0t-9 0%22 fill=%22none%22 stroke=%22%23f4f9fd%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M322 16l14 30h-7l12 25h-7l11 24H298l11-24h-7l12-25h-7z%22 fill=%22%23215741%22/%3E%3Cpath d=%22M322 16l14 30q-5 4-9 0t-10 0t-9 0z%22 fill=%22%23f4f9fd%22/%3E%3Cpath d=%22M335 70q-7 7-13 0t-13 0%22 fill=%22none%22 stroke=%22%23f4f9fd%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M372 50l8 18h-4l7 15h-4l6 14H358l6-14h-4l7-15h-4z%22 fill=%22%2318402f%22/%3E%3Cpath d=%22M372 50l8 18q-3 2-6 0t-6 0t-6 0z%22 fill=%22%23f4f9fd%22/%3E%3Cpath d=%22M380 82q-4 4-8 0t-8 0%22 fill=%22none%22 stroke=%22%23f4f9fd%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M0 100V93q50-9 100-2t100-1t100 1t100 2v7z%22 fill=%22%23e9f2f9%22/%3E%3C/svg%3E") 0 100% / auto 92% repeat-x,
+      radial-gradient(circle at 22% 34%, #fff8dc 0 1.5cqh, #fff8dc30 1.7cqh, transparent 5cqh), linear-gradient(#10263f, #35597c); }
+  #quiz .wood b { position: absolute; right: 0; bottom: 1cqh; transform: translateX(calc(50% - .6cqw)); padding: .25em .7em; border-radius: .4em; background: #c8323a; color: #fff;
+    border: .3cqh solid #fff; font-size: clamp(11px, 2.4cqh, 28px); line-height: 1.2; }
+  #quiz .lane { display: flex; align-items: center; gap: 1.4cqw; height: var(--h); }
+  #quiz .lane b { flex: none; width: 15cqw; font-size: min(3.2cqh, 3.4cqw, var(--h) * .5); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Snow, with the two grooves the runners leave behind */
+  #quiz .track { flex: 1; height: 100%; position: relative; padding-right: calc(var(--w) + 1.2cqw);
+    background: linear-gradient(transparent 80%, #a9c3d8 80% 83%, transparent 83% 90%, #a9c3d8 90% 93%, transparent 93%), linear-gradient(#e9f2f9, #d3e2ee); }
+  #quiz .lane:nth-child(odd) .track { background-color: #fff; }
+  #quiz .lane + .lane .track { border-top: 1px solid #b9cede; }
+  #quiz .lane:last-child .track { border-radius: 0 0 1.6cqh 1.6cqh; }
+  #quiz .track::after { content: ""; position: absolute; right: 0; top: -1px; bottom: 0; width: 1.2cqw;   /* the finish: a candy cane */
+    background: repeating-linear-gradient(135deg, #c8323a 0 .7cqw, #fff 0 1.4cqw); }
+  #quiz .lane:last-child .track::after { border-radius: 0 0 1.6cqh 0; }
+  #quiz .run { height: 100%; transition: transform .45s linear; will-change: transform; }
+  #quiz .run svg { display: block; height: 92%; width: var(--w); overflow: visible; }
+  #quiz .run .puff { opacity: 0; }
+  #quiz .moving .puff { opacity: .9; }
+  #quiz .moving .leg { animation: racetrot .22s linear infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+  #quiz .moving .leg.b { animation-direction: alternate-reverse; }
+  @keyframes racetrot { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+  #quiz .moving .run svg { animation: raceride .32s ease-in-out infinite alternate; }
+  @keyframes raceride { from { transform: translateY(3%) rotate(1.5deg); } to { transform: translateY(-5%) rotate(-2deg); } }
+  body.lite #quiz .moving :is(.run svg, .leg) { animation: none; }
+  #quiz .lane em { flex: none; width: calc(var(--h) * .7); height: calc(var(--h) * .7); border-radius: 50%; display: grid; place-items: center;
+    font-style: normal; font-weight: 600; font-size: calc(var(--h) * .38); }
+  #quiz .lane.in em { background: var(--accent); color: #000; }
+  #quiz .race .count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30cqh; font-weight: 700; line-height: 1; pointer-events: none;
+    text-shadow: 0 1cqh 5cqh #000c; animation: pop .35s cubic-bezier(.2, .9, .25, 1); }
+  @media (prefers-reduced-motion: reduce) { #quiz .moving :is(.run svg, .leg) { animation: none; } }
+  /* Vuurpijl op scherp (New Year only) */
+  #quiz .sky { position: relative; height: 60cqh; margin-top: 1.6cqh; border-radius: 2cqh; overflow: hidden; background: linear-gradient(#060b1d, #14264a 70%, #33426e); }
+  #quiz .sky.boom { animation: pijlshake .5s; }
+  @keyframes pijlshake { 0% { filter: brightness(3); } 20% { transform: translate(1cqh, -1cqh); } 40% { transform: translate(-1cqh, .6cqh); } 60% { transform: translate(.6cqh, .4cqh); } 100% { transform: none; filter: none; } }
+  #quiz .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #quiz .town { position: absolute; inset: auto 0 0; height: 14cqh; }
+  #quiz .town svg { width: 100%; height: 100%; display: block; }
+  #quiz .pijl-rocket { position: absolute; left: 50%; bottom: 0; width: 7.2cqh; height: 24cqh; margin-left: -3.6cqh; margin-bottom: -4cqh; will-change: transform; }
+  #quiz .pijl-rocket svg { width: 100%; height: 100%; display: block; }
+  #quiz .pijl-rocket .fire { opacity: 0; }
+  #quiz .pijl-rocket.lit .fire { opacity: 1; animation: pijlfire .12s linear infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+  @keyframes pijlfire { from { transform: scaleY(.75); } to { transform: scaleY(1.2); } }
+  body.lite #quiz .pijl-rocket.lit .fire, body.lite #quiz .sky.boom { animation: none; }
+  #quiz .sky .pts { position: absolute; left: 3cqw; top: 2cqh; font-size: min(20cqh, 17cqw); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: #ffd75e; text-shadow: 0 .6cqh 3cqh #000a; }
+  #quiz .sky .pts.wait { color: #fff; }
+  #quiz .sky .pts.bang { font-size: min(11cqh, 10cqw); }
+  #quiz .sky .hint { position: absolute; left: 3cqw; top: min(23cqh, 21cqw); font-size: clamp(13px, min(3cqh, 3.4cqw), 34px); color: #fffd; max-width: 34cqw; text-align: left; }
+  #quiz .sky .in { position: absolute; right: 3cqw; top: 3cqh; font-size: clamp(13px, min(3cqh, 3.4cqw), 34px); color: #fffd; }
+  #quiz .sky .safe { position: absolute; right: 3cqw; top: 8.5cqh; width: 27cqw; margin: 0; padding: 0; list-style: none; font-size: clamp(12px, min(3cqh, 3.2cqw), 32px); text-align: left; }
+  #quiz .sky .safe li { justify-content: space-between; padding: .2em .8em; margin-bottom: .6cqh; background: #ffffff1f; }
+  #quiz .sky .safe b { color: #ffd75e; }
+  @media (prefers-reduced-motion: reduce) { #quiz .sky.boom, #quiz .pijl-rocket.lit .fire { animation: none; } }
   #quiz .sub.fris { font-size: clamp(11px, 2.2cqh, 24px); color: #fff9; margin-top: 1cqh; }
   #quiz .pctbar { height: 1.6cqh; min-height: 6px; border-radius: 99px; background: rgb(255 255 255 / .15); overflow: hidden;
     margin: 2.5cqh auto 0; width: 50cqw; }
@@ -777,11 +839,6 @@
   #reveal .trivia li.on .n { background: var(--accent); color: #000; }
   #reveal .trivia b { flex: 1; font-weight: 500; }
   #reveal .trivia small { font-size: .65em; color: #ffffff8c; }
-  #reveal .tek svg { display: block; width: 62cqmin; height: auto; }
-  #reveal .tek path { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; }
-  #reveal .tek .say { width: max-content; margin: 2.4cqmin auto 0; padding: 1.4cqmin 2.6cqmin; border-radius: 99px; background: var(--accent); color: #0a110b;
-    font-size: clamp(14px, 3.4cqmin, 40px); }
-  #reveal .tek .say span { margin-left: 1em; font-weight: 600; }
   /* The new things for guests; an epic one starts with its words over the whole screen */
   #reveal .epic { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; overflow: hidden; }
   #reveal .rays { position: absolute; left: 50%; top: 50%; width: 200cqmax; height: 200cqmax; margin: -100cqmax 0 0 -100cqmax;
@@ -792,6 +849,41 @@
   #reveal .epic .say { position: relative; z-index: 5; display: grid; justify-items: center; max-width: 92cqw; text-align: center;
     font-size: clamp(36px, min(19cqmin, 10cqw), 260px); line-height: 1; letter-spacing: -.04em; }
   #reveal .epic .say b { font-weight: 700; } #reveal .epic .say b:last-child { color: var(--accent); }
+  /* Tekenen en raden: the whole screen is the sheet of paper */
+  #reveal .paint { position: absolute; inset: 0; z-index: 4; overflow: hidden; color: #1b1f1c;
+    background: #f6f7f2 repeating-linear-gradient(#0000 0 5.6cqmin, #9db8d62e 5.6cqmin 5.9cqmin); }
+  #reveal .paint > svg { position: absolute; left: 50%; top: 5cqh; width: min(76cqh, 90cqw); margin-left: calc(min(76cqh, 90cqw) / -2); height: auto; overflow: visible; }
+  #reveal .paint path.l { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.05; }
+  #reveal .paint .rays2 { fill: none; stroke-width: 4; stroke-linecap: round; opacity: 0; }
+  #reveal .paint .smoke circle { fill: #c3cbd1; opacity: 0; } #reveal .paint .lamp { fill: #ffd75e; opacity: 0; }
+  #reveal .paint .gs { position: absolute; z-index: 5; padding: 1.8cqmin 3cqmin; border-radius: 4cqmin 4cqmin 4cqmin .8cqmin; background: #1b1f1c; color: #fff; font-size: clamp(16px, 4.6cqmin, 56px); font-weight: 600; line-height: 1.15; }
+  #reveal .paint .gs b { display: block; font-size: .55em; font-weight: 500; color: #ffffffb3; }
+  #reveal .paint .a { left: 6cqw; top: 20cqh; } #reveal .paint .b { right: 5cqw; top: 34cqh; } #reveal .paint .c { left: 4cqw; top: 54cqh; }
+  #reveal .paint .hit { position: absolute; z-index: 6; left: 74%; top: 54%; width: max-content; margin: -14cqmin 0 0 -33cqmin; min-width: 66cqmin; padding: 2.6cqmin 5cqmin 3.4cqmin; border-radius: 5cqmin; background: #d93a32; color: #fff; text-align: center; opacity: 0; box-shadow: 0 2cqmin 7cqmin #0005; }
+  #reveal .paint .hit small { display: block; font-size: clamp(14px, 3.4cqmin, 40px); } #reveal .paint .hit b { font-size: clamp(34px, 13cqmin, 160px); line-height: 1; letter-spacing: -.04em; }
+  #reveal .paint .hit span { position: absolute; right: -6cqmin; top: -6cqmin; display: grid; place-items: center; width: 15cqmin; height: 15cqmin; border-radius: 50%; background: #ffd75e; color: #1b1f1c; font-size: clamp(16px, 5.4cqmin, 64px); font-weight: 700; }
+  #reveal .paint .name { position: absolute; z-index: 6; left: 0; right: 0; bottom: 4cqh; display: flex; justify-content: center; align-items: center; gap: 2.4cqmin; font-size: clamp(24px, min(9cqmin, 9cqw), 110px); letter-spacing: -.035em; }
+  #reveal .paint .name span { padding: .3em .8em; border-radius: 99px; background: #1b1f1c; color: #fff; font-size: .38em; font-weight: 600; letter-spacing: 0; }
+  #reveal .paint .sparks i:nth-child(3n) { background: #f08a24; }
+  #reveal .paint .flash { position: absolute; inset: 0; z-index: 8; background: #fff; opacity: 0; pointer-events: none; }
+  /* The big reveal of the holiday games: completely black first, the garland and the snow too */
+  body.blackout :is(#decor-lights, #decor-sky) { opacity: 0 !important; transition: opacity .6s; }
+  #reveal .big { position: absolute; inset: 0; z-index: 7; background: #000; overflow: hidden; }
+  #reveal .big :is(.scene, .flash, .g, .stars) { position: absolute; inset: 0; }
+  #reveal .big .flash { background: #fff; opacity: 0; z-index: 9; pointer-events: none; }
+  #reveal .big .wait { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-size: clamp(18px, 5cqmin, 60px); color: #ffffffb3; }
+  #reveal .big .g { --accent: #ff4d4d; } #reveal .big .pijl { --accent: #ffd75e; }
+  #reveal .big .art { position: absolute; left: 50%; top: 9cqh; z-index: 5; width: 74cqmin; margin-left: -37cqmin; }
+  #reveal .big .art svg, #reveal .big .run svg { display: block; width: 100%; height: auto; overflow: visible; }
+  #reveal .big .pijl .art { top: 14cqh; width: 15cqmin; margin-left: -7.5cqmin; }
+  #reveal .big .run div { position: absolute; left: 0; width: 44cqmin; top: 14cqh; } #reveal .big .run div:nth-child(2) { top: 40cqh; } #reveal .big .run div:nth-child(3) { top: 66cqh; }
+  #reveal .big .ring { opacity: 0; } #reveal .big .pop { position: absolute; z-index: 4; }
+  #reveal .big .stars i { position: absolute; width: .5cqmin; height: .5cqmin; border-radius: 50%; background: #fff; }
+  #reveal .big .say { position: absolute; left: 0; right: 0; top: 47cqh; z-index: 6; display: grid; justify-items: center; gap: 2.4cqmin; padding: 0 4cqw; text-align: center; }
+  #reveal .big .pijl .say { top: 50cqh; transform: translateY(-50%); }
+  #reveal .big .say b { font-size: clamp(40px, min(22cqmin, 13cqw), 300px); font-weight: 700; line-height: .95; letter-spacing: -.045em; text-wrap: balance; text-shadow: 0 1cqmin 5cqmin #000; }
+  #reveal .big .say p { margin: 0; font-size: clamp(17px, 5cqmin, 62px); color: #ffffffd9; text-shadow: 0 .4cqmin 2cqmin #000; }
+  #reveal .big .say span { padding: 1.4cqmin 3.2cqmin; border-radius: 99px; background: var(--accent); color: #1a0d05; font-size: clamp(14px, 3.6cqmin, 44px); font-weight: 600; }
   #reveal .sparks { position: absolute; left: 50%; top: 50%; z-index: 4; pointer-events: none; }
   #reveal .sparks i { position: absolute; width: 2.2cqmin; height: 2.2cqmin; border-radius: .5cqmin; background: var(--accent); }
   #reveal .sparks i:nth-child(3n) { background: #fff; border-radius: 50%; }
@@ -850,6 +942,8 @@
   #reveal .wod .c.on small { color: #0a110bb3; }
   @container (max-aspect-ratio: 1/1) {
     /* Standing screen: the demo on top, the words under it, together in the middle */
+    #reveal .paint > svg { top: 24cqh; } #reveal .paint .a { left: 6cqw; top: 9cqh; } #reveal .paint .b { right: 6cqw; top: 17cqh; } #reveal .paint .c { left: 8cqw; top: 76cqh; }
+    #reveal .paint .name { bottom: 9cqh; flex-wrap: wrap; } #reveal .paint .hit { left: 50%; top: 77%; }
     #reveal .stage { inset: 14cqh 6cqw 12cqh; grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center;
       gap: 5cqmin; text-align: center; }
     #reveal .slot { height: auto; }

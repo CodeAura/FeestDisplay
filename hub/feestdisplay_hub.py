@@ -42,6 +42,8 @@ import sp_dj  # noqa: E402
 import sp_key  # noqa: E402
 import sp_spotify  # noqa: E402
 import sp_party  # noqa: E402
+import sp_pijl  # noqa: E402
+import sp_race  # noqa: E402
 import sp_lights  # noqa: E402
 import sp_notice  # noqa: E402
 import sp_hosts  # noqa: E402
@@ -401,7 +403,7 @@ class Hub:
                     # a pause or the end: then it waits until all of that is over.
                     every, pl, pa = int(self.cfg.get("welcome_every", 0) or 0), self.src.player, self.party
                     due = self.welcome_due or (every and time.time() - max(self.welcome_at / 1000, self.welcome_base) >= every * 60)
-                    game = (pa.quiz_on or pa.year_on or pa.buzz_on or pa.nooit_on or pa.trivia_on or pa.wod_on or pa.rad_on or pa.tek_on
+                    game = (pa.quiz_on or pa.year_on or pa.buzz_on or pa.nooit_on or pa.trivia_on or pa.wod_on or pa.rad_on or pa.tek_on or pa.race_on or pa.pijl_on
                             or pa.bingo or (self.party.screen(self.now_ms()) or {}).get("winner")) if due else True
                     # Without a screen on nobody would see it: then it waits for the first one.
                     seen = any(time.time() - s["seen"] < ONLINE_S for s in self.screens.values())
@@ -743,7 +745,7 @@ class Hub:
         """Is there anything for guests to do? Then the screens' QR code leads to the guest page."""
         p = self.party
         return bool(self.cfg.get("vote_on") or p.quiz_on or self.cfg.get("msg_on") or p.next_on or p.bingo
-                    or self.cfg.get("req_on") or p.year_on or p.buzz_on or p.nooit_on or p.trivia_on or p.wod_on or p.rad_on or p.tek_on)
+                    or self.cfg.get("req_on") or p.year_on or p.buzz_on or p.nooit_on or p.trivia_on or p.wod_on or p.rad_on or p.tek_on or p.race_on or p.pijl_on)
 
     def music(self):
         """The song for the screens (the account's, or the DJ's), or None (nothing playing, or not fresh)."""
@@ -1023,6 +1025,16 @@ class Hub:
                 if "pick" in b:
                     return 200, self.party.tek_choose(voter, b.get("pick"))
                 return 200, self.party.tek_guess(voter, str(b.get("name", "")), str(b.get("text", ""))[:60])
+        if action == "race":    # the Pakjesrace: join (sign up or out), or n (how often they tapped this race)
+            with self.lock:
+                if "join" in b:
+                    return 200, self.party.race_join(voter, str(b.get("name", "")), b.get("join") is True)
+                return 200, self.party.race_tap(voter, str(b.get("id", "")), b.get("n"))
+        if action == "pijl":    # Vuurpijl op scherp: join (sign up or out), or stop (take the points)
+            with self.lock:
+                if "join" in b:
+                    return 200, self.party.pijl_join(voter, str(b.get("name", "")), b.get("join") is True)
+                return 200, self.party.pijl_stop(voter, str(b.get("id", "")))
         if action == "ink":     # ... and what the one who draws has drawn since the last time
             with self.lock:
                 return 200, self.party.tek_ink(voter, str(b.get("id", "")), b.get("at"), b.get("ink"))
@@ -1329,7 +1341,8 @@ class Hub:
                                   "req": bool(self.cfg.get("req_on")),
                                   "year": self.party.year_on, "buzz": self.party.buzz_on,
                                   "nooit": self.party.nooit_on, "trivia": self.party.trivia_on,
-                                  "wod": self.party.wod_on, "rad": self.party.rad_on, "tek": self.party.tek_on})
+                                  "wod": self.party.wod_on, "rad": self.party.rad_on, "tek": self.party.tek_on,
+                                  "race": self.party.race_on, "pijl": self.party.pijl_on})
             out["welcome"] = {"at": self.welcome_at, "text": self.cfg.get("welcome_text", ""), "host": sp_hosts.host(self.cfg),
                               "hosts": sp_hosts.marks(self.cfg),
                               **sp_rules.lines(sp_rules.clean(self.cfg.get("house_rules")))} if self.now_ms() - self.welcome_at < 90000 else None
@@ -1550,7 +1563,8 @@ class Hub:
         if what in ("spel_aan", "spel_uit"):
             game = next((g for g, name in self.party.HA_GAMES.items() if name == b.get("game")), None)
             if not game:
-                return 400, {"error": "Onbekend spel. Kies uit: " + ", ".join(self.party.HA_GAMES.values()) + "."}
+                return 400, {"error": "Onbekend spel. Kies uit: " + ", ".join(
+                    n for g, n in self.party.HA_GAMES.items() if (g != "race" or sp_race.season()) and (g != "pijl" or sp_pijl.season())) + "."}
             code, out = self.admin(game, {"on": what == "spel_aan"})
         elif what in self.HA_DO:
             action, fixed = self.HA_DO[what]
@@ -1855,6 +1869,18 @@ class Hub:
                     if not self.party.tek_stop():
                         return 404, {"error": "Er is nu niemand aan het tekenen."}
                 elif err := self.party.tek_pick():
+                    return 400, {"error": err}
+                return 200, self.party.admin()
+            if action == "race":    # the Pakjesrace (only with Christmas): on/off, the prize, or start a race
+                if "prize" in b:
+                    self.party.race_prize(b["prize"])
+                    self._save()
+                    return 200, self.party.admin()
+                if err := self.party.set_race(bool(b["on"])) if "on" in b else self.party.race_start():
+                    return 400, {"error": err}
+                return 200, self.party.admin()
+            if action == "pijl":    # Vuurpijl op scherp (only with New Year): on/off, or launch one
+                if err := self.party.set_pijl(bool(b["on"])) if "on" in b else self.party.pijl_start():
                     return 400, {"error": err}
                 return 200, self.party.admin()
             if action == "buzz-verdict":
@@ -2321,6 +2347,12 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
         if url.path == "/api/ink":   # Tekenen en raden: what was drawn since item "from", for the screens
             with self.hub.lock:
                 return self._send(200, self.hub.party.tek_ink_from(q.get("id", ""), int(q["from"]) if q.get("from", "").isdecimal() else 0), cors=True)
+        if url.path == "/api/race":   # the Pakjesrace: how far everyone is, for the screens
+            with self.hub.lock:
+                return self._send(200, self.hub.party.race_screen(), cors=True)
+        if url.path == "/api/pijl":   # Vuurpijl op scherp: who stopped, and the bang, for the screens and phones
+            with self.hub.lock:
+                return self._send(200, self.hub.party.pijl_screen(), cors=True)
         if url.path == "/scherm":
             self.send_response(301)
             self.send_header("Location", "/scherm/" + (("?" + url.query) if url.query else ""))
@@ -2447,7 +2479,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 big = self.headers.get("Content-Length", "0").isdigit() and int(self.headers["Content-Length"]) > cap
                 return self._send(413, {"error": "Die foto is te groot."}) if big else self._send(400, {"error": "json"})
             if not self.hub.guest_ok(self.client_address[0], str(body.get("voter", "")) if isinstance(body, dict) else "",
-                                     url.path == "/api/guest/ink"):
+                                     url.path in ("/api/guest/ink", "/api/guest/race")):
                 return self._send(429, {"error": "Even rustig aan."})
             code, obj = self.hub.guest_action(url.path[len("/api/guest/"):], body)
             return self._send(code, obj)

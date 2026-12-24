@@ -13,7 +13,7 @@ year (Raad het jaar), yearreveal, buzz (Snelle ronde: Daan pressed first), buzzo
 djhistory (DJ Mode from VirtualDJ's tracklist: no position, no cover), djpage (DJ Mode with requests, votes and messages for
 the DJ page /dj#demo), choose (no music source chosen yet), nooit, pubquiz, wod, rad and tek (the newer party games),
 kerst (the Christmas decoration), oudnieuw (New Year, with its clock in December),
-skip (two want to skip). bijna (two minutes to midnight on New Year's Eve; bijna70: 70 seconds).
+skip (two want to skip), race (the Pakjesrace) and pijl (Vuurpijl op scherp): in the demo on any day. bijna (two minutes to midnight on New Year's Eve; bijna70: 70 seconds).
 A decoration goes with any scene: "notice+oudnieuw".
 """
 import argparse
@@ -29,6 +29,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "hub"))
 import sp_party  # noqa: E402
 import feestdisplay_hub as H  # noqa: E402
+
+sp_party.sp_race.season = sp_party.sp_pijl.season = lambda now=None: True   # the holiday games, all year round in the demo
 
 COVER = "data:image/jpeg;base64," + base64.b64encode((ROOT / "tools/demo/cover.jpg").read_bytes()).decode()
 SONG = {"id": "demo-zomeravond", "title": "Zomeravond", "artist": "De Voorbeelden", "album": "Zomeravond",
@@ -58,6 +60,25 @@ GUESTS = [("g-demo-sanne-0001", "Sanne", 285), ("g-demo-daan-00002", "Daan", 240
           ("g-demo-mila-00004", "Mila", 145), ("g-demo-ruben-0005", "Ruben", 90)]
 SCREENS = [("demo-keuken", "Keuken-tablet", "ha", "192.168.1.44"), ("demo-tv", "Woonkamer TV", "tv", "192.168.1.31"),
            ("demo-zolder", "Zolder", "pi", "192.168.1.52")]
+
+
+def run_race(p, race_id):
+    """The demo's guests tap: each at their own speed."""
+    time.sleep(max(0, p.race["go"] - time.time()))
+    go = time.time()
+    while p.race and p.race["id"] == race_id and not p.race["done"]:
+        for i, (v, _, _) in enumerate(GUESTS):
+            t = time.time() - go
+            p.race_tap(v, race_id, int(t * (6.6 - i * .55) + 4 * math.sin(t / 2 + i * 2)))
+        time.sleep(.5)
+
+
+def run_pijl(p, pijl_id):
+    """The demo's guests stop one by one; Ruben always waits too long."""
+    go = p.pijl["go"]
+    for i, after in enumerate((3.5, 5.5, 8, 11)):
+        time.sleep(max(0, go + after - time.time()))
+        p.pijl_stop(GUESTS[i][0], pijl_id)
 
 
 class FakeSpotify:
@@ -182,9 +203,10 @@ def set_scene(hub, scene):
         p.quiz_on, p.round, p.next_on, p.next, p.bingo = False, None, False, None, None
         p.year_on, p.yround, p.buzz_on, p.buzz = False, None, False, None
         p.msg_now, p.msgs, p.shown, p.voters, p.winner_until = None, [], [], set(), 0.0
-        p.nooit_on = p.trivia_on = p.wod_on = p.rad_on = p.tek_on = False
+        p.nooit_on = p.trivia_on = p.wod_on = p.rad_on = p.tek_on = p.race_on = p.pijl_on = False
         p.nooit = p.trivia = p.wod = p.rad = p.tek = None
         p.rad_rules = []
+        p.race = p.pijl = None
         p.guests_seen = {v: now + 3600 for v, _, _ in GUESTS}   # they are here
         hub.cfg.update(decor=decor or (scene if scene in ("kerst", "oudnieuw") else "off"), welcome_auto=False)
         p.scores = {v: {"name": n, "pts": pts, "quiz": pts // 2, "bingo": pts // 3, "next": pts - pts // 2 - pts // 3}
@@ -295,6 +317,15 @@ def set_scene(hub, scene):
             p.tek = {"id": "te1", "voter": GUESTS[3][0], "name": "Mila", "options": ["huis"], "word": "huis", "start": now - 30,
                      "until": now + 50, "ink": ink, "ink_n": 200, "tries": {}, "done": 0,
                      "right": [[GUESTS[0][0], "Sanne", 82]]}
+        elif scene == "race":   # a phone with the guest page open can join at the start line
+            p.race_on, p.race_in = True, {v for v, _, _ in GUESTS}
+            if p.race_start() == "":
+                threading.Thread(target=run_race, args=(p, p.race["id"]), daemon=True).start()
+        elif scene == "pijl":
+            p.pijl_on, p.pijl_in = True, {v for v, _, _ in GUESTS}
+            if p.pijl_start() == "":
+                p.pijl["boom"] = p.pijl["go"] + 13
+                threading.Thread(target=run_pijl, args=(p, p.pijl["id"]), daemon=True).start()
         elif scene == "winner":
             p.winner_until = now + 3600
 

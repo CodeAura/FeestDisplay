@@ -274,6 +274,16 @@
   .two button.mine { outline: 2px solid var(--accent); background: #a1cca533; }
   .qtext { font-size: 19px; font-weight: 600; color: #fff; line-height: 1.3; margin: 6px 0; }
   .qtext small { display: block; font-size: 13px; font-weight: 500; color: var(--accent); margin-bottom: 2px; }
+  /* The holiday games: the whole phone is the button, so a fast thumb never misses or scrolls */
+  .pad { position: fixed; inset: 0; z-index: 9002; display: flex; flex-direction: column; gap: 14px; background: #0d1610; touch-action: none; user-select: none; -webkit-user-select: none;
+    padding: calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); text-align: center; }
+  .pad[hidden] { display: none; }
+  .pad .top { display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; }
+  .pad .bar { height: 14px; margin: 0; }
+  .pad button { flex: 1; margin: 0; border-radius: 32px; font-size: clamp(48px, 20vw, 110px); font-weight: 700; line-height: 1.1; color: #fff; background: #a8392f; touch-action: none; }
+  .pad button small { display: block; font-size: 19px; font-weight: 500; margin-top: 8px; }
+  .pad button:disabled { background: #2a352d; opacity: 1; }
+  .pad button.hit { background: #c94a3e; transform: scale(.985); }
   .pct { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
   .pct b { font-size: 30px; }
   .pct + .bar div { background: var(--accent); }
@@ -499,6 +509,20 @@ function splashIntro(gs, el, logo, hold, done) {
     <div class="msg" id="tek-msg" aria-live="polite"></div>
   </section>
 
+  <section id="race" hidden>
+    <h2><i data-icon="sparkles"></i>Pakjesrace</h2>
+    <label class="dj-only"><input type="checkbox" id="race-join"> Ik doe mee</label>
+    <div id="race-round"></div>
+    <div class="msg" id="race-msg" aria-live="polite"></div>
+  </section>
+
+  <section id="pijl" hidden>
+    <h2><i data-icon="rocket"></i>Vuurpijl op scherp</h2>
+    <label class="dj-only"><input type="checkbox" id="pijl-join"> Ik doe mee</label>
+    <div id="pijl-round"></div>
+    <div class="msg" id="pijl-msg" aria-live="polite"></div>
+  </section>
+
   <section id="next" hidden>
     <h2><i data-icon="vote"></i>Stem het volgende nummer</h2>
     <p id="next-text">Welk nummer komt hierna? Het nummer met de meeste stemmen gaat in de wachtrij.</p>
@@ -562,6 +586,16 @@ function splashIntro(gs, el, logo, hold, done) {
   <p class="note">Je naam blijft alleen op deze telefoon en op het feest. Geen account nodig.</p>
 </main>
 
+<div id="pijl-pad" class="pad" hidden>
+  <div class="top"><span id="pijl-name"></span><span id="pijl-left"></span></div>
+  <button id="pijl-stop"></button>
+</div>
+<div id="race-pad" class="pad" hidden>
+  <div class="top"><span id="race-name"></span><span id="race-left"></span></div>
+  <div class="bar"><div id="race-bar"></div></div>
+  <button id="race-tap"></button>
+</div>
+
 <script src="/icons.js"></script>
 <script src="/sound.js"></script>
 <script>
@@ -622,6 +656,8 @@ function phoneSounds(s) {
   const d = s.rad, w = s.wod, r = s.round, t = s.trivia, k = s.tek;
   (s.dj_calls || []).forEach(c => { keys["dj:" + c.id] = ["alert", [200, 100, 200, 100, 200]]; });
   if (k && k.me && k.phase === "choose") keys["turn:tek:" + k.id] = ["turn", [90, 60, 90]];
+  if (s.race && s.race.me && s.race.phase === "ready") keys["turn:race:" + s.race.id] = ["turn", [90, 60, 90]];
+  if (s.pijl && s.pijl.me && s.pijl.phase === "ready") keys["turn:pijl:" + s.pijl.id] = ["turn", [90, 60, 90]];
   if (k && k.mine) keys["ok:tek:" + k.id] = ["yes", [30, 40, 30]];
   if (s.req_now && s.req_now.mine) keys["reqnow:" + s.req_now.id] = ["turn", [90, 60, 90]];   // your song plays
   if (d && d.me && !d.spinning) keys["turn:rad:" + d.id] = ["turn", [90, 60, 90]];
@@ -699,7 +735,7 @@ function render() {
 
   renderMe(s);
   $("myscore").innerHTML = s.score ? `<b>${s.score}</b> punten · plek ${s.rank}` : "Nog geen punten";
-  $("board").hidden = !(s.quiz_on || s.next || s.bingo || s.year_on || s.buzz_on || s.wod_on || s.tek_on) && !s.top.length;
+  $("board").hidden = !(s.quiz_on || s.next || s.bingo || s.year_on || s.buzz_on || s.wod_on || s.tek_on || s.race_on || s.pijl_on) && !s.top.length;
   const myName = $("name").value.trim();
   $("top").innerHTML = s.top.length ? s.top.map(([n, p, co]) =>
     `<li class="${n === myName ? "me" : ""}"><span>${esc(n)}${co ? star(co) : ""}</span> <b>${p}</b></li>`).join("") : "<p>Nog geen punten.</p>";
@@ -867,6 +903,28 @@ function render() {
     $("wod-swap").hidden = !(w && w.me && w.live && w.choice && !w.swapped);
   }
 
+  $("race").hidden = !s.race_on;
+  Race.sync(s.race);
+  if (s.race_on) {
+    const r = s.race;
+    $("race-join").checked = !!s.race_in;
+    const html = !r ? `<p>${s.race_in ? "Je doet mee. De host start de race." : "Zet het vinkje aan om mee te doen. Wie het snelst tikt, wint."}</p>${s.race_prize ? `<p>De winnaar: <b>${Icon.rich(s.race_prize)}</b></p>` : ""}`
+      : r.phase !== "done" ? `<p>${r.me ? "De race loopt." : r.phase === "ready" ? "De race begint zo. Doe snel mee!" : "De race loopt. Kijk op het scherm, de volgende keer kun je meedoen."}</p>`
+      : `<p>${r.winner ? `<b>${esc(r.winner)}</b> heeft gewonnen${s.race_prize ? `: ${Icon.rich(s.race_prize)}` : ""}.` : "Niemand tikte."}${r.me && r.place ? ` Jij werd ${r.place}e van de ${r.of}.` : ""}</p>`;
+    if ($("race-round").innerHTML !== html) $("race-round").innerHTML = html;
+  }
+
+  $("pijl").hidden = !s.pijl_on;
+  Pijl.sync(s.pijl);
+  if (s.pijl_on) {
+    const r = s.pijl;
+    $("pijl-join").checked = !!s.pijl_in;
+    const html = !r ? `<p>${s.pijl_in ? "Je doet mee. De host steekt de vuurpijl aan." : "Zet het vinkje aan om mee te doen."} De punten lopen op zolang hij stijgt. Druk op Stop voordat hij knalt.</p>`
+      : r.phase === "done" ? `<p>${!r.me ? "Deze ronde is voorbij." : r.pts ? `Op tijd! Je kreeg <b>${r.pts} ${r.pts === 1 ? "punt" : "punten"}</b>.` : "Te laat: de vuurpijl knalde voordat je stopte."}</p>`
+      : `<p>${r.me ? "De vuurpijl is onderweg." : r.phase === "ready" ? "Hij gaat bijna de lucht in. Doe snel mee!" : "Hij vliegt al. De volgende keer kun je meedoen."}</p>`;
+    if ($("pijl-round").innerHTML !== html) $("pijl-round").innerHTML = html;
+  }
+
   $("tek").hidden = !s.tek_on;
   setNext("tek", s.tek_next);
   Draw.turn(s.tek);
@@ -990,6 +1048,8 @@ function renderTonight(s) {
   if (s.wod_on) t.push(["wod", "flame", "Waarheid of durven", w && w.me && w.live ? "Jij bent aan de beurt" : s.wod_in ? "Je doet mee" : "Doe mee als je durft", !!(w && w.me && w.live && !w.choice)]);
   const k = s.tek;
   if (s.tek_on) t.push(["tek", "pencil", "Tekenen en raden", k && k.me && k.phase !== "done" ? "Jij mag tekenen" : k && k.phase === "draw" ? (k.mine ? "Goed geraden" : `Raad nu · nog ${k.left} s`) : s.tek_in ? "Je doet mee" : "Teken mee of raad", !!(k && (k.me ? k.phase !== "done" : k.phase === "draw" && !k.mine))]);
+  if (s.race_on) t.push(["race", "sparkles", "Pakjesrace", s.race_in ? "Je doet mee" : "Doe mee, wie tikt het snelst?", !s.race_in]);
+  if (s.pijl_on) t.push(["pijl", "rocket", "Vuurpijl op scherp", s.pijl_in ? "Je doet mee" : "Doe mee, durf jij te wachten?", !s.pijl_in]);
   if (s.vote_on) t.push(["vote", "skip-forward", "Overslaan", s.voted ? "Je hebt gestemd" : `${s.votes[0]} van ${s.votes[1]} stemmen`, false]);
   if (s.bingo) t.push(["bingo", "grid-3x3", "Muziekbingo", s.bingo.won ? "Je hebt bingo" : "Je kaart staat klaar", false]);
   if (s.msg_on) t.push(["message", "message-square-text", "Berichten", (s.msg_auto ? "Meteen op het scherm" : "De host keurt ze goed") + (s.photos_on === false ? " · zonder foto's" : " · met foto"), false]);
@@ -1226,6 +1286,136 @@ const Draw = (() => {
     },
   };
 })();
+/** The Pakjesrace: tap as fast as you can. The phone sends its total about twice a second; the Hub decides. */
+const Race = (() => {
+  let id = "", go = 0, end = 0, goal = 1, n = 0, sent = 0, sentAt = 0, busy = false, place = 0, timer = 0;
+  const pad = $("race-pad"), btn = $("race-tap");
+  const label = (big, small = "") => { const h = big + (small ? `<small>${small}</small>` : ""); if (btn.dataset.h !== h) { btn.dataset.h = h; btn.innerHTML = h; } };
+  function close() { id = ""; clearInterval(timer); pad.hidden = true; document.body.style.overflow = ""; }
+  function tick() {
+    const now = Date.now(), wait = Math.ceil((go - now) / 1000), left = Math.max(0, Math.ceil((end - now) / 1000));
+    if (now > end + 1500) return close();   // the result stands on the page
+    btn.disabled = wait > 0 || left <= 0 || n >= goal;
+    $("race-left").textContent = wait > 0 ? "" : left + " s";
+    $("race-bar").style.width = Math.min(100, n / goal * 100) + "%";
+    if (wait > 0) label(wait, "Maak je klaar");
+    else if (n >= goal) label("Finish!", place ? `Je bent ${place}e` : "");
+    else if (left <= 0) label("Klaar!");
+    else label("Tik!", "Zo snel als je kunt");
+    if (wait <= 0 && n > sent && (n >= goal || now - sentAt > (left <= 1 ? 200 : 500))) send();
+  }
+  async function send() {
+    if (busy) return;
+    busy = true;
+    const mine = id, total = n;
+    sentAt = Date.now();
+    try {   // not through post(): that makes a sound for every message
+      const r = await fetch("/api/guest/race", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voter, id, n: total }) });
+      const d = await r.json();
+      if (r.ok && mine === id && d.ok) { sent = d.n; place = d.place; }   // fewer than sent: the rest comes along next time
+    } catch { /* the next one carries the total */ }
+    busy = false;
+  }
+  function hit() {
+    if (!id || btn.disabled || n >= goal || Date.now() < go) return;
+    n++;
+    if (navigator.vibrate && state && state.tap !== false) navigator.vibrate(8);
+    btn.classList.add("hit");
+    setTimeout(() => btn.classList.remove("hit"), 50);
+    if (n >= goal) tick();
+  }
+  btn.addEventListener("pointerdown", e => { e.preventDefault(); hit(); });
+  btn.addEventListener("keydown", e => { if (!e.repeat && (e.key === " " || e.key === "Enter")) { e.preventDefault(); hit(); } });
+  return {
+    sync(r) {
+      const on = r && r.me && (r.phase === "ready" || r.phase === "run");
+      if (!on) { if (id) close(); return; }
+      if (r.id === id) return;
+      id = r.id; go = Date.now() + r.go_in; end = Date.now() + r.end_in; goal = r.goal; n = sent = r.n; place = r.place; sentAt = 0;
+      msg("race-msg", "");
+      $("race-name").textContent = store("name") || "";
+      pad.hidden = false;
+      document.body.style.overflow = "hidden";
+      clearInterval(timer);
+      timer = setInterval(tick, 100);
+      tick();
+    },
+  };
+})();
+/** Vuurpijl op scherp: the points on your phone go up with the rocket; Stop takes them. The Hub decides. */
+const Pijl = (() => {
+  let id = "", go = 0, boom = 0, off = null, asked = 0, busy = false, got = 0, late = false, timer = 0;
+  const pad = $("pijl-pad"), btn = $("pijl-stop");
+  const label = (big, small = "") => { const h = big + (small ? `<small>${small}</small>` : ""); if (btn.dataset.h !== h) { btn.dataset.h = h; btn.innerHTML = h; } };
+  const points = t => Math.max(1, Math.min(100, Math.floor(100 * Math.pow(Math.max(0, t) / 20, 1.5))));
+  function close() { id = ""; clearInterval(timer); pad.hidden = true; document.body.style.overflow = ""; }
+  async function look() {   // how many are still in, and the bang
+    asked = Date.now();
+    const mine = id;
+    try {
+      const sent = Date.now(), d = await (await fetch("/api/pijl", { cache: "no-store" })).json();
+      if (mine !== id) return;
+      if (d.id !== id || d.phase === "done") { close(); refresh(); return; }
+      const o = d.now - (sent + Date.now()) / 2;
+      off = off === null || Math.abs(o - off) > 2000 ? o : off;
+      go = d.go - off;
+      if (d.boom) boom = d.boom - off;
+      $("pijl-left").textContent = d.phase === "ready" ? "" : `nog ${d.n - d.won.length} in de lucht`;
+    } catch { /* the Hub is away for a moment */ }
+  }
+  function tick() {
+    const now = Date.now(), t = (now - go) / 1000, bang = boom && now >= boom;
+    if (t > 26) return close();
+    if (now - asked > 400) look();
+    if (bang && !got && !late && !busy) { late = true; if (navigator.vibrate && state && state.tap !== false) navigator.vibrate([120, 40, 200]); }
+    btn.disabled = t < 0 || !!got || late || busy;
+    if (t < 0) label(Math.ceil(-t), "Maak je klaar");
+    else if (got) label("+" + got, bang ? "Op tijd!" : "Binnen! Kijk hoe ver hij komt");
+    else if (late) label("Boem!", "Te laat, geen punten");
+    else if (!busy) label("Stop", `Pak ${points(t)} ${points(t) === 1 ? "punt" : "punten"}`);
+  }
+  async function stop() {
+    if (!id || btn.disabled || busy) return;
+    busy = true;
+    btn.disabled = true;
+    try {
+      const d = await post("pijl", { id });
+      if (d.ok) got = d.pts; else late = true;
+    } catch (e) { /* not through: you can press again */ }
+    busy = false;
+    tick();
+  }
+  btn.addEventListener("pointerdown", e => { e.preventDefault(); stop(); });
+  btn.addEventListener("keydown", e => { if (!e.repeat && (e.key === " " || e.key === "Enter")) { e.preventDefault(); stop(); } });
+  return {
+    sync(r) {
+      const on = r && r.me && (r.phase === "ready" || r.phase === "fly");
+      if (!on) { if (id) close(); return; }
+      if (r.id === id) return;
+      id = r.id; go = Date.now() + r.go_in; boom = 0; off = null; got = r.pts; late = busy = false; asked = 0;
+      msg("pijl-msg", "");
+      $("pijl-name").textContent = store("name") || "";
+      $("pijl-left").textContent = "";
+      pad.hidden = false;
+      document.body.style.overflow = "hidden";
+      clearInterval(timer);
+      timer = setInterval(tick, 60);
+      tick();
+    },
+  };
+})();
+$("pijl-join").onchange = async () => {
+  const join = $("pijl-join").checked, name = join ? needName("pijl-msg") : $("name").value.trim();
+  if (join && !name) { $("pijl-join").checked = false; return; }
+  try { const d = await post("pijl", { name, join }); msg("pijl-msg", d.msg, !d.ok); refresh(); }
+  catch (e) { msg("pijl-msg", e.message, true); }
+};
+$("race-join").onchange = async () => {
+  const join = $("race-join").checked, name = join ? needName("race-msg") : $("name").value.trim();
+  if (join && !name) { $("race-join").checked = false; return; }
+  try { const d = await post("race", { name, join }); msg("race-msg", d.msg, !d.ok); refresh(); }
+  catch (e) { msg("race-msg", e.message, true); }
+};
 $("tek-join").onchange = async () => {
   const join = $("tek-join").checked, name = join ? needName("tek-msg") : $("name").value.trim();
   if (join && !name) { $("tek-join").checked = false; return; }
@@ -1435,7 +1625,7 @@ const TOUR = [
   ["photos", "Foto's van vanavond", "Bekijk alle foto's, of download ze in één keer.", shown("photos")],
   ["tour-btn", "Klaar", "Zoek je iets? Tik op dit vraagteken en je ziet de uitleg opnieuw.", () => true],
 ];
-const gameSection = () => ["quiz", "year", "buzz", "nooit", "trivia", "rad", "wod", "tek", "bingo"].find(id => !$(id).hidden);
+const gameSection = () => ["quiz", "year", "buzz", "nooit", "trivia", "rad", "wod", "tek", "race", "pijl", "bingo"].find(id => !$(id).hidden);
 let tourSteps = [], tourAt = 0;
 function tourTarget(st) { const id = typeof st[0] === "function" ? st[0]() : st[0]; return id && $(id); }
 function tourStart() {
@@ -1496,7 +1686,7 @@ const REVEAL_ALL = [
 ];
 const GAMES = [["quiz_on", "Raad het nummer"], ["year_on", "Raad het jaar"], ["buzz_on", "de snelle ronde"], ["bingo", "bingo"],
   ["nooit_on", "Ik heb nog nooit…"], ["trivia_on", "de PubQuiz"], ["wod_on", "Waarheid of durven"],
-  ["tek_on", "Tekenen en raden"]];
+  ["tek_on", "Tekenen en raden"], ["race_on", "de Pakjesrace"], ["pijl_on", "Vuurpijl op scherp"]];
 /** Only what is on now; the games slide names the games that are on. */
 function revealList(s) {
   const games = GAMES.filter(([k]) => s[k]).map(([, name]) => name);

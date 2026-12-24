@@ -560,6 +560,7 @@
   .jam-alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px;
     background: #a1cca51f; color: #e3f1e4; font-size: 14px; }
   .jam-alert .ic { flex: none; margin-top: 2px; }
+  .gm[hidden] { display: none; }
   .jam-alert[hidden] { display: none; }   /* display: flex above would otherwise win over the hidden attribute */
   /* Wat is er nieuw: once after an update, in this browser */
   /* Updates: only when a newer version is ready, as an overlay like "Wat is er nieuw". */
@@ -922,6 +923,45 @@
         <label class="check"><input type="checkbox" id="rd-only"> Alleen mijn eigen vakken (vanaf 2)</label>
         <div class="msg" id="rd-own-msg"></div>
         <div class="msgs" id="rd-own-list"></div>
+      </details>
+    </article>
+    <article class="gm game" data-game="race" id="race-card" hidden>
+      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><style>.rc-a,.rc-b,.rc-c{animation:rc 4s ease-in infinite}.rc-b{animation-duration:4.6s}.rc-c{animation-duration:5.3s}@keyframes rc{0%{transform:none}85%,100%{transform:translateX(206px)}}@media (prefers-reduced-motion:reduce){.rc-a,.rc-b,.rc-c{animation:none}}</style><path class="ln" stroke="#ffffff22" stroke-width="2" d="M24 62h272"/><g class="rc-a"><path d="M30 42c-3 11 3 17 10 17h24c8 0 11-5 10-14c-6 2-6 6-11 6H44c-7 0-6-9-14-9z" fill="#e5484d"/><rect x="42" y="39" width="13" height="12" rx="2" fill="#f6f7f2"/><path class="ln" stroke="#f3d38a" stroke-width="2.5" d="M32 62h38c6 0 8-3 8-7"/></g><path class="ln" stroke="#ffffff22" stroke-width="2" d="M24 108h272"/><g class="rc-b"><path d="M30 88c-3 11 3 17 10 17h24c8 0 11-5 10-14c-6 2-6 6-11 6H44c-7 0-6-9-14-9z" fill="#46a758"/><rect x="42" y="85" width="13" height="12" rx="2" fill="#f6f7f2"/><path class="ln" stroke="#f3d38a" stroke-width="2.5" d="M32 108h38c6 0 8-3 8-7"/></g><path class="ln" stroke="#ffffff22" stroke-width="2" d="M24 154h272"/><g class="rc-c"><path d="M30 134c-3 11 3 17 10 17h24c8 0 11-5 10-14c-6 2-6 6-11 6H44c-7 0-6-9-14-9z" fill="#3b9eff"/><rect x="42" y="131" width="13" height="12" rx="2" fill="#f6f7f2"/><path class="ln" stroke="#f3d38a" stroke-width="2.5" d="M32 154h38c6 0 8-3 8-7"/></g><path stroke="#f6f7f2" stroke-width="6" stroke-dasharray="8 8" d="M290 26v132"/></svg></div>
+      <div class="info">
+        <h2><i data-icon="sparkles"></i>Pakjesrace <span class="on-now">Nu bezig</span></h2>
+        <p id="rc-what">Wie het snelst tikt op de telefoon, is als eerste bij de finish.</p>
+        <div class="tags"><span>Tijdelijk, t/m 27 december</span><span>Tot 100 punten</span></div>
+        <div class="live-box" id="rc-live"></div>
+        <div class="row"><button class="go" id="rc-toggle">Starten</button><button class="go" id="rc-go" hidden>Race starten</button></div>
+        <label for="rc-prize">Prijs voor de winnaar</label>
+        <div class="row"><input id="rc-prize" maxlength="60" autocomplete="off" style="flex:1 1 180px;margin:0" placeholder="Bijv. Mag het eerste cadeautje openmaken"><button id="rc-prize-save" style="flex:0 0 auto">Opslaan</button></div>
+        <div class="msg" id="rc-msg"></div>
+      </div>
+      <details name="game"><summary>Uitleg</summary>
+        <p>Gasten zetten op hun telefoon Ik doe mee aan. Na Race starten tellen de schermen 10 seconden af: tot dan kan iedereen nog
+          aansluiten. Wie als eerste 150 keer tikt, wint. Na 30 seconden is het klaar en wint wie het verst is. De eerste drie krijgen
+          100, 60 en 30 punten. Er passen 16 gasten op de baan; wie nog niet meedeed, gaat de volgende keer voor.</p>
+        <p>Dit is een kerstspel: na 27 december verdwijnt het vanzelf.</p>
+      </details>
+    </article>
+    <article class="gm game" data-game="pijl" id="pijl-card" hidden>
+      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><style>.pj{animation:pj 4s ease-in infinite}.pj-b{opacity:0;animation:pjb 4s linear infinite}@keyframes pj{0%{transform:translateY(70px)}70%{transform:translateY(-34px);opacity:1}71%,100%{transform:translateY(-34px);opacity:0}}@keyframes pjb{0%,70%{opacity:0;transform:scale(.2)}73%{opacity:1}90%,100%{opacity:0;transform:scale(1.25)}}.pj-b{transform-origin:200px 52px}@media (prefers-reduced-motion:reduce){.pj,.pj-b{animation:none}}</style>
+        <text class="c k" x="92" y="86" style="font-size:44px;fill:#ffd75e">57</text><rect x="52" y="104" width="80" height="34" rx="10" fill="#a8392f"/><text class="c k" x="92" y="127" style="font-size:17px">Stop</text>
+        <g class="pj"><path stroke="#a9794a" stroke-width="3" d="M200 92v48"/><path d="M194 108c-2 9 4 12 6 22c2-10 8-13 6-22z" fill="#ffb02e"/><rect x="191" y="68" width="18" height="40" rx="3" fill="#c8323a"/><path d="M191 80l18-8v7l-18 8z" fill="#ffd75e"/><path d="M200 46l12 23h-24z" fill="#ffd75e"/></g>
+        <g class="pj-b ln" stroke="#ffd75e" stroke-width="4"><path d="M200 40V14M200 64v26M188 52h-26M212 52h26M191 43l-18-18M209 43l18-18M191 61l-18 18M209 61l18 18"/></g></svg></div>
+      <div class="info">
+        <h2><i data-icon="rocket"></i>Vuurpijl op scherp <span class="on-now">Nu bezig</span></h2>
+        <p>De punten stijgen met de vuurpijl mee. Wie op tijd op Stop drukt, houdt ze.</p>
+        <div class="tags"><span>Tijdelijk, t/m 2 januari</span><span>Tot 100 punten</span></div>
+        <div class="live-box" id="pj-live"></div>
+        <div class="row"><button class="go" id="pj-toggle">Starten</button><button class="go" id="pj-go" hidden>Aansteken</button></div>
+        <div class="msg" id="pj-msg"></div>
+      </div>
+      <details name="game"><summary>Uitleg</summary>
+        <p>Gasten zetten op hun telefoon Ik doe mee aan. Na Aansteken tellen de schermen 10 seconden af en gaat de vuurpijl omhoog. Hij
+          knalt ergens tussen de 2 en 20 seconden, en niemand weet wanneer. Stop je na 10 seconden, dan heb je 35 punten, na 20 seconden
+          100. Knalt hij eerst, dan krijg je niets.</p>
+        <p>Dit is een spel voor oud en nieuw: na 2 januari verdwijnt het vanzelf.</p>
       </details>
     </article>
     <article class="gm game" data-game="bingo">
@@ -1643,7 +1683,7 @@ const GAMES = { quiz: ["q-msg", "Raad het nummer", "quiz_on"], year: ["yr-msg", 
   buzz: ["bz-msg", "De snelle ronde", "buzz_on"], nooit: ["no-msg", "Ik heb nog nooit…", "nooit_on"],
   trivia: ["tv-msg", "De PubQuiz", "trivia_on"],
   wod: ["wd-msg", "Waarheid of durven", "wod_on"], rad: ["rd-msg", "Het Rad van fortuin", "rad_on"],
-  tek: ["tk-msg", "Tekenen en raden", "tek_on"], bingo: ["bg-msg", "Bingo", "bingo"] };
+  tek: ["tk-msg", "Tekenen en raden", "tek_on"], race: ["rc-msg", "De Pakjesrace", "race_on"], pijl: ["pj-msg", "Vuurpijl op scherp", "pijl_on"], bingo: ["bg-msg", "Bingo", "bingo"] };
 let startedHere = false;   // a game was started on this page: its card moves to the top, and the page goes along
 async function api(path, body) {
   if (GAMES[path] && body && body.on === true) startedHere = true;
@@ -1784,8 +1824,8 @@ const motion = !!window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").
 /** The top of Overzicht: what plays, what is on right now (with the button you need for it) and what a host does most. */
 const Overview = (() => {
   const count = (k, one, more) => `${k} ${k === 1 ? one : more}`;
-  const ROUND = { nooit: "Volgende vraag", trivia: "Volgende vraag", wod: "Volgende speler", tek: "Volgende tekenaar", rad: "Draaien" };
-  const ICONS = { quiz: "mic-vocal", year: "hourglass", buzz: "rocket", nooit: "hand", trivia: "circle-help", wod: "flame", rad: "party-popper", tek: "pencil", bingo: "grid-3x3" };
+  const ROUND = { nooit: "Volgende vraag", trivia: "Volgende vraag", wod: "Volgende speler", tek: "Volgende tekenaar", rad: "Draaien", race: "Race starten", pijl: "Aansteken" };
+  const ICONS = { quiz: "mic-vocal", year: "hourglass", buzz: "rocket", nooit: "hand", trivia: "circle-help", wod: "flame", rad: "party-popper", tek: "pencil", race: "sparkles", pijl: "rocket", bingo: "grid-3x3" };
   const btn = (act, text, cls = "", arg = "") => `<button data-act="${act}" data-arg="${arg}" class="${cls}">${text}</button>`;
   const link = (pg, text) => `<button data-p="${pg}">${text}</button>`;
   const art = x => x && x.title && /^(https:\/\/|data:image\/)/.test(x.art || "") ? x.art : "";
@@ -2550,7 +2590,7 @@ function renderParty() {
     $("guest-link").href = state.guest;
     $("guest-link").textContent = state.guest;
   }
-  $("p-live").textContent = [pa.quiz_on ? "quiz" : "", pa.year_on ? "jaar" : "", pa.buzz_on ? "snelle ronde" : "", pa.nooit_on ? "nog nooit" : "", pa.trivia_on ? "pubquiz" : "", pa.rad_on ? "rad" : "", pa.tek_on ? "tekenen" : "", pa.wod_on ? "waarheid of durven" : "", pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : ""]
+  $("p-live").textContent = [pa.quiz_on ? "quiz" : "", pa.year_on ? "jaar" : "", pa.buzz_on ? "snelle ronde" : "", pa.nooit_on ? "nog nooit" : "", pa.trivia_on ? "pubquiz" : "", pa.rad_on ? "rad" : "", pa.tek_on ? "tekenen" : "", pa.race_on ? "race" : "", pa.pijl_on ? "vuurpijl" : "", pa.wod_on ? "waarheid of durven" : "", pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : ""]
     .filter(Boolean).join(" · ");
   $("v-live").textContent = pa.vote_on ? `${pa.votes || 0}/${pa.vote_need ?? pa.vote_needed} stemmen` : "";
   $("d-live").textContent = DECOR_NAMES[state.decor_now] ? "nu: " + DECOR_NAMES[state.decor_now] : "";
@@ -2601,6 +2641,24 @@ function renderParty() {
     : !tv.answers.length ? "Niemand heeft geantwoord." : tv.answers.map(a => `${a.ok ? "✓ " : ""}${esc(a.text)} (${a.n})`).join(" · ")) + nextAt(pa.trivia_next, "Volgende vraag");
   if (document.activeElement !== $("tv-auto")) { $("tv-auto").value = String(pa.trivia_auto || 0); autoLabel("tv"); }
 
+  // The Christmas game: on other days the card is not there.
+  $("race-card").hidden = !pa.race_season;
+  $("rc-toggle").textContent = pa.race_on ? "Stoppen" : "Starten";
+  $("rc-toggle").className = pa.race_on ? "bad" : "go";
+  $("rc-go").hidden = !pa.race_on;
+  if (document.activeElement !== $("rc-prize") && $("rc-prize").dataset.was !== pa.race_prize) $("rc-prize").value = $("rc-prize").dataset.was = pa.race_prize || "";   // not over what you type
+  const rc = pa.race;
+  $("rc-go").disabled = !!rc && rc.phase !== "done";
+  $("rc-live").innerHTML = !pa.race_on ? "" : `${pa.race_players || 0} ${pa.race_players === 1 ? "gast doet" : "gasten doen"} mee.` + (!rc ? ""
+    : rc.phase === "ready" ? " Ze staan aan de start." : rc.phase === "run" ? ` De race loopt met ${rc.n}.` : rc.top.length ? `<br><b>${esc(rc.top[0])}</b> heeft gewonnen.` : " Niemand tikte.");
+  $("pijl-card").hidden = !pa.pijl_season;   // the same for New Year
+  $("pj-toggle").textContent = pa.pijl_on ? "Stoppen" : "Starten";
+  $("pj-toggle").className = pa.pijl_on ? "bad" : "go";
+  $("pj-go").hidden = !pa.pijl_on;
+  const pj = pa.pijl;
+  $("pj-go").disabled = !!pj && pj.phase !== "done";
+  $("pj-live").innerHTML = !pa.pijl_on ? "" : `${pa.pijl_players || 0} ${pa.pijl_players === 1 ? "gast doet" : "gasten doen"} mee.` + (!pj ? ""
+    : pj.phase === "ready" ? " Hij gaat zo de lucht in." : pj.phase === "fly" ? " De vuurpijl is onderweg." : pj.best ? `<br><b>${esc(pj.best[0])}</b> pakte er ${pj.best[1]}.` : " Iedereen was te laat.");
   $("tk-toggle").textContent = pa.tek_on ? "Stoppen" : "Starten";
   $("tk-toggle").className = pa.tek_on ? "bad" : "go";
   $("tk-pick").hidden = !pa.tek_on;
@@ -2697,9 +2755,9 @@ function renderParty() {
   Wait.render(pa);
   Hosts.render(pa);
 
-  const sc = pa.scores || [];
-  $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>PubQuiz</th><th>Durf</th><th>Teken</th><th>Totaal</th></tr>` +
-    sc.map(s => `<tr><td>${esc(s.name)}</td><td>${s.quiz}</td><td>${s.year || 0}</td><td>${s.buzz || 0}</td><td>${s.bingo}</td><td>${s.next}</td><td>${s.trivia || 0}</td><td>${s.wod || 0}</td><td>${s.tek || 0}</td><td class="tot">${s.pts}</td></tr>`).join("") + "</table>"
+  const sc = pa.scores || [], raced = sc.some(s => s.race), flew = sc.some(s => s.pijl);
+  $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>PubQuiz</th><th>Durf</th><th>Teken</th>${raced ? "<th>Race</th>" : ""}${flew ? "<th>Vuurpijl</th>" : ""}<th>Totaal</th></tr>` +
+    sc.map(s => `<tr><td>${esc(s.name)}</td><td>${s.quiz}</td><td>${s.year || 0}</td><td>${s.buzz || 0}</td><td>${s.bingo}</td><td>${s.next}</td><td>${s.trivia || 0}</td><td>${s.wod || 0}</td><td>${s.tek || 0}</td>${raced ? `<td>${s.race || 0}</td>` : ""}${flew ? `<td>${s.pijl || 0}</td>` : ""}<td class="tot">${s.pts}</td></tr>`).join("") + "</table>"
     : "<p>Nog geen punten.</p>";
   $("sc-show").textContent = pa.winner_showing && pa.winner_kind !== "stand" ? "Staat op het scherm" : "Winnaar tonen";
   $("sc-stand").textContent = pa.winner_showing && pa.winner_kind === "stand" ? "Staat op het scherm" : "Tussenstand tonen";
@@ -3113,6 +3171,31 @@ document.querySelectorAll(".spicy").forEach(c => c.onchange = async () => {
     refresh();
   } catch (e) { msg(box.id, e.message, true); }
 });
+$("rc-toggle").onclick = async () => {
+  const on = !(state.party && state.party.race_on);
+  try { await api("race", { on }); msg("rc-msg", on ? "Gasten kunnen zich nu aanmelden. Klik daarna op Race starten." : "Gestopt."); refresh(); }
+  catch (e) { msg("rc-msg", e.message, true); }
+};
+$("pj-toggle").onclick = async () => {
+  const on = !(state.party && state.party.pijl_on);
+  try { await api("pijl", { on }); msg("pj-msg", on ? "Gasten kunnen zich nu aanmelden. Klik daarna op Aansteken." : "Gestopt."); refresh(); }
+  catch (e) { msg("pj-msg", e.message, true); }
+};
+$("pj-go").onclick = async () => {
+  try { await api("pijl", {}); msg("pj-msg", "De schermen tellen af. Over 10 seconden gaat hij de lucht in."); refresh(); }
+  catch (e) { msg("pj-msg", e.message, true); }
+};
+async function racePrize() {
+  const prize = $("rc-prize").value.trim();
+  try { await api("race", { prize }); $("rc-prize").dataset.was = prize; msg("rc-msg", prize ? "De prijs staat bij de race en bij de winnaar op het scherm." : "Geen prijs: de winnaar krijgt alleen punten."); refresh(); }
+  catch (e) { msg("rc-msg", e.message, true); }
+}
+$("rc-prize-save").onclick = racePrize;
+$("rc-prize").addEventListener("keydown", e => { if (e.key === "Enter") racePrize(); });
+$("rc-go").onclick = async () => {
+  try { await api("race", {}); msg("rc-msg", "De schermen tellen af. Over 10 seconden begint het."); refresh(); }
+  catch (e) { msg("rc-msg", e.message, true); }
+};
 $("rd-toggle").onclick = async () => {
   const on = !(state.party && state.party.rad_on);
   try { await api("rad", { on }); msg("rd-msg", on ? "Gasten kunnen nu op het rad. Klik daarna op Draaien." : "Gestopt."); refresh(); }

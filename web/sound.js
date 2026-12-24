@@ -290,6 +290,14 @@ const Sound = (() => {
       d.hit(c, 0, 0.7); d.hit(c, end); d.hit(c, end + 0.3, 0.6);
     },
   };
+  // The Pakjesrace, a Christmas game: always Christmas, whatever decoration is up. Sleigh bells and the first notes at the
+  // start line, a crack of the whip, hooves and bells while they run, a bell for who is in, and Jingle Bells for the winner.
+  const X = DAYS.kerst;
+  SOUNDS.raceline = c => { sleigh(c, 0, 0.8, 7); tune(c, X, 6, 0.3, 0.28); };
+  SOUNDS.racego = c => { noise(c, 0, 0.05, 1.6, 2600); noise(c, 0.05, 0.14, 0.7, 900); sleigh(c, 0.1, 1, 8); X.up.forEach((m, i) => X.v(c, F(m), 0.12 + i * 0.07, i === 3 ? 0.7 : 0.14, 0.28)); };
+  SOUNDS.racetrot = c => { [0, 0.11, 0.3, 0.41].forEach((t, i) => { noise(c, t, 0.05, i % 2 ? 0.45 : 0.7, 520); tone(c, i % 2 ? 210 : 165, t, 0.07, 0.12, "soft"); }); sleigh(c, 0, 0.32, 2); sleigh(c, 0.3, 0.32, 2); };
+  SOUNDS.racein = c => { X.v(c, F(96), 0, 0.7, 0.3); X.v(c, F(91), 0.1, 0.8, 0.2); sleigh(c, 0.05, 0.6, 4); };
+  SOUNDS.racewin = c => { DAY.fanfare(c, X); sleigh(c, 1.28, 0.5, 6); };
   // The welcome show: the logo lands and the day's tune starts, every slide gets a small accent, the whole tune closes it.
   DAY.welcome = (c, d) => { noise(c, 0, 0.35, 1, 120); tone(c, 65, 0, 0.6, 0.45, "soft"); d.hit(c, 0.12); d.hit(c, tune(c, d, d.call, 0.35) - 0.1, 0.7); };
   DAY.card = (c, d) => { d.hit(c, 0, 0.28); d.v(c, F(d.up[1]), 0.1, 0.16, 0.16); d.v(c, F(d.up[3]), 0.24, 0.5, 0.16); };
@@ -433,6 +441,13 @@ const Sound = (() => {
     [[41, 53, 60, 65, 69], [46, 53, 62, 65, 70], [43, 55, 62, 67, 71], [48, 55, 64, 67, 72], [41, 53, 65, 72, 77]][i]
       .forEach(k => tone(c, F(k), 0.01, end ? 1.6 : 0.6, end ? 0.13 : 0.2, "soft", "sawtooth"));
   }
+  /** Vuurpijl op scherp: the tension, one beat a call. k (0 to 1): how far it is; higher and harder as it goes. */
+  function climb(k) {
+    const c = on && ready();
+    if (!c) return;
+    thud(c, 90 + 60 * k, 45, 0, 0.22, 0.9 + 0.9 * k);
+    tone(c, F(60 + Math.round(24 * k)), 0, 0.2, 0.5 + 0.35 * k, "soft", "triangle");
+  }
   /** A run of small bells going up. */
   function sparkle() {
     const c = on && ready();
@@ -528,5 +543,5 @@ const Sound = (() => {
     play("tap");
   }
 
-  return { configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, loud, whoosh, bang, word, sparkle, finale };
+  return { configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, loud, whoosh, bang, word, sparkle, finale, climb };
 })();
