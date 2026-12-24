@@ -90,7 +90,7 @@ const Hub = (() => {
     }
     const q = new URLSearchParams({ id: screenId(), name: name(), kind: kind(), v: VERSION,
       song: now ? `${now.title} – ${now.artist}` : "", ctl: Media.can() ? "1" : "0",
-      playing: now && now.playing ? "1" : "0", res, c: window.SP_COLOR || "", ph: photoErr,
+      playing: now && now.playing ? "1" : "0", res, c: document.body.classList.contains("nine") ? "8b3dff" : window.SP_COLOR || "", ph: photoErr,
       lite: document.body.classList.contains("lite") ? "1" : "0" });
     try {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000), sent = Date.now();
@@ -443,7 +443,8 @@ const Hub = (() => {
       <rect x="15" y="42" width="30" height="70" rx="4" fill="#c8323a"/><path d="M15 60l30-14v12L15 72zM15 88l30-14v12l-30 14z" fill="#ffd75e"/><path d="M30 4L50 44H10z" fill="#ffd75e"/><path d="M30 4l6 40H10z" fill="#ffe9a3"/></svg>`;
     const TOWN = `<svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60V38h22V26l12-10 12 10v12h20V22h26v14h16V30l14-20 14 20v10h24V24h30v16h18V18h20v18h22V28l13-11 13 11v10h26V20h28v18h20V30h24v8H400V60z" fill="#0b1422"/>
       <path d="M28 30h4v5h-4zM72 28h5v5h-5zM82 28h5v5h-5zM120 34h5v5h-5zM166 30h5v5h-5zM178 30h5v5h-5zM212 24h5v5h-5zM250 32h5v5h-5zM300 26h5v5h-5zM312 34h5v5h-5zM350 36h5v5h-5z" fill="#ffd98a"/></svg>`;
-    const COLORS = ["#ffd75e", "#ff6b5e", "#ffffff", "#8ad6ff", "#ff9be0"];
+    const COLORS = ["#ffd75e", "#ff6b5e", "#ffffff", "#8ad6ff", "#ff9be0"], PURPLE = ["#b47bff", "#7c4dff", "#ffffff", "#d9c2ff", "#e05cff"];
+    const nine = () => document.body.classList.contains("nine");   // the 999-stand: purple sparks
     let d = null, box = null, asked = 0, frame = 0, bits = [], stars = [], shown = 0, beat = 0, count = "", up = false, gone = false, trail = 0;
     const points = t => Math.max(1, Math.min(100, Math.floor(100 * Math.pow(Math.max(0, t) / 20, 1.5))));   // the Hub's own sum
     function list() {
@@ -478,7 +479,7 @@ const Hub = (() => {
       const n = document.body.classList.contains("lite") ? 60 : 190;
       for (let i = 0; i < n; i++) {
         const a = Math.random() * 6.283, v = (i % 3 ? .75 + Math.random() * .25 : Math.random() * .6) * w * .34;
-        bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: w * (.0022 + Math.random() * .0022), t: 0, len: 1.2 + Math.random() * .9, c: COLORS[i % COLORS.length], g: w * .12 });
+        bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: w * (.0022 + Math.random() * .0022), t: 0, len: 1.2 + Math.random() * .9, c: (nine() ? PURPLE : COLORS)[i % COLORS.length], g: w * .12 });
       }
     }
     let last = 0;
@@ -515,7 +516,7 @@ const Hub = (() => {
       }
       const rx = x * W, tail = H - y * H - H * .02;
       if (flying && (!lite || ++trail % 3 === 0)) for (let i = 0; i < (lite ? 1 : 3); i++)
-        bits.push({ x: rx + (Math.random() - .5) * W * .006, y: tail, vx: (Math.random() - .5) * W * .05, vy: H * (.35 + Math.random() * .3), r: W * .0022, t: 0, len: .5 + Math.random() * .4, c: i % 2 ? "#ffd75e" : "#ff8b3e", g: 0 });
+        bits.push({ x: rx + (Math.random() - .5) * W * .006, y: tail, vx: (Math.random() - .5) * W * .05, vy: H * (.35 + Math.random() * .3), r: W * .0022, t: 0, len: .5 + Math.random() * .4, c: nine() ? i % 2 ? "#d9c2ff" : "#a066ff" : i % 2 ? "#ffd75e" : "#ff8b3e", g: 0 });
       if (boom && !gone) {
         gone = true;
         body.style.opacity = 0;
@@ -996,7 +997,9 @@ const Hub = (() => {
     try { return welcomeAt || sessionStorage.getItem("party.welcome_seen"); } catch { return welcomeAt; }
   };
 
+  let newest = null;   // the Hub's last answer
   function apply(d) {
+    newest = d;
     if (d) { wantLite = typeof d.lite === "boolean" ? d.lite : null; setLite(); }
     if (d) reveal = d.reveal !== false;   // an older Hub doesn't say: then it may
     // The welcome show, once per start by the host (or the first guests); not with "Alleen de muziek". Another show still
@@ -1006,7 +1009,15 @@ const Hub = (() => {
       welcomeSeen(String(wel.at));
       Reveal.welcome(typeof Motion !== "undefined" ? Motion : null, wel, d);
     }
-    if (d) document.body.classList.toggle("nine", !!d.nine);   // the 999-stand
+    // The 999-stand, not before the startup screen has gone: that one always keeps FeestDisplay's own look
+    const splash = document.getElementById("splash"), nine = !!(d && d.nine) && !(splash && !splash.classList.contains("gone"));
+    if (d) document.body.classList.toggle("nine", nine);
+    if (d && d.nine && !nine) (function wait() {
+      if (splash.isConnected && !splash.classList.contains("gone")) return setTimeout(wait, 50);
+      if (newest !== d) return;   // a newer answer has done it
+      document.body.classList.add("nine");
+      if (typeof Decor !== "undefined") Decor.set(d.decor || "", true);
+    })();
     if (d) document.body.classList.toggle("clean", !!d.clean);   // "Alleen de muziek": no QR codes
     // Sound: when the Hub has it on and this is the screen that plays it ("Alleen de muziek" keeps it quiet too).
     if (d && typeof Sound !== "undefined")
@@ -1017,7 +1028,7 @@ const Hub = (() => {
     } else if (d && d.sound && !d.sound.test) soundTest = "";
     applyMusic(d && d.music);
     if (typeof Decor !== "undefined") {   // Christmas, New Year and more, and the countdown to midnight (decor.js)
-      Decor.set(d && d.decor || "", !!(d && d.nine));
+      Decor.set(d && d.decor || "", nine);
       if (d && typeof Sound !== "undefined") {   // the moments sound like the holiday; a new decoration is heard at once
         Sound.setTheme(d.decor || "");
         if (decorWas !== null && decorWas !== (d.decor || "")) sound("decor");

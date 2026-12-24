@@ -101,8 +101,7 @@
 
   /* 999-stand: the look for juicewrld.io (body.nine, hub.js). Purple night, the 999 behind the lyrics, a heartbeat below. */
   #nine, #ninetag { display: none; }
-  :root:has(body.nine) { --accent: #a78bff !important; }   /* over the cover's colour that party.js sets */
-  body.nine #reveal { --accent: #a1cca5; }   /* the show keeps FeestDisplay's own colour; only its part about juicewrld.io is purple */
+  :root:has(body.nine) { --accent: #a78bff !important; --bg: #0b0618; }   /* over the cover's colour that party.js sets */
   body.nine .backdrop { filter: blur(15px) saturate(.55) brightness(.6); }
   body.nine #shade { background: radial-gradient(70% 90% at 72% 42%, #5a2bd066, transparent 70%),
     radial-gradient(60% 70% at 8% 100%, #8b3dff40, transparent 70%), linear-gradient(90deg, #07040fe0, #0b0618b0 50%, #07040fd0); }
@@ -126,6 +125,32 @@
   body.nine #artist { color: #cbbcff; }
   body.nine #bar > div { background: linear-gradient(90deg, #6d3bff, #c79bff); }
   body.nine #lyrics .l1 { font-weight: 800; text-shadow: 0 .2cqh 1cqh #000c; }
+  /* The rest in purple too: the shows and the holiday games. Not the startup screen: that always looks the same (hub.js waits for it). Red stays for what is urgent, and the
+     players' sleighs keep their own colours. */
+  body.nine #reveal .mark .px { fill: #a1cca5; }   /* the logo itself keeps its own colours */
+  body.nine :is(.costar.gold, #shout .costar.gold .ic, #votes .ic) { color: #c79bff; }
+  body.nine #votes .meter > i { background: #a78bff; }
+  body.nine #quiz .wood { isolation: isolate; }
+  body.nine #quiz .wood::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #6d3bff; mix-blend-mode: color; }
+  body.nine #quiz .wood b { z-index: 1; background: #7c4dff; }
+  body.nine #quiz .track { background: linear-gradient(transparent 80%, #b7a5e6 80% 83%, transparent 83% 90%, #b7a5e6 90% 93%, transparent 93%), linear-gradient(#f0eaff, #d9ccfa); }
+  body.nine #quiz .lane + .lane .track { border-color: #c3b2f0; }
+  body.nine #quiz .track::after { background: repeating-linear-gradient(135deg, #7c4dff 0 .7cqw, #fff 0 1.4cqw); }
+  body.nine #quiz .sky { background: linear-gradient(#0b0618, #27125c 70%, #4a2a94); }
+  body.nine #quiz .sky :is(.pts:not(.wait), .safe b) { color: #c79bff; }
+  body.nine :is(#quiz .pijl-rocket svg, #reveal .big .pijl .art svg) { filter: hue-rotate(-85deg); }
+  body.nine #reveal .big :is(.g, .pijl) { --accent: #a78bff; }
+  body.nine #reveal .req .ph { background: #150c2b; }
+  body.nine #reveal .req .tvs { background: color-mix(in srgb, var(--accent) 14%, #0b0618); }
+  body.nine #reveal .req .r i { background: linear-gradient(140deg, #8b6be0, #2a1a55); }
+  body.nine #reveal .req :is(.me, .hit) i { background: linear-gradient(140deg, var(--accent), #e05cff); }
+  body.nine #xmas { background: linear-gradient(#0b0618, #2a1463 70%, #4a2a94); }
+  body.nine #xmas .hills { filter: hue-rotate(50deg); }
+  body.nine #xmas .moon { background: radial-gradient(circle at 30% 34%, #cdbcf7 0 9%, transparent 9.5%), radial-gradient(circle at 66% 58%, #cdbcf7 0 12%, transparent 12.5%), radial-gradient(circle at 42% 76%, #cdbcf7 0 6%, transparent 6.5%), #eee6ff; box-shadow: 0 0 14cqmin 3cqmin #a78bff66; }
+  body.nine #xmas .dust { background: #c79bff; }
+  body.nine #xmas .wish { text-shadow: 0 .4cqmin 2.4cqmin #0b0618; }
+  body.nine #xmas .wish b { color: #b98aff; } body.nine #xmas .wish b span + span { color: #e3d4ff; }
+  body.nine #xmas .wish :is(strong, small) { color: #c79bff; } body.nine #xmas .ho { color: #6d3bff; }
   /* A tall screen has the lyrics under the song, so the 999 goes there too. */
   @media (max-aspect-ratio: 1/1) { #nine .big { left: 8cqw; top: auto; bottom: 14cqh; width: 84cqw; } #nine .ecg { width: 100cqw; }
     body.nine #ninetag { display: none; } }   /* no room above the title there */

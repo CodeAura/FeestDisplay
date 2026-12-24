@@ -35,7 +35,7 @@ Staan er meer spelers open, dan volgt de Hub de speler die echt speelt. Andere m
 
 ## De 999-stand
 
-Met deze bron krijgen de schermen een eigen uiterlijk: paars, met een grote 999 achter de songtekst, een hartslaglijn en regen. De stand komt vanzelf zodra het eerste nummer binnen is. Je decoratie, zoals kerst of oud & nieuw, komt er bovenop, in het paars van de 999-stand. Ook het aftellen en het vuurwerk worden dan paars. Speelt er een halve minuut niets meer, dan zien de schermen er weer gewoon uit. Uitzetten doe je bij **Muziek → 999-stand op de schermen**. Op een scherm met zuinigere effecten beweegt de achtergrond niet.
+Met deze bron krijgen de schermen een eigen uiterlijk: paars, met een grote 999 achter de songtekst, een hartslaglijn en regen. De stand komt vanzelf zodra het eerste nummer binnen is. Je decoratie, zoals kerst of oud & nieuw, komt er bovenop, in het paars van de 999-stand. Ook het aftellen, het vuurwerk, de welkomshow, de spellen en gekleurde lampen worden dan paars. Speelt er een halve minuut niets meer, dan zien de schermen er weer gewoon uit. Uitzetten doe je bij **Muziek → 999-stand op de schermen**. Op een scherm met zuinigere effecten beweegt de achtergrond niet.
 
 ## Wat werkt er?
 

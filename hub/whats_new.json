@@ -1,8 +1,19 @@
 {
-  "version": "5.18.2",
-  "title": "Je decoratie kleurt mee",
-  "lead": "Je thema's werken nu samen met de 999-stand, en het aftellen van oud & nieuw krijgt de kleur van de hoes.",
+  "version": "5.18.3",
+  "title": "Alles paars met de 999-stand",
+  "lead": "Met de 999-stand aan kleuren nu ook de welkomshow, de spellen en je lampen paars.",
   "releases": [
+    {
+      "version": "5.18.3",
+      "items": [
+        [
+          "sparkles",
+          "Alles paars met de 999-stand",
+          "De welkomshow, de kerstman, de spellen en gekleurde lampen worden ook paars. Het opstartscherm en het logo blijven gewoon zoals ze zijn.",
+          "muziek"
+        ]
+      ]
+    },
     {
       "version": "5.18.2",
       "items": [
