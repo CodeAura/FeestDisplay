@@ -1,8 +1,19 @@
 {
-  "version": "5.18.3",
-  "title": "Alles paars met de 999-stand",
-  "lead": "Met de 999-stand aan kleuren nu ook de welkomshow, de spellen en je lampen paars.",
+  "version": "5.18.4",
+  "title": "De 999 op je telefoon",
+  "lead": "Met de 999-stand aan wordt nu ook de gastenpagina paars, met de grote 999 op de achtergrond.",
   "releases": [
+    {
+      "version": "5.18.4",
+      "items": [
+        [
+          "smartphone",
+          "Gastenpagina in 999-stijl",
+          "Speelt er muziek van juicewrld.io, dan zien je gasten op hun telefoon ook de 999, de hartslag en de regen, in het paars. Daarna wordt de pagina vanzelf weer gewoon.",
+          "gasten"
+        ]
+      ]
+    },
     {
       "version": "5.18.3",
       "items": [

@@ -914,6 +914,7 @@ class Hub:
                 self.cfg.get("photos_on", True) and self.album
             out["album_all"] = f"/album?k={self.cfg['album_key']}" if show else ""
             out["decor"] = self.decor()
+            out["nine"] = self.nine()   # the page in purple, like the screens
             out["tap"] = bool(self.cfg.get("tap_on", True))   # a soft tap and a buzz under the finger
             return out
 

@@ -67,8 +67,10 @@ with tempfile.TemporaryDirectory() as tmp:
     see = lambda: hub.screen_poll({"id": "scherm-1", "name": "tv", "kind": "pc"}, "127.0.0.1")[1]
     hub.admin("party", {"decor": "kerst"})
     assert see()["nine"] and see()["decor"] == "kerst"
+    assert hub.guest_state("g-test-0001")["nine"], "the guest page turns purple too"
     hub.admin("party", {"nine_on": False})
     assert not see()["nine"] and see()["decor"] == "kerst" and hub.party.admin()["nine_on"] is False
+    assert not hub.guest_state("g-test-0001")["nine"]
     hub.admin("party", {"nine_on": True})
     hub.dj.kind = "spotify"
     assert not see()["nine"] and see()["decor"] == "kerst"
