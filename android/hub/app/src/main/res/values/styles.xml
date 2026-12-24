@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="night">#0A110B</color>
+    <color name="soft">#B7C4B9</color>
     <color name="sage">#A1CCA5</color>
     <style name="App" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@color/night</item>

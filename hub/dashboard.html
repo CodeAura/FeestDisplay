@@ -1256,7 +1256,13 @@
     <div id="app-in" hidden>
       <label style="margin-top:0">FeestDisplay Hub-app <span id="app-ver"></span></label>
       <p>Verzoeknummers, berichten en foto's van gasten komen als melding op deze telefoon, zolang je ingelogd bent.</p>
-      <div class="row"><a class="btn" href="feestdisplay-app:notifications">Meldingen instellen</a><a class="btn" href="feestdisplay-app:switch">Andere Hub kiezen</a><a class="btn" href="feestdisplay-app:update">Zoeken naar updates</a></div>
+      <div id="app-alerts" hidden>
+        <label for="app-alert">Meldingen op deze telefoon</label>
+        <select id="app-alert"><option value="sound">Met geluid</option><option value="silent">Zonder geluid</option><option value="off">Uit</option></select>
+        <p id="app-alert-why"></p>
+        <label class="check" id="app-hold-row"><input type="checkbox" id="app-hold"> Stil tijdens een spel. Dringend van de DJ en schermen die wegvallen komen wel door.</label>
+      </div>
+      <div class="row"><a class="btn" href="feestdisplay-app:notifications">Per soort instellen</a><a class="btn" id="app-widget" href="feestdisplay-app:widget" hidden>Widget op je beginscherm</a><a class="btn" href="feestdisplay-app:switch">Andere Hub kiezen</a><a class="btn" href="feestdisplay-app:update">Zoeken naar updates</a></div>
     </div>
   </section>
   <section id="s-update">
@@ -1311,6 +1317,7 @@
     <p>Berichtjes van gasten staan 10 seconden op het scherm, boven de songtekst.</p>
     <label class="check"><input type="checkbox" id="ms-on"> Gasten mogen een berichtje sturen</label>
     <label class="check"><input type="checkbox" id="ms-auto"> Zonder goedkeuring: meteen op het scherm</label>
+    <label class="check"><input type="checkbox" id="ms-emo"> Gasten mogen emoji's over het scherm laten zweven</label>
     <div class="live-box" id="ms-queue"></div>
     <div class="msgs" id="ms-list"></div>
     <label for="hm-text">Bericht van jou als host</label>
@@ -1668,6 +1675,22 @@ const $ = id => document.getElementById(id);
 const KIND = { tv: ["tv", "Android TV"], web: ["laptop", "Browser"], pi: ["cpu", "Raspberry Pi"], ha: ["house", "Home Assistant"] };
 const kindLabel = k => KIND[k] ? Icon.svg(KIND[k][0]) + " " + KIND[k][1] : esc(k);
 // Inside the FeestDisplay Hub app for Android: its own buttons (links the app understands) instead of the QR code.
+/** The Android app calls this with the choice it has: sound, silent or off. An app from before 5.17 doesn't, and shows none. */
+function appAlerts(how, hold, widget) {
+  $("app-alerts").hidden = false;
+  $("app-widget").hidden = !widget;
+  $("app-hold").checked = hold;
+  $("app-hold-row").hidden = how === "off";
+  $("app-alert").value = how;
+  $("app-alert-why").textContent = { sound: "Elke soort heeft een eigen geluidje.", silent: "Je ziet elke melding en je telefoon trilt, maar je hoort niets.",
+    off: "Je krijgt geen meldingen. Wat op je wacht, zie je alleen als je de app opent." }[how] || "";
+}
+$("app-alert").onchange = e => {
+  location.href = "feestdisplay-app:alerts?" + e.target.value;
+  const bell = $("snd-dash"), on = e.target.value === "sound";   // the bell while the app is open goes along
+  if (bell.checked !== on) { bell.checked = on; bell.onchange(); }
+};
+$("app-hold").onchange = e => { location.href = "feestdisplay-app:hold?" + (e.target.checked ? 1 : 0); };
 const IN_APP = (navigator.userAgent.match(/FeestDisplayHubApp\/([\d.]+)/) || [])[1] || "";
 $("app-get").hidden = !!IN_APP;
 $("app-in").hidden = !IN_APP;
@@ -2724,6 +2747,7 @@ function renderParty() {
 
   $("ms-on").checked = !!pa.msg_on;
   $("ms-auto").checked = !!pa.msg_auto;
+  $("ms-emo").checked = !!pa.emo_on;
   $("ms-photos").checked = pa.photos_on !== false;
   $("ms-show").checked = pa.album_show === "pause";
   $("ms-show").disabled = pa.photos_on === false;   // no photos, no slideshow
@@ -2800,6 +2824,10 @@ $("ms-auto").onchange = async e => {
 };
 $("ms-on").onchange = async e => {
   try { await api("messages", { on: e.target.checked }); msg("ms-msg", e.target.checked ? "Gasten kunnen nu berichten sturen." : ""); refresh(); }
+  catch (err) { msg("ms-msg", err.message, true); }
+};
+$("ms-emo").onchange = async e => {
+  try { await api("messages", { emo: e.target.checked }); msg("ms-msg", e.target.checked ? "Gasten kunnen nu emoji's sturen." : "Emoji's staan uit."); refresh(); }
   catch (err) { msg("ms-msg", err.message, true); }
 };
 $("ms-photos").onchange = async e => {

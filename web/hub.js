@@ -962,6 +962,35 @@ const Hub = (() => {
   }
 
   let welcomeAt = "";
+  /** Emoji's from the guests' phones float up from the bottom, mostly along the sides and never over the QR code, or it can't be scanned. The Hub
+   *  gives what was sent in the last seconds, numbered; what this screen hasn't had yet is spread out until the next look. */
+  let emoSeen = null;
+  function emojis(e) {
+    if (!e) { emoSeen = null; return; }
+    const fresh = emoSeen === null ? [] : e.items.filter(([n]) => n > emoSeen);
+    emoSeen = e.n;
+    if (document.hidden || document.body.classList.contains("clean")) return;
+    fresh.forEach(([, i], k) => setTimeout(emoji, POLL_MS * (k + Math.random()) / fresh.length, e.set[i]));
+  }
+  function emoji(what) {
+    const box = $("emo"), lite = document.body.classList.contains("lite"), W = innerWidth, H = innerHeight;
+    if (!Icon.emoName(what) || box.children.length >= (lite ? 12 : 45)) return;
+    const size = Math.min(W, H) * (.06 + Math.random() * .05), qr = $("corner").getBoundingClientRect(), low = qr.width && qr.bottom > H * .5;
+    const u = Math.random(), side = Math.random() < .7 ? (u < .5 ? u * .5 : 1 - (1 - u) * .5) : u, x = size * .8 + side * (W - size * 2.6);
+    // Above the QR code instead of over it: there they come out from behind the card.
+    const from = low && x + size * 1.7 > qr.left && x - size * .7 < qr.right ? H - qr.top + size * .3 : 0;
+    const s = document.createElement("span"), up = (H - from) * (.45 + Math.random() * .4), sway = size * (Math.random() < .5 ? -.7 : .7), tilt = Math.random() * 24 - 12;
+    s.innerHTML = Icon.emo(what);
+    s.style.cssText = `left:${x}px;top:${H - from}px;font-size:${size}px`;
+    box.append(s);
+    const at = (y, dx, scale, r) => `translate(${dx}px, ${-y}px) rotate(${r}deg) scale(${scale})`;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    s.animate(calm ? [{ transform: at(H * .2, 0, 1, 0), opacity: 0 }, { transform: at(H * .2, 0, 1, 0), opacity: 1 }, { transform: at(H * .2, 0, 1, 0), opacity: 0 }]
+      : [{ transform: at(0, 0, .4, 0), opacity: 0 }, { transform: at(up * .18, sway * .5, 1.15, tilt), opacity: 1, offset: .14 }, { transform: at(up * .45, -sway, 1, -tilt), opacity: 1, offset: .42 },
+         { transform: at(up * .75, sway, 1, tilt), opacity: .9, offset: .74 }, { transform: at(up, 0, 1.1, 0), opacity: 0 }],
+      { duration: 3400 + Math.random() * 1600, easing: "linear" }).onfinish = () => s.remove();
+  }
+
   const welcomeSeen = at => {
     if (at) { welcomeAt = at; try { sessionStorage.setItem("party.welcome_seen", at); } catch {} }   // also after a reload
     try { return welcomeAt || sessionStorage.getItem("party.welcome_seen"); } catch { return welcomeAt; }
@@ -1017,6 +1046,7 @@ const Hub = (() => {
       hubJam = jam; hubGuest = guest; hubHas = has; showJam();
     }
     applyParty(d && d.party);
+    emojis(d && d.party && d.party.emo || null);
     applyAlbum(d && d.album);
     applyEnd(d && d.end);
     last = d && d.pro ? d : null;
@@ -1270,7 +1300,7 @@ const Hub = (() => {
 
   /** The host switched something on for the guests: a pill at the top says what, for 15 seconds. Not when the screen
    *  just started (then nothing is "new"), and never over "Hub niet verbonden". */
-  const GUEST_NAMES = { jam: "de Spotify Jam", skip: "Overslaan", quiz: "Raad het nummer", msg: "Berichten sturen",
+  const GUEST_NAMES = { jam: "de Spotify Jam", skip: "Overslaan", quiz: "Raad het nummer", msg: "Berichten sturen", emo: "Emoji's sturen",
     photos: "Foto's sturen", next: "Stem het volgende nummer", bingo: "Muziekbingo", req: "Verzoeknummers",
     year: "Raad het jaar", buzz: "Snelle ronde", nooit: "Ik heb nog nooit…", trivia: "PubQuiz", wod: "Waarheid of durven",
     rad: "Rad van fortuin", tek: "Tekenen en raden", race: "Pakjesrace", pijl: "Vuurpijl op scherp" };

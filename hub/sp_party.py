@@ -123,6 +123,13 @@ RAD_OUTCOMES = [
     ("Adje", "Adje, of een glas fris"),
 ]
 
+# Emoji's guests let float over the screens: pictures of our own (Icon.emo in icons.js), the same on every phone and TV.
+# Only these six, sent by number: a phone can never put anything else up.
+EMOJI = ("fire", "heart", "laugh", "clap", "party", "beer")
+EMO_TAPS, EMO_COOL_S = 5, 10   # a guest can tap this many, and then has to wait this long
+EMO_ROOM = 60                  # all guests together, in the time below
+EMO_KEEP_S = 5                 # long enough for every screen to have looked (they do every 2 seconds)
+
 # PubQuiz: multiple choice, (question, the right answer, three wrong ones). The screens shuffle the four.
 TRIVIA_QUESTIONS = [
     ('Welke planeet staat het dichtst bij de zon?', 'Mercurius', 'Venus', 'Mars', 'Aarde'),
@@ -451,6 +458,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         cfg.setdefault("vote_on", False)     # skip votes from the guests' phones
         cfg.setdefault("vote_needed", 3)
         cfg.setdefault("msg_on", False)      # guests may send messages
+        cfg.setdefault("emo_on", False)      # guests may let emoji's float over the screens
         cfg.setdefault("msg_auto", False)    # ... straight onto the screens, without the host approving them
         cfg.setdefault("photos_on", True)    # ... with a photo
         cfg.setdefault("req_on", False)      # guests may ask for a song (verzoeknummers); the host approves each
@@ -464,6 +472,9 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         cfg["album_now"] = False             # the host put the slideshow on by hand (until they stop it; not kept)
         self.album_n = lambda: 0             # the number of photos in the album (the Hub sets this)
         self.album_days = lambda: []         # [{day, n}]: the album's days (the Hub sets this)
+        self.emo = []                        # [number, which emoji, when], the last seconds
+        self.emo_n = int(time.time() * 1000)   # goes on counting after a restart: the screens only play higher numbers
+        self.emo_used = {}                   # voter -> (how many of their taps are gone, when the last one was)
         self.song = ""                       # Spotify id of the song the votes and the round are about
         self.voters = set()
         self.quiz_on = False
@@ -1353,6 +1364,29 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         w = self.tek["word"]
         return "".join(" " if c == " " else c if k == 0 and self.tek["until"] - now <= 30 else "_" for k, c in enumerate(w))
 
+    # ---------- emoji's ----------
+    def emoji(self, voter: str, taps, now=None) -> dict:
+        """taps: how often each of EMOJI was tapped since the last time. After EMO_TAPS the guest waits EMO_COOL_S; the rest
+        is dropped. Returns the seconds still to wait (0: go on)."""
+        now = time.time() if now is None else now
+        if not self.cfg.get("emo_on"):
+            return {"ok": False, "wait": 0}
+        self.emo = [e for e in self.emo if now - e[2] < EMO_KEEP_S]
+        used, at = self.emo_used.get(voter, (0, now))
+        if now - at >= EMO_COOL_S:
+            used = 0
+        for i, n in enumerate(taps[:len(EMOJI)] if isinstance(taps, list) else []):
+            for _ in range(min(n, EMO_TAPS) if type(n) is int else 0):
+                if used >= EMO_TAPS or len(self.emo) >= EMO_ROOM:
+                    break
+                used, at = used + 1, now
+                self.emo_n += 1
+                self.emo.append([self.emo_n, i, now])
+        if len(self.emo_used) > 500:   # phones that left long ago
+            self.emo_used = {v: x for v, x in self.emo_used.items() if now - x[1] < EMO_COOL_S}
+        self.emo_used[voter] = (used, at)
+        return {"ok": True, "wait": round(at + EMO_COOL_S - now, 1) if used >= EMO_TAPS else 0}
+
     # ---------- messages ----------
     def set_messages(self, on: bool):
         self.cfg["msg_on"] = bool(on)
@@ -1403,10 +1437,12 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                                          "answer": "", "by": []}])[-20:]
         return ""
 
-    def dj_answer(self, msg_id: str, ok: bool) -> bool:
+    def dj_answer(self, msg_id: str, ok: bool, text: str = "") -> bool:
+        """text: what the host typed (in the Android app's notification); the DJ sees it instead of "oké"."""
         m = next((m for m in self.dj_msgs if m["id"] == msg_id and not m["answer"]), None)
         if m:
             m["answer"] = "ok" if ok else "no"
+            m["reply"] = _clean(text, DJ_MSG_MAX)
         return bool(m)
 
     def dj_coming(self, voter: str, msg_id: str) -> bool:
@@ -1674,6 +1710,15 @@ class Party(sp_race.Race, sp_pijl.Pijl):
     def _ha(self, kind, **data):
         self.ha_new = (self.ha_new + [(kind, data)])[-50:]
 
+    def round_on(self, now=None) -> bool:
+        """A round is on the screens now, its result too: then the host's phone keeps quiet for a moment."""
+        now, b, d = now or time.time(), self.buzz, self.rad
+        busy = lambda on, r: bool(on and r and now < r["reveal_until"])
+        return (busy(self.quiz_on, self.round) or busy(self.year_on, self.yround) or busy(self.nooit_on, self.nooit)
+                or busy(self.trivia_on, self.trivia) or bool(self.buzz_on and b and not b["ok"] and now < b["close_at"])
+                or bool(self.rad_on and d and now < d["land"] + RAD_SHOW_S) or self.wod_live(now)
+                or bool(self.tek_phase(now) or self.race_phase(now) or self.pijl_phase(now)))
+
     def ha_state(self, now) -> dict:
         """A snapshot of the games: a change between two looks (one a second) is an event, see ha_events."""
         # A round with a clock: (its id, is the time up). Off, or no round: None.
@@ -1748,6 +1793,8 @@ class Party(sp_race.Race, sp_pijl.Pijl):
 
     def screen(self, now_ms: int):
         out, now = {}, now_ms / 1000
+        if self.cfg.get("emo_on"):
+            out["emo"] = {"n": self.emo_n, "set": EMOJI, "items": [e[:2] for e in self.emo if now - e[2] < EMO_KEEP_S]}
         if self.req_now:
             q = self.req_now
             out["req_now"] = {"id": q["id"], "name": q["name"], "title": q["title"], "at": int(q["at"] * 1000)}
@@ -1857,6 +1904,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                          "done": g.get("part") == "title", "tries": g.get("tries", 0)} if r else None,
                "score": self.scores.get(voter, {}).get("pts", 0), "rank": self.rank(voter), "top": self.top(10),
                "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
+               "emo": {"set": EMOJI, "taps": EMO_TAPS, "cool": EMO_COOL_S} if self.cfg.get("emo_on") else None,
                "photos_on": bool(self.cfg.get("photos_on", True)), "msg_queue": self.msg_queue(voter),
                "req_on": bool(self.cfg.get("req_on")),
                **sp_rules.lines(sp_rules.clean(self.cfg.get("house_rules"))),   # the host's house rules, with their icons
@@ -1970,6 +2018,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                             "wod": s.get("wod", 0), "trivia": s.get("trivia", 0), "tek": s.get("tek", 0), "race": s.get("race", 0), "pijl": s.get("pijl", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
                 "winner_showing": time.time() < self.winner_until, "winner_kind": self.winner_kind,
                 "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
+                "emo_on": bool(self.cfg.get("emo_on")),
                 "photos_on": bool(self.cfg.get("photos_on", True)), "album_show": self.cfg.get("album_show", "off"),
                 "album_now": bool(self.cfg.get("album_now")), "album_n": self.album_n(), "album_days": self.album_days(),
                 "album_day": self.cfg.get("album_day", ""),

@@ -231,6 +231,12 @@ Gasten kunnen een **foto** meesturen, tenzij je **Gasten mogen een foto meesture
 
 **Fotoalbum per dag.** Duurt het feest meer dan een dag (een weekend weg, een festival), kies dan bij **Welke dag in de slideshow** een dag. De schermen tonen dan alleen de foto's van die dag, in willekeurige volgorde, met de datum bovenaan (_Fotoalbum · zaterdag 5 december_). Standaard staat het op **Alle dagen**. Onder elke foto staat ook wanneer hij in het album kwam, zoals _za 5 dec · 21:14_. Met **Bekijk in het fotoalbum** open je het album op die dag. In het album zelf staat boven de foto's een knop per dag, als er foto's van meer dan één dag zijn.
 
+## Emoji's op het scherm
+
+Zet bij **Gasten → Berichten** de optie **Gasten mogen emoji's over het scherm laten zweven** aan. Gasten krijgen op de gastenpagina zes knoppen: vuur, een hart, lachen, applaus, feest en proost. Het zijn plaatjes, dus ze zien er op elke telefoon en elk scherm hetzelfde uit. Wat ze aantikken, zweeft binnen een paar seconden over alle schermen. Jij hoeft niets goed te keuren, want iets anders dan deze zes kan er niet op komen.
+
+Na vijf keer tikken moet een gast 10 seconden wachten; dat telt af onder de knoppen. Zo blijft het scherm leesbaar. De emoji's gaan nooit over de QR-code heen. Trage schermen tonen er minder tegelijk, en met **Alleen de muziek** zie je ze niet.
+
 ## Gasten op weg helpen
 
 Opent een gast de gastenpagina voor het eerst, dan ziet hij **Dit kun jij vanavond**: het logo landt en in een paar seconden per onderdeel zie je wat gasten kunnen doen, met een kleine demo erbij: stemmen, een nummer aanvragen, een bericht sturen, meespelen, het rad en foto's. Tik voor het volgende onderdeel of tik op **Overslaan**. Daarna kiest de gast **Laat zien waar alles staat** voor een korte uitleg langs de onderdelen die nu aanstaan, of **Zelf ontdekken**. De uitleg heeft ook een knop **Uitleg overslaan**, en het vraagteken bovenaan de gastenpagina laat hem opnieuw zien.

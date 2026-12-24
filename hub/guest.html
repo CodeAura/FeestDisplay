@@ -172,6 +172,12 @@
   button, .btn { display: block; width: 100%; padding: 12px; border-radius: 8px; border: 0; font: inherit; font-weight: 600;
     font-size: 16px; cursor: pointer; text-align: center; text-decoration: none; color: #fff; background: #26352a; }
   .go { background: var(--accent); color: #000; }
+  .emos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .emos button { margin: 0; padding: 0; height: 76px; font-size: 48px; line-height: 1; display: grid; place-items: center; background: #ffffff14; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .emos button img { transition: opacity .3s, filter .3s; }
+  .emos.cool button { opacity: 1; cursor: default; } .emos.cool img { opacity: .3; filter: grayscale(1); }
+  .emos button:active { transform: scale(.9); }
+  .emofly { position: fixed; z-index: 50; font-size: 48px; line-height: 1; pointer-events: none; }
   .skip { background: #a8392f; }
   button:disabled { opacity: .5; cursor: default; }
   input { width: 100%; padding: 12px 16px; border-radius: 8px; border: 1px solid #fff3; background: var(--bg); color: #fff;
@@ -403,6 +409,12 @@ function splashIntro(gs, el, logo, hold, done) {
     <div class="song" id="song">…</div>
     <div class="reqnow" id="reqnow" hidden></div>
     <a class="btn" id="song-save" target="_blank" rel="noopener" style="margin-top:12px" hidden><i data-icon="music"></i> Dit nummer opslaan in Spotify</a>
+  </section>
+
+  <section id="emo" hidden>
+    <h2><i data-icon="sparkles"></i>Laat het scherm weten wat je vindt</h2>
+    <p id="emo-how"></p>
+    <div class="emos" id="emos"></div>
   </section>
 
   <section id="jam" hidden>
@@ -790,6 +802,10 @@ function render() {
   }
   $("req-mine").innerHTML = (s.reqs || []).map(r => `<li>${esc(r.title)} <small>${esc(r.artist)}</small> · <b>${REQ_STATE[r.state] || ""}</b></li>`).join("");
 
+  $("emo").hidden = !s.emo;
+  if (s.emo && !$("emos").children.length)
+    $("emos").innerHTML = s.emo.set.map((e, i) => `<button type="button" data-i="${i}" aria-label="${esc(Icon.emoName(e))}">${Icon.emo(e)}</button>`).join("");
+  emoShow();
   $("message").hidden = !s.msg_on;
   $("msg-dj-row").hidden = !s.dj;
   const toDj = onlyDj();
@@ -1052,6 +1068,7 @@ function renderTonight(s) {
   if (s.pijl_on) t.push(["pijl", "rocket", "Vuurpijl op scherp", s.pijl_in ? "Je doet mee" : "Doe mee, durf jij te wachten?", !s.pijl_in]);
   if (s.vote_on) t.push(["vote", "skip-forward", "Overslaan", s.voted ? "Je hebt gestemd" : `${s.votes[0]} van ${s.votes[1]} stemmen`, false]);
   if (s.bingo) t.push(["bingo", "grid-3x3", "Muziekbingo", s.bingo.won ? "Je hebt bingo" : "Je kaart staat klaar", false]);
+  if (s.emo) t.push(["emo", "sparkles", "Emoji's", "Laat ze over het scherm zweven", false]);
   if (s.msg_on) t.push(["message", "message-square-text", "Berichten", (s.msg_auto ? "Meteen op het scherm" : "De host keurt ze goed") + (s.photos_on === false ? " · zonder foto's" : " · met foto"), false]);
   if (s.req_on) {
     const last = (s.reqs || [])[0];
@@ -1608,12 +1625,53 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 // The ? at the top plays it again. [section, title, text (or a function), when it shows]
 const shown = id => () => !$(id).hidden;
 const who = () => state && state.dj ? "DJ" : "host";
+// Emoji's: every tap floats up from the button at once; the Hub gets them together. After five taps the buttons rest for ten
+// seconds. The Hub counts too, and its answer goes over this phone's own count (after a reload, for example).
+const emoTaps = [];
+let emoTimer = 0, emoClock = 0, emoUsed = 0, emoAt = 0, emoUntil = 0, emoSay = "";
+function emoShow() {
+  const r = state && state.emo, left = Math.ceil((emoUntil - Date.now()) / 1000), cool = left > 0;
+  if (!r) return;
+  $("emos").querySelectorAll("button").forEach(b => { b.disabled = cool; });
+  $("emos").classList.toggle("cool", cool);
+  const say = cool ? `Even wachten. Over ${left} ${left === 1 ? "seconde" : "seconden"} kun je weer.` : `Ze zweven zo over het grote scherm. Na ${r.taps} keer tikken wacht je ${r.cool} seconden.`;
+  if (say !== emoSay) $("emo-how").textContent = emoSay = say;
+  clearTimeout(emoClock);
+  if (cool) emoClock = setTimeout(emoShow, 250);
+}
+async function emoSend() {
+  clearTimeout(emoTimer); emoTimer = 0;
+  const taps = Array.from(emoTaps, n => n || 0);
+  emoTaps.length = 0;
+  try {
+    const d = await (await fetch("/api/guest/emoji", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voter, taps }) })).json();
+    if (d.wait > 0) { emoUntil = Date.now() + d.wait * 1000 + 200; emoUsed = 0; emoShow(); }
+  } catch {}
+}
+$("emos").addEventListener("click", e => {
+  const b = e.target.closest("button[data-i]"), r = state && state.emo, now = Date.now();
+  if (!b || !r || now < emoUntil) return;
+  if (typeof Sound !== "undefined") Sound.tap();
+  if (now - emoAt > r.cool * 1000) emoUsed = 0;
+  emoAt = now;
+  emoTaps[b.dataset.i] = (emoTaps[b.dataset.i] || 0) + 1;
+  if (++emoUsed >= r.taps) { emoUntil = now + r.cool * 1000; emoUsed = 0; emoShow(); emoSend(); }
+  else if (!emoTimer) emoTimer = setTimeout(emoSend, 700);
+  if (!motion) return;
+  const q = b.getBoundingClientRect(), f = document.createElement("span");
+  f.className = "emofly"; f.innerHTML = b.innerHTML;
+  f.style.left = q.left + q.width / 2 - 24 + "px"; f.style.top = q.top + 14 + "px";
+  document.body.append(f);
+  f.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${Math.random() * 60 - 30}px, -${150 + Math.random() * 90}px) scale(1.5)`, opacity: 0 }],
+    { duration: 900, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => f.remove();
+});
 const TOUR = [
   ["me", "Je naam", "Vul je naam in en tik op Doe mee. Die naam zie je op het scherm, bij spellen, berichten en nummers die je aanvraagt.", () => !$("me-form").hidden],
   ["hosts", "Hulp nodig?", "Bij deze mensen kun je terecht als je iets wilt vragen.", shown("hosts")],
   ["tonight", "Vanavond aan", "Dit kun je nu doen. Tik op een tegel en je gaat er meteen heen. Licht er een op, dan ben jij aan zet.", shown("tonight")],
   ["rules", "Huisregels", "Even lezen: zo blijft het voor iedereen een leuk feest.", shown("rules")],
   ["now", "Nu speelt", () => $("song-save").hidden ? "Het nummer dat je nu hoort." : "Het nummer dat je nu hoort. Bevalt het? Bewaar het in je eigen Spotify.", shown("now")],
+  ["emo", "Emoji's", "Tik op een emoji en hij zweeft over het grote scherm.", shown("emo")],
   ["jam", "Spotify Jam", "Heb je Spotify? Open de Jam en zet zelf nummers in de wachtrij.", shown("jam")],
   ["vote", "Overslaan", () => "Vind je dit nummer niks? Tik op Skip. " + (who() === "DJ" ? "De DJ ziet hoeveel gasten dat vinden."
     : "Bij genoeg stemmen gaat het volgende nummer aan."), shown("vote")],

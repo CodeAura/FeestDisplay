@@ -744,7 +744,7 @@ class Hub:
     def guest_page_on(self):
         """Is there anything for guests to do? Then the screens' QR code leads to the guest page."""
         p = self.party
-        return bool(self.cfg.get("vote_on") or p.quiz_on or self.cfg.get("msg_on") or p.next_on or p.bingo
+        return bool(self.cfg.get("vote_on") or p.quiz_on or self.cfg.get("msg_on") or self.cfg.get("emo_on") or p.next_on or p.bingo
                     or self.cfg.get("req_on") or p.year_on or p.buzz_on or p.nooit_on or p.trivia_on or p.wod_on or p.rad_on or p.tek_on or p.race_on or p.pijl_on)
 
     def music(self):
@@ -846,7 +846,7 @@ class Hub:
             out.update(app=sp_dj.NAMES[self.dj.kind], error=self.dj.player_err, now=now, library=self.dj.reader.lib is not None,
                        reqs=[row(r) for r in p.wishes()], soon=[row(r) for r in p.reqs if r["state"] == "ok"],
                        notes=[{**{f: n[f] for f in ("id", "name", "text", "only")}, "ago": int(t - n["at"])} for n in reversed(p.notes)],
-                       sent=[{**{f: m[f] for f in ("id", "text", "urgent", "answer", "by")}, "ago": int(t - m["at"])} for m in reversed(p.dj_msgs[-5:])],
+                       sent=[{**{f: m[f] for f in ("id", "text", "urgent", "answer", "by")}, "reply": m.get("reply", ""), "ago": int(t - m["at"])} for m in reversed(p.dj_msgs[-5:])],
                        helpers=p.helpers_here(), helping=[c["name"] for c in sp_hosts.of(self.cfg)], decor=self.decor(),
                        req_on=bool(self.cfg.get("req_on")), msg_on=bool(self.cfg.get("msg_on")),
                        votes=[len(p.voters), p.need()] if self.cfg.get("vote_on") else None, guest=self.guest_url())
@@ -949,6 +949,9 @@ class Hub:
         if action == "guess":
             with self.lock:
                 return 200, self.party.guess(voter, str(b.get("name", "")), str(b.get("text", ""))[:120])
+        if action == "emoji":
+            with self.lock:
+                return 200, self.party.emoji(voter, b.get("taps"))
         if action == "message":
             photo, only_dj = "", bool(b.get("dj"))
             if only_dj and not self.dj.on:   # meant for the DJ: never onto the screens instead
@@ -1335,7 +1338,7 @@ class Hub:
                        guest=self.guest_url() if self.guest_page_on() else "",
                        # What the guest page offers, so the screen can say what scanning does.
                        guest_has={"jam": bool(self.jam_now()), "skip": bool(self.cfg.get("vote_on")),
-                                  "quiz": bool(self.party.quiz_on), "msg": bool(self.cfg.get("msg_on")),
+                                  "quiz": bool(self.party.quiz_on), "msg": bool(self.cfg.get("msg_on")), "emo": bool(self.cfg.get("emo_on")),
                                   "photos": bool(self.cfg.get("msg_on") and self.cfg.get("photos_on", True)),
                                   "next": bool(self.party.next_on), "bingo": bool(self.party.bingo),
                                   "req": bool(self.cfg.get("req_on")),
@@ -1503,8 +1506,12 @@ class Hub:
                        for k, s in self.screens.items()]
             dj = self.cfg.get("dj_name") or "De DJ"
             djs = [{"kind": "dj", "id": m["id"], "urgent": m["urgent"], "title": f"Dringend: {dj} heeft je nodig" if m["urgent"] else f"{dj} stuurt je een bericht",
-                    "text": sp_rules.plain(m["text"]), "yes": "Oké", "no": "Nu niet"} for m in self.party.dj_msgs if not m["answer"]]
-            return {"items": djs + reqs + msgs, "screens": screens}
+                    "text": sp_rules.plain(m["text"]), "yes": "Oké", "no": "Nu niet", "reply": True} for m in self.party.dj_msgs if not m["answer"]]
+            # For the app's widget, and "busy": a round is on the screens, so what isn't urgent can wait a moment.
+            song = (self.dj.now() if self.dj.on else self.spotify.player) or {}
+            now = {"title": song.get("title", ""), "artist": song.get("artist", ""), "playing": bool(song.get("playing"))}
+            return {"items": djs + reqs + msgs, "screens": screens, "busy": self.party.round_on(), "now": now, "dj": bool(self.dj.on),
+                    "brk": bool(self.brk), "wifi_big": self.wifi_big > self.now_ms()}
 
     def admin_state(self):
         with self.lock:
@@ -1904,6 +1911,8 @@ class Hub:
                     self.cfg["msg_auto"] = bool(b["auto"])
                 if "on" in b:
                     self.party.set_messages(bool(b.get("on")))
+                if "emo" in b:
+                    self.cfg["emo_on"] = bool(b["emo"])
                 if "photos" in b:
                     self.cfg["photos_on"] = bool(b["photos"])
                 if "album_day" in b:   # "" is every day
@@ -1929,7 +1938,7 @@ class Hub:
                     return 404, {"error": "Dat bericht is er niet meer."}
                 return 200, self.party.admin()
             if action == "dj":
-                if not self.party.dj_answer(str(b.get("id", "")), bool(b.get("ok"))):
+                if not self.party.dj_answer(str(b.get("id", "")), bool(b.get("ok")), str(b.get("text", ""))):
                     return 404, {"error": "Dat bericht is er niet meer."}
                 return 200, self.party.admin()
             if action == "photo-delete":

@@ -233,7 +233,7 @@ function render() {
   $("host-hint").textContent = s.helpers.length ? `Dringend gaat ook naar ${names(s.helpers)}.`
     : s.helping.length ? `Dringend gaat ook naar ${names(s.helping)}, maar ${s.helping.length > 1 ? "zij hebben" : `${s.helping[0]} heeft`} de gastenpagina nu niet open. Alleen de host ziet het meteen.`
     : "Dringend knippert bij de host en klinkt anders.";
-  put("sent", s.sent.map(m => { const a = m.answer === "ok" ? "Host: oké" : m.answer === "no" ? "Host: nu niet" : "";
+  put("sent", s.sent.map(m => { const a = m.reply ? `Host: ${m.reply}` : m.answer === "ok" ? "Host: oké" : m.answer === "no" ? "Host: nu niet" : "";
     const by = m.by.length ? `${names(m.by)} ${m.by.length > 1 ? "komen" : "komt"} eraan` : "";
     return `<div class="n${m.urgent && !m.answer ? " urgent" : ""}"><div><small>${m.urgent ? "Dringend, " : ""}${ago(m.ago)}</small><p>${Icon.rich(m.text)}</p>
       <span class="state${a || by ? " ok" : ""}">${esc([by, a].filter(Boolean).join(" · ") || "Verstuurd, nog geen antwoord")}</span></div></div>`; }).join(""));

@@ -181,4 +181,14 @@ w = hub.waiting()["items"]
 assert [(i["kind"], i["title"], i["text"]) for i in w] == [
     ("request", "Mila vraagt een nummer aan", "Zomeravond van De Voorbeelden"), ("message", "Tom stuurt een bericht", "Hoi")], w
 assert hub.admin("message", {"id": w[1]["id"], "ok": False})[0] == 200 and len(hub.waiting()["items"]) == 1
+fake, hub.spotify = hub.spotify, type("Spotify", (), {"player": None})()   # only what the real one has, before its first look
+assert hub.waiting()["now"] == {"title": "", "artist": "", "playing": False}
+hub.spotify = fake
+w = hub.waiting()
+assert w["now"]["title"] and w["now"]["playing"] is True
+assert w["busy"] is False and set(w["now"]) == {"title", "artist", "playing"} and not w["brk"] and not w["wifi_big"], w
+assert hub.admin("nooit", {"on": True})[0] == 200 and hub.admin("nooit", {"ask": True})[0] == 200 and hub.waiting()["busy"] is True   # a round: hush
+assert hub.admin("nooit", {"on": False})[0] == 200 and hub.waiting()["busy"] is False
+assert hub.admin("break", {"minutes": 10, "music": False, "targets": []})[0] == 200 and hub.waiting()["brk"] is True
+assert hub.admin("break-clear", {})[0] == 200 and hub.waiting()["brk"] is False
 print("ok  app")

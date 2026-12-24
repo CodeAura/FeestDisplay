@@ -1,8 +1,37 @@
 {
-  "version": "5.16.0",
-  "title": "De kerstman komt langs",
-  "lead": "Op 24, 25 en 26 december vliegt hij bij elke start over je schermen.",
+  "version": "5.17.0",
+  "title": "Emoji's op het scherm",
+  "lead": "Gasten laten ze vanaf hun telefoon over het scherm zweven. En de Android-app kan een stuk meer.",
   "releases": [
+    {
+      "version": "5.17",
+      "items": [
+        [
+          "party-popper",
+          "Emoji's van je gasten",
+          "Gasten tikken op een emoji en die zweeft over alle schermen. Na vijf tikken wachten ze 10 seconden. Zet het aan bij Gasten, onder Berichten.",
+          "gasten"
+        ],
+        [
+          "smartphone",
+          "Widget op je telefoon",
+          "In de Android-app: zie op je beginscherm wat er speelt en hoeveel er op je wacht, met knoppen voor pauze en wifi.",
+          "hub"
+        ],
+        [
+          "bell",
+          "Meldingen zoals jij wilt",
+          "In de Android-app: met geluid, zonder geluid of uit. Stil tijdens een spel, en bij drukte in één melding.",
+          "hub"
+        ],
+        [
+          "message-square-text",
+          "Antwoord de DJ",
+          "In de Android-app: typ je antwoord meteen in de melding. De DJ leest het op de DJ-pagina.",
+          "hub"
+        ]
+      ]
+    },
     {
       "version": "5.16",
       "items": [

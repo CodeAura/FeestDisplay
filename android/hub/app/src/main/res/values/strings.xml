@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FeestDisplay Hub</string>
+    <string name="widget_what">Wat er speelt, wat op je wacht, en knoppen voor pauze en wifi</string>
     <string name="channel_requests">Verzoeknummers</string>
     <string name="channel_messages">Berichten en foto\'s</string>
     <string name="channel_dj">Berichten van de DJ</string>
     <string name="channel_dj_urgent">Dringend van de DJ</string>
     <string name="channel_screens">Schermen die wegvallen</string>
+    <string name="channel_quiet">Alles zonder geluid</string>
     <string name="channel_link">Verbinding met de Hub</string>
     <string name="channel_updates">Updates van de app</string>
 </resources>

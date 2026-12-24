@@ -430,6 +430,8 @@
   #wifibig small { display: block; font-size: clamp(12px, 2.8cqmin, 34px); color: #ffffffb0; }
   #wifibig b { display: block; margin-bottom: 2cqmin; font-size: clamp(18px, 5.4cqmin, 70px); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
   #wifibig p { margin: 1cqmin 0 0; font-size: clamp(12px, 2.8cqmin, 34px); line-height: 1.4; color: #ffffffe0; }
+  #emo { position: absolute; inset: 0; z-index: 7; overflow: hidden; pointer-events: none; }
+  #emo > span { position: absolute; line-height: 1; will-change: transform, opacity; }
   #notice { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center;
     padding: 6cqh 6cqw; animation: fade .4s ease-out; }
   #notice[hidden] { display: none; }
@@ -1168,6 +1170,7 @@
     </div>
   </div>
 </div>
+<div id="emo" aria-hidden="true"></div>
 <div id="notice" class="coverbg" hidden>
   <div class="card glass">
     <div class="badge"></div>

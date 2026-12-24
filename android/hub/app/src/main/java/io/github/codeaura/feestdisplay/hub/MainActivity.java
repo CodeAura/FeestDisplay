@@ -4,7 +4,9 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.appwidget.AppWidgetManager;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -98,6 +100,11 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView v, String url) {
+                tellAlerts();
+            }
+
+            @Override
             public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
                 if (req.isForMainFrame() && hub != null) start("De Hub op " + host(hub) + " antwoordt niet.");
             }
@@ -150,6 +157,7 @@ public class MainActivity extends Activity {
     protected void onStop() {
         if (hub != null) readPin();
         visible = false;
+        HubWidget.look(this);
         main.removeCallbacks(tick);
         web.onPause();
         super.onStop();
@@ -222,7 +230,7 @@ public class MainActivity extends Activity {
                 if (pin.isEmpty()) {
                     WatchService.stop(this);
                 } else if (visible) {
-                    askNotifications();
+                    if (!WatchService.OFF.equals(WatchService.alerts(this))) askNotifications();
                     WatchService.start(this);
                 }
             } catch (Exception e) {
@@ -242,7 +250,7 @@ public class MainActivity extends Activity {
         if (!prefs.getString("pin", "").isEmpty()) WatchService.start(this);
     }
 
-    /** Links in the pages for the app itself: connect (the start page), switch, notifications and update (the dashboard). */
+    /** Links in the pages for the app itself: connect (the start page), switch, alerts, hold, widget, notifications and update (the dashboard). */
     private void command(Uri u) {
         String[] parts = u.getSchemeSpecificPart().split("\\?", 2);
         switch (parts[0]) {
@@ -266,6 +274,19 @@ public class MainActivity extends Activity {
                 choosing = true;
                 start("");
                 break;
+            case "alerts":
+                if (hub == null || parts.length < 2) return;
+                setAlerts(parts[1]);
+                break;
+            case "hold":
+                if (hub == null || parts.length < 2) return;
+                prefs.edit().putBoolean("hold", "1".equals(parts[1])).apply();
+                break;
+            case "widget":
+                AppWidgetManager w = getSystemService(AppWidgetManager.class);
+                if (w != null && w.isRequestPinAppWidgetSupported()) w.requestPinAppWidget(new ComponentName(this, HubWidget.class), null, null);
+                else say("Houd je beginscherm ingedrukt en kies Widgets.");
+                break;
             case "notifications":
                 startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
                 break;
@@ -274,6 +295,24 @@ public class MainActivity extends Activity {
                 break;
             default:
         }
+    }
+
+    /** Notifications with sound, without, or none at all: then nothing asks the Hub anymore either. */
+    private void setAlerts(String how) {
+        if (!WatchService.SOUND.equals(how) && !WatchService.SILENT.equals(how) && !WatchService.OFF.equals(how)) return;
+        prefs.edit().putString("alerts", how).apply();
+        if (WatchService.OFF.equals(how)) {
+            WatchService.stop(this);
+        } else if (!prefs.getString("pin", "").isEmpty()) {
+            askNotifications();
+            WatchService.start(this);
+        }
+        tellAlerts();
+    }
+
+    /** The dashboard shows the choice; it only appears there when the app says it knows it. */
+    private void tellAlerts() {
+        web.evaluateJavascript("typeof appAlerts==='function'&&appAlerts('" + WatchService.alerts(this) + "'," + prefs.getBoolean("hold", true) + ",true)", null);
     }
 
     /** At the start at most every 6 hours, and then only a question when there is one; from the dashboard always an answer. */

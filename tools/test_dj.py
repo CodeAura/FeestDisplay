@@ -118,7 +118,7 @@ assert [c["text"] for c in p.dj_calls(helper)] == ["Stroom valt uit!"] and p.dj_
 assert not p.dj_coming(guest, urgent["id"]) and not p.dj_coming(helper, calm["id"]) and p.dj_coming(helper, urgent["id"])
 assert p.dj_calls(helper) == [] and [m["by"] for m in p.admin()["dj_msgs"]] == [[], ["Sanne"]]       # the host still sees it
 assert helper not in json.dumps(p.admin()["dj_msgs"])
-assert p.dj_answer(urgent["id"], True) and not p.dj_answer(urgent["id"], False) and p.dj_answer(calm["id"], False)
+assert p.dj_answer(urgent["id"], True, " Ik kom  eraan ") and urgent["reply"] == "Ik kom eraan" and not p.dj_answer(urgent["id"], False) and p.dj_answer(calm["id"], False)
 assert p.admin()["dj_msgs"] == [] and [m["answer"] for m in p.dj_msgs] == ["no", "ok"]
 assert not any(p.dj_say("x", False) for _ in range(10)) and p.dj_say("x", False)
 print("ok  bericht naar de host")

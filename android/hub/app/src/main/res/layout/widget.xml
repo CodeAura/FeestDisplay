@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_vertical" android:background="@drawable/w_background" android:padding="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:maxLines="1" android:ellipsize="end" android:textColor="@android:color/white" android:textSize="17sp" android:textStyle="bold" android:text="@string/app_name" />
+            <TextView android:id="@+id/artist" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:maxLines="1" android:ellipsize="end" android:textColor="@color/soft" android:textSize="14sp" />
+            <TextView android:id="@+id/wait" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:maxLines="2" android:ellipsize="end" android:textColor="@color/soft" android:textSize="14sp" />
+        </LinearLayout>
+            <ImageView android:id="@+id/look" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="8dp"
+                android:background="@drawable/w_button" android:padding="11dp" android:src="@drawable/w_look" android:contentDescription="Verversen" />
+        <LinearLayout android:id="@+id/music" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <ImageView android:id="@+id/play" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="8dp"
+                android:background="@drawable/w_button" android:padding="11dp" android:src="@drawable/w_play" android:contentDescription="Muziek afspelen" />
+            <ImageView android:id="@+id/next" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="8dp"
+                android:background="@drawable/w_button" android:padding="11dp" android:src="@drawable/w_next" android:contentDescription="Volgende nummer" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/buttons" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+        <TextView android:id="@+id/brk" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1"
+            android:background="@drawable/w_button" android:gravity="center" android:maxLines="1" android:ellipsize="end"
+            android:paddingHorizontal="8dp" android:textColor="@android:color/white" android:textSize="14sp" android:text="10 min pauze" />
+        <TextView android:id="@+id/wifi" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:layout_marginStart="8dp"
+            android:background="@drawable/w_button" android:gravity="center" android:maxLines="1" android:ellipsize="end"
+            android:paddingHorizontal="8dp" android:textColor="@android:color/white" android:textSize="14sp" android:text="Wifi groot" />
+    </LinearLayout>
+</LinearLayout>

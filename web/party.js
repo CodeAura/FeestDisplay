@@ -900,6 +900,7 @@ function jamText() {
   if (has.rad) what.push("op het Rad van fortuin");
   if (has.tek) what.push("tekenen en raden");
   if (has.msg) what.push("een bericht sturen");
+  if (has.emo) what.push("emoji's sturen");
   if (has.jam) what.push("de Jam joinen");
   if (!what.length) return ["users", "Doe mee", "Op je telefoon, zonder app."];
   // At most two, so it stays two short lines that read from the sofa.
@@ -912,7 +913,7 @@ function jamText() {
     : has.year ? ["hourglass", "Raad het jaar"] : has.buzz ? ["rocket", "Snelle ronde"]
     : has.nooit ? ["hand", "Ik heb nog nooit…"] : has.trivia ? ["circle-help", "PubQuiz"] : has.wod ? ["flame", "Waarheid of durven"]
     : has.rad ? ["party-popper", "Rad van fortuin"] : has.tek ? ["pencil", "Tekenen en raden"]
-    : has.msg ? ["message-square-text", "Stuur een bericht"] : ["users", "Doe mee met de Jam"];
+    : has.msg ? ["message-square-text", "Stuur een bericht"] : has.emo ? ["sparkles", "Stuur emoji's"] : ["users", "Doe mee met de Jam"];
   return [icon, title, text];
 }
 function showJam() {

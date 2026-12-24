@@ -4,6 +4,7 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.RemoteInput;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -15,8 +16,11 @@ import android.graphics.drawable.Icon;
 import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.SystemClock;
+import android.service.notification.StatusBarNotification;
 import android.util.Log;
 
 import org.json.JSONArray;
@@ -24,7 +28,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -41,8 +49,13 @@ public class WatchService extends Service {
     // One channel per kind, each with the dashboard's own sound for it (tools/make_sounds.py). A channel's sound can never
     // change after it is made: another sound needs another id.
     private static final String REQUESTS = "requests", MESSAGES = "messages", SCREENS = "screens", DJ = "dj", DJ_URGENT = "dj_urgent", LINK = "link", UPDATES = "updates";
+    private static final String QUIET = "quiet";   // everything, when the host chose "Zonder geluid"
+    /** The host's choice on the dashboard's page about the app: sound (the default), silent or off. */
+    static final String SOUND = "sound", SILENT = "silent", OFF = "off";
     private static final String OLD_GUESTS = "guests";   // up to 5.11.1: one channel for requests and messages
     private static final int LINK_ID = 1, ITEM_ID = 2, UPDATE_ID = 3;
+    private static final int BUNDLE_AT = 3;   // this many of one kind: one notification that folds open
+    private static final long HOLD_MS = 3 * 60_000, BUNDLE_QUIET_MS = 30_000;
     private static final long EVERY_MS = 5_000, SLOW_MS = 30_000, GIVE_UP_MS = 30 * 60_000;
 
     private NotificationManager notes;
@@ -51,16 +64,24 @@ public class WatchService extends Service {
     private Thread loop;
     private final ExecutorService answers = Executors.newSingleThreadExecutor();
     private final Set<String> shown = ConcurrentHashMap.newKeySet();   // the items that have a notification now
+    private final Map<String, Long> held = new HashMap<>();      // waits for the end of a game, since when
+    private final Map<String, Integer> bundles = new HashMap<>();   // the kinds that are bundled now, with how many
+    private final Map<String, Long> bundleRang = new HashMap<>();
     private String linkText = "";
     private Set<String> online = null;   // the screens that were on at the last look; null: nothing is gone yet
 
     /** Start watching, if there is a Hub and a PIN. Only while the app is open: Android allows it then. */
     static void start(Context c) {
+        if (OFF.equals(alerts(c))) return;
         try {
             c.startForegroundService(new Intent(c, WatchService.class).setAction(START));
         } catch (RuntimeException e) {
             Log.w(MainActivity.TAG, "could not start watching", e);
         }
+    }
+
+    static String alerts(Context c) {
+        return MainActivity.prefs(c).getString("alerts", SOUND);
     }
 
     static void stop(Context c) {
@@ -78,12 +99,23 @@ public class WatchService extends Service {
         channel(DJ_URGENT, R.string.channel_dj_urgent, NotificationManager.IMPORTANCE_HIGH, R.raw.dj_dringend);
         channel(SCREENS, R.string.channel_screens, NotificationManager.IMPORTANCE_HIGH, R.raw.scherm_weg);
         if (old != null) notes.deleteNotificationChannel(OLD_GUESTS);
+        NotificationChannel quiet = new NotificationChannel(QUIET, getString(R.string.channel_quiet), NotificationManager.IMPORTANCE_HIGH);
+        quiet.setSound(null, null);
+        quiet.enableVibration(true);
+        notes.createNotificationChannel(quiet);
         NotificationChannel link = new NotificationChannel(LINK, getString(R.string.channel_link), NotificationManager.IMPORTANCE_LOW);
         link.setShowBadge(false);
         notes.createNotificationChannel(link);
         notes.createNotificationChannel(new NotificationChannel(UPDATES, getString(R.string.channel_updates), NotificationManager.IMPORTANCE_DEFAULT));
         awake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "feestdisplay:watch");
         awake.setReferenceCounted(false);
+    }
+
+    /** The channel to use now. A kind the host turned off in Android's own settings stays off, without sound too. */
+    private String pick(String id) {
+        if (!SILENT.equals(alerts(this))) return id;
+        NotificationChannel own = notes.getNotificationChannel(id);
+        return own != null && own.getImportance() == NotificationManager.IMPORTANCE_NONE ? id : QUIET;
     }
 
     private void channel(String id, int name, int importance, int sound) {
@@ -99,7 +131,7 @@ public class WatchService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent == null ? START : intent.getAction();
-        if (STOP.equals(action)) {
+        if (STOP.equals(action) || OFF.equals(alerts(this))) {
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -116,7 +148,9 @@ public class WatchService extends Service {
         if (ANSWER.equals(action)) {
             String kind = intent.getStringExtra("kind"), id = intent.getStringExtra("id");
             boolean ok = intent.getBooleanExtra("ok", false);
-            answers.execute(() -> answer(kind, id, ok));
+            Bundle typed = RemoteInput.getResultsFromIntent(intent);
+            String text = typed == null ? "" : String.valueOf(typed.getCharSequence("text", ""));
+            answers.execute(() -> answer(kind, id, ok, text));
         }
         if (loop == null) {
             running = true;
@@ -132,6 +166,8 @@ public class WatchService extends Service {
         running = false;
         if (loop != null) loop.interrupt();
         answers.shutdown();
+        HubWidget.idle(this, "");
+        for (String kind : bundles.keySet()) notes.cancel("bundle:" + kind, ITEM_ID);
         for (String key : shown) notes.cancel(key, ITEM_ID);   // nobody keeps them up to date anymore
         if (awake.isHeld()) awake.release();
         super.onDestroy();
@@ -154,7 +190,7 @@ public class WatchService extends Service {
                 Http.Reply r = Http.call(hub + "/api/admin/wait", pin, null, 512 * 1024);
                 if (r.code == 401) {   // the PIN changed: don't keep trying a wrong one, the Hub would lock us out
                     prefs.edit().remove("pin").apply();
-                    if (running) note("login", new Notification.Builder(this, MESSAGES).setContentTitle("Log opnieuw in op je Hub")
+                    if (running) note("login", new Notification.Builder(this, pick(MESSAGES)).setContentTitle("Log opnieuw in op je Hub")
                             .setContentText("De PIN klopt niet meer. Tot die tijd krijg je geen meldingen."), open());
                     break;
                 }
@@ -163,7 +199,9 @@ public class WatchService extends Service {
                     wait = SLOW_MS;
                 } else if (r.code == 200) {
                     link("Meldingen van gasten staan aan · " + prefs.getString("hub_name", "FeestDisplay Hub"));
-                    show(hub, new JSONObject(r.text()));
+                    JSONObject all = new JSONObject(r.text());
+                    HubWidget.live(this, all);
+                    show(hub, all);
                 }
                 lastOk = System.currentTimeMillis();
             } catch (IOException | JSONException e) {
@@ -171,6 +209,7 @@ public class WatchService extends Service {
                 if (gone > GIVE_UP_MS) break;
                 if (gone > SLOW_MS) {
                     link("De Hub antwoordt niet. Opnieuw proberen…");
+                    HubWidget.idle(this, "De Hub antwoordt niet.");
                     wait = SLOW_MS;
                 }
             }
@@ -207,16 +246,43 @@ public class WatchService extends Service {
         JSONArray items = wait.getJSONArray("items");
         Set<String> now = new HashSet<>();
         screens(wait.optJSONArray("screens"), now);
+        // During a round of a game only what is urgent. Never longer than three minutes: some games go on all evening.
+        boolean quiet = wait.optBoolean("busy") && MainActivity.prefs(this).getBoolean("hold", true);
+        long time = SystemClock.elapsedRealtime();
+        List<JSONObject> fresh = new ArrayList<>();
+        Map<String, List<String>> lines = new HashMap<>();   // per kind what has a notification, or gets one now
+        Set<String> rings = new HashSet<>();
         for (int i = 0; i < items.length(); i++) {
             JSONObject it = items.getJSONObject(i);
-            String key = it.getString("kind") + ":" + it.getString("id");
+            String kind = it.getString("kind"), key = kind + ":" + it.getString("id");
+            boolean urgent = it.optBoolean("urgent");
             now.add(key);
-            // With the app open the dashboard shows it, with its own bell. Still waiting when you leave: then here.
-            if (MainActivity.visible || shown.contains(key) || !running) continue;
-            Notification.Builder b = new Notification.Builder(this, it.optBoolean("urgent") ? DJ_URGENT : channelOf(it.getString("kind")))
+            if (!shown.contains(key)) {
+                // With the app open the dashboard shows it, with its own bell. Still waiting when you leave: then here.
+                if (MainActivity.visible || !running) continue;
+                if (quiet && !urgent) {
+                    Long since = held.putIfAbsent(key, time);
+                    if (since == null || time - since < HOLD_MS) continue;
+                }
+                held.remove(key);
+                fresh.add(it);
+                if (!urgent) rings.add(kind);
+            }
+            if (!urgent) lines.computeIfAbsent(kind, k -> new ArrayList<>()).add(it.getString("kind").equals("request") ? it.getString("text")
+                    : it.getString("title") + (it.getString("text").isEmpty() ? "" : ": " + it.getString("text")));
+        }
+        held.keySet().retainAll(now);
+        for (JSONObject it : fresh) {
+            String kind = it.getString("kind"), key = kind + ":" + it.getString("id");
+            boolean urgent = it.optBoolean("urgent");
+            Notification.Builder b = new Notification.Builder(this, pick(urgent ? DJ_URGENT : channelOf(kind)))
                     .setContentTitle(it.getString("title")).setContentText(it.getString("text"))
                     .setCategory(Notification.CATEGORY_MESSAGE).setAutoCancel(true)
                     .setStyle(new Notification.BigTextStyle().bigText(it.getString("text")));
+            if (!urgent) {
+                b.setGroup(kind);
+                if (bundled(kind, lines)) b.setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY);   // the bundle rings, once
+            }
             String photo = it.optString("photo");
             boolean canOk = true;
             if (!photo.isEmpty()) {   // never approve a photo unseen: no picture, then only "Weg" and opening the app
@@ -224,6 +290,7 @@ public class WatchService extends Service {
                 canOk = pic != null;
                 if (canOk) b.setStyle(new Notification.BigPictureStyle().bigPicture(pic).setSummaryText(it.getString("text"))).setLargeIcon(pic);
             }
+            if (it.optBoolean("reply")) b.addAction(reply(it));   // not from a Hub before 5.17
             if (canOk) b.addAction(action(it, true, it.getString("yes")));
             b.addAction(action(it, false, it.getString("no")));
             shown.add(key);
@@ -234,6 +301,42 @@ public class WatchService extends Service {
             notes.cancel(key, ITEM_ID);
             shown.remove(key);
         }
+        for (String kind : new String[] {"request", "message", "dj"}) bundle(kind, lines, rings.contains(kind), time);
+    }
+
+    private boolean bundled(String kind, Map<String, List<String>> lines) {
+        List<String> l = lines.get(kind);
+        return bundles.containsKey(kind) || l != null && l.size() >= BUNDLE_AT;
+    }
+
+    /** Three or more of a kind: one notification that says how many, and folds open to each with its own buttons. It
+     *  rings at most once in half a minute. */
+    private void bundle(String kind, Map<String, List<String>> lines, boolean fresh, long time) {
+        List<String> l = lines.getOrDefault(kind, new ArrayList<>());
+        String key = "bundle:" + kind;
+        if (!running || !bundled(kind, lines)) return;
+        if (l.isEmpty() || !fresh && bundles.containsKey(kind) && !active(key)) {   // all done, or swiped away
+            notes.cancel(key, ITEM_ID);
+            bundles.remove(kind);
+            return;
+        }
+        Integer was = bundles.put(kind, l.size());
+        if (!fresh && was != null && was == l.size()) return;
+        boolean ring = fresh && time - bundleRang.getOrDefault(kind, -BUNDLE_QUIET_MS) >= BUNDLE_QUIET_MS;
+        if (ring) bundleRang.put(kind, time);
+        String title = l.size() + ("request".equals(kind) ? l.size() == 1 ? " verzoeknummer wacht" : " verzoeknummers wachten"
+                : "dj".equals(kind) ? l.size() == 1 ? " bericht van de DJ" : " berichten van de DJ" : l.size() == 1 ? " bericht wacht" : " berichten en foto's wachten");
+        Notification.InboxStyle all = new Notification.InboxStyle().setBigContentTitle(title);
+        for (String line : l) all.addLine(line);
+        Notification.Builder b = new Notification.Builder(this, pick(channelOf(kind))).setContentTitle(title).setContentText(l.get(l.size() - 1))
+                .setStyle(all).setNumber(l.size()).setGroup(kind).setGroupSummary(true).setAutoCancel(true)
+                .setGroupAlertBehavior(ring ? Notification.GROUP_ALERT_SUMMARY : Notification.GROUP_ALERT_CHILDREN);   // children: silent
+        note(key, b, open());
+    }
+
+    private boolean active(String key) {
+        for (StatusBarNotification n : notes.getActiveNotifications()) if (key.equals(n.getTag())) return true;
+        return false;
     }
 
     /** Like the dashboard: a screen that was on at the last look and isn't now. One the Hub forgot is not in the list. */
@@ -251,7 +354,7 @@ public class WatchService extends Service {
             else if (online != null && online.contains(id) && !MainActivity.visible && running) {
                 now.add(key);
                 shown.add(key);
-                note(key, new Notification.Builder(this, SCREENS).setContentTitle(s.getString("name") + " is weggevallen")
+                note(key, new Notification.Builder(this, pick(SCREENS)).setContentTitle(s.getString("name") + " is weggevallen")
                         .setContentText("Staat het scherm nog aan en op de wifi?").setCategory(Notification.CATEGORY_ERROR)
                         .setAutoCancel(true), open());
             }
@@ -276,12 +379,12 @@ public class WatchService extends Service {
     }
 
     /** The button under a notification: the same as in the dashboard. */
-    private void answer(String kind, String id, boolean ok) {
+    private void answer(String kind, String id, boolean ok, String text) {
         String key = kind + ":" + id;
         SharedPreferences prefs = MainActivity.prefs(this);
         try {
             if (!"request".equals(kind) && !"message".equals(kind) && !"dj".equals(kind)) return;
-            String body = new JSONObject().put("id", id).put("ok", ok).toString();
+            String body = new JSONObject().put("id", id).put("ok", ok).put("text", text).toString();
             Http.Reply r = Http.call(prefs.getString("hub", "") + "/api/admin/" + kind, prefs.getString("pin", ""), body, 512 * 1024);
             if (r.code == 200 || r.code == 404) {   // 404: someone was first
                 notes.cancel(key, ITEM_ID);
@@ -294,7 +397,7 @@ public class WatchService extends Service {
     }
 
     private void failed(String key, String why) {
-        note(key, new Notification.Builder(this, channelOf(key.substring(0, key.indexOf(':')))).setContentTitle("Dat lukte niet").setContentText(why).setAutoCancel(true), open());
+        note(key, new Notification.Builder(this, pick(channelOf(key.substring(0, key.indexOf(':'))))).setContentTitle("Dat lukte niet").setContentText(why).setAutoCancel(true), open());
     }
 
     private static String channelOf(String kind) {
@@ -307,6 +410,17 @@ public class WatchService extends Service {
         PendingIntent p = PendingIntent.getForegroundService(this, (kind + id + ok).hashCode(), i,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return new Notification.Action.Builder((Icon) null, label, p).build();
+    }
+
+    /** "Antwoord": a line to type under a message of the DJ, who sees it on their page. */
+    private Notification.Action reply(JSONObject it) throws JSONException {
+        String kind = it.getString("kind"), id = it.getString("id");
+        Intent i = new Intent(this, WatchService.class).setAction(ANSWER).putExtra("kind", kind).putExtra("id", id).putExtra("ok", true);
+        // Mutable: Android puts what you typed in it. Only this app's own service can receive it.
+        PendingIntent p = PendingIntent.getForegroundService(this, (kind + id + "reply").hashCode(), i,
+                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
+        return new Notification.Action.Builder((Icon) null, "Antwoord", p)
+                .addRemoteInput(new RemoteInput.Builder("text").setLabel("Bijv. Ik kom eraan").build()).build();
     }
 
     private void note(String key, Notification.Builder b, PendingIntent tap) {
