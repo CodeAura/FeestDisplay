@@ -868,6 +868,31 @@
   #reveal .paint .flash { position: absolute; inset: 0; z-index: 8; background: #fff; opacity: 0; pointer-events: none; }
   /* The big reveal of the holiday games: completely black first, the garland and the snow too */
   body.blackout :is(#decor-lights, #decor-sky) { opacity: 0 !important; transition: opacity .6s; }
+  /* Father Christmas before the show: night sky, the moon, and the wish under the sleigh */
+  #xmas { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#071224, #12304d 70%, #24507a); color: #fff; }
+  #xmas .stars i, #xmas .dust { position: absolute; width: .45cqmin; height: .45cqmin; border-radius: 50%; background: #fff; }
+  #xmas .dust { width: 1cqmin; height: 1cqmin; background: #ffd166; z-index: 3; }
+  #xmas .moon { position: absolute; left: 50%; top: 6cqh; width: 46cqmin; height: 46cqmin; margin-left: -23cqmin; border-radius: 50%;
+    background: radial-gradient(circle at 30% 34%, #e9dcae 0 9%, transparent 9.5%), radial-gradient(circle at 66% 58%, #e9dcae 0 12%, transparent 12.5%), radial-gradient(circle at 42% 76%, #e9dcae 0 6%, transparent 6.5%), #fff6d5;
+    box-shadow: 0 0 14cqmin 3cqmin #fff2bf55; }
+  #xmas .hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 26cqh; }
+  #xmas .snow i { position: absolute; top: -3%; border-radius: 50%; background: #fff; animation: xmassnow linear infinite; }
+  @keyframes xmassnow { to { transform: translate(-6cqw, 108cqh); } }
+  #xmas svg { display: block; overflow: visible; }
+  #xmas .far { position: absolute; left: 50%; top: 20cqh; width: 34cqmin; margin-left: -17cqmin; filter: brightness(0); }
+  #xmas .fly { --w: min(88cqw, 138cqh); position: absolute; z-index: 4; left: 50%; top: 11cqh; width: var(--w); margin-left: calc(var(--w) / -2); }
+  #xmas .leg { animation: racetrot .3s linear infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+  #xmas .leg.b { animation-direction: alternate-reverse; }
+  body.lite #xmas .leg { animation: none; }
+  #xmas .wish { position: absolute; z-index: 5; left: 0; right: 0; top: 55cqh; padding: 0 4cqw; text-align: center; text-shadow: 0 .4cqmin 2.4cqmin #071224; }
+  #xmas .wish b { display: block; font-size: min(15cqmin, 11cqw); font-weight: 700; line-height: 1; letter-spacing: -.045em; text-shadow: none; }
+  #xmas .wish b { color: #ff4a43; } #xmas .wish b span + span { color: #4fc878; } #xmas .wish strong { color: #7fdc9c; }
+  #xmas .ho { position: absolute; left: 62%; top: -9%; padding: .35em .8em; border-radius: 1.2em 1.2em 1.2em .2em; background: #fff; color: #c8232c; font-size: min(5cqmin, 4.4cqw); font-weight: 700; white-space: nowrap; transform-origin: 0 100%; }
+  #xmas .wish span, #xmas .wish b i { display: inline-block; font-style: normal; }
+  #xmas .wish small { display: block; margin-top: 2.6cqmin; font-size: clamp(13px, 3cqmin, 34px); font-weight: 600; color: #ff6b61; }
+  #xmas .wish p { margin: .8cqmin 0 0; font-size: clamp(17px, 5cqmin, 58px); font-weight: 600; text-wrap: balance; }
+  #xmas .wish em { display: block; margin-top: 1.6cqmin; font-style: normal; font-size: clamp(12px, 2.6cqmin, 30px); line-height: 1.35; color: #ffffffcc; }
+  @container (max-aspect-ratio: 1/1) { #xmas .fly { top: 20cqh; width: 96cqw; margin-left: -48cqw; } #xmas .moon { top: 12cqh; } #xmas .wish { top: 48cqh; } #xmas .wish b { font-size: 17cqw; } }
   #reveal .big { position: absolute; inset: 0; z-index: 7; background: #000; overflow: hidden; }
   #reveal .big :is(.scene, .flash, .g, .stars) { position: absolute; inset: 0; }
   #reveal .big .flash { background: #fff; opacity: 0; z-index: 9; pointer-events: none; }

@@ -1,8 +1,19 @@
 {
-  "version": "5.15.1",
-  "title": "Vuurwerk dat opbouwt",
-  "lead": "Vanaf twee minuten voor middernacht komt er steeds meer vuurwerk op je schermen.",
+  "version": "5.16.0",
+  "title": "De kerstman komt langs",
+  "lead": "Op 24, 25 en 26 december vliegt hij bij elke start over je schermen.",
   "releases": [
+    {
+      "version": "5.16",
+      "items": [
+        [
+          "sparkles",
+          "Ho ho ho!",
+          "Start een scherm op 24, 25 of 26 december, dan komt de kerstman langs met zijn slee, rendieren en cadeautjes. Een klik of tik sluit het. Daarna is hij vanzelf weer weg.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "5.15.1",
       "items": [

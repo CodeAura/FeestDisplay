@@ -356,16 +356,17 @@ const Hub = (() => {
   /** The Pakjesrace (only with Christmas, hub/sp_race.py): a lane with a sleigh for everyone. While it runs the screen asks the Hub about three times a second how far everyone is. */
   const Race = (() => {
     const COLORS = ["#e5484d", "#46a758", "#3b9eff", "#ffc53d", "#ab6bff", "#ff8b3e", "#ff6fb5", "#2ec4b6"];
+    const DEER = art.deer = nose => `<g fill="none" stroke="#7a4a28" stroke-width="5" stroke-linecap="round"><path class="leg" d="M131 54l-5 16"/><path class="leg b" d="M136 54l4 16"/><path class="leg" d="M154 54l-3 16"/><path class="leg b" d="M158 53l7 15"/></g>
+      <path d="M124 45c0-8 8-10 17-10h12c5 0 7-5 10-12l9 4c-1 12-5 30-16 30h-20c-8 0-12-4-12-12z" fill="#9a6236"/><path d="M125 40l-6-5" stroke="#f6f0e4" stroke-width="5" stroke-linecap="round"/>
+      <path d="M160 27c-2-9 5-14 12-12l11 6c4 3 2 9-3 9l-9 1z" fill="#9a6236"/><circle cx="184" cy="24" r="4.5" fill="${nose}"/><circle cx="172" cy="20" r="1.8" fill="#1b1f1c"/>
+      <path d="M165 15c-3-6-9-6-11-12M161 8l-7 2M168 14c0-6 5-7 5-13M169 7l6 1" fill="none" stroke="#6b4a2f" stroke-width="2.6" stroke-linecap="round"/><path d="M146 35v21" stroke="#c8323a" stroke-width="5"/>`;
     const SLEIGH = art.sleigh = c => `<svg viewBox="0 0 190 80"><g class="puff" fill="#fff"><circle cx="4" cy="66" r="6"/><circle cx="-8" cy="60" r="4"/><circle cx="-16" cy="68" r="3"/></g>
       <path d="M10 68h84c12 0 17-6 17-15" fill="none" stroke="#8a5a34" stroke-width="5" stroke-linecap="round"/><path d="M30 55v12M80 55v12" stroke="#8a5a34" stroke-width="5"/>
       <rect x="24" y="10" width="24" height="29" rx="3" fill="#fff" stroke="#9fb3c4" stroke-width="1.5"/><path d="M36 10v29M24 22h24" stroke="${c}" stroke-width="5"/>
       <rect x="49" y="18" width="22" height="21" rx="3" fill="#ffd75e"/><path d="M60 18v21" stroke="#c8323a" stroke-width="5"/><path d="M60 17c-9-11-13 0 0 0c13 0 9-11 0 0" fill="none" stroke="#c8323a" stroke-width="3"/>
       <path d="M9 23c-5 20 4 34 20 34h54c15 0 21-10 19-27c-11 3-11 10-21 10H35c-13 0-10-17-26-17z" fill="${c}"/><path d="M8 24c8 0 9 6 12 10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M26 48h56" stroke="#ffffff80" stroke-width="4" stroke-linecap="round"/>
       <path d="M102 38L138 42" stroke="#5b3a21" stroke-width="2.5"/>
-      <g fill="none" stroke="#7a4a28" stroke-width="5" stroke-linecap="round"><path class="leg" d="M131 54l-5 16"/><path class="leg b" d="M136 54l4 16"/><path class="leg" d="M154 54l-3 16"/><path class="leg b" d="M158 53l7 15"/></g>
-      <path d="M124 45c0-8 8-10 17-10h12c5 0 7-5 10-12l9 4c-1 12-5 30-16 30h-20c-8 0-12-4-12-12z" fill="#9a6236"/><path d="M125 40l-6-5" stroke="#f6f0e4" stroke-width="5" stroke-linecap="round"/>
-      <path d="M160 27c-2-9 5-14 12-12l11 6c4 3 2 9-3 9l-9 1z" fill="#9a6236"/><circle cx="184" cy="24" r="4.5" fill="#ff3b30"/><circle cx="172" cy="20" r="1.8" fill="#1b1f1c"/>
-      <path d="M165 15c-3-6-9-6-11-12M161 8l-7 2M168 14c0-6 5-7 5-13M169 7l6 1" fill="none" stroke="#6b4a2f" stroke-width="2.6" stroke-linecap="round"/><path d="M146 35v21" stroke="#c8323a" stroke-width="5"/></svg>`;
+      ${DEER("#ff3b30")}</svg>`;
     let d = null, box = null, asked = 0, timer = 0, places = new Set(), count = "", trot = 0;
     function draw() {
       const lanes = box.querySelector(".lanes"), key = d.runners.map(r => r[0]).join("\n");

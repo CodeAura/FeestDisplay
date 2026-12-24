@@ -3,10 +3,11 @@
 // demo. The best ones are epic: first the words slam in over turning rays, then the demo, with sparks when it lands.
 // The handy things in between are short, so all of it takes about a minute; a click or tap ends it. A screen shows each thing until it has played to
 // the end once: something new in ITEMS plays by itself, without what that screen has shown before.
+// With Christmas (24, 25 and 26 December) Father Christmas comes by before it, right after the startup screen, at every start (?kerst=1 to test).
 // ?reveal=1 always plays it, ?reveal=0 never (and not in the Home Assistant card).
 "use strict";
 const Reveal = (() => {
-  const VERSION = ["5.14", "5.15"];
+  const VERSION = ["5.15", "5.16"];
   // What guests can do: a short handy thing, then an epic one, and the best last. [demo, title, line, the words of an
   // epic one: two short sentences].
   const ITEMS = [
@@ -393,6 +394,112 @@ const Reveal = (() => {
     return [tl, at + .2];
   }
 
+  // ---------- Father Christmas, before the show ----------
+  /** Christmas: at every start on these three days, also on a screen that has seen the show already. */
+  function wish() {
+    const n = new Date();
+    return params.get("kerst") === "1" || (n.getMonth() === 11 && n.getDate() >= 24 && n.getDate() <= 26);
+  }
+  const MARK = `<path fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><circle cx="202" cy="44" r="21" fill="#ffd166"/>`;
+  /** Presents on a rope, the sleigh with Father Christmas, and three reindeer with Rudolph in front. */
+  function team(deer) {
+    const gift = (x, y, c, dark) => `<g class="gift" data-o="${x} ${y}"><path d="M${x} ${y}v26" stroke="#e8d9b0" stroke-width="2.5"/><g transform="translate(${x} ${y + 26})">
+      <path d="M0 8C-20-14-26 6 0 8C26 6 20-14 0 8" fill="none" stroke="#ffd166" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="-31" y="19" width="62" height="52" rx="4" fill="${c}"/><rect x="-35" y="8" width="70" height="15" rx="4" fill="${dark}"/><path d="M-6 8h12v15h-12z" fill="#ffd166"/>
+      <g transform="translate(-23 24) scale(.172)">${MARK}</g></g></g>`;
+    return `<svg viewBox="0 0 800 236"><path d="M272 128C214 156 120 112 34 132" fill="none" stroke="#e8d9b0" stroke-width="3" stroke-linecap="round"/>
+      ${gift(222, 139, "#c8323a", "#a3232b")}${gift(134, 129, "#2f7d4f", "#215c39")}${gift(46, 130, "#2f62b5", "#224a8c")}
+      <g class="rein" fill="none" stroke="#5b3a21" stroke-width="3"><path d="M437 128Q480 142 525 120T632 108T738 96"/><path d="M455 152Q490 150 512 140M560 132L616 126M668 120L722 114"/></g>
+      ${[[327, 72, "#3a2417"], [434, 60, "#3a2417"], [541, 48, "#ff3b30"]].map(([x, y, nose]) => `<g transform="translate(${x} ${y}) scale(1.36)">${deer(nose)}</g>`).join("")}
+      <g transform="translate(250 62) scale(1.9)">
+        <path d="M10 68h84c12 0 17-6 17-15" fill="none" stroke="#e0a92e" stroke-width="4" stroke-linecap="round"/><path d="M30 55v12M80 55v12" stroke="#e0a92e" stroke-width="4"/>
+        <path d="M20 40c-6-15 1-25 7-29l-3-7h18l-3 7c7 4 13 15 8 29z" fill="#8a5a34"/><path d="M26 11h14" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+        <path d="M52 46c0-17 6-25 18-25s18 8 18 25z" fill="#d62828"/><path d="M70 22v24" stroke="#fff" stroke-width="5"/>
+        <path d="M80 28l15 7" stroke="#b81f1f" stroke-width="8" stroke-linecap="round"/><circle cx="97" cy="36" r="4.5" fill="#1b1f1c"/>
+        <g class="arm" data-o="59 29"><path d="M59 29L47 13" stroke="#b81f1f" stroke-width="8" stroke-linecap="round"/><path d="M48.500 15L45 10.500" stroke="#fff" stroke-width="9"/><circle cx="43" cy="7" r="5" fill="#1b1f1c"/></g>
+        <circle cx="72" cy="10" r="10" fill="#f3c6a0"/><path d="M62 11c-1 13 4 20 11 20s12-8 10-19c-3 4-7 3-10 3s-8 0-11-4z" fill="#fff"/>
+        <path d="M71 15q4 3 8 0" fill="none" stroke="#c8323a" stroke-width="1.6" stroke-linecap="round"/><circle cx="76" cy="11.500" r="2.300" fill="#e58a72"/><circle cx="72" cy="7.500" r="1.200" fill="#1b1f1c"/><circle cx="79" cy="7.500" r="1.200" fill="#1b1f1c"/>
+        <path d="M61 4C60-10 70-16 78-10C83-6 84-1 83 4z" fill="#d62828"/><path d="M72-12C62-19 52-15 48-7C56-9 60-6 63-1z" fill="#b81f1f"/><circle cx="47" cy="-5" r="4.500" fill="#fff"/><rect x="59" y="0" width="26" height="6.500" rx="3.200" fill="#fff"/>
+        <path d="M9 23c-5 20 4 34 20 34h54c15 0 21-10 19-27c-11 3-11 10-21 10H35c-13 0-10-17-26-17z" fill="#1f7a4a"/><path d="M8 24c8 0 9 6 12 10" fill="none" stroke="#ffd166" stroke-width="4.500" stroke-linecap="round"/><path d="M27 49h56" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+      </g></svg>`;
+  }
+  /** Far away he passes the moon, then he comes in big with the presents behind him. He waves while the wish stands there, and flies off. */
+  function santa(gs, then) {
+    const deer = typeof Hub !== "undefined" && Hub.art && Hub.art.deer;
+    if (!deer || document.getElementById("xmas")) return then();
+    const lite = document.body.classList.contains("lite"), S = typeof Sound !== "undefined" ? Sound : null, svg = team(deer);
+    const pine = (x, h) => `<path d="M${x} ${100 - h}l${h * .17} ${h * .36}h-${h * .06}l${h * .14} ${h * .64}h-${h * .5}l${h * .14}-${h * .64}h-${h * .06}z"/><path fill="#dfeaf5" d="M${x} ${100 - h}l${h * .08} ${h * .17}q-${h * .04} ${h * .05}-${h * .08} 0t-${h * .08} 0z"/>`;
+    const root = el("div");
+    root.id = "reveal";
+    root.innerHTML = `<div id="xmas"><div class="stars">${"<i></i>".repeat(lite ? 24 : 70)}</div><div class="moon"></div><div class="far">${svg}</div>
+      <svg class="hills" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 62Q90 30 190 58T400 44V100H0z" fill="#1b3650"/><g fill="#12283c">${[[14, 70], [32, 52], [50, 62], [72, 44], [328, 46], [348, 64], [368, 54], [388, 74]].map(([x, h]) => pine(x, h)).join("")}</g><path d="M0 84Q110 64 220 82T400 76V100H0z" fill="#2b4f70"/></svg>
+      <div class="snow">${"<i></i>".repeat(lite ? 16 : 60)}</div><div class="fly"><div>${svg}</div><div class="ho">Ho ho ho!</div></div>
+      <div class="wish"><b>${["Merry", "Christmas"].map(w => `<span>${[...w].map(c => `<i>${c}</i>`).join("")}</span>`).join(" ")}</b>
+        <small>Een bericht van de Maker</small><p>FeestDisplay wenst jou een fijne kerst</p><em><strong>Mike den Hertog</strong><br>ontwikkelaar FeestDisplay</em></div></div>`;
+    document.body.append(root);
+    const box = root.firstChild, q = x => box.querySelector(x), all = x => box.querySelectorAll(x), R = Math.random;
+    all(".stars i").forEach(e => { e.style.cssText = `left:${R() * 100}%;top:${R() * 70}%;opacity:${.25 + R() * .7}`; });
+    all(".snow i").forEach(e => { const z = .4 + R(); e.style.cssText = `left:${R() * 104 - 2}%;width:${z}cqmin;height:${z}cqmin;opacity:${.35 + R() * .5};animation-duration:${9 / z + 3}s;animation-delay:-${R() * 20}s`; });
+    const fly = q(".fly"), arm = q(".fly .arm"), last = 17.4;
+    let ended = false, dusty = 0;
+    const loops = [];
+    const end = e => {
+      if (ended) return;
+      ended = true;
+      document.body.classList.remove("blackout");
+      tl.pause();
+      if (e && S) S.santa("stop");
+      root.style.zIndex = 8991;   // fades out over what comes next
+      then();
+      gs.to(root, { opacity: 0, duration: .8, onComplete: () => { tl.kill(); loops.forEach(l => l.kill()); root.remove(); } });
+    };
+    // Gold dust falls from the last present while they fly.
+    const dust = () => {
+      const now = performance.now();
+      if (now - dusty < (lite ? 130 : 28)) return;
+      dusty = now;
+      const g = fly.querySelectorAll(".gift")[2].getBoundingClientRect(), i = el("i", "dust"), u = Math.min(innerWidth, innerHeight) / 100;
+      i.style.cssText = `left:${g.x + g.width * R()}px;top:${g.y + g.height * R()}px`;
+      box.append(i);
+      gs.fromTo(i, { scale: .5 + R() }, { x: -R() * 14 * u, y: (4 + R() * 16) * u, scale: 0, duration: 1 + R(), ease: "power1.out", onComplete: () => i.remove() });
+    };
+    if (window.speechSynthesis) speechSynthesis.getVoices();   // the list of voices comes in late: ask for it now
+    const ring = part => () => { if (S) S.santa(part); };
+    const tl = gs.timeline({ onComplete: () => end() });
+    root.onclick = end;
+    if (!lite) {
+      loops.push(gs.to(fly.firstChild, { y: "1.6cqmin", rotation: -1.4, duration: 1.1, yoyo: true, repeat: -1, ease: "sine.inOut" }));
+      all(".fly .gift").forEach((g, i) => loops.push(gs.fromTo(g, { rotation: -9, svgOrigin: g.dataset.o }, { rotation: 9, svgOrigin: g.dataset.o, duration: .85 + i * .13, yoyo: true, repeat: -1, ease: "sine.inOut" })));
+    }
+    tl.call(() => document.body.classList.add("blackout"), null, 0)   // the scene has its own snow
+      .fromTo(root, { opacity: 0 }, { opacity: 1, duration: .8 }, 0)
+      .fromTo(q(".moon"), { y: "14cqh", opacity: 0 }, { y: 0, opacity: 1, duration: 1.8, ease: "power2.out" }, .2)
+      .call(ring("far"), null, .7)
+      .fromTo(q(".far"), { x: "-62cqw", y: "9cqh", rotation: -7 }, { x: "62cqw", y: "-9cqh", rotation: -4, duration: 3, ease: "none" }, .8)
+      .set(q(".far"), { visibility: "hidden" }, 3.8)
+      .call(ring("in"), null, 3.7)
+      .fromTo(fly, { x: "-125cqw" }, { x: 0, duration: 2.3, ease: "power2.out", onUpdate: dust }, 3.9)
+      .fromTo(fly, { y: "34cqh", rotation: -14, scale: .55 }, { y: 0, rotation: 0, scale: 1, duration: 2.3, ease: "back.out(1.3)" }, 3.9)
+      .call(() => { ring("say")(); sparks(gs, box, 60); }, null, 6)
+      .fromTo(all(".wish b i"), { y: "-9cqmin", scale: 2.2, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .5, ease: "back.out(1.8)", stagger: .07 }, 6)
+      .call(ring("merry"), null, 7.4)   // the tune waits until he has said it
+      .fromTo(q(".ho"), { scale: 0, rotation: -12 }, { scale: 1, rotation: -4, duration: .4, ease: "back.out(2.4)" }, 4.7)
+      .call(ring("ho"), null, 4.7)   // while he flies in, and again on his way out
+      .to(q(".ho"), { scale: 1.09, duration: .16, yoyo: true, repeat: 5, ease: "sine.inOut" }, 5.1)
+      .to(q(".ho"), { scale: 0, duration: .3, ease: "back.in(2)" }, 9.5)
+      .to(q(".ho"), { scale: 1, duration: .3, ease: "back.out(2.4)" }, last - .5).call(ring("ho"), null, last - .5)
+      .fromTo(arm, { rotation: -14, svgOrigin: arm.dataset.o }, { rotation: 24, svgOrigin: arm.dataset.o, duration: .32, yoyo: true, repeat: 27, ease: "sine.inOut" }, 6.2)
+      .fromTo(q(".wish small"), { y: "2cqh", opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: "power3.out" }, 8.4)
+      .fromTo(q(".wish p"), { y: "3cqh", opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "power3.out" }, 8.9)
+      .fromTo(q(".wish em"), { opacity: 0 }, { opacity: 1, duration: .7 }, 9.9)
+      .to(q(".wish"), { y: "5cqh", opacity: 0, duration: .5, ease: "power2.in" }, last)
+      .call(ring("bye"), null, last - .2)
+      .to(fly, { x: "-7cqw", rotation: 3, duration: .5, ease: "power2.inOut" }, last - .4)
+      .to(fly, { x: "130cqw", y: "-46cqh", rotation: -16, duration: 1.5, ease: "power2.in", onUpdate: dust }, last + .1)
+      .to({}, { duration: .5 }, last + 1.6);
+    if (+params.get("kerst_at")) tl.seek(+params.get("kerst_at"));
+  }
+
   // ---------- the whole show ----------
   function play(gs, show) {
     show = show || { intro: `<div class="eyebrow">Dit kun jij op het feest</div>` +
@@ -511,9 +618,10 @@ const Reveal = (() => {
   /** After the startup screen: plays it when this screen hasn't seen this version yet. */
   function maybe(gs) {
     const ask = params.get("reveal");
-    if (ask === "0" || (ask !== "1" && (!all().length || params.get("splash") === "0"))) return;
+    if (ask === "0" || (ask !== "1" && ((!all().length && !wish()) || params.get("splash") === "0"))) return;
     if (typeof HA !== "undefined" && HA.embedded() && ask !== "1") return;   // a small card on a dashboard: not there
     if (!gs) return;   // reduced motion: the dashboard's "Wat is er nieuw" tells it too
+    const show = () => { if (ask === "1" || all().length) play(gs); }, go = () => wish() ? santa(gs, show) : show();
     // The host can switch it off in the dashboard (Scherm & songtekst). Wait a moment for the Hub's first answer;
     // a screen without a Hub plays it. Switched off, it stays unseen: switched on again, it plays at the next start.
     const hub = typeof Hub !== "undefined" && Hub.revealOn, until = Date.now() + 3000;
@@ -522,11 +630,11 @@ const Reveal = (() => {
       if (on === null && Date.now() < until) return setTimeout(check, 200);
       if (on === false) return;
       // Not while the window is hidden or behind others (just after an update, say): then nobody sees it.
-      if (document.visibilityState === "visible") return play(gs);
+      if (document.visibilityState === "visible") return go();
       document.addEventListener("visibilitychange", function shown() {
         if (document.visibilityState !== "visible") return;
         document.removeEventListener("visibilitychange", shown);
-        play(gs);
+        go();
       });
     })();
   }

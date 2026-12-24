@@ -522,6 +522,134 @@ const Sound = (() => {
     if (fire) piece(c, from, len, 2 * g, g, 0.88 + Math.random() * 0.24);
   }
 
+  // Father Christmas (24, 25 and 26 December): real bells instead of tones. A bell is struck once in a buffer, with the
+  // overtones metal has (they don't fit a scale, and the high ones die first), and played at the pitch that is needed.
+  let xm = null, xbus = null;
+  function bells(c) {
+    if (xm) return xm;
+    const R = c.sampleRate, strike = (len, parts, hits = [[0, 1]]) => {
+      const b = c.createBuffer(1, Math.ceil(R * len), R), d = b.getChannelData(0);
+      for (const [f, g, die] of parts) for (const [t0, hard] of hits) {
+        const w = 2 * Math.PI * f / R, k = 2 * Math.cos(w), fall = Math.exp(-1 / (die * R));
+        let y1 = -Math.sin(w), y2 = -Math.sin(2 * w), e = g * hard;   // a sine by addition: quick, also on a TV
+        for (let i = Math.floor(t0 * R); i < d.length; i++) { const y = k * y1 - y2; y2 = y1; y1 = y; d[i] += y * e; e *= fall; }
+      }
+      for (let i = 0, n = Math.min(R * 0.03, d.length); i < n; i++) d[d.length - 1 - i] *= i / n;
+      return b;
+    };
+    const r = Math.random, sum = p => p.map(([f, g, t]) => [f, g / p.reduce((a, x) => a + x[1], 0), t]);
+    xm = {
+      // A strap of sixteen cast brass bells, from large to small, no two alike. The iron ball inside rattles on for a
+      // moment after every shake: that is the "ching" of a sleigh, rather than a ping.
+      small: [...Array(16)].map((_, n) => {
+        const f = 1750 * Math.pow(2.75, n / 15) * (0.97 + r() * 0.06), hits = [];
+        for (let t = 0, g = 1; g > 0.08; t += 0.007 + r() * 0.022, g *= 0.62 + r() * 0.2) hits.push([t, g]);
+        return strike(0.7, sum([[f, 1, 0.16], [f * 1.012, 0.7, 0.14], [f * (1.52 + r() * 0.12), 0.75, 0.1], [f * (2.2 + r() * 0.2), 0.6, 0.065], [f * (2.9 + r() * 0.3), 0.4, 0.04]].filter(x => x[0] < R * 0.45)), hits);
+      }),
+      hand: strike(2.6, sum([[1046.5, 1, 0.75], [1049.8, 0.5, 0.7], [2093, 0.3, 0.45], [3139, 0.4, 0.3], [4340, 0.16, 0.16], [5690, 0.1, 0.09], [7300, 0.05, 0.05]])),
+      tower: strike(4.5, sum([[130.8, 0.5, 1.9], [261.6, 0.9, 1.5], [262.5, 0.4, 1.5], [311, 0.55, 1.1], [392, 0.3, 0.9], [523, 0.8, 0.8], [659, 0.25, 0.5], [784, 0.3, 0.4], [1064, 0.2, 0.25], [1590, 0.1, 0.12]])),
+    };
+    const room = c.createBuffer(2, Math.ceil(R * 1.6), R);   // a snowy square: a short, soft echo
+    for (let ch = 0; ch < 2; ch++) { const d = room.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (r() * 2 - 1) * Math.exp(-i / (R * 0.32)); }
+    xm.room = room;
+    return xm;
+  }
+  /** "Ho ho ho!": a deep voice, made the way a throat does it. Breath and then a buzzing voice, through the resonances of
+   *  a big mouth saying "oh". Every ho starts high and drops, and the last one is the longest. */
+  function laugh(c) {
+    if (xm.ho) return xm.ho;
+    const R = c.sampleRate, b = xm.ho = c.createBuffer(1, Math.ceil(R * 1.9), R), d = b.getChannelData(0);
+    const FORM = [[470, 1, 70], [790, 0.6, 90], [2250, 0.13, 160], [2900, 0.1, 200], [3500, 0.05, 260]];
+    for (const [t0, len, top, low, loudness] of [[0, 0.36, 158, 112, 0.9], [0.47, 0.36, 150, 104, 1], [0.94, 0.75, 142, 82, 1]]) {
+      const st = FORM.map(() => [0, 0]), n = Math.floor(len * R), from = Math.floor(t0 * R);
+      let phase = 0, wob = 0, soft = 0;
+      for (let i = 0; i < n && from + i < d.length; i++) {
+        const t = i / R, p = i / n, voiced = Math.min(1, Math.max(0, (t - 0.05) / 0.045));
+        wob += (Math.random() - 0.5 - wob) * 0.002;
+        phase += (low + (top - low) * Math.pow(1 - p, 1.4)) * (1 + wob * 0.5 + 0.012 * Math.sin(2 * Math.PI * 5.5 * t)) / R;
+        if (phase >= 1) phase -= 1;
+        // The vocal cords open slowly and close fast: that snap is what makes a voice a voice.
+        const cords = phase < 0.6 ? Math.sin(Math.PI * phase / 1.2) ** 2 : phase < 0.7 ? Math.cos(Math.PI * (phase - 0.6) / 0.2) : 0;
+        const air = Math.random() * 2 - 1, src = voiced * (cords - 0.32) + air * (0.3 * (1 - voiced) + 0.035);
+        soft += (src - soft) * 0.45;
+        const env = Math.min(1, t / 0.02) * Math.pow(Math.min(1, (1 - p) / 0.45), 1.3) * loudness;
+        let y = soft * 0.12;
+        FORM.forEach(([f, g, bw], k) => {
+          const q = Math.exp(-Math.PI * bw / R), ff = k < 2 ? f * (1 - 0.14 * p) : f, v = src * (1 - q) * 4 + 2 * q * Math.cos(2 * Math.PI * ff / R) * st[k][0] - q * q * st[k][1];
+          st[k][1] = st[k][0]; st[k][0] = v; y += v * g * (k % 2 ? -1 : 1);
+        });
+        d[from + i] += y * env;
+      }
+    }
+    let peak = 0;
+    for (const x of d) peak = Math.max(peak, Math.abs(x));
+    for (let i = 0; i < d.length; i++) d[i] /= peak;
+    return b;
+  }
+  /** "Merry Christmas!" in the voice the device has itself, as low as it goes. An Android TV has none for a page: there he
+   *  only waves. */
+  function wishes() {
+    const T = window.speechSynthesis;
+    if (!T || !window.SpeechSynthesisUtterance) return;
+    const u = new SpeechSynthesisUtterance("Merry Christmas!"), en = T.getVoices().filter(v => /^en/i.test(v.lang));
+    u.voice = en.find(v => /daniel|arthur|male|david|george|guy|ryan|reed|rocko|grandpa/i.test(v.name) && !/female/i.test(v.name)) || en[0] || null;
+    u.lang = u.voice ? u.voice.lang : "en-GB"; u.pitch = 0.45; u.rate = 0.85; u.volume = Math.min(1, level() * 1.6);
+    T.speak(u);
+  }
+  /** part: "ho" (he calls), "say" (he wishes), "far" (they pass the moon), "in" (they come closer), "merry" (Jingle Bells on handbells), "bye" (away
+   *  again), "stop" (clicked away). */
+  function santa(part) {
+    if (part === "stop") { if (window.speechSynthesis) speechSynthesis.cancel(); if (xbus) xbus.gain.setTargetAtTime(0, ctx.currentTime, 0.15); xbus = null; return; }
+    const c = on && ready();
+    if (!c) return;
+    const b = bells(c), now = c.currentTime + 0.03;
+    if (!xbus) {
+      const echo = c.createConvolver(), wet = c.createGain();
+      xbus = c.createGain(); echo.buffer = b.room; wet.gain.value = 0.35;
+      xbus.connect(master); xbus.connect(echo); echo.connect(wet); wet.connect(master);
+    }
+    const hit = (buf, t, g, rate = 1, to = xbus) => {
+      const s = c.createBufferSource(), a = c.createGain();
+      s.buffer = buf; s.playbackRate.value = rate; a.gain.value = g; s.connect(a); a.connect(to); s.start(now + t);
+    };
+    // The strap on a trotting reindeer: down on the step, a lighter shake as it comes up again ("ching-a, ching-a"),
+    // never quite even and never quite together. Under it the runners slide through the snow.
+    const jingle = (t, len, step, g0, g1, near = 1) => {
+      const a = c.createGain(), f = c.createBiquadFilter();
+      f.type = "lowpass"; f.frequency.setValueAtTime(near < 1 ? 3800 : 14000, now);   // far away they sound duller
+      a.gain.setValueAtTime(g0, now + t); a.gain.exponentialRampToValueAtTime(g1, now + t + len);
+      a.connect(f); f.connect(xbus);
+      const shake = (at, many, hard) => { for (let n = 0; n < many; n++)
+        hit(b.small[Math.floor(Math.random() * 16)], at + Math.pow(Math.random(), 1.6) * 0.075, hard * (0.35 + Math.random() * 0.65), 0.985 + Math.random() * 0.03, a); };
+      for (let i = 0; i * step < len - 0.05; i++) {
+        const at = t + i * step + Math.random() * 0.016;
+        shake(at, 14, 0.62 * (0.85 + Math.random() * 0.3));
+        shake(at + step * 0.6, 7, 0.34 * (0.8 + Math.random() * 0.4));
+      }
+      const snow = c.createBufferSource(), band = c.createBiquadFilter(), sg = c.createGain();
+      snow.buffer = hiss(c); snow.loop = true; snow.playbackRate.value = 0.55;
+      band.type = "bandpass"; band.frequency.value = 900; band.Q.value = 0.5;
+      sg.gain.setValueAtTime(0, now + t); sg.gain.linearRampToValueAtTime(0.16, now + t + 0.4); sg.gain.setValueAtTime(0.16, now + t + len - 0.35); sg.gain.linearRampToValueAtTime(0, now + t + len);
+      snow.connect(band); band.connect(sg); sg.connect(a); snow.start(now + t); snow.stop(now + t + len);
+    };
+    if (part === "say") { hit(b.tower, 0, 1.6); wishes(); }
+    else if (part === "ho") hit(laugh(c), 0, 3.4);
+    else if (part === "far") jingle(0, 3.2, 0.36, 0.5, 0.7, 0.5);
+    else if (part === "in") jingle(0, 2.4, 0.34, 0.25, 1.5);
+    else if (part === "bye") jingle(0, 2.2, 0.3, 1.5, 0.12);
+    else if (part === "merry") {
+      const q = 0.215, C = 72, E = 76, G = 79, D = 74, F4 = 77;
+      const tune = [[E, 0], [E, 1], [E, 2], [E, 4], [E, 5], [E, 6], [E, 8], [G, 9], [C, 10], [D, 11.5], [E, 12],
+        [F4, 16], [F4, 17], [F4, 18], [F4, 19.5], [F4, 20], [E, 21], [E, 22], [E, 23], [G, 24], [G, 25], [F4, 26], [D, 27], [C, 28]];
+      const under = { 72: 67, 74: 71, 76: 72, 77: 74, 79: 76 }, up = m => Math.pow(2, (m + 12 - 84) / 12);
+      hit(b.tower, 0, 2.2); hit(b.tower, 28 * q, 2);
+      tune.forEach(([m, t]) => { hit(b.hand, t * q, 1.5, up(m)); hit(b.hand, t * q + 0.012, 0.7, up(under[m])); });
+      [[0, 60], [4, 60], [8, 60], [12, 60], [16, 65], [20, 60], [24, 67], [28, 60]].forEach(([t, m]) => { hit(b.hand, t * q, 1, up(m - 12)); hit(b.hand, (t + 2) * q, 0.6, up(m)); });
+      [84, 88, 91, 96].forEach((m, i) => hit(b.hand, 28 * q + i * 0.07, 0.7, up(m - 12) * 1));
+      jingle(0, 28 * q, 2 * q, 0.7, 0.7); jingle(28 * q, 1.3, 0.13, 0.9, 0.08);
+    }
+  }
+
   /** A vote to skip the song: a pop that climbs an octave as the votes (part, 0 to 1) get close to enough. */
   function vote(part) {
     if (!on) return;
@@ -543,5 +671,5 @@ const Sound = (() => {
     play("tap");
   }
 
-  return { configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, loud, whoosh, bang, word, sparkle, finale, climb };
+  return { configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, loud, whoosh, bang, word, sparkle, finale, climb, santa };
 })();
