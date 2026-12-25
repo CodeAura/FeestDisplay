@@ -299,6 +299,16 @@ const Haard = (() => {
     }, wait);
   }
   function still() { if (!hearth() && box && !again) retry(60000); if (fire && !raf) flames(start); }
+  /** The 999 on the back wall, between the hearth and the flames. */
+  function neon() {
+    let e = box.querySelector(".neon");
+    if (!purple || !full || !room) { if (e) e.remove(); return; }
+    if (!e) {
+      e = document.createElementNS("http://www.w3.org/2000/svg", "svg"); e.setAttribute("class", "neon"); e.setAttribute("viewBox", "54.5 125 190.5 87");
+      e.innerHTML = [-128.1, -64.1, 0].map(x => `<use href="#nine-one" transform="translate(${x})"/>`).join("");   // the shape is in index.html
+    }
+    if (room.nextSibling !== e) room.after(e);
+  }
   /** With only the hearth on the screen, a guest's message stands above the song instead of above the lyrics, so the fire and the words stay free. */
   function shoutTo(id) {
     const m = document.getElementById("shout"), to = document.getElementById(id);
@@ -472,36 +482,185 @@ const Haard = (() => {
     if (flip) { row.classList.add("weg"); setTimeout(put, 600); } else put();
   }
 
+  // ---- the log a guest throws: a real round of wood in three dimensions, calculated point by point (no graphics chip needed) ----
+  const mix = (a, b, k) => a + (b - a) * k, step = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const dice = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+  /** Smooth noise; it repeats every `round` in y, so the bark closes round the log. */
+  function blur(x, y, round = 4096) {
+    const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), p = ((j % round) + round) % round, q = (p + 1) % round;
+    return mix(mix(dice(i, p), dice(i + 1, p), a), mix(dice(i, q), dice(i + 1, q), a), b);
+  }
+  const BW = 256, BH = 192, CW = 128;
+  let wood = null;
+  /** The bark (colour, height, slope) and the sawn end with its rings: made once. */
+  function timber() {
+    if (wood) return wood;
+    const high = new Float32Array(BW * BH), skin = new Uint8Array(BW * BH * 3), seed = new Float32Array(BW * BH), end = new Uint8Array(CW * CW * 3);
+    for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
+      const u = x / BW, v = y / BH, o = y * BW + x, bend = 1.6 * blur(u * 6, v * 8, 8);
+      const long = step(.04, .5, Math.abs(2 * blur(u * 7 + 3, v * 30 + bend, 30) - 1)), across = step(.0, .3, Math.abs(2 * blur(u * 30 + bend, v * 18, 18) - 1));   // deep furrows along it, cracks across
+      const fine = .5 * blur(u * 60, v * 64, 64) + .5 * blur(u * 120, v * 128, 128);
+      const h = high[o] = Math.min(1, long * (.45 + .55 * across) * (.72 + .45 * fine)), patch = blur(u * 5 + 9, v * 5, 5), tone = .7 + .6 * fine;
+      seed[o] = blur(u * 14 + 5, v * 14, 14) * .7 + fine * .3;
+      for (let c = 0; c < 3; c++) skin[o * 3 + c] = Math.min(255, mix([30, 18, 11][c], mix([116, 78, 50][c], [134, 118, 98][c], step(.45, .8, patch)), h) * tone);
+    }
+    for (let y = 0; y < CW; y++) for (let x = 0; x < CW; x++) {
+      const X = x / CW * 2 - 1, Y = y / CW * 2 - 1, an = Math.atan2(Y + .06, X - .08), r = Math.hypot(X, Y), rr = Math.hypot(X - .08 * (1 - r), Y + .06 * (1 - r)) * (1 + .07 * blur(an * 1.3 + 8, 3) + .03 * blur(an * 4 + 20, r * 3));
+      const ring = Math.pow(.5 + .5 * Math.sin(rr * 58 + 2.4 * blur(rr * 7, 1)), 2.2);
+      let split = 0; for (const [at, len] of [[.5, .82], [2.3, .55], [-1.1, .7], [-2.6, .4]]) { const d = Math.abs(Math.atan2(Math.sin(an - at + .12 * (blur(r * 9, at) - .5)), Math.cos(an - at))) * r; split = Math.max(split, step(.02, .004, d) * step(len, len - .15, r)); }
+      const tone = (.88 + .2 * blur(X * 40, Y * 40) + .05 * Math.sin((X * .9 + Y * .35) * 85)) * (1 - .75 * split), bark = step(.87, .92, r + .03 * blur(an * 6 + 30, 2));
+      for (let c = 0; c < 3; c++) end[(y * CW + x) * 3 + c] = Math.min(255, mix(mix(mix([206, 158, 102][c], [150, 98, 54][c], ring * .75), [150, 92, 52][c], step(.5, .1, rr) * .55) * tone, [40, 25, 16][c], bark));
+    }
+    return wood = { high, skin, seed, end };
+  }
+  /** One picture of the log. yaw, tilt, roll: how it lies; light: where the fire is from here, and how strong; burn: 0 fresh .. 1 eaten by the flames. */
+  function carve(g, N, { yaw, tilt, roll, light: [lx, ly, lz, power], burn, time }) {
+    const { high, skin, seed, end } = timber(), img = g.createImageData(N, N), out = img.data, R = .25, unit = 2.3 / N;
+    const Ax = Math.cos(yaw) * Math.cos(tilt), Ay = Math.cos(yaw) * Math.sin(tilt), Az = Math.sin(yaw), q = Math.hypot(Ax, Ay);
+    const Bx = Ay / q, By = -Ax / q, Cx = -Az * By, Cy = Az * Bx, Cz = Ax * By - Ay * Bx;   // B and C stand square on the log
+    const a = 1 - Az * Az, side = Math.sign(Az) || 1, char = Math.min(1, burn * 2.2), glow = purple ? [150, 70, 255] : [255, 104, 22], flame = purple ? [214, 165, 255] : [255, 200, 70], ruddy = purple ? [118, 44, 230] : [255, 92, 8], lamp = purple ? [.85, .55, 1.35] : [1.45, .82, .4];
+    const meet = (X, Y, w, r) => { const b = -w * Az, d = b * b - a * (X * X + Y * Y - w * w - r * r); return d < 0 ? null : [(-b + Math.sqrt(d)) / a, d]; };
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const X = (i + .5 - N / 2) * unit, Y = (N / 2 - j - .5) * unit, w = X * Ax + Y * Ay;
+      if (Math.abs(X * Ay - Y * Ax) > R * 1.06 * q || Math.abs(w) > q * (q + R * 1.06)) continue;
+      let hit = meet(X, Y, w, R * 1.04), cr, cg, cb, nx, ny, nz, h = .5, sd = .5, al = 1, on = false;
+      if (hit && Math.abs(w + hit[0] * Az) <= 1) {
+        for (let pass = 0; pass < 2 && hit; pass++) {   // the bark is uneven, also at the edge
+          const u = w + hit[0] * Az; if (Math.abs(u) > 1) { hit = null; break; }
+          nx = X - u * Ax; ny = Y - u * Ay; nz = hit[0] - u * Az;
+          const th = Math.atan2(nx * Cx + ny * Cy + nz * Cz, nx * Bx + ny * By) + roll, bx = Math.min(BW - 1, (u + 1) / 2 * BW | 0), by = ((th / 6.28319 % 1 + 1) % 1) * BH | 0, o = by * BW + bx;
+          h = high[o]; sd = seed[o];
+          if (!pass) { hit = meet(X, Y, w, R * (.955 + .085 * h + .03 * Math.sin(u * 3 + 1))); continue; }
+          const l = Math.hypot(nx, ny, nz), du = high[by * BW + Math.min(BW - 1, bx + 1)] - high[by * BW + Math.max(0, bx - 1)], dv = high[(by + 1) % BH * BW + bx] - high[(by + BH - 1) % BH * BW + bx];
+          nx /= l; ny /= l; nz /= l;
+          const Tx = Ay * nz - Az * ny, Ty = Az * nx - Ax * nz, Tz = Ax * ny - Ay * nx;
+          nx -= du * .7 * Ax + dv * 1.1 * Tx; ny -= du * .7 * Ay + dv * 1.1 * Ty; nz -= du * .7 * Az + dv * 1.1 * Tz;
+          cr = skin[o * 3]; cg = skin[o * 3 + 1]; cb = skin[o * 3 + 2]; al = Math.min(1, hit[1] / (2 * R * a) / unit); on = true;
+        }
+      }
+      if (!on && Math.abs(Az) > .02) {   // the sawn end that faces us
+        const z = (side - w) / Az, px = X - side * Ax, py = Y - side * Ay, pz = z - side * Az, r = Math.hypot(px, py, pz) / (R * 1.03);
+        if (r < 1) {
+          const e1 = (px * Bx + py * By) / R, e2 = (px * Cx + py * Cy + pz * Cz) / R, c = Math.cos(roll), s = Math.sin(roll);
+          const o = (Math.min(CW - 1, ((e1 * s + e2 * c) * .5 + .5) * CW | 0) * CW + Math.min(CW - 1, ((e1 * c - e2 * s) * .5 + .5) * CW | 0)) * 3;
+          cr = end[o]; cg = end[o + 1]; cb = end[o + 2]; nx = side * Ax; ny = side * Ay; nz = side * Az; h = .75; sd = .35 + .5 * (1 - r) ; al = Math.min(1, (1 - r) * R / unit + .5); on = true;
+        }
+      }
+      if (!on) continue;
+      const l = Math.hypot(nx, ny, nz), fire = Math.max(0, ((nx * lx + ny * ly + nz * lz) / l + .22) / 1.22) * power, room = .26 + .24 * Math.max(0, ny / l * .5 + nz / l * .7), deep = .45 + .55 * h;
+      let r = cr * (room * 1.1 + fire * lamp[0]) * deep, gr = cg * (room * .85 + fire * lamp[1]) * deep, b = cb * (room * .7 + fire * lamp[2]) * deep;
+      if (burn > 0) {
+        // it chars from below, embers glow in the furrows, and tongues of flame come round the front until it is gone
+        const low = (.3 - Y) * .9, k = step(sd * .9, sd * .9 + .25, char * 1.25 + low * char), ember = k * Math.pow(1 - h, 3.5) * char * step(.3, .75, blur(X * 7, Y * 7 + time * .9)) * 1.1, dark = .16 + .1 * h;
+        r = mix(r, r * dark + 5, k) + glow[0] * ember; gr = mix(gr, gr * dark + 4, k) + glow[1] * ember; b = mix(b, b * dark + 4, k) + glow[2] * ember;
+        const sway = X + .1 * Math.sin(Y * 7 - time * 5), n = blur(sway * 7 + 40, Y * 1.5 - time * 1.9) * .6 + blur(sway * 16 + 7, Y * 3.2 - time * 3.4) * .4;   // tall narrow tongues
+        const lick = step(0, .8, burn * 2.1 - .12 - (Y - X * Math.tan(tilt) + R) / (2 * R) * .95 + (n - .5) * 1.9);
+        al *= 1 - step(burn > .75 ? .35 : .7, 1, lick);
+        const tongue = Math.min(1, lick * 1.7), bright = step(.2, .9, lick); r = mix(r, mix(ruddy[0], flame[0], bright), tongue); gr = mix(gr, mix(ruddy[1], flame[1], bright), tongue); b = mix(b, mix(ruddy[2], flame[2], bright), tongue);
+      }
+      const o = (j * N + i) * 4; out[o] = r; out[o + 1] = gr; out[o + 2] = b; out[o + 3] = al * 255;
+    }
+    g.putImageData(img, 0, 0);
+  }
+  /** Throw it: from beside the screen's foot, close by and big, in an arc into the fire. It lands, bounces, settles and burns. */
+  function toss(x, z, land) {
+    const H = innerHeight, size = H * .36 * z, N = Math.round(Math.min(easy() || tv ? 190 : 400, size * 1.15 * Math.min(2, devicePixelRatio || 1))), from = Math.random() < .5 ? -1 : 1;
+    const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = cv.height = N; cv.className = "blok";
+    cv.style.cssText = `width:${size * 1.15}px;height:${size * 1.15}px;left:${x * innerWidth - size * .575}px;top:${H * (1 - .158 * z) - size * .575}px;visibility:hidden`;
+    box.append(cv);
+    const FLY = .95, HOP = .24, REST = .16, BURN = 7, rest = { yaw: .42 * from + .08 * Math.random(), tilt: -.09 * from, roll: Math.random() * 6 }, t0 = performance.now();
+    let down = false, last = -1;
+    const go = now => {
+      if (!box || !cv.isConnected) return;
+      const t = (now - t0) / 1000, burnt = t - FLY - HOP - REST;
+      if (burnt > BURN || (covered() && t > .1)) { cv.remove(); if (!down) land(); return; }
+      requestAnimationFrame(go);
+      if (t - last < (burnt > 0 ? .08 : easy() || tv ? .03 : 0)) return;   // lying still it needs few pictures
+      last = t;
+      const flick = .85 + .3 * blur(t * 7, 3);
+      let dx = 0, dy = 0, big = 1, pose = { ...rest }, light = [0, -.8, .55, 1.5 * flick];
+      if (t < FLY) {
+        const k = Math.max(0, t / FLY), deep = mix(.42, 1, 1 - (1 - k) ** 1.5), left = 1 - k;
+        big = 1 / deep;
+        dx = from * H * .62 * left * z; dy = H * (.62 * left - 2.05 * k * left) * z;   // up first, then down into it
+        pose = { yaw: rest.yaw + from * .75 * left, tilt: rest.tilt + from * 2.5 * left, roll: rest.roll - 5 * left };
+        const far = Math.hypot(dx, dy) || 1; light = [-dx / far * .8, dy / far * .8, -.55 * left + .5 * k, 1.5 * flick * (.35 + .65 * k * k)];
+      } else {
+        if (!down) { down = true; land(); }
+        const b = t - FLY;
+        if (b < HOP) { const k = b / HOP; dy = -H * .075 * k * (1 - k) * 4 * z * .6; dx = from * H * .012 * (1 - k); pose.tilt += from * .2 * Math.sin(k * 3.1416); pose.roll += (1 - k) * -.5; }
+        else if (b < HOP + REST) { const k = (b - HOP) / REST; dy = -H * .009 * k * (1 - k) * 4 * z; pose.tilt -= from * .05 * Math.sin(k * 3.1416); }
+        else { dy = H * .03 * z * step(1.5, BURN, burnt); pose.roll += .12 * step(2, 4, burnt); }   // it sinks into the embers
+      }
+      carve(g, N, { ...pose, light, burn: Math.max(0, burnt / BURN), time: t });
+      cv.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${big.toFixed(3)})`; cv.style.visibility = "";
+    };
+    requestAnimationFrame(go);
+  }
+
+  /** The flame the words come out of: heat starts in the shape of the letters, rises, sways and cools, and gets the colours of fire. */
+  function blaze(say) {
+    const b = say.querySelector("b"), em = parseFloat(getComputedStyle(b).fontSize), wide = say.offsetWidth, tall = say.offsetHeight, side = em * .5, up = em * .9;
+    const k = (easy() || tv ? 24 : 40) / em, W = Math.min(480, Math.ceil((wide + side * 2) * k)), H = Math.ceil((tall + up + em * .1) * k), cv = document.createElement("canvas"), g = cv.getContext("2d", { willReadFrequently: true });
+    cv.width = W; cv.height = H; cv.style.cssText = `left:${-side}px;top:${-up}px;width:${wide + side * 2}px;height:${tall + up + em * .1}px`;
+    for (const line of [b, say.querySelector("em")]) {
+      const css = getComputedStyle(line);
+      Object.assign(g, { font: `${css.fontWeight} ${parseFloat(css.fontSize) * k}px ${css.fontFamily}`, textAlign: "center", textBaseline: "middle", fillStyle: "#fff" });
+      g.fillText(line.textContent, W / 2, (up + line.offsetTop + line.offsetHeight / 2) * k, line.offsetWidth * k);
+    }
+    const mask = g.getImageData(0, 0, W, H).data, img = g.createImageData(W, H), out = img.data;
+    let heat = new Float32Array(W * H), next = new Float32Array(W * H), last = 0, t0 = 0;
+    const ramp = purple ? [[70, 12, 170], [140, 60, 255], [205, 150, 255], [255, 245, 255]] : [[190, 22, 0], [255, 84, 0], [255, 176, 28], [255, 246, 190]];
+    const cool = 1.25 / (em * 1.15 * k), step1 = (easy() || tv ? 1.5 : 1.35);
+    say.prepend(cv);
+    const go = now => {
+      if (!cv.isConnected) return;
+      requestAnimationFrame(go);
+      if (now - last < (easy() || tv ? 48 : 30)) return;
+      last = now; t0 = t0 || now;
+      const t = (now - t0) / 1000, dying = say.classList.contains("weg"), rest = step(.75, 1.7, t), chill = cool * step1 * mix(1, 3.4, rest);   // high at first, then low
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const o = y * W + x, sway = (blur(x * .16 + 9, y * .11 - t * 7) - .5) * 3.4 + (blur(x * .05, t * 1.7) - .5) * 1.2;
+        const sx = Math.min(W - 2, Math.max(0, x + sway)), sy = Math.min(H - 1.01, y + step1), i = sx | 0, j = sy | 0, a = sx - i, c = sy - j, q = j * W + i, d = q + W < W * H ? W : 0;
+        let v = (heat[q] * (1 - a) + heat[q + 1] * a) * (1 - c) + (heat[q + d] * (1 - a) + heat[q + d + 1] * a) * c;
+        v -= chill * (.35 + 1.5 * blur(x * .2 + 50, y * .16 - t * 5));
+        if (!dying && mask[o * 4 + 3] > 90) v = Math.max(v, mix(.7, .42, rest) * Math.min(1, t * 4) + .5 * blur(x * .22, y * .22 - t * 6));
+        next[o] = v > 0 ? v : 0;
+        const h = Math.min(.999, next[o]) * 3, n = h | 0, f = h - n, p = o * 4;
+        for (let e = 0; e < 3; e++) out[p + e] = ramp[n][e] + (ramp[n + 1][e] - ramp[n][e]) * f;
+        out[p + 3] = 255 * Math.min(1, next[o] * 2.6);
+      }
+      [heat, next] = [next, heat]; g.putImageData(img, 0, 0);
+    };
+    requestAnimationFrame(go);
+  }
+
   /** A guest threw a log: it falls in, the sparks fly and the fire flares up, with the name. One after the other. */
   function next() {
     if (busy || !box || !queue.length) return;
     const name = queue.shift();
     if (covered()) { next(); return; }
     busy = true;
-    const [x, z] = spot(), H = innerHeight, size = H * 0.3 * z, to = H * (1 - 0.17 * z) - size * 0.2;
+    const [x, z] = spot(), H = innerHeight;
     const say = document.createElement("div");
-    say.id = "haardsay"; say.className = "glass"; say.innerHTML = `<b>${esc(name)}</b> gooit hout op het vuur`;
-    say.style.left = x * 100 + "%"; say.style.top = H * (1 - (!wide() ? 0.56 : full ? 0.5 : 0.375) * z) + "px";
+    // The words come out of a flame; then only small ones lick along the edges
+    say.id = "haardsay"; say.style.setProperty("--n", Math.max(4, name.length));
+    say.innerHTML = `<b><span>${esc(name)}</span></b><em><span>gooit hout op het vuur</span></em>` +
+      (light || calm() ? "" : Array.from({ length: 7 }, () => `<i style="left:${(4 + Math.random() * 92).toFixed(1)}%;--d:${(Math.random() * 2.6).toFixed(2)}s;--x:${((Math.random() - .5) * 3).toFixed(2)}em"></i>`).join(""));
+    say.style.left = x * 100 + "%"; say.style.top = H * (full ? 0.63 : wide() ? 0.645 : 1 - 0.535 * z) + "px";
     document.getElementById("shade").after(say);
+    if (!calm()) blaze(say);
     const land = () => { landed = performance.now(); if (typeof Sound !== "undefined") Sound.log(); };
     if (!calm()) {
-      const log = document.createElement("div");
-      log.className = "blok"; log.style.cssText = `left:${x * 100}%;width:${size}px;margin-left:${-size / 2}px`;
-      log.innerHTML = `<svg viewBox="0 0 120 40"><defs><linearGradient id="blok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b371f"/><stop offset=".4" stop-color="#7d4e2b"/><stop offset="1" stop-color="#2c170b"/></linearGradient></defs>
-        <path d="M14 5q46-5 92 0v30q-46 5-92 0z" fill="url(#blok)"/><path d="M18 12q30-3 52 0t34-1M22 19q26 3 44 0t38 1M18 27q34-2 50 1t36-1" fill="none" stroke="#24120a" stroke-width="1.6" opacity=".75"/>
-        <ellipse cx="106" cy="20" rx="8" ry="15" fill="#d2a06a"/><g fill="none" stroke="#8c5a30" stroke-width="1.3"><ellipse cx="106" cy="20" rx="5.4" ry="10.5"/><ellipse cx="106" cy="20" rx="2.8" ry="5.6"/></g><ellipse cx="106" cy="20" rx="8" ry="15" fill="none" stroke="#3a2010" stroke-width="1.6"/></svg>`;
-      box.append(log);
-      log.animate([{ transform: `translateY(${-size}px) rotate(-38deg)` }, { transform: `translateY(${to}px) rotate(9deg)` }], { duration: 760, easing: "cubic-bezier(.45, 0, .9, .6)", fill: "forwards" }).onfinish = () => {
-        land();
-        log.animate([{ opacity: 1, transform: `translateY(${to}px) rotate(9deg)` }, { opacity: 0, transform: `translateY(${to + size * 0.12}px) rotate(4deg)` }], { duration: 1500, easing: "ease-in", fill: "forwards" }).onfinish = () => log.remove();
-      };
+      toss(x, z, land);
     } else land();
-    setTimeout(() => { say.classList.add("weg"); setTimeout(() => say.remove(), 500); busy = false; next(); }, queue.length ? 2200 : 4200);
+    setTimeout(() => { say.classList.add("weg"); setTimeout(() => say.remove(), 1000); busy = false; next(); }, queue.length ? 2200 : 4200);
   }
   function logs(e) {
     if (!e) { seen = null; return; }
     if (seen !== null && e.n > seen) queue.push(...e.items.filter(([n]) => n > seen).map(([, name]) => name));
     seen = e.n;
+    if (!wood) setTimeout(timber, 5000);   // ready before the first throw
     next();
   }
 
@@ -523,7 +682,7 @@ const Haard = (() => {
     document.body.classList.toggle("haardvol", full); document.body.classList.toggle("haardsok", !!beam()[1]);
     if (!raf || was !== JSON.stringify([purple, full, !!names])) still();
     if (fire && !raf && !calm()) raf = requestAnimationFrame(tick);
-    hang(); logs(f.logs);
+    neon(); hang(); logs(f.logs);
   }
-  return { set, knit };
+  return { set, knit, carve };
 })();

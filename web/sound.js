@@ -604,13 +604,41 @@ const Sound = (() => {
     }
     ember.bus.gain.setTargetAtTime(Math.min(1, 0.8 / level()), c.currentTime, 0.8);
   }
-  /** A log lands in the fire: a dull knock, and sparks that spit for a moment. */
+  /** Wood on wood: a round log rings short and dull, in a few tones that don't fit a scale, with a dry tick on top. */
+  function knock(c, t, g, tune = 1) {
+    for (const [f, part, len] of [[118, 1, 0.16], [203, 0.75, 0.11], [347, 0.5, 0.075], [561, 0.34, 0.05], [894, 0.2, 0.032]]) {
+      const at = c.currentTime + t, o = c.createOscillator(), a = c.createGain(), hz = f * tune * (0.97 + Math.random() * 0.06);
+      o.frequency.setValueAtTime(hz * 1.12, at); o.frequency.exponentialRampToValueAtTime(hz, at + 0.02);
+      a.gain.setValueAtTime(0.0001, at); a.gain.exponentialRampToValueAtTime(g * part, at + 0.002); a.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      o.connect(a); a.connect(master); o.start(at); o.stop(at + len + 0.03);
+    }
+    noise(c, t, 0.018, g * 0.9, 1500 * tune); noise(c, t, 0.05, g * 0.8, 420 * tune);
+  }
+  /** Air that swells and dies away: the flames that reach round something new. */
+  function gust(c, t, len, g, from, to) {
+    const at = c.currentTime + t, n = Math.floor(c.sampleRate * len), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0, low = 0; i < n; i++) { low += ((Math.random() * 2 - 1) - low) * 0.2; d[i] = low * 2.4; }
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain();
+    s.buffer = buf; f.type = "bandpass"; f.Q.value = 0.6;
+    f.frequency.setValueAtTime(from, at); f.frequency.exponentialRampToValueAtTime(to, at + len * 0.4); f.frequency.exponentialRampToValueAtTime(from, at + len);
+    a.gain.setValueAtTime(0.0001, at); a.gain.exponentialRampToValueAtTime(g, at + len * 0.3); a.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    s.connect(f); f.connect(a); a.connect(master); s.start(at);
+  }
+  /** A log in the fire (haard.js, at the moment it lands): the blow, the bounce and the last roll, sparks, and then it catches. */
   function log() {
     const c = on && ready();
     if (!c) return;
-    thud(c, 150, 62, 0, 0.28, 0.55); thud(c, 240, 110, 0.09, 0.14, 0.22);
-    noise(c, 0.02, 0.5, 0.16, 900);
-    for (let i = 0, t = 0.03; i < 22; i++) { t += 0.012 + Math.random() * 0.02 * (1 + i / 5); noise(c, t, 0.006 + Math.random() * 0.012, 0.5 * Math.pow(0.93, i), 2200 + Math.random() * 3600); }
+    const tune = 0.92 + Math.random() * 0.16;
+    thud(c, 135, 60, 0, 0.26, 0.42); knock(c, 0, 0.42, tune); knock(c, 0.035, 0.2, tune * 1.31);   // against the logs that lie there
+    knock(c, 0.24, 0.13, tune * 1.06); knock(c, 0.4, 0.05, tune * 0.94);   // haard.js: HOP and REST
+    noise(c, 0.42, 0.16, 0.07, 700);
+    for (let i = 0, t = 0.02; i < 26; i++) { t += 0.012 + Math.random() * 0.022 * (1 + i / 5); noise(c, t, 0.004 + Math.random() * 0.01, 0.42 * Math.pow(0.93, i), 2400 + Math.random() * 3800); }
+    gust(c, 0.2, 1.6, 0.24, 170, 420);
+    for (let t = 0.9; t < 5.5; t += 0.05 + Math.random() * 0.3) {   // the bark crackles, now and then a real snap
+      const snap = Math.random() < 0.14, g = (snap ? 0.7 : 0.14 + Math.random() * 0.3) * Math.min(1, (6 - t) / 2);
+      noise(c, t, snap ? 0.014 : 0.003 + Math.random() * 0.006, g, snap ? 1300 + Math.random() * 900 : 2600 + Math.random() * 3600);
+      if (snap) noise(c, t + 0.008, 0.05, g * 0.35, 600);
+    }
   }
   function shell(g = 1) {
     const c = on && ready();

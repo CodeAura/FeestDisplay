@@ -1,8 +1,31 @@
 {
-  "version": "5.19.2",
-  "title": "De haard blijft branden",
-  "lead": "Geen wit scherm meer op de tv, en nieuwe gebreide sokken in zes kleuren.",
+  "version": "5.19.3",
+  "title": "Echt hout op het vuur",
+  "lead": "Gasten gooien nu een echt houtblok in de haard, en hun naam komt uit de vlammen.",
   "releases": [
+    {
+      "version": "5.19.3",
+      "items": [
+        [
+          "flame",
+          "Een echt houtblok",
+          "Gooit een gast hout op het vuur, dan vliegt er een blok met schors en jaarringen de haard in. Het stuitert, verkoolt en verdwijnt in de vlammen, met nieuw geluid.",
+          "sfeer"
+        ],
+        [
+          "sparkles",
+          "De naam uit de vlammen",
+          "De naam van wie het hout gooit, komt groot uit een vlam tevoorschijn.",
+          "sfeer"
+        ],
+        [
+          "house",
+          "999 in de haard",
+          "Staat de 999-stand aan met Alleen de haard, dan hangt de 999 in neon achter het vuur.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "5.19.2",
       "items": [

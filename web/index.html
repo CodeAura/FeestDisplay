@@ -73,14 +73,36 @@
   body.lite #haard .sokken :is(i, canvas) { animation: none; }
   body.haardsok #idlemark { display: none; }
   /* A guest's log, and who threw it */
-  #haard .blok { position: absolute; top: 0; } #haard .blok svg { display: block; width: 100%; }
-  #haardsay { position: fixed; transform: translate(-50%, -50%); padding: .5em 1.1em; border-radius: 99px; font-size: clamp(14px, 2.7cqh, 32px); white-space: nowrap; max-width: 90cqw; overflow: hidden; text-overflow: ellipsis;
-    transition: opacity .45s; animation: haard-in .4s both; }
-  #haardsay.weg { opacity: 0; animation: none; }
+  /* The 999-stand with only the hearth: the 999 in neon on the back wall, so the flames burn in front of it */
+  #haard .neon { position: absolute; left: 50%; top: 30vh; width: min(36vw, 62vh); transform: translateX(-50%); overflow: visible; filter: drop-shadow(0 0 1.2vh #8b3dff) drop-shadow(0 0 4vh #6a1fe0); animation: neon 5s ease-in-out infinite; }
+  #haard .neon use { fill: #7c4dff; fill-opacity: .2; stroke: #e6d6ff; stroke-width: 1.35; }
+  @keyframes neon { 0%, 100% { opacity: .95; } 46% { opacity: .82; } 48% { opacity: .55; } 50% { opacity: .9; } }
+  body.lite #haard .neon { filter: none; animation: none; }
+  @media (max-aspect-ratio: 1/1) { #haard .neon { top: 53vh; width: 58vw; } }
+  @media (prefers-reduced-motion: reduce) { #haard .neon { animation: none; } }
+  #haard .blok { position: absolute; }
+  #haardsay { --hot: #ff9d26, #ffd661 38%, #fff6d8 78%; --edge: #2b0700; position: fixed; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; line-height: 1.08;
+    --size: min(6cqh, calc(22cqw / var(--n) * 1.65)); font-size: var(--size); }
+  body.haardvol #haardsay { --size: min(7.4cqh, calc(74cqw / var(--n) * 1.5)); }
+  body.nine #haardsay { --hot: #b98aff, #dcc2ff 38%, #fff 78%; --edge: #14042e; }
+  #haardsay canvas { position: absolute; z-index: -1; pointer-events: none; }
+  #haardsay b, #haardsay em { display: block; font-style: normal; filter: drop-shadow(0 0 .035em var(--edge)) drop-shadow(0 .02em .06em var(--edge)) drop-shadow(0 0 .16em var(--edge)); }
+  #haardsay b { font-weight: 850; letter-spacing: -.01em; }
+  #haardsay em { font-size: max(13px, min(.44em, 2.9cqh)); font-weight: 700; margin-top: .14em; }
+  #haardsay span { display: inline-block; padding: .04em .03em .1em; margin-bottom: -.1em; background: linear-gradient(0deg, var(--hot)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: uit-vlam .9s .3s cubic-bezier(.2, .7, .3, 1) both; }
+  #haardsay em span { animation-delay: .5s; }
+  #haardsay i { position: absolute; bottom: 45%; width: .06em; height: .06em; border-radius: 50%; background: #ffd27a; opacity: 0; animation: vonk 1.7s calc(var(--d) + .3s) ease-out infinite; }
+  body.nine #haardsay i { background: #d9b8ff; }
+  @keyframes uit-vlam { from { opacity: 0; transform: translateY(.3em); filter: blur(.12em) brightness(1.8); } to { opacity: 1; transform: none; filter: blur(0) brightness(1); } }
+  @keyframes in-vlam { to { opacity: 0; transform: translateY(-.18em); filter: blur(.1em) brightness(1.6); } }
+  @keyframes vonk { 0% { opacity: 0; transform: none; } 12% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), -1.7em) scale(.3); } }
+  #haardsay.weg span { animation: in-vlam .55s ease-in both; }
+  #haardsay.weg i { opacity: 0; animation: none; }
+  @media (prefers-reduced-motion: reduce) { #haardsay span { animation: none !important; } #haardsay.weg { opacity: 0; } }
   /* Alleen de haard: the fire fills the screen, the song is small in the corner. A guest's message still comes through. */
   body.haardvol #shade { background: linear-gradient(#0003, transparent 30%, transparent 70%, #0006); }
   body.haardvol #haard .sokken { top: 14.6cqh; left: 6cqw; right: 6cqw; height: min(24.5cqh, 31cqw); }
-  body.haardvol :is(#nine, #next, #bar, #reqby, #djmode, #ninetag, #bingo, #rules, #yeargame, #nextvote) { display: none !important; }
+  body.haardvol :is(#nine .big, #nine .ecg, #next, #bar, #reqby, #djmode, #ninetag, #bingo, #rules, #yeargame, #nextvote) { display: none !important; }
   body.haardvol #lyrics { position: absolute; left: 8cqw; right: 8cqw; top: 40cqh; height: 14cqh; width: auto; padding: 0 !important; text-align: center; }
   body.haardvol #lyrics p { flex: none; } body.haardvol #lyrics .l1 { font-size: clamp(15px, min(4cqh, 5.4cqw), 44px); }
   body.haardvol #lyrics .l2 { font-size: clamp(12px, min(2.6cqh, 3.6cqw), 28px); padding-bottom: .2em; line-height: 1.25; }
@@ -731,6 +753,8 @@
   #shout em { flex: none; font-style: normal; font-size: .7em; font-weight: 600; padding: .25em .7em; border-radius: 99px;
     background: rgb(255 255 255 / .14); color: #fffd; white-space: nowrap; }
   #shout em[hidden] { display: none; }
+  @container (max-aspect-ratio: 1/1) { body #haardsay { --size: min(5cqh, calc(82cqw / var(--n) * 1.5)); }
+    body:not(.haardvol):has(#haardsay) #lyrics .l2 { visibility: hidden; } }
   /* Only the hearth: the message above the song (haard.js puts it there). In every other layout it stays with the lyrics. */
   #song > #shout { --ph: 24cqh; position: absolute; left: 0; bottom: calc(100% + 1.6cqh); display: flex; box-sizing: border-box; width: max-content; max-width: min(40cqw, 70cqh); margin: 0; padding: .7em 1em; border-radius: 2.4cqh; font-size: clamp(12px, 2.5cqh, 27px); line-height: 1.25; text-align: left; }
   #song > #shout[hidden] { display: none; }
