@@ -1,8 +1,31 @@
 {
-  "version": "5.19.1",
-  "title": "Een echtere openhaard",
-  "lead": "Echte vlammen, een nieuwe haard en gebreide kerstsokken, met de songtekst erbij.",
+  "version": "5.19.2",
+  "title": "De haard blijft branden",
+  "lead": "Geen wit scherm meer op de tv, en nieuwe gebreide sokken in zes kleuren.",
   "releases": [
+    {
+      "version": "5.19.2",
+      "items": [
+        [
+          "flame",
+          "Geen wit scherm meer",
+          "Op een tv met weinig geheugen kon de haard na een tijdje wit worden. Hij is nu veel lichter, en komt na een storing vanzelf terug.",
+          "sfeer"
+        ],
+        [
+          "users",
+          "Nieuwe kerstsokken",
+          "Gebreid in zes kleuren, met een ster, een kerstboom of een hert, en de naam in stoffen letters op de boord.",
+          "sfeer"
+        ],
+        [
+          "message-square-text",
+          "Berichten boven het nummer",
+          "Staat Alleen de haard aan, dan staan berichten en foto's van gasten boven het nummer. Zo blijft het vuur vrij.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "5.19.1",
       "items": [

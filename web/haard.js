@@ -174,8 +174,8 @@ const Haard = (() => {
       gl_FragColor = vec4(min(c, vec3(al)), al * .92);
     }`;
 
-  function painter(cv, frag, oct, sparks, burst) {
-    const gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: "low-power" });
+  function painter(cv, frag, oct, sparks, burst, strips = 1) {
+    const gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, preserveDrawingBuffer: false, powerPreference: "low-power" });
     if (!gl) return null;
     const pr = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, "attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }"], [gl.FRAGMENT_SHADER, `#define OCT ${oct}\n#define SPARKS ${sparks}\n#define BURST ${burst}\n` + frag]]) {
@@ -192,15 +192,22 @@ const Haard = (() => {
     gl.bindTexture(gl.TEXTURE_2D, film);
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    let sized = false;
     return {
       /** The frame the video is at. False: it can't be read. */
-      show(video) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); return !gl.getError(); },
+      show(video) {
+        if (sized) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGB, gl.UNSIGNED_BYTE, video);
+        else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
+        return sized = !gl.getError();
+      },
       draw(w, h, o) {
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
         gl.viewport(0, 0, w, h); gl.uniform2f(us, w, h);
         for (const n in un) gl.uniform1f(un[n], o[n] || 0);
         for (const n in uv) gl.uniform2fv(uv[n], o[n]);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (strips < 2) return void gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.enable(gl.SCISSOR_TEST);   // a big drawing in pieces: a chip that is busy with one thing too long gets reset
+        for (let i = 0; i < strips; i++) { gl.scissor(0, Math.floor(h * i / strips), w, Math.ceil(h / strips) + 1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush(); }
       },
       end() { const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); },
     };
@@ -220,6 +227,9 @@ const Haard = (() => {
     else film.play().catch(() => { /* not allowed or not possible: the drawn flames */ });
   }
   let box = null, room = null, fire = null, raf = 0, light = null, purple = false, full = false, drawn = 0, start = 0, landed = -1e9;
+  let losses = 0, last = 0, again = 0;   // how often the browser took the drawing away, and the timer that starts it again
+  const tv = typeof SpotiPartyTV !== "undefined";   // a television has little memory: smaller drawings
+  const easy = () => light || losses > 1;   // a screen where that keeps happening gets the lighter fire
   let names = null, known = null, page = 0, shown = "", turn = 0, seen = null, queue = [], busy = false;
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches, wide = () => innerWidth > innerHeight;
   // A game, the slideshow or a notice fills the screen: nothing of the fire shows, so it need not burn.
@@ -230,9 +240,16 @@ const Haard = (() => {
   const beam = () => !names || (!full && !wide()) ? [0, 0] : full ? [0.845, 0.045] : [0.885, 0.032];
 
   function hearth() {
-    if (!room || !box) return;
-    const k = Math.min(1, (light ? 720 : 1080) / innerHeight), w = Math.max(1, Math.round(innerWidth * k)), h = Math.max(1, Math.round(innerHeight * k));
-    room.draw(w, h, { nine: +purple, spot: spot(), beam: beam() });
+    if (!room || !box) return false;
+    const k = Math.min(1, (easy() || tv ? 720 : 1080) / innerHeight), w = Math.max(1, Math.round(innerWidth * k)), h = Math.max(1, Math.round(innerHeight * k));
+    // Drawn on the graphics chip once and kept as an ordinary picture: that can't be taken away, and the chip only has the flames left
+    const cv = document.createElement("canvas"), pen = painter(cv, ROOM, 5, 0, 0, 12);
+    if (!pen) return false;
+    pen.draw(w, h, { nine: +purple, spot: spot(), beam: beam() });
+    const ok = !cv.getContext("webgl").isContextLost();
+    if (ok) { room.width = w; room.height = h; room.getContext("2d").drawImage(cv, 0, 0); }
+    pen.end();
+    return ok;
   }
   function flames(now) {
     if (film && film.readyState >= 2 && film.currentTime !== filmAt) {
@@ -240,18 +257,57 @@ const Haard = (() => {
       try { filmOk = fire.show(film); } catch { filmOk = false; }
       if (!filmOk) { film.remove(); film = null; }
     }
-    const h = filmOk ? (light ? 300 : 540) : light ? 180 : 360, w = Math.max(1, Math.round(h * innerWidth / innerHeight)), s = Math.max(0, (now - landed) / 1000);
+    const h = filmOk ? (easy() ? 300 : tv ? 400 : 540) : easy() || tv ? 180 : 360, w = Math.max(1, Math.round(h * innerWidth / innerHeight)), s = Math.max(0, (now - landed) / 1000);
     fire.draw(w, h, { t: 40 + (now - start) / 1000 % 3600, nine: +purple, spot: spot(), beam: [0, 0], real: +filmOk, boom: s, gust: Math.min(1, s * 5) * Math.exp(-s / 2.2) });
   }
   function tick(now) {
     raf = requestAnimationFrame(tick);
-    if (now - drawn < (light ? 48 : 31) || covered()) return;
+    if (now - drawn < (easy() ? 48 : 31) || covered()) return;
     drawn = now; flames(now);
   }
-  function still() { hearth(); if (fire && !raf) flames(start); }
+  /** The two canvases, the hearth and the flames over it, and the video. still() draws them. */
+  function build() {
+    const a = document.createElement("canvas"), b = document.createElement("canvas");
+    b.addEventListener("webglcontextlost", lost);
+    a.addEventListener("contextrestored", () => { if (box && room === a) hearth(); });
+    box.prepend(a, b);
+    room = a; fire = painter(b, FLAMES, easy() || tv ? 3 : 4, easy() || tv ? 6 : 16, easy() || tv ? 12 : 30);
+    if (fire) roll(); else { b.style.visibility = "hidden"; retry(60000); }   // no flames for now, just the hearth
+  }
+  /** A busy graphics chip, or a computer that slept: the browser takes the drawing away and shows a white page with a broken
+      picture. Hide that at once, and light the fire again a moment later. */
+  function lost(e) {
+    e.preventDefault();
+    if (!box || e.target.parentNode !== box) return;   // we stopped it ourselves
+    e.target.style.visibility = "hidden";
+    if (!again) {
+      const now = performance.now(); if (now - last > 600000) losses = Math.min(losses, 1); last = now;   // long ago: start quickly again
+      losses++; retry(Math.min(60000, 1000 * 2 ** losses));
+    }
+  }
+  function retry(wait) {
+    clearTimeout(again);
+    again = setTimeout(() => {
+      again = 0;
+      if (!box) return;
+      cancelAnimationFrame(raf); raf = 0;
+      const old = fire; room = fire = null;
+      box.querySelectorAll(":scope > canvas, :scope > video").forEach(c => c.remove());
+      film = null; filmOk = false; if (old) old.end();
+      build(); still(); shown = ""; hang();
+      if (fire && !calm()) raf = requestAnimationFrame(tick);
+    }, wait);
+  }
+  function still() { if (!hearth() && box && !again) retry(60000); if (fire && !raf) flames(start); }
+  /** With only the hearth on the screen, a guest's message stands above the song instead of above the lyrics, so the fire and the words stay free. */
+  function shoutTo(id) {
+    const m = document.getElementById("shout"), to = document.getElementById(id);
+    if (m && to && m.parentNode !== to) to.prepend(m);
+  }
   function stop() {
-    cancelAnimationFrame(raf); raf = 0; clearInterval(turn);
-    if (room) room.end(); if (fire) fire.end();
+    shoutTo("lyrics");
+    cancelAnimationFrame(raf); raf = 0; clearInterval(turn); clearTimeout(again); again = 0;
+    if (fire) fire.end();
     room = fire = null; film = null; filmOk = false;
     if (box) box.remove(); box = null;
     document.querySelectorAll("#haardsay").forEach(e => e.remove());
@@ -261,60 +317,128 @@ const Haard = (() => {
   addEventListener("resize", () => { if (box) { still(); hang(); } });
 
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  /** A knitted stocking with a first name on its fluffy cuff, drawn stitch by stitch, once. Three kinds. 66 by 98 units. */
+  // The stocking, seen as it hangs from its loop at (0, 0): the left and right end of a row of stitches, from the leg to the toe
+  const ROWS = [[0, -48, 240, 177, 360], [10, -67, 325, 140, 418], [27, -117, 460, 90, 528], [36, -183, 550, 89, 563], [42, -173, 605, 92, 573], [50, -130, 652, 97, 588],
+    [56, -95, 678, 102, 606], [59, -82, 698, 108, 628], [67, -40, 755, 133, 682], [70, -25, 773, 139, 704], [76, 8, 796, 133, 750], [80, 50, 807, 103, 788]];
+  const HEART = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."], CROSS = [".X.X.", "XX.XX", ".....", "XX.XX", ".X.X."];
+  const DEER = [".X.X........", ".XXX........", "..X.........", ".XXX........", "XXXX........", "..XX........", "..XXXXXXXX..", "..XXXXXXXXX.", "..XXXXXXXX.X", "..XX...XXX..", "..X.X..X.X..", "..X.X..X.X..", "..X..X.X..X."];
+  // The two colours of wool: red, dark green, night blue, cream with red, plum, and grey
+  const WOOL = [[[186, 16, 34], [246, 240, 230]], [[20, 92, 56], [246, 240, 230]], [[30, 54, 116], [246, 240, 230]], [[240, 231, 212], [182, 20, 36]], [[108, 26, 74], [246, 232, 214]], [[112, 118, 128], [248, 244, 238]]];
+  /** A knitted stocking in two colours, with a first name on its ribbed cuff, drawn stitch by stitch, once. Three patterns, six colours. 66 by 98 units. */
+  const made = new Map(), sort = (name, i) => [name, i % 6, purple, light].join("|");
   function sock(name, i) {
-    const cv = document.createElement("canvas"), g = cv.getContext("2d"), K = light ? 3 : 5, kind = i % 3;
-    cv.width = 78 * K; cv.height = 112 * K; g.scale(K, K); g.translate(6, 3);
+    const key = sort(name, i);
+    if (!made.has(key)) { if (made.size > 40) made.clear(); made.set(key, knit(name, i)); }
+    const from = made.get(key), cv = document.createElement("canvas"); cv.width = from.width; cv.height = from.height; cv.getContext("2d").drawImage(from, 0, 0);
+    return cv;
+  }
+  function knit(name, i) {
+    const cv = document.createElement("canvas"), g = cv.getContext("2d"), K = light || tv ? 4 : 7, kind = i % 3, COLS = 27, U = 1 / 8.2;
+    cv.width = 78 * K; cv.height = 112 * K; g.scale(K, K); g.translate(26, 4); g.scale(U, U); g.rotate(-0.17);
     let seed = 7 + i * 131; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const RED = [168, 24, 34], CREAM = [241, 230, 208], GREEN = [26, 92, 58], [wool, trim] = [[RED, CREAM], [GREEN, CREAM], [CREAM, RED]][kind], foot = [CREAM, RED, RED][kind];
-    const rgb = (c, l) => `rgb(${c.map(v => Math.max(0, Math.min(255, v * l)) | 0)})`;
-    const leg = new Path2D("M14.5 17C15 32 15.6 45 14.6 56C13.6 65 11 70 11.4 78C12 89 21 95.5 32 94L51 90.6C61.5 88.6 64.5 78 57.5 71.4C52 66.6 48.6 62 48.2 54C47.8 42 48.4 30 48.8 17Z");
-    // the loop it hangs from: a twisted cord
-    for (const [w, c] of [[2.6, rgb(trim, .55)], [1.8, rgb(trim, .95)]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(46, 11); g.bezierCurveTo(42, -3, 54, -4, 50, 11); g.stroke(); }
-    g.save(); g.shadowColor = "#000b"; g.shadowBlur = 5 * K; g.shadowOffsetX = 3 * K; g.shadowOffsetY = 5 * K; g.fillStyle = "#200"; g.fill(leg); g.restore();   // on the wall
-    g.save(); g.clip(leg); g.fillStyle = rgb(wool, .42); g.fillRect(0, 0, 70, 100);
-    const DX = 2.5, DY = 2.15;
-    for (let row = 0, y = 15; y < 97; row++, y += DY) for (let col = 0, x = 8; x < 68; col++, x += DX) {
-      let c = wool; const a = row - 6, m = (n, k) => ((n % k) + k) % k;
-      if (Math.hypot(x - 11, (y - 82) * .95) < 13.5 || Math.hypot(x - 63, y - 78) < 14.5) c = foot;   // heel and toe
-      else if (y < 62) {   // the pattern, as you knit it: stitch by stitch
-        if (kind === 0 && ([4, 5, 14, 15].includes(a) || (a > 6 && a < 13 && Math.abs(m(col, 6) - 3) + Math.abs(a - 9.5) < 2.6))) c = trim;
-        if (kind === 1 && [2, 3, 9, 10].some(b => a === b + Math.abs(m(col, 6) - 3))) c = trim;
-        if (kind === 1 && (a === 7 && m(col, 6) === 0 || a === 15 && m(col, 2) === 0)) c = trim;
-        if (kind === 2 && ((a === 1 || a === 15) && m(col, 2) || Math.abs(Math.abs(m(col, 8) - 4) - Math.abs(a - 8)) < .6 && Math.abs(a - 8) < 4 || a === 8 && m(col, 8) === 0)) c = trim;
-      }
-      const l = .86 + rnd() * .2;
-      for (const d of [-1, 1]) {   // one stitch: two strands of wool leaning on each other
-        const sx = x + d * DX * .24, sy = y;
-        g.save(); g.translate(sx, sy); g.rotate(d * .5);
-        g.fillStyle = rgb(c, l * (d < 0 ? 1 : .86)); g.beginPath(); g.ellipse(0, 0, DX * .3, DY * .74, 0, 0, 6.28); g.fill();
-        if (!light) { g.fillStyle = "rgba(255,255,255,.13)"; g.beginPath(); g.ellipse(-.18, -.3, DX * .1, DY * .42, 0, 0, 6.28); g.fill(); }
+    const [MAIN, SECOND] = WOOL[i % WOOL.length], pale = MAIN[1] > 200, rgb = (c, l) => `rgb(${c.map(v => Math.max(0, Math.min(255, v * l)) | 0)})`;
+    const edge = (r, k) => {   // smoothly along the rows above
+      let n = 0; while (n < ROWS.length - 2 && ROWS[n + 1][0] <= r) n++;
+      const a = ROWS[Math.max(0, n - 1)], b = ROWS[n], c = ROWS[n + 1], d = ROWS[Math.min(ROWS.length - 1, n + 2)], t = (r - b[0]) / (c[0] - b[0]);
+      const m1 = (c[k] - a[k]) / (c[0] - a[0]) * (c[0] - b[0]), m2 = (d[k] - b[k]) / (d[0] - b[0]) * (c[0] - b[0]), t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * b[k] + (t3 - 2 * t2 + t) * m1 + (3 * t2 - 2 * t3) * c[k] + (t3 - t2) * m2;
+    };
+    const at = (r, w) => {   // the place of a stitch; a row sags a little in the middle
+      const lx = edge(r, 1), ly = edge(r, 2), rx = edge(r, 3), ry = edge(r, 4), d = Math.hypot(rx - lx, ry - ly) || 1, bow = Math.sin(Math.PI * w) * 13;
+      return [lx + (rx - lx) * w - (ry - ly) / d * bow, ly + (ry - ly) * w + (rx - lx) / d * bow];
+    };
+    const cuff = (u, v) => {   // the turned-over cuff: u along it, v down
+      const out = Math.sin(Math.PI * v) * 7, x0 = -33 - 17 * v - out, y0 = 78 + 147 * v, x1 = 273 - 86 * v + out * .6, y1 = 245 + 110 * v;
+      return [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + Math.sin(Math.PI * u) * (v * 12 - 5)];
+    };
+    const line = pts => { const q = new Path2D(); pts.forEach(([x, y], n) => n ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath(); return q; };
+    const steps = (n, f) => Array.from({ length: n + 1 }, (_, k) => f(k / n));
+    const body = line([...steps(60, t => at(t * 80, 0)), ...steps(14, t => at(80, t)), ...steps(60, t => at(80 - t * 80, 1))]);
+    const top = line([...steps(20, t => cuff(t, 0)), ...steps(8, t => cuff(1, t)), ...steps(20, t => cuff(1 - t, 1)), ...steps(8, t => cuff(0, 1 - t))]);
+    // Fluff along an edge: wool is never quite smooth
+    const fluff = (pts, c) => { for (const [x, y] of pts) for (let n = 0; n < 3; n++) { const a = rnd() * 6.28, l = 4 + rnd() * 6, px = x + rnd() * 6 - 3, py = y + rnd() * 6 - 3; g.strokeStyle = rgb(c, .6 + rnd() * .4); g.lineWidth = .9; g.globalAlpha = .55; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); g.stroke(); } g.globalAlpha = 1; };
+    // One stitch: two strands of wool leaning on each other. (ax, ay) runs along the row, (dx, dy) to the next one
+    const stitch = (x, y, ax, ay, dx, dy, c, l) => {
+      const wide = Math.hypot(ax, ay), high = Math.hypot(dx, dy), turn = Math.atan2(dy, dx) - Math.PI / 2;
+      for (const d of [-1, 1]) {
+        g.save(); g.translate(x + ax * .25 * d, y + ay * .25 * d); g.rotate(turn + d * .48);
+        g.fillStyle = rgb(c, l * (d < 0 ? 1.04 : .88)); g.beginPath(); g.ellipse(0, 0, wide * .31, high * .74, 0, 0, 6.28); g.fill();
+        if (!light) { g.fillStyle = "rgba(255,255,255,.12)"; g.beginPath(); g.ellipse(-wide * .07, -high * .1, wide * .1, high * .45, 0, 0, 6.28); g.fill(); }
         g.restore();
       }
+    };
+
+    // the loop it hangs from, over a small iron hook
+    g.lineCap = "butt"; g.lineJoin = "round";
+    for (const [w, c] of [[19, rgb(MAIN, .5)], [15, rgb(MAIN, .88)]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-12, 100); g.lineTo(-17, 14); g.quadraticCurveTo(-1, -10, 17, 14); g.lineTo(8, 108); g.stroke(); }
+    g.lineWidth = 1.6; g.strokeStyle = "rgba(20,0,4,.5)"; for (let y = 16; y < 100; y += 6) for (const x of [-16 + y * .05, 17 - y * .1]) { g.beginPath(); g.moveTo(x - 6, y - 3); g.lineTo(x, y + 2); g.lineTo(x + 6, y - 3); g.stroke(); }
+    g.fillStyle = "#1b1512"; g.beginPath(); g.arc(0, 2, 9, 0, 6.28); g.fill(); g.fillStyle = "#8a6a52"; g.beginPath(); g.arc(-2.5, -.5, 3, 0, 6.28); g.fill();
+    g.save(); Object.assign(g, { shadowColor: "#000c", shadowBlur: 5 * K, shadowOffsetX: 3 * K, shadowOffsetY: 5 * K, fillStyle: "#2a0207" }); g.fill(body); g.fill(top); g.restore();   // on the wall
+    fluff([...steps(110, t => at(t * 80, 0)), ...steps(110, t => at(t * 80, 1)), ...steps(12, t => at(80, t))], MAIN);
+
+    // what colour a stitch has: hearts, a white band with a star, a tree or a deer, a red heel, dots, stripes with hearts, a red toe
+    const has = (m, r, c) => !!(m[r] && m[r][c] === "X"), mod = (n, k) => ((n % k) + k) % k, band = kind === 1 ? CROSS : HEART;
+    const wool = (r, c) => {
+      const a = Math.abs(c - 13), b = Math.abs(r - 19), hi = Math.max(a, b), lo = Math.min(a, b);
+      const small = r0 => has(band, r - r0, mod(c - 13 + (band[0].length >> 1), 9));
+      if (r < 2 || r === 55 || r === 56 || r === 58 || r === 67 || r === 69 || r === 70) return SECOND;
+      if (r < 10) return small(kind === 1 ? 4 : 3) ? SECOND : MAIN;
+      if (r < 27) {
+        if (a > 9 || r < 11) return r > 12 && r < 24 && (a === 11 && mod(r, 6) === 3 || (a === 10 || a === 12) && mod(r, 6) === 2) ? MAIN : SECOND;
+        const y = r - 11;
+        if (kind === 0) return lo < hi && lo >= [9, 9, 1, 1, 1, 1, 2, 3][hi] && lo <= [0, 0, 1, 2, 3, 4, 4, 3][hi] ? MAIN : SECOND;
+        if (kind === 1) return a <= [0, 1, 1, 2, 1, 3, 2, 4, 3, 5, 4, 6, 0, 0][y - 1] && (a === 0 || mod(a + y, 4) !== 2) ? MAIN : SECOND;
+        return has(DEER, y - 1, c - 7) ? MAIN : SECOND;
+      }
+      if (r === 50) return mod(c, 4) === 1 ? SECOND : MAIN;
+      return r >= 60 && r < 67 && small(kind === 1 ? 61 : 60) ? SECOND : MAIN;
+    };
+    g.save(); g.clip(body); g.fillStyle = rgb(MAIN, .4); g.fillRect(-300, 0, 700, 900);
+    for (let r = 0; r < 80; r++) for (let c = 0; c < COLS; c++) {
+      const w = (c + .5) / COLS, [x, y] = at(r + .5, w), [x2, y2] = at(r + 1.5, w), [x3, y3] = at(r + .5, w + 1 / COLS);
+      const round = .5 + .58 * Math.pow(Math.sin(Math.PI * Math.min(.97, w * .9 + .06)), .7), fold = 1 - .34 * Math.exp(-(((r - 33) / 5) ** 2)) * Math.max(0, w - .45) * 1.8, under = r < 5 ? .55 + r * .09 : 1;
+      stitch(x, y, x3 - x, y3 - y, x2 - x, y2 - y, wool(r, c), round * fold * under * (.93 + rnd() * .14));
     }
-    const shade = (x0, y0, x1, y1, stops) => { const l = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => l.addColorStop(o, c)); g.fillStyle = l; g.fillRect(0, 0, 70, 100); };
-    shade(12, 0, 52, 6, [[0, "rgba(0,0,0,.5)"], [.2, "rgba(0,0,0,.08)"], [.38, "rgba(255,240,220,.14)"], [.62, "rgba(0,0,0,.1)"], [1, "rgba(0,0,0,.55)"]]);   // it is round
-    shade(0, 15, 0, 34, [[0, "rgba(0,0,0,.6)"], [1, "rgba(0,0,0,0)"]]);   // under the cuff
-    g.lineCap = "round"; g.filter = "blur(" + .9 * K + "px)";
-    for (const [w, c, d] of [[3, "rgba(0,0,0,.42)", 0], [1.5, "rgba(255,235,210,.2)", -2.4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(50, 58 + d); g.quadraticCurveTo(38, 66 + d, 25, 63 + d); g.moveTo(53, 66 + d); g.quadraticCurveTo(42, 73 + d, 31, 70 + d); g.stroke(); }   // folds at the ankle
-    g.filter = "none";
-    const under = g.createLinearGradient(0, 98, 0, 52); under.addColorStop(0, purple ? "rgba(150,80,255,.5)" : "rgba(255,120,30,.5)"); under.addColorStop(1, "rgba(255,120,30,0)");
-    g.globalCompositeOperation = "soft-light"; g.fillStyle = under; g.fillRect(0, 0, 70, 100); g.globalCompositeOperation = "lighter"; g.globalAlpha = .3; g.fillRect(0, 0, 70, 100);   // lit by the fire
+    // the light of the fire from below
+    const low = g.createLinearGradient(0, 810, 0, 430); low.addColorStop(0, purple ? "rgba(150,80,255,.34)" : "rgba(255,130,40,.34)"); low.addColorStop(1, "rgba(255,120,30,0)");
+    g.globalCompositeOperation = "soft-light"; g.fillStyle = low; g.fillRect(-300, 0, 700, 900); g.globalCompositeOperation = "lighter"; g.globalAlpha = .3; g.fillRect(-300, 0, 700, 900);
     g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
-    // the cuff: thousands of soft hairs, the ones at the bottom in the shade
-    const hairs = light ? 700 : 2200;
-    g.fillStyle = "#cfc2ac"; g.beginPath(); g.roundRect ? g.roundRect(6.5, 7, 50, 17, 8) : g.rect(6.5, 7, 50, 17); g.fill();
-    for (let n = 0; n < hairs; n++) {
-      const x = 7 + rnd() * 49, y = 7 + 17 * Math.pow(rnd(), .85), out = Math.atan2((y - 15.5) * 2.4, x - 31.5) + (rnd() - .5) * 2, len = 1.4 + rnd() * 2.3;
-      const l = 1.06 - .42 * Math.pow((y - 7) / 17, 1.8) - .2 * Math.pow(Math.abs(x - 29) / 27, 4) - rnd() * .1;
-      g.strokeStyle = rgb([253, 247, 236], l); g.lineWidth = .32 + rnd() * .4;
-      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(out) * len * .6, y + Math.sin(out) * len * .6, x + Math.cos(out + .4) * len, y + Math.sin(out + .4) * len + .4); g.stroke();
+
+    // the cuff: thick ribs, knitted lengthways
+    const RIBS = 14, TIERS = 15;
+    fluff([...steps(60, t => cuff(t, 0)), ...steps(24, t => cuff(1, t)), ...steps(60, t => cuff(t, 1)), ...steps(24, t => cuff(0, t))], SECOND);
+    g.save(); g.lineJoin = "round"; g.strokeStyle = g.fillStyle = rgb(SECOND, .42); g.lineWidth = 9; g.stroke(top); g.fill(top);
+    for (let c = 0; c < RIBS * 2; c++) for (let r = 0; r < TIERS; r++) {
+      const u = (c + .5 + (c % 2 ? -.12 : .12)) / (RIBS * 2), v = (r + .5) / TIERS, [x, y] = cuff(u, v), [x2, y2] = cuff(u, v + 1 / TIERS), [x3, y3] = cuff(u + .82 / (RIBS * 2), v);
+      stitch(x, y, x3 - x, y3 - y, x2 - x, y2 - y, SECOND, (c % 2 ? .92 : 1.05) * (.62 + .46 * Math.pow(Math.sin(Math.PI * (u * .84 + .06)), .7)) * (.8 + .26 * Math.sin(Math.PI * Math.min(1, v * 1.1))) * (.94 + rnd() * .12));
     }
+    g.restore();
     const word = [...String(name || "").trim().split(/\s+/)[0]], text = word.length > 9 ? word.slice(0, 8).join("") + "…" : word.join("");
-    if (text) {   // embroidered
-      let px = 14.5; g.font = `800 ${px}px Inter, system-ui, sans-serif`; px *= Math.min(1, 45 / g.measureText(text).width);
-      Object.assign(g, { font: `800 ${px}px Inter, system-ui, sans-serif`, textAlign: "center", textBaseline: "middle", lineJoin: "round" });
-      g.fillStyle = "rgba(255,255,255,.8)"; g.fillText(text, 31.5, 16.5); g.fillStyle = "#5c0d15"; g.fillText(text, 31.7, 15.9); g.fillStyle = "#a01824"; g.fillText(text, 31.4, 15.6);
+    if (text) {   // letters cut out of felt in the colour of the stocking, sewn on with a thread of the same colour
+      const [a, b] = [cuff(.05, .5), cuff(.95, .5)], place = g.getTransform(), font = n => `900 ${n}px Inter, system-ui, sans-serif`, W = cv.width, H = cv.height;
+      g.font = font(118); const px = 118 * Math.min(1, 304 / g.measureText(text).width);
+      const layer = from => { const o = document.createElement("canvas"); o.width = W; o.height = H; const q = o.getContext("2d"); if (from) q.drawImage(from, 0, 0); return [o, q]; };
+      const cut = (from, r) => {   // the letters, smaller by r all round
+        const [o, q] = layer(from); q.globalCompositeOperation = "destination-in";
+        for (let n = 0; n < 12; n++) q.drawImage(from, Math.cos(n * .5236) * r, Math.sin(n * .5236) * r);
+        return o;
+      };
+      const paint = (o, c) => { const q = o.getContext("2d"); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = c; q.fillRect(0, 0, W, H); return o; };
+      const [mask, m] = layer(); m.setTransform(place); m.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 4); m.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]));
+      Object.assign(m, { font: font(px), textAlign: "center", textBaseline: "middle", fillStyle: rgb(MAIN, pale ? 1.02 : .9) }); m.fillText(text, 0, 0);
+      const [felt, q] = layer(mask); q.setTransform(m.getTransform()); q.globalCompositeOperation = "source-atop";
+      for (let n = 0; n < (light || tv ? 1500 : 5200); n++) {   // pressed wool: short fibres every way
+        const x = (rnd() * 2 - 1) * 170, y = (rnd() * 2 - 1) * 66, t = rnd() * 6.28, len = 4 + rnd() * 9;
+        q.strokeStyle = rnd() < .5 ? `rgba(0,0,0,${.06 + rnd() * .14})` : `rgba(255,255,255,${.04 + rnd() * .12})`; q.lineWidth = .7 + rnd() * 1.1;
+        q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + Math.cos(t) * len * .5 + 2, y + Math.sin(t) * len * .5, x + Math.cos(t + .6) * len, y + Math.sin(t + .6) * len); q.stroke();
+      }
+      q.setTransform(1, 0, 0, 1, 0, 0);
+      const u = K * U * px / 100, rim = (dx, dy, c, alpha) => { const [o, e] = layer(mask); e.globalCompositeOperation = "destination-out"; e.drawImage(mask, dx * u, dy * u); q.globalAlpha = alpha; q.drawImage(paint(o, c), 0, 0); q.globalAlpha = 1; };
+      rim(2, 3, "#fff", .3); rim(-2.5, -4, "#000", .42);   // it is thick: light on the upper edge, shade under the lower one
+      const [thread, z] = layer(cut(mask, 4.6 * u)); z.globalCompositeOperation = "destination-out"; z.drawImage(cut(mask, 7 * u), 0, 0);
+      z.lineWidth = 3.4 * u; z.strokeStyle = "#000"; z.beginPath(); for (let x = -H; x < W + H; x += 11 * u) { z.moveTo(x, 0); z.lineTo(x + H * .7, H); } z.stroke();   // from a line to stitches
+      const [dent] = layer(thread); q.globalAlpha = .5; q.drawImage(paint(dent, "#000"), .8 * u, 1.4 * u); q.globalAlpha = pale ? .7 : .8; q.drawImage(paint(thread, pale ? "#c9b48e" : rgb(MAIN.map(v => v * .55 + 118), 1)), 0, 0);
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); Object.assign(g, { shadowColor: "rgba(0,0,0,.7)", shadowBlur: .7 * K, shadowOffsetX: .2 * K, shadowOffsetY: .45 * K }); g.drawImage(felt, 0, 0); g.restore();
     }
     return cv;
   }
@@ -334,10 +458,13 @@ const Haard = (() => {
     if (key === shown) return;
     const first = !shown, flip = !first && JSON.parse(shown)[0] !== page && !fresh.length; shown = key;
     const put = () => {
+      let late = 0;
       row.replaceChildren(...now.map((n, i) => {
         const e = document.createElement("i");
         e.style.setProperty("--i", i); if (n && fresh.includes(n)) e.className = "nieuw";
-        e.append(sock(n, page * fit + i));
+        // Knitting takes a television a moment: one at a time, so nothing stutters
+        const at = page * fit + i, hangUp = () => e.append(sock(n, at));
+        if (made.has(sort(n, at))) hangUp(); else setTimeout(() => { if (e.isConnected) hangUp(); }, late++ * 260);
         return e;
       }));
       row.classList.remove("weg");
@@ -387,18 +514,16 @@ const Haard = (() => {
       stop();
       light = lite; start = performance.now();
       box = document.createElement("div"); box.id = "haard"; box.setAttribute("aria-hidden", "true");
-      const a = document.createElement("canvas"), b = document.createElement("canvas");
-      box.append(a, b); document.getElementById("shade").before(box);
+      document.getElementById("shade").before(box);
       document.body.classList.add("haard");
-      room = painter(a, ROOM, 5, 0, 0); fire = painter(b, FLAMES, light ? 3 : 4, light ? 6 : 16, light ? 12 : 30);
-      if (fire) roll();
+      build();
       turn = setInterval(() => { if (names && !covered()) { page++; hang(); } }, 14000);
     }
-    purple = !!nine; full = !!f.full; names = f.socks || null;
+    purple = !!nine; full = !!f.full; shoutTo(full ? "song" : "lyrics"); names = f.socks || null;
     document.body.classList.toggle("haardvol", full); document.body.classList.toggle("haardsok", !!beam()[1]);
     if (!raf || was !== JSON.stringify([purple, full, !!names])) still();
     if (fire && !raf && !calm()) raf = requestAnimationFrame(tick);
     hang(); logs(f.logs);
   }
-  return { set };
+  return { set, knit };
 })();

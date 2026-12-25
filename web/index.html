@@ -62,10 +62,10 @@
   body.nine.haard #shade { background: linear-gradient(90deg, #07040f99, #07040f22 45%, #07040f77); }
   body.quiz :is(#haard, #haardsay) { visibility: hidden; }
   /* The stockings on the mantelpiece (its place: beam() in haard.js) */
-  #haard .sokken { position: absolute; top: 10.6cqh; left: 32cqw; right: 4cqw; height: 16.5cqh; display: flex; justify-content: space-around; transition: opacity .5s; }
+  #haard .sokken { position: absolute; top: 10.6cqh; left: 32cqw; right: 4cqw; height: 18.5cqh; display: flex; justify-content: space-around; transition: opacity .5s; }
   body:not(.haardvol):has(#wifi:not([hidden])) #haard .sokken { right: 29cqw; }
   #haard .sokken.weg { opacity: 0; }
-  #haard .sokken i { height: 100%; aspect-ratio: 66 / 98; transform-origin: 72% 0; animation: sok-sway 5s calc(var(--i) * -1.7s) ease-in-out infinite alternate; }
+  #haard .sokken i { height: 100%; aspect-ratio: 66 / 98; transform-origin: 30% 1%; animation: sok-sway 5s calc(var(--i) * -1.7s) ease-in-out infinite alternate; }
   #haard .sokken canvas { position: static; width: auto; height: 114.3%; display: block; margin: -4.6% 0 0 -9%; }
   #haard .sokken .nieuw canvas { animation: sok-in 1.1s .2s cubic-bezier(.3, 1.6, .5, 1) both; }
   @keyframes sok-sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
@@ -79,9 +79,9 @@
   #haardsay.weg { opacity: 0; animation: none; }
   /* Alleen de haard: the fire fills the screen, the song is small in the corner. A guest's message still comes through. */
   body.haardvol #shade { background: linear-gradient(#0003, transparent 30%, transparent 70%, #0006); }
-  body.haardvol #haard .sokken { top: 14.6cqh; left: 6cqw; right: 6cqw; height: min(22cqh, 29cqw); }
+  body.haardvol #haard .sokken { top: 14.6cqh; left: 6cqw; right: 6cqw; height: min(24.5cqh, 31cqw); }
   body.haardvol :is(#nine, #next, #bar, #reqby, #djmode, #ninetag, #bingo, #rules, #yeargame, #nextvote) { display: none !important; }
-  body.haardvol #lyrics { position: absolute; left: 8cqw; right: 8cqw; top: 38cqh; height: 14cqh; width: auto; padding: 0 !important; text-align: center; }
+  body.haardvol #lyrics { position: absolute; left: 8cqw; right: 8cqw; top: 40cqh; height: 14cqh; width: auto; padding: 0 !important; text-align: center; }
   body.haardvol #lyrics p { flex: none; } body.haardvol #lyrics .l1 { font-size: clamp(15px, min(4cqh, 5.4cqw), 44px); }
   body.haardvol #lyrics .l2 { font-size: clamp(12px, min(2.6cqh, 3.6cqw), 28px); padding-bottom: .2em; line-height: 1.25; }
   @container (max-aspect-ratio: 1/1) { body.haardvol:has(#wifi:not([hidden])) #song { bottom: calc(24cqw + 13cqh); max-width: 90cqw; } }   /* two QR codes leave no room beside them */
@@ -731,6 +731,16 @@
   #shout em { flex: none; font-style: normal; font-size: .7em; font-weight: 600; padding: .25em .7em; border-radius: 99px;
     background: rgb(255 255 255 / .14); color: #fffd; white-space: nowrap; }
   #shout em[hidden] { display: none; }
+  /* Only the hearth: the message above the song (haard.js puts it there). In every other layout it stays with the lyrics. */
+  #song > #shout { --ph: 24cqh; position: absolute; left: 0; bottom: calc(100% + 1.6cqh); display: flex; box-sizing: border-box; width: max-content; max-width: min(40cqw, 70cqh); margin: 0; padding: .7em 1em; border-radius: 2.4cqh; font-size: clamp(12px, 2.5cqh, 27px); line-height: 1.25; text-align: left; }
+  #song > #shout[hidden] { display: none; }
+  #song > #shout:not(.withphoto) { flex-wrap: wrap; row-gap: .4em; }
+  #song > #shout:not(.withphoto) .say { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; flex: 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere; }
+  #song > #shout span { white-space: normal; }
+  #song > #shout.withphoto { inset: auto auto calc(100% + 1.6cqh) 0; width: calc(24cqh * 4 / 3 + 2.8cqh); padding: 1.4cqh; font-size: clamp(13px, 2.5cqh, 28px); }
+  #song > #shout.withphoto .say { -webkit-line-clamp: 2; }
+  body.haardvol:not(.clean):has(#song > #shout.withphoto:not([hidden])) #lyrics { padding-right: 0; }
+  @container (max-aspect-ratio: 1/1) { #song > #shout { max-width: 90cqw; } }
   /* Lyrics switched off in the dashboard (the guests' messages still show). */
   body.nolyrics #lyrics p { display: none; }
   /* The music is paused: a big pause sign over the screen. */
