@@ -1,8 +1,31 @@
 {
-  "version": "5.19.5",
-  "title": "Hierna bij de haard",
-  "lead": "Bij Alleen de haard zie je nu ook het volgende nummer, en wie een nummer heeft aangevraagd.",
+  "version": "5.19.6",
+  "title": "Songtekst uit het vuur",
+  "lead": "Bij Alleen de haard stijgt de songtekst op uit de vlammen, en je ziet er nu ook het stemmen en de spellen.",
   "releases": [
+    {
+      "version": "5.19.6",
+      "items": [
+        [
+          "flame",
+          "Songtekst uit het vuur",
+          "Bij Alleen de haard zie je nu vier regels. Wat nog komt gloeit onderin, en een gezongen regel dooft bovenaan uit met een paar vonken.",
+          "sfeer"
+        ],
+        [
+          "vote",
+          "Stemmen en spellen bij de haard",
+          "Het stemmen op het volgende nummer, bingo, de huisregels, Raad het jaar en DJ Mode staan nu ook op het scherm bij Alleen de haard.",
+          "sfeer"
+        ],
+        [
+          "list-music",
+          "In de kleur van de hoes",
+          "Bij Alleen de haard zie je weer hoever het nummer is. Dat lijntje, Hierna en Aangevraagd door krijgen de kleur van de hoes.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "5.19.5",
       "items": [

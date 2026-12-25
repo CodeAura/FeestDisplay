@@ -452,6 +452,7 @@ let lyricAt = -2;
 /** Livelier: the new line pops in with a little overshoot and a glow that fades. */
 function lyricMotion(cur, step) {
   Motion.killTweensOf(lyricEls);
+  if (document.body.classList.contains("haardvol")) return fireLines(cur, step);
   if (step) {
     Motion.fromTo(lyricEls, { y: "1.3em" }, { y: 0, duration: .6, ease: "power3.out", stagger: .03, clearProps: "transform" });
     if (document.body.classList.contains("lite")) Motion.fromTo(lyricEls[0], { color: "#fff" }, { color: "#fff5", duration: .8, clearProps: "color,filter" });
@@ -464,6 +465,40 @@ function lyricMotion(cur, step) {
   Motion.fromTo(cur, { opacity: .2, scale: .9, transformOrigin: "0% 50%", filter: "drop-shadow(0 0 18px rgb(161 204 165 / .9))" },
     { opacity: 1, scale: 1, duration: .7, ease: "back.out(1.7)", filter: "drop-shadow(0 0 0px rgb(161 204 165 / 0))",
       clearProps: "opacity,transform,filter" });
+}
+
+/** With only the fireplace: the lines rise out of the flames, the new one flares up, and the one that was sung cools
+ *  down to an ember while a few sparks fly off it. */
+function fireLines(cur, step) {
+  const lite = document.body.classList.contains("lite"), nine = document.body.classList.contains("nine");
+  const pale = nine ? "#f6ecff" : "#fff3cf", flare = nine ? "rgb(185 140 255 / .95)" : "rgb(255 150 50 / .95)";
+  if (step) {
+    Motion.fromTo(lyricEls, { y: "1.5em" }, { y: 0, duration: .9, ease: "power3.out", stagger: .05, clearProps: "transform" });
+    Motion.from(lyricEls[0], { color: pale, opacity: 1, duration: 1.4, ease: "power1.in", clearProps: "color,opacity" });
+    Motion.from(lyricEls[3], { opacity: 0, duration: 1.1, ease: "power1.out", clearProps: "opacity" });
+    if (!lite && lyricEls[0].textContent) sparksOff(lyricEls[0]);
+  }
+  Motion.fromTo(cur, { opacity: .25, scale: .94, transformOrigin: "50% 60%" }, { opacity: 1, scale: 1, duration: .8, ease: "power2.out", clearProps: "opacity,scale,transformOrigin" });
+  if (!lite) Motion.fromTo(cur, { filter: `drop-shadow(0 .3px 2px #000d) drop-shadow(0 0 22px ${flare})` },
+    { filter: `drop-shadow(0 .3px 2px #000d) drop-shadow(0 0 8px ${flare})`, duration: 1.1, ease: "power1.out", clearProps: "filter" });
+}
+function sparksOff(line) {
+  const box = $("lyrics"), r = document.createRange();
+  box.querySelector(".gensters")?.remove();
+  r.selectNodeContents(line);
+  const w = Math.min(r.getBoundingClientRect().width, box.clientWidth), h = line.offsetHeight, e = document.createElement("div");
+  e.className = "gensters";
+  e.style.top = line.offsetTop + h / 2 + "px";
+  for (let i = 0; i < 9; i++) {
+    const s = document.createElement("i"), x = (Math.random() - .5) * w;
+    e.append(s);
+    Motion.fromTo(s, { x, y: h * .3, opacity: 0, scale: .5 + Math.random() * .7 }, { keyframes: [
+      { opacity: 1, y: -h * .4, x: x + h * (Math.random() - .5) * .6, duration: .3 },
+      { opacity: 0, y: -h * (1.8 + Math.random() * 1.6), x: x + h * (Math.random() - .5) * 2.4, scale: .2, duration: .9 + Math.random() * .6, ease: "power1.out" }],
+      delay: .1 + Math.random() * .5 });
+  }
+  box.append(e);
+  setTimeout(() => e.remove(), 2300);
 }
 
 /** Karaoke (switched on in the dashboard): the line stays as it is, and each word lights up in the colour of the
