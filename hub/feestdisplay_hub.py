@@ -915,7 +915,7 @@ class Hub:
                 self.cfg.get("photos_on", True) and self.album
             out["album_all"] = f"/album?k={self.cfg['album_key']}" if show else ""
             out["decor"] = self.decor()
-            out["fire"] = {"wait": self.party.logs.wait(voter)} if self.fire_logs() else None
+            out["fire"] = {"wait": self.party.logs.wait(voter)} if self.fire_logs() and self.plays() else None   # without music the hearth is out
             out["rocket"] = {"wait": self.party.rockets.wait(voter), "wishes": [w.format(year=self.new_year()) for w in sp_party.WISHES]} if self.rockets_on() else None
             out["nine"] = self.nine()   # the page in purple, like the screens
             out["tap"] = bool(self.cfg.get("tap_on", True))   # a soft tap and a buzz under the finger
@@ -1017,7 +1017,7 @@ class Hub:
         if action in ("log", "rocket"):
             with self.lock:
                 p, name = self.party, str(b.get("name", ""))
-                if not (self.fire_logs() if action == "log" else self.rockets_on()):
+                if not (self.fire_logs() and self.plays() if action == "log" else self.rockets_on()):
                     return 200, {"ok": False, "wait": 0}
                 return 200, p.toss(p.logs, voter, name) if action == "log" else p.shoot(voter, name, b.get("wish"), self.new_year())
         if action == "emoji":
@@ -1436,9 +1436,12 @@ class Hub:
 
     def _dim(self):
         """The lights dim while the music is paused or during a break."""
+        return not self.plays() or bool(self.brk and not self.brk.get("resumed"))
+
+    def plays(self):
+        """Is there music now, on the account or on a screen that plays its own?"""
         m = self.music()
-        playing = m.get("playing") if m else any(s["playing"] for s in self._screens_with_music())
-        return not playing or bool(self.brk and not self.brk.get("resumed"))
+        return bool(m.get("playing") if m else any(s["playing"] for s in self._screens_with_music()))
 
     # How much softer and for how long, per moment: "Belangrijk" almost silent for 5 seconds, the rest about half.
     DUCKS = (("notice-alert", 0.08, 5.0), ("notice", 0.4, 3.0), ("bingo", 0.35, 3.5), ("winner", 0.35, 4.0),

@@ -178,6 +178,19 @@ const Hub = (() => {
   /** A guest's message in the pill above the lyrics; the vote card under the song; bingo in a pill under Hierna. */
   /** With the New Year decoration: how long until the new year, top centre. The Hub's clock counts, not this screen's. */
   let yc = null, ycTimer = 0;
+  // The fireplace behind the music (haard.js) burns and crackles only while a song plays; a few seconds of silence, between
+  // two songs or while the host skips, don't put it out.
+  let fireSays = null, fireNine = false, firePlayed = -1e9, fireBurns = false;
+  function hearth(news) {
+    if (now && now.playing) firePlayed = performance.now();
+    const burns = !!fireSays && performance.now() - firePlayed < 4000;
+    if (!news && burns === fireBurns) return;
+    fireBurns = burns;
+    if (typeof Haard !== "undefined") Haard.set(burns ? fireSays : null, fireNine);
+    // Not through a quiz: there you listen to the song.
+    if (typeof Sound !== "undefined") Sound.hearth(burns && !!fireSays.sound && !document.body.classList.contains("quiz"));
+  }
+  setInterval(hearth, 300);
   function yearclock(y) {
     if (!y) yc = null;
     else {
@@ -1037,9 +1050,7 @@ const Hub = (() => {
       Decor.newyear(d && d.newyear || null);
       Decor.rockets(d && d.rockets || null);   // the guests' own, with their name
     }
-    if (typeof Haard !== "undefined") Haard.set(d && d.fire || null, nine);   // the fireplace behind the music (haard.js)
-    // It crackles too, but not through a quiz: there you listen to the song.
-    if (typeof Sound !== "undefined") Sound.hearth(!!(d && d.fire && d.fire.sound) && !document.body.classList.contains("quiz"));
+    fireSays = d && d.fire || null; fireNine = nine; hearth(true);
     yearclock(d && d.yearclock || null);
     // DJ Mode: the music comes from VirtualDJ on the DJ's computer.
     const dj = d && d.dj || null, wasDj = document.body.classList.contains("dj");

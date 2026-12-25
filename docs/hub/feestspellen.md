@@ -53,7 +53,7 @@ Klik **Opslaan**: de schermen en de gastenpagina's volgen binnen een paar second
 
 Bij **Decoratie** zie je alleen de opties van het gekozen thema: de haard bij **Kerst**, de aftelklok en het siervuurwerk bij **Oud & nieuw**. Kies je **Automatisch**, dan zijn het die van het thema dat nu aanstaat.
 
-Met de decoratie op **kerst** kan er een open haard branden achter de muziek, in plaats van de vage hoes. Zet hem aan bij **Decoratie** met **Haardvuur**. Dat werkt meteen, je hoeft niet op Opslaan te klikken. Hij brandt op alle schermen, ook als er even geen muziek speelt.
+Met de decoratie op **kerst** kan er een open haard branden achter de muziek, in plaats van de vage hoes. Zet hem aan bij **Decoratie** met **Haardvuur**. Dat werkt meteen, je hoeft niet op Opslaan te klikken. Hij brandt op alle schermen zolang er muziek speelt. Staat de muziek stil, dan gaan het vuur en het geknetter na een paar tellen uit, en kunnen gasten geen hout gooien. Speelt er weer iets, dan brandt hij vanzelf verder.
 
 - **Kerstsokken met de namen van je gasten:** aan de schouw hangt een gebreide sok voor iedereen die op de gastenpagina een naam invult, met de naam in stoffen letters op de boord. Ze zijn er in zes kleuren en drie patronen. Zijn het er veel, dan wisselen ze elkaar af. Na drie uur zonder de gastenpagina verdwijnt een sok weer. Op een staand scherm zie je ze alleen bij **Alleen de haard**.
 - **Gasten mogen hout op het vuur gooien:** op de gastenpagina staat **Gooi hout op het vuur**. Er vliegt een houtblok met een boog in het vuur, de vonken spatten omhoog en de naam komt in beeld. Het blok verkoolt en verdwijnt langzaam in de vlammen. Daarna moet die gast 30 seconden wachten.

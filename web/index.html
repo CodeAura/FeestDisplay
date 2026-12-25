@@ -494,6 +494,7 @@
   body:has(#decor-lights):not(:has(.pilltop:not([hidden]))) #wifi { top: calc(9vmin + 1.5cqh); }
   body.idle #brandmark, body:has(:is(#notice, #wifibig, #ending, #pause, #slides, #ident):not([hidden])) #brandmark { display: none; }
   body.idle #song, body.idle #lyrics { visibility: hidden; }
+  body.idle :is(#backdrop, #backdrop2) { opacity: 0 !important; }   /* no song: black, not the cover of the last one */
 
   /* Never under the song column (cover, bar, Hierna): from the right edge up to just right of it. */
   #corner { position: absolute; right: 3.5cqw; bottom: 4cqh; display: flex; gap: 1.6cqh; align-items: flex-end;

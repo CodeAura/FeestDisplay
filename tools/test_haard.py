@@ -41,6 +41,13 @@ with tempfile.TemporaryDirectory() as d:
     assert see()["socks"] is None and see()["full"] is True
     print("ok  kerstsokken", flush=True)
 
+    now = __import__("time").time
+    assert hub.guest_state("g-lisa-0000001")["fire"] is None                  # no music: the hearth is out, nothing to throw at
+    assert hub.guest_action("log", {"voter": "g-lisa-0000001", "name": ""})[1] == {"ok": False, "wait": 0}
+    plays = lambda on: setattr(hub.spotify, "player", {"title": "Lied", "artist": "Zanger", "playing": on, "at": now() + 60})  # noqa: E731
+    plays(False)
+    assert hub.guest_state("g-lisa-0000001")["fire"] is None
+    plays(True)
     n = see()["logs"]["n"]
     assert hub.guest_state("g-lisa-0000001")["fire"] == {"wait": 0} and hub.guest_page_on()
     throw = lambda v, name="": hub.guest_action("log", {"voter": v, "name": name})[1]  # noqa: E731

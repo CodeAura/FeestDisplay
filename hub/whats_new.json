@@ -1,8 +1,25 @@
 {
-  "version": "5.19.3",
-  "title": "Echt hout op het vuur",
-  "lead": "Gasten gooien nu een echt houtblok in de haard, en hun naam komt uit de vlammen.",
+  "version": "5.19.4",
+  "title": "De haard luistert mee",
+  "lead": "De haard brandt alleen nog als er muziek speelt, en zonder muziek is het scherm weer zwart.",
   "releases": [
+    {
+      "version": "5.19.4",
+      "items": [
+        [
+          "flame",
+          "Haard alleen bij muziek",
+          "Staat de muziek stil, dan gaan het vuur en het geknetter na een paar tellen uit. Speelt er weer iets, dan brandt de haard vanzelf verder.",
+          "sfeer"
+        ],
+        [
+          "house",
+          "Zwart scherm zonder muziek",
+          "Achter Zet muziek aan bleef soms de hoes van het laatste nummer staan. Dat scherm is nu altijd zwart.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "5.19.3",
       "items": [
