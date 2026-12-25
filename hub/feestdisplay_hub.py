@@ -2355,7 +2355,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
     SCREEN_FILES = {"index.html": "text/html; charset=utf-8", "party.js": "text/javascript; charset=utf-8",
                     "hub.js": "text/javascript; charset=utf-8", "qr.js": "text/javascript; charset=utf-8",
                     "icons.js": "text/javascript; charset=utf-8", "gsap.min.js": "text/javascript; charset=utf-8",
-                    "Flip.min.js": "text/javascript; charset=utf-8", "decor.js": "text/javascript; charset=utf-8", "haard.js": "text/javascript; charset=utf-8",
+                    "Flip.min.js": "text/javascript; charset=utf-8", "decor.js": "text/javascript; charset=utf-8", "haard.js": "text/javascript; charset=utf-8", "flames.js": "text/javascript; charset=utf-8",
                     "reveal.js": "text/javascript; charset=utf-8", "fireworks.js": "text/javascript; charset=utf-8", "sound.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
 
     def __init__(self, hub, *a, **kw):
@@ -2365,9 +2365,9 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    # Libraries that never change within a release (GSAP, Flip, Lenis): screens and phones may keep them a day,
+    # Libraries that never change within a release (GSAP, Flip, Lenis, the video of the flames): screens and phones may keep them a day,
     # instead of fetching 100 KB again on every start (a TV notices that).
-    LIBS = {"gsap.min.js", "Flip.min.js", "lenis.min.js"}
+    LIBS = {"gsap.min.js", "Flip.min.js", "lenis.min.js", "flames.js"}
 
     def _send(self, code, obj=None, raw=None, ctype="application/json; charset=utf-8", cors=False, headers=None,
               cache=False):

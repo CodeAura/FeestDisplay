@@ -1,8 +1,31 @@
 {
-  "version": "5.19.0",
-  "title": "Haardvuur en siervuurwerk",
-  "lead": "Een open haard met kerst, en met oud & nieuw siervuurwerk dat je gasten zelf afsteken.",
+  "version": "5.19.1",
+  "title": "Een echtere openhaard",
+  "lead": "Echte vlammen, een nieuwe haard en gebreide kerstsokken, met de songtekst erbij.",
   "releases": [
+    {
+      "version": "5.19.1",
+      "items": [
+        [
+          "flame",
+          "Echt vuur in de haard",
+          "De vlammen zijn nagerekend zoals echt vuur beweegt. De haard zelf is ook nieuw: diep, met een boog, roet en gloeiend hout.",
+          "sfeer"
+        ],
+        [
+          "users",
+          "Gebreide kerstsokken",
+          "De sokken aan de schouw zien er echt gebreid uit, met een pluizige rand en de naam erop.",
+          "sfeer"
+        ],
+        [
+          "qr-code",
+          "Songtekst bij Alleen de haard",
+          "Je ziet de songtekst nu klein boven het vuur, in dezelfde kleur. De QR-codes zijn groter, met eronder waar ze voor zijn.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "5.19.0",
       "items": [

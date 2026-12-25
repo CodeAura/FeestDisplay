@@ -52,19 +52,25 @@
   body.haard #shade { background: linear-gradient(90deg, #0009, #0002 45%, #0004 60%, #0006), linear-gradient(#0003, transparent 40%); }
   body.haard :is(#song, #lyrics) { text-shadow: 0 .2cqh .5cqh #000c, 0 0 2.4cqh #000b; }
   body.haard #lyrics :is(.l0, .l3) { color: #fffc; } body.haard #lyrics .l2 { color: #ffffffe0; }
+  /* Only the hearth: the lyrics in the light of the fire, pale yellow running into orange, light enough to read over the flames */
+  body.haardvol { --vuur1: #fff3cf; --vuur2: #ffa63d; --vuur3: #ffd9a3; } body.haardvol.nine { --vuur1: #f6ecff; --vuur2: #b98cff; --vuur3: #ddc6ff; }
+  body.haardvol #lyrics:not(.note) :is(.l0, .l2, .l3) { color: var(--vuur3); } body.haardvol #lyrics:not(.note) :is(.l0, .l3) { opacity: .8; }
+  body.haardvol #lyrics:not(.note) .l1 { color: var(--vuur1); }
+  body.haardvol:not(.karaoke) #lyrics:not(.note) .l1 { background: linear-gradient(var(--vuur1) 20%, var(--vuur2) 95%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: none; filter: drop-shadow(0 .2cqh .35cqh #000d) drop-shadow(0 0 1.6cqh color-mix(in srgb, var(--vuur2) 45%, transparent)); padding-bottom: .12em; }
+  body.lite.haardvol:not(.karaoke) #lyrics:not(.note) .l1 { filter: drop-shadow(0 .2cqh .35cqh #000d); }
   body.nine.haard #shade { background: linear-gradient(90deg, #07040f99, #07040f22 45%, #07040f77); }
   body.quiz :is(#haard, #haardsay) { visibility: hidden; }
   /* The stockings on the mantelpiece (its place: beam() in haard.js) */
   #haard .sokken { position: absolute; top: 10.6cqh; left: 32cqw; right: 4cqw; height: 16.5cqh; display: flex; justify-content: space-around; transition: opacity .5s; }
-  body:has(#wifi:not([hidden])) #haard .sokken { right: 29cqw; }
+  body:not(.haardvol):has(#wifi:not([hidden])) #haard .sokken { right: 29cqw; }
   #haard .sokken.weg { opacity: 0; }
   #haard .sokken i { height: 100%; aspect-ratio: 66 / 98; transform-origin: 72% 0; animation: sok-sway 5s calc(var(--i) * -1.7s) ease-in-out infinite alternate; }
-  #haard .sokken svg { height: 100%; display: block; overflow: visible; filter: drop-shadow(.5cqh .9cqh .8cqh #0009); }
-  #haard .sokken text { font-style: normal; font-weight: 700; fill: #8c1c24; }
-  #haard .sokken .nieuw svg { animation: sok-in 1.1s .2s cubic-bezier(.3, 1.6, .5, 1) both; }
+  #haard .sokken canvas { position: static; width: auto; height: 114.3%; display: block; margin: -4.6% 0 0 -9%; }
+  #haard .sokken .nieuw canvas { animation: sok-in 1.1s .2s cubic-bezier(.3, 1.6, .5, 1) both; }
   @keyframes sok-sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
   @keyframes sok-in { from { transform: translateY(-120%); opacity: 0; } }
-  body.lite #haard .sokken :is(i, svg) { animation: none; filter: none; }
+  body.lite #haard .sokken :is(i, canvas) { animation: none; }
   body.haardsok #idlemark { display: none; }
   /* A guest's log, and who threw it */
   #haard .blok { position: absolute; top: 0; } #haard .blok svg { display: block; width: 100%; }
@@ -75,15 +81,24 @@
   body.haardvol #shade { background: linear-gradient(#0003, transparent 30%, transparent 70%, #0006); }
   body.haardvol #haard .sokken { top: 14.6cqh; left: 6cqw; right: 6cqw; height: min(22cqh, 29cqw); }
   body.haardvol :is(#nine, #next, #bar, #reqby, #djmode, #ninetag, #bingo, #rules, #yeargame, #nextvote) { display: none !important; }
-  body.haardvol #lyrics > :is(p, #viz) { visibility: hidden !important; }
+  body.haardvol #lyrics { position: absolute; left: 8cqw; right: 8cqw; top: 38cqh; height: 14cqh; width: auto; padding: 0 !important; text-align: center; }
+  body.haardvol #lyrics p { flex: none; } body.haardvol #lyrics .l1 { font-size: clamp(15px, min(4cqh, 5.4cqw), 44px); }
+  body.haardvol #lyrics .l2 { font-size: clamp(12px, min(2.6cqh, 3.6cqw), 28px); padding-bottom: .2em; line-height: 1.25; }
+  @container (max-aspect-ratio: 1/1) { body.haardvol:has(#wifi:not([hidden])) #song { bottom: calc(24cqw + 13cqh); max-width: 90cqw; } }   /* two QR codes leave no room beside them */
+  body.haardvol #lyrics :is(.l0, .l3), body.haardvol #lyrics:is(.note, .viz) > p, body.haardvol #viz { display: none !important; }
   body.haardvol #song { position: absolute; left: 3.5cqw; bottom: 4cqh; width: auto; max-width: 40cqw; display: grid; grid-template-columns: 10cqh minmax(0, 1fr); column-gap: 1.8cqh; align-content: center; z-index: 1; }
   body.haardvol #cover { width: 10cqh !important; grid-row: 1 / 4; border-radius: 1.6cqh; }
   body.haardvol #title { font-size: clamp(15px, 3.3cqh, 38px); margin: auto 0 0; -webkit-line-clamp: 1; text-align: left; }
   body.haardvol #artist { font-size: clamp(12px, 2.3cqh, 26px); margin: .15em 0 auto; text-align: left; }
   body.haardvol #credit { margin: 0; font-size: clamp(9px, 1.4cqh, 15px); }
-  body.haardvol .qrcard .txt { display: none; }
-  body.haardvol #corner { left: auto; right: 3.5cqw; bottom: 4cqh; transform: none; }
-  body.haardvol #corner .qrcard canvas { width: 10cqh; }
+  /* The QR codes: bigger, and under each one what it is for */
+  body.haardvol #corner { left: auto; right: 3.5cqw; bottom: 4cqh; transform: none; gap: 1.4cqh; }
+  body.haardvol #corner .qrcard:not([hidden]) { position: static; display: flex; flex-direction: column; gap: .8cqh; padding: 1.2cqh 1.2cqh 1cqh; border-radius: 2.6cqh; background: #120c0ae0; }
+  body.haardvol #corner .qrcard .txt { display: none; }
+  body.haardvol #corner .qrcard .code { padding: .5cqh; border-width: 2px; border-radius: 1.8cqh; }
+  body.haardvol #corner .qrcard canvas { width: min(17cqh, 24cqw); border-radius: 1.2cqh; }
+  body.haardvol #corner .qrcard::after { content: "Doe mee"; font-size: clamp(13px, 2.5cqh, 30px); font-weight: 650; line-height: 1.1; }
+  body.haardvol #corner #wifi::after { content: "Wifi"; }
 
   /* Glass: everything that floats over the party (Hierna, the QR cards, pills, notices) is frosted glass over the
      same blurred cover, tinted with the cover's colour, so it all belongs together. */
@@ -1449,6 +1464,7 @@
 <script src="sound.js"></script>
 <script src="hub.js"></script>
 <script src="decor.js"></script>
+<script src="flames.js"></script>
 <script src="haard.js"></script>
 <script src="reveal.js"></script>
 <script>

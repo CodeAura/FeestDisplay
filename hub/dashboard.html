@@ -1416,7 +1416,7 @@
     <div data-decor="kerst" hidden>
     <label class="check"><input type="checkbox" id="d-fire"> Haardvuur: een open haard achter de muziek</label>
     <div id="d-fire-more" hidden>
-      <label class="check"><input type="checkbox" data-fire="fire_full"> Alleen de haard: het hele scherm, met de titel klein in de hoek</label>
+      <label class="check"><input type="checkbox" data-fire="fire_full"> Alleen de haard: het hele scherm, met de songtekst en de titel klein erbij</label>
       <label class="check"><input type="checkbox" data-fire="fire_socks"> Kerstsokken met de namen van je gasten</label>
       <label class="check"><input type="checkbox" data-fire="fire_logs"> Gasten mogen hout op het vuur gooien</label>
       <label class="check"><input type="checkbox" data-fire="fire_sound"> Je hoort de haard zacht knetteren</label>
@@ -3079,7 +3079,7 @@ $("d-fire").onchange = async e => {
       : "De haard staat klaar. Hij brandt zodra de decoratie op kerst staat.");
   } catch (err) { e.target.checked = !on; msg("d-fire-msg", err.message, true); }
 };
-const FIRE = { fire_full: ["Alleen de haard staat aan. De songtekst en Hierna zijn even weg.", "Je ziet de songtekst weer, met de haard erachter."],
+const FIRE = { fire_full: ["Alleen de haard staat aan, met de songtekst klein erboven. Hierna is even weg.", "Je ziet het gewone scherm weer, met de haard erachter."],
   fire_socks: ["Wie op de telefoon een naam invult, krijgt een sok.", "De sokken zijn weg."],
   fire_logs: ["Op de gastenpagina staat nu Gooi hout op het vuur.", "Gasten kunnen geen hout meer gooien."],
   fire_sound: ["De haard knettert mee.", "De haard brandt zonder geluid."] };

@@ -57,7 +57,7 @@ Met de decoratie op **kerst** kan er een open haard branden achter de muziek, in
 
 - **Kerstsokken met de namen van je gasten:** aan de schouw hangt een sok voor iedereen die op de gastenpagina een naam invult. Zijn het er veel, dan wisselen ze elkaar af. Na drie uur zonder de gastenpagina verdwijnt een sok weer. Op een staand scherm zie je ze alleen bij **Alleen de haard**.
 - **Gasten mogen hout op het vuur gooien:** op de gastenpagina staat **Gooi hout op het vuur**. Er valt een blok in de haard, de vonken vliegen omhoog en de naam komt in beeld. Daarna moet die gast 30 seconden wachten.
-- **Alleen de haard:** de haard vult het hele scherm, met de titel klein in de hoek. De songtekst en Hierna zijn dan weg. Meldingen en spellen komen gewoon door. Standaard staat dit uit.
+- **Alleen de haard:** de haard vult het hele scherm, met de titel klein in de hoek en de songtekst klein boven het vuur, in dezelfde kleur. De QR-codes zijn groter, met **Doe mee** en **Wifi** eronder. Hierna is dan weg. Meldingen en spellen komen gewoon door. Standaard staat dit uit.
 - Met **Je hoort de haard zacht knetteren** kies je of je hem ook hoort. Hij blijft altijd onder de muziek, luistert naar de volumeregelaar bij **Geluid** en is stil bij Raad het nummer. Hoor je niets, klik dan één keer op het scherm.
 - Met de 999-stand van juicewrld.io brandt het vuur paars.
 - Is de kerstdecoratie voorbij, dan gaat de haard vanzelf uit. Je keuze blijft bewaard.

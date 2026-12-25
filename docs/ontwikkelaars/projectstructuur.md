@@ -19,6 +19,7 @@ FeestDisplay/
 │   ├── icons.js      Iconen (Lucide, ISC-licentie), ook voor het dashboard en de gastenpagina
 │   ├── gsap.min.js   GSAP en Flip.min.js: animaties op het scherm en de gastenpagina
 │   ├── decor.js      Decoratie (kerst, oud & nieuw, Koningsdag, ...) op het scherm en de gastenpagina (keuze in het dashboard)
+│   ├── flames.js     de vlammen van de haard: 9 seconden nagerekend vuur als video (gemaakt met tools/vuur.py)
 │   ├── haard.js      Het haardvuur met kerst: vlammen, kerstsokken en houtblokken
 │   ├── reveal.js     "Dit kun jij op het feest": één keer na het opstartscherm, met alles wat gasten kunnen doen groot in beeld; van 19 december t/m 2 januari met de tijdelijke spellen als klapper (testen: ?reveal=1&tijdelijk=1); op 24, 25 en 26 december komt daarvóór bij elke start de kerstman langs met een kerstwens (testen: ?kerst=1)
 │   ├── fireworks.js  opname van echt vuurwerk (voor oud & nieuw), sound.js knipt hem in pijlen en knallen
