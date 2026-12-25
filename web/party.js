@@ -156,7 +156,7 @@ function renderNext(list, note) {
   // With GSAP's Flip: the songs that stay glide to their new place (one up when a song starts), new ones come in.
   // Only while the list is on screen: Flip measures hidden rows (a vote round hides the list) as 0 by 0 and would leave
   // the new rows at that size.
-  const flip = Motion && window.Flip && el.getClientRects().length && el.querySelector(".row") ? Flip.getState("#next .row") : null;
+  const flip = Motion && window.Flip && !document.body.classList.contains("haardvol") && el.getClientRects().length && el.querySelector(".row") ? Flip.getState("#next .row") : null;
   el.replaceChildren();
   list = (list || []).filter(x => x && x.title);
   const line = (x, parent) => {

@@ -1,8 +1,25 @@
 {
-  "version": "5.19.4",
-  "title": "De haard luistert mee",
-  "lead": "De haard brandt alleen nog als er muziek speelt, en zonder muziek is het scherm weer zwart.",
+  "version": "5.19.5",
+  "title": "Hierna bij de haard",
+  "lead": "Bij Alleen de haard zie je nu ook het volgende nummer, en wie een nummer heeft aangevraagd.",
   "releases": [
+    {
+      "version": "5.19.5",
+      "items": [
+        [
+          "list-music",
+          "Hierna bij Alleen de haard",
+          "Onder het nummer dat speelt, staat nu het eerstvolgende nummer, in de kleuren van het vuur.",
+          "sfeer"
+        ],
+        [
+          "party-popper",
+          "Aangevraagd door",
+          "Heeft een gast het nummer aangevraagd, dan zie je bij Alleen de haard ook de naam. Zowel bij het nummer dat speelt als bij Hierna.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "5.19.4",
       "items": [
