@@ -1035,7 +1035,11 @@ const Hub = (() => {
         decorWas = d.decor || "";
       }
       Decor.newyear(d && d.newyear || null);
+      Decor.rockets(d && d.rockets || null);   // the guests' own, with their name
     }
+    if (typeof Haard !== "undefined") Haard.set(d && d.fire || null, nine);   // the fireplace behind the music (haard.js)
+    // It crackles too, but not through a quiz: there you listen to the song.
+    if (typeof Sound !== "undefined") Sound.hearth(!!(d && d.fire && d.fire.sound) && !document.body.classList.contains("quiz"));
     yearclock(d && d.yearclock || null);
     // DJ Mode: the music comes from VirtualDJ on the DJ's computer.
     const dj = d && d.dj || null, wasDj = document.body.classList.contains("dj");

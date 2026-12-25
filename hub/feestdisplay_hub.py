@@ -765,7 +765,8 @@ class Hub:
         """Is there anything for guests to do? Then the screens' QR code leads to the guest page."""
         p = self.party
         return bool(self.cfg.get("vote_on") or p.quiz_on or self.cfg.get("msg_on") or self.cfg.get("emo_on") or p.next_on or p.bingo
-                    or self.cfg.get("req_on") or p.year_on or p.buzz_on or p.nooit_on or p.trivia_on or p.wod_on or p.rad_on or p.tek_on or p.race_on or p.pijl_on)
+                    or self.cfg.get("req_on") or p.year_on or p.buzz_on or p.nooit_on or p.trivia_on or p.wod_on or p.rad_on or p.tek_on or p.race_on or p.pijl_on
+                    or self.fire_logs() or self.rockets_on())
 
     def music(self):
         """The song for the screens (the account's, or the DJ's), or None (nothing playing, or not fresh)."""
@@ -914,6 +915,8 @@ class Hub:
                 self.cfg.get("photos_on", True) and self.album
             out["album_all"] = f"/album?k={self.cfg['album_key']}" if show else ""
             out["decor"] = self.decor()
+            out["fire"] = {"wait": self.party.logs.wait(voter)} if self.fire_logs() else None
+            out["rocket"] = {"wait": self.party.rockets.wait(voter), "wishes": [w.format(year=self.new_year()) for w in sp_party.WISHES]} if self.rockets_on() else None
             out["nine"] = self.nine()   # the page in purple, like the screens
             out["tap"] = bool(self.cfg.get("tap_on", True))   # a soft tap and a buzz under the finger
             return out
@@ -933,6 +936,34 @@ class Hub:
         if mode != "auto":
             return "" if mode == "off" else mode
         return holiday(datetime.date.today())
+
+    def fire(self):
+        """The fireplace behind the music on the screens: the host's switch, only with the Christmas decoration."""
+        if not self.cfg.get("fire_on") or self.decor() != "kerst":
+            return None
+        p, now = self.party, time.time()
+        return {"sound": bool(self.cfg.get("fire_sound", True)),   # crackling, softly
+                "full": bool(self.cfg.get("fire_full")),           # only the hearth, the song small in the corner
+                "socks": p.socks(now) if self.cfg.get("fire_socks", True) else None,
+                "logs": p.logs.view(now) if self.fire_logs() else None}
+
+    def fire_logs(self):
+        """May the guests throw logs on the fire?"""
+        return bool(self.cfg.get("fire_on") and self.cfg.get("fire_logs", True)) and self.decor() == "kerst"
+
+    @staticmethod
+    def new_year():
+        """The year the fireworks are for: the coming one, or from January on this one."""
+        day = datetime.date.today()
+        return day.year + (day.month > 6)
+
+    def rockets_on(self):
+        """May the guests set off rockets with their name on them?"""
+        return bool(self.cfg.get("rockets")) and self.decor() == "oudnieuw"
+
+    def rockets(self):
+        """The guests' rockets for the screens, and the names for the ones that go up by themselves at midnight. None: off."""
+        return dict(self.party.rockets.view(), names=self.party.socks(), finale=self.party.finale()) if self.rockets_on() else None
 
     def newyear(self):
         """Around midnight on New Year's Eve (two minutes either side), with the New Year decoration on: the moment by
@@ -979,6 +1010,16 @@ class Hub:
         if action == "guess":
             with self.lock:
                 return 200, self.party.guess(voter, str(b.get("name", "")), str(b.get("text", ""))[:120])
+        if action == "hello":   # only the name, for the stockings at the fire
+            with self.lock:
+                self.party.hello(voter, str(b.get("name", "")))
+                return 200, {"ok": True}
+        if action in ("log", "rocket"):
+            with self.lock:
+                p, name = self.party, str(b.get("name", ""))
+                if not (self.fire_logs() if action == "log" else self.rockets_on()):
+                    return 200, {"ok": False, "wait": 0}
+                return 200, p.toss(p.logs, voter, name) if action == "log" else p.shoot(voter, name, b.get("wish"), self.new_year())
         if action == "emoji":
             with self.lock:
                 return 200, self.party.emoji(voter, b.get("taps"))
@@ -1364,7 +1405,9 @@ class Hub:
                               "here": self.cfg.get("sound_screen", "") in ("", sid),
                               "test": self.sound_test["id"] if self.sound_test and time.time() - self.sound_test["at"] < 15 else ""},
                        clean=bool(self.cfg.get("clean")),   # only the music: no QR codes on the screens   # "Nieuw in FeestDisplay" once after an update
+                       fire=self.fire(),   # the fireplace behind the music
                        yearclock=self.yearclock(),   # the days down to the seconds, top centre
+                       rockets=self.rockets(),   # guests' rockets, with their name
                        newyear=self.newyear(),   # the countdown to midnight on New Year's Eve
                        # With skip votes or the quiz on, the screens' QR code leads to the guest page (Jam there too).
                        guest=self.guest_url() if self.guest_page_on() else "",
@@ -1782,7 +1825,7 @@ class Hub:
                     self.cfg["lyrics_on"] = bool(b["lyrics_on"])
                 if "clean" in b:
                     self.cfg["clean"] = bool(b["clean"])
-                for k in ("sound_on", "sound_loud", "sound_follow", "duck_on", "tap_on", "yearclock"):
+                for k in ("sound_on", "sound_loud", "sound_follow", "duck_on", "tap_on", "yearclock", "rockets", "fire_on", "fire_sound", "fire_socks", "fire_logs", "fire_full"):
                     if k in b:
                         self.cfg[k] = bool(b[k])
                 if "sound_vol" in b:
@@ -2312,7 +2355,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
     SCREEN_FILES = {"index.html": "text/html; charset=utf-8", "party.js": "text/javascript; charset=utf-8",
                     "hub.js": "text/javascript; charset=utf-8", "qr.js": "text/javascript; charset=utf-8",
                     "icons.js": "text/javascript; charset=utf-8", "gsap.min.js": "text/javascript; charset=utf-8",
-                    "Flip.min.js": "text/javascript; charset=utf-8", "decor.js": "text/javascript; charset=utf-8",
+                    "Flip.min.js": "text/javascript; charset=utf-8", "decor.js": "text/javascript; charset=utf-8", "haard.js": "text/javascript; charset=utf-8",
                     "reveal.js": "text/javascript; charset=utf-8", "fireworks.js": "text/javascript; charset=utf-8", "sound.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
 
     def __init__(self, hub, *a, **kw):

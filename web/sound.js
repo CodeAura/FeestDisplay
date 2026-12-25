@@ -47,6 +47,7 @@ const Sound = (() => {
     vol = o && o.near ? 1.2 : Math.max(0, Math.min(6.25, ((o && o.vol) ?? 50) / 100)) * 0.8;
     if (out) out.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
     if (!on) hideHint();
+    hearth(wantHearth);
   }
   /** New Year's Eve has its own volume, whatever the slider says: v is the level (2.8 is loud), 0 is the Hub's setting
    *  again. With most the setting counts, but never above v. */
@@ -522,6 +523,95 @@ const Sound = (() => {
     s.start(at, Math.random()); s.stop(end);
     noise(c, 0, 0.13, 0.5 * g, 210);
   }
+  // The fireplace (haard.js): it goes on for hours under the music, so it is soft, and never louder than the music, also
+  // with "Harder dan Spotify". Two loops of different lengths, the breath of the flames and the crackling, so you never hear it repeat.
+  let wantHearth = false, ember = null, wood = null;
+  function firewood(c) {
+    if (wood) return wood;
+    const R = c.sampleRate, r = Math.random;
+    const loop = (sec, fill) => {   // the last second fades over into the first: no seam
+      const n = Math.round(R * sec), x = R, b = c.createBuffer(2, n, R);
+      const ch = [new Float32Array(n + x), new Float32Array(n + x)];
+      fill(ch, n + x);
+      ch.forEach((d, k) => {
+        const o = b.getChannelData(k); o.set(d.subarray(0, n));
+        for (let i = 0; i < x; i++) { const a = i / x; o[i] = d[i] * Math.sqrt(a) + d[n + i] * Math.sqrt(1 - a); }
+      });
+      return b;
+    };
+    const breath = loop(7, ([L, Q], n) => {
+      for (const d of [L, Q]) {
+        let slow = 0, low = 0, to = 1, g = 1;
+        for (let i = 0; i < n; i++) {
+          if (i % 9000 === 0) to = 0.55 + r() * 0.75;   // the draught comes and goes
+          g += (to - g) * 0.00012;
+          const w = r() * 2 - 1;
+          slow += (w - slow) * 0.045; low += (slow - low) * 0.006;
+          d[i] = (slow - low) * 0.5 * g;
+        }
+      }
+    });
+    const crackle = loop(19, ([L, Q], n) => {
+      // One snap: a click of a few milliseconds that rings in the wood for a moment
+      const snap = (at, g, f, die, pan) => {
+        const w = 2 * Math.PI * f / R, k = 2 * Math.cos(w), e0 = Math.exp(-1 / (die * R)), len = Math.min(n - at, Math.ceil(die * 7 * R));
+        let y1 = -Math.sin(w), y2 = -Math.sin(2 * w), e = g, hp = 0;
+        for (let i = 0; i < len; i++) {
+          const y = k * y1 - y2; y2 = y1; y1 = y;
+          const z = r() * 2 - 1; hp += (z - hp) * 0.35;
+          const v = (y * 0.45 + (z - hp) * 0.9) * e * Math.min(1, i / 6);
+          L[at + i] += v * (1 - pan); Q[at + i] += v * pan; e *= e0;
+        }
+      };
+      let t = 0, busy = 1;
+      while (t < n - R * 0.2) {
+        if (r() < 0.05) busy = 0.35 + r() * 1.9;   // quiet for a while, then it catches again
+        t += Math.ceil(-Math.log(1 - r()) * R * 0.085 / busy);
+        if (t >= n - R * 0.2) break;
+        snap(t, 0.05 + 0.4 * Math.pow(r(), 5), 1400 + 4200 * r(), 0.0012 + 0.004 * r(), 0.25 + 0.5 * r());
+      }
+      for (let p = R * (1.5 + r()); p < n - R; p += R * (2.4 + r() * 4)) {   // a log pops: a knock, and a spray of sparks after it
+        const at = Math.floor(p), pan = 0.3 + 0.4 * r(), hard = 0.5 + 0.5 * r();
+        snap(at, 0.75 * hard, 420 + 420 * r(), 0.011, pan); snap(at, 0.6 * hard, 2300, 0.004, pan);
+        for (let i = 0, s = at; i < 5 + r() * 9; i++) { s += Math.floor(R * (0.008 + r() * 0.05)); snap(s, 0.28 * hard * Math.pow(0.86, i), 2200 + 3600 * r(), 0.0022, pan); }
+      }
+    });
+    return wood = [[breath, 0.9], [crackle, 0.85]];
+  }
+  /** The crackling on or off. Called with every answer of the Hub. */
+  function hearth(yes) {
+    wantHearth = !!yes;
+    const go = wantHearth && on && level() > 0;
+    if (!go) {
+      if (!ember) return;
+      const old = ember; ember = null;
+      old.bus.gain.cancelScheduledValues(ctx.currentTime);
+      old.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
+      setTimeout(() => { old.src.forEach(s => s.stop()); old.bus.disconnect(); }, 2500);
+      return;
+    }
+    const c = audio();
+    if (!c) return;
+    if (!ember) {
+      if (c.state === "suspended") { c.resume().catch(() => {}); showHint(); }
+      const bus = c.createGain(); bus.gain.value = 0;
+      ember = { bus, src: firewood(c).map(([b, g]) => {
+        const s = c.createBufferSource(), a = c.createGain();
+        s.buffer = b; s.loop = true; a.gain.value = g; s.connect(a); a.connect(bus); s.start(0, Math.random() * b.duration);
+        return s;
+      }) };
+      bus.connect(out);   // past the first limiter, that would pump with every snap
+    }
+    ember.bus.gain.setTargetAtTime(Math.min(1, 0.8 / level()), c.currentTime, 0.8);
+  }
+  /** A log lands in the fire: a dull knock, and sparks that spit for a moment. */
+  function log() {
+    const c = on && ready();
+    if (!c) return;
+    thud(c, 150, 62, 0, 0.28, 0.55); thud(c, 240, 110, 0.09, 0.14, 0.22);
+    noise(c, 0.02, 0.5, 0.16, 900);
+    for (let i = 0, t = 0.03; i < 22; i++) { t += 0.012 + Math.random() * 0.02 * (1 + i / 5); noise(c, t, 0.006 + Math.random() * 0.012, 0.5 * Math.pow(0.93, i), 2200 + Math.random() * 3600); }
+  }
   function shell(g = 1) {
     const c = on && ready();
     if (!c) return;
@@ -779,5 +869,5 @@ const Sound = (() => {
     play("tap");
   }
 
-  return { configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, loud, whoosh, bang, word, sparkle, finale, climb, santa, gothic };
+  return { hearth, log, configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, loud, whoosh, bang, word, sparkle, finale, climb, santa, gothic };
 })();

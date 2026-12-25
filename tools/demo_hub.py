@@ -212,6 +212,7 @@ def set_scene(hub, scene):
         p.scores = {v: {"name": n, "pts": pts, "quiz": pts // 2, "bingo": pts // 3, "next": pts - pts // 2 - pts // 3}
                     for v, n, pts in GUESTS}
         p.names = {v: n for v, n, _ in GUESTS}
+        p.guests_seen.update({v: now for v, _, _ in GUESTS})
         p.songs, p.artists, p.msg_count = 47, {"De Voorbeelden": 9, "Stadslichten": 6, "Het Vreugdeteam": 5, "Neon Nachten": 4, "De Zomerband": 3}, 23   # the evening in numbers
         m0 = int(now // 60) - 199   # the last 200 minutes, for the dashboard's charts: guests come in, songs add up
         p.history = [[m0 + i, round(min(14, i / 9) + 2 * math.sin(i / 7)) if i > 4 else 0, i * 47 // 199] for i in range(200)]

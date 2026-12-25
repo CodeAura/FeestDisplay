@@ -24,6 +24,7 @@
 No packages: plain Python, state in memory (scores live until the hub stops or you start a new party).
 """
 import difflib
+import math
 import random
 import re
 import secrets
@@ -128,6 +129,7 @@ RAD_OUTCOMES = [
 EMOJI = ("fire", "heart", "laugh", "clap", "party", "beer")
 EMO_TAPS, EMO_COOL_S = 5, 10   # a guest can tap this many, and then has to wait this long
 EMO_ROOM = 60                  # all guests together, in the time below
+TOSS_KEEP_S = 8                # a log or a rocket: long enough for every screen to have looked
 EMO_KEEP_S = 5                 # long enough for every screen to have looked (they do every 2 seconds)
 
 # PubQuiz: multiple choice, (question, the right answer, three wrong ones). The screens shuffle the four.
@@ -450,6 +452,42 @@ def _clean(text: str, n: int) -> str:
     return re.sub(r"\s+", " ", text).strip()[:n]
 
 
+WISHES = ("Proost!", "Gelukkig {year}!", "Veel geluk!", "Liefs!", "Dikke kus!", "Feest!")   # with a guest's fireworks; fixed, so nothing else gets on the screens
+TOGETHER, TOGETHER_S = 3, 8      # this many guests setting off fireworks within so many seconds: a finale with all their names
+FINALE_WAIT_S, FINALE_EVERY_S = 4, 60
+
+
+class Toss:
+    """What guests throw at the screens, with their name on it. cool: the seconds a guest waits; room: how many at once."""
+    def __init__(self, cool: int, room: int):
+        self.cool, self.room = cool, room
+        self.items, self.used = [], {}       # [n, name, at]; voter -> when
+        self.n = int(time.time() * 1000)     # goes on counting after a restart: the screens only play higher numbers
+
+    def wait(self, voter: str, now=None) -> int:
+        now = time.time() if now is None else now
+        return max(0, math.ceil(self.used.get(voter, -self.cool) + self.cool - now))
+
+    def throw(self, voter: str, name: str, now=None, extra: str = "") -> dict:
+        """Returns the seconds until this guest can again; ok False: not this time."""
+        now = time.time() if now is None else now
+        left = self.wait(voter, now)
+        if left:
+            return {"ok": False, "wait": left}
+        self.items = [x for x in self.items if now - x[2] < TOSS_KEEP_S]
+        if len(self.items) >= self.room:
+            return {"ok": False, "wait": 5}
+        self.n += 1
+        self.items.append([self.n, name, now, extra])
+        self.used = {v: t for v, t in self.used.items() if now - t < self.cool}
+        self.used[voter] = now
+        return {"ok": True, "wait": self.cool}
+
+    def view(self, now=None) -> dict:
+        now = time.time() if now is None else now
+        return {"n": self.n, "items": [x[:2] + x[3:] for x in self.items if now - x[2] < TOSS_KEEP_S]}
+
+
 class Party(sp_race.Race, sp_pijl.Pijl):
     def __init__(self, cfg: dict):
         self.cfg = cfg
@@ -486,6 +524,8 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         self.round = None                    # {id, title, artist, start, until, reveal_until, guesses{voter: {...}}}
         self.scores = {}                     # voter -> {"name", "pts", "quiz", "bingo", "next"}
         self.names = {}                      # voter -> name
+        self.logs, self.rockets = Toss(30, 4), Toss(20, 12)   # logs on the fire, fireworks with a name
+        self.shots, self.finale_at, self.finales = [], 0, Toss(0, 1)   # who set off fireworks lately; when the finale comes; the last one
         self.winner_until = 0.0              # "Winnaar van de avond" on the screens until then
         self.winner_kind = "winner"          # ... or "stand": the Tussenstand
         # Messages
@@ -1365,6 +1405,44 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         return "".join(" " if c == " " else c if k == 0 and self.tek["until"] - now <= 30 else "_" for k, c in enumerate(w))
 
     # ---------- emoji's ----------
+    # ---------- the fireplace ----------
+    def hello(self, voter: str, name: str):
+        """A guest told their name, before playing anything: enough for a stocking at the fire."""
+        name = _clean(name, 24)
+        if name:
+            self.names[voter] = name
+
+    def socks(self, now=None) -> list:
+        """The names on the stockings: guests who had their page open in the last three hours, the newest 40."""
+        now = time.time() if now is None else now
+        return [n for v, n in self.names.items() if n and n != "Gast" and now - self.guests_seen.get(v, 0) < 3 * 3600][-40:]
+
+    def toss(self, what: "Toss", voter: str, name: str, now=None, extra: str = "") -> dict:
+        """A guest throws a log on the fire (self.logs) or sets off fireworks (self.rockets)."""
+        self.hello(voter, name)
+        return what.throw(voter, self.names.get(voter) or "Iemand", now, extra)
+
+    def shoot(self, voter: str, name: str, wish=None, year: int = 0, now=None) -> dict:
+        """Fireworks with the guest's name, and one of WISHES (its number) if they chose one. Enough guests at the same time
+        get a finale together, a few seconds later so that others can still join."""
+        now = time.time() if now is None else now
+        extra = WISHES[wish].format(year=year) if type(wish) is int and 0 <= wish < len(WISHES) else ""
+        out = self.toss(self.rockets, voter, name, now, extra)
+        if out["ok"]:
+            self.shots = [x for x in self.shots if now - x[2] < TOGETHER_S + FINALE_WAIT_S and x[0] != voter] + [[voter, self.names.get(voter) or "Iemand", now]]
+            last = max(self.finales.used.values(), default=0)
+            if not self.finale_at and now - last >= FINALE_EVERY_S and sum(now - x[2] < TOGETHER_S for x in self.shots) >= TOGETHER:
+                self.finale_at = now + FINALE_WAIT_S
+        return out
+
+    def finale(self, now=None) -> dict:
+        """For the screens: the finale, once it is time."""
+        now = time.time() if now is None else now
+        if self.finale_at and now >= self.finale_at:
+            self.finales.throw("all", [x[1] for x in self.shots][-8:], now)
+            self.finale_at, self.shots = 0, []
+        return self.finales.view(now)
+
     def emoji(self, voter: str, taps, now=None) -> dict:
         """taps: how often each of EMOJI was tapped since the last time. After EMO_TAPS the guest waits EMO_COOL_S; the rest
         is dropped. Returns the seconds still to wait (0: go on)."""
@@ -1996,7 +2074,8 @@ class Party(sp_race.Race, sp_pijl.Pijl):
 
     def admin(self) -> dict:
         b = self.bingo
-        return {"upnext": self.cfg.get("upnext", 3), "lyric_delay": self.cfg.get("lyric_delay", 0), "decor": self.cfg.get("decor", "auto"), "yearclock": self.cfg.get("yearclock", True),
+        return {"upnext": self.cfg.get("upnext", 3), "lyric_delay": self.cfg.get("lyric_delay", 0), "decor": self.cfg.get("decor", "auto"), "yearclock": self.cfg.get("yearclock", True), "rockets": bool(self.cfg.get("rockets")), "fire_on": bool(self.cfg.get("fire_on")), "fire_sound": self.cfg.get("fire_sound", True),
+                "fire_socks": self.cfg.get("fire_socks", True), "fire_logs": self.cfg.get("fire_logs", True), "fire_full": bool(self.cfg.get("fire_full")),
                 "lyrics_on": self.cfg.get("lyrics_on", True), "reveal_on": self.cfg.get("reveal_on", True),
                 "nine_on": self.cfg.get("nine_on", True),
                 "welcome_text": self.cfg.get("welcome_text", ""), "house_rules": [{**r, "ic": sp_rules.icon(r)} for r in sp_rules.clean(self.cfg.get("house_rules"))],

@@ -1,8 +1,37 @@
 {
-  "version": "5.18.4",
-  "title": "De 999 op je telefoon",
-  "lead": "Met de 999-stand aan wordt nu ook de gastenpagina paars, met de grote 999 op de achtergrond.",
+  "version": "5.19.0",
+  "title": "Haardvuur en siervuurwerk",
+  "lead": "Een open haard met kerst, en met oud & nieuw siervuurwerk dat je gasten zelf afsteken.",
   "releases": [
+    {
+      "version": "5.19.0",
+      "items": [
+        [
+          "flame",
+          "Open haard achter de muziek",
+          "Met de kerstdecoratie brandt er een haard op je schermen, met zacht geknetter. Aanzetten kan bij Decoratie. Met Alleen de haard vult hij het hele scherm.",
+          "sfeer"
+        ],
+        [
+          "users",
+          "Kerstsokken en hout op het vuur",
+          "Wie op de telefoon een naam invult, krijgt een sok aan de schouw. Gasten kunnen ook hout op het vuur gooien.",
+          "sfeer"
+        ],
+        [
+          "sparkles",
+          "Siervuurwerk met namen",
+          "Met oud & nieuw steken gasten vuurwerk af vanaf hun telefoon, met hun naam en een korte wens in de lucht. Knallen er drie of meer tegelijk, dan volgt een grote finale.",
+          "sfeer"
+        ],
+        [
+          "settings",
+          "Alleen de opties van je thema",
+          "Bij Decoratie zie je nu alleen wat bij het gekozen thema hoort.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "5.18.4",
       "items": [

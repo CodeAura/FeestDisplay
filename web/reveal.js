@@ -7,7 +7,7 @@
 // ?reveal=1 always plays it, ?reveal=0 never (and not in the Home Assistant card).
 "use strict";
 const Reveal = (() => {
-  const VERSION = ["5.17", "5.18"];
+  const VERSION = ["5.18", "5.19"];
   // What guests can do: a short handy thing, then an epic one, and the best last. [demo, title, line, the words of an
   // epic one: two short sentences].
   const ITEMS = [

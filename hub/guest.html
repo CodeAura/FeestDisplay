@@ -172,6 +172,9 @@
   button, .btn { display: block; width: 100%; padding: 12px; border-radius: 8px; border: 0; font: inherit; font-weight: 600;
     font-size: 16px; cursor: pointer; text-align: center; text-decoration: none; color: #fff; background: var(--btn, #26352a); }
   .go { background: var(--accent); color: #000; }
+  .wishes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .wishes button { margin: 0; width: auto; padding: 9px 14px; min-height: 40px; font-size: 15px; font-weight: 600; border-radius: 99px; background: #ffffff14; color: inherit; border: 1.5px solid transparent; }
+  .wishes button[aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, transparent); }
   .emos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .emos button { margin: 0; padding: 0; height: 76px; font-size: 48px; line-height: 1; display: grid; place-items: center; background: #ffffff14; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   .emos button img { transition: opacity .3s, filter .3s; }
@@ -455,6 +458,19 @@ function splashIntro(gs, el, logo, hold, done) {
     <div class="song" id="song">…</div>
     <div class="reqnow" id="reqnow" hidden></div>
     <a class="btn" id="song-save" target="_blank" rel="noopener" style="margin-top:12px" hidden><i data-icon="music"></i> Dit nummer opslaan in Spotify</a>
+  </section>
+
+  <section id="fire" hidden>
+    <h2><i data-icon="flame"></i>De haard brandt</h2>
+    <p id="fire-how"></p>
+    <button class="go" id="fire-go">Gooi hout op het vuur</button>
+  </section>
+
+  <section id="shoot" hidden>
+    <h2><i data-icon="rocket"></i>Jouw siervuurwerk</h2>
+    <p id="shoot-how"></p>
+    <div class="wishes" id="wishes" role="group" aria-label="Kies een wens"></div>
+    <button class="go" id="shoot-go">Steek siervuurwerk af</button>
   </section>
 
   <section id="emo" hidden>
@@ -766,6 +782,7 @@ function look() {
 }
 function render() {
   const s = state;
+  tellName(s);
   renderHosts(s);
   renderDjCall(s);
   look();
@@ -856,6 +873,9 @@ function render() {
   }
   $("req-mine").innerHTML = (s.reqs || []).map(r => `<li>${esc(r.title)} <small>${esc(r.artist)}</small> · <b>${REQ_STATE[r.state] || ""}</b></li>`).join("");
 
+  fireShow(s.fire);
+  shootShow(s.rocket);
+  if (s.rocket) renderWishes(s.rocket.wishes);
   $("emo").hidden = !s.emo;
   if (s.emo && !$("emos").children.length)
     $("emos").innerHTML = s.emo.set.map((e, i) => `<button type="button" data-i="${i}" aria-label="${esc(Icon.emoName(e))}">${Icon.emo(e)}</button>`).join("");
@@ -1122,6 +1142,8 @@ function renderTonight(s) {
   if (s.pijl_on) t.push(["pijl", "rocket", "Vuurpijl op scherp", s.pijl_in ? "Je doet mee" : "Doe mee, durf jij te wachten?", !s.pijl_in]);
   if (s.vote_on) t.push(["vote", "skip-forward", "Overslaan", s.voted ? "Je hebt gestemd" : `${s.votes[0]} van ${s.votes[1]} stemmen`, false]);
   if (s.bingo) t.push(["bingo", "grid-3x3", "Muziekbingo", s.bingo.won ? "Je hebt bingo" : "Je kaart staat klaar", false]);
+  if (s.fire) t.push(["fire", "flame", "De haard", "Gooi hout op het vuur", false]);
+  if (s.rocket) t.push(["shoot", "rocket", "Jouw siervuurwerk", "Met je naam in de lucht", false]);
   if (s.emo) t.push(["emo", "sparkles", "Emoji's", "Laat ze over het scherm zweven", false]);
   if (s.msg_on) t.push(["message", "message-square-text", "Berichten", (s.msg_auto ? "Meteen op het scherm" : "De host keurt ze goed") + (s.photos_on === false ? " · zonder foto's" : " · met foto"), false]);
   if (s.req_on) {
@@ -1148,6 +1170,7 @@ function saveName() {
   const n = $("name").value.trim();
   if (!n) { $("name").focus(); return; }
   store("name", n);
+  if (state) { state.name = ""; told = ""; }   // a new name goes to the Hub at once
   editing = false;
   if (state) render();
 }
@@ -1681,6 +1704,53 @@ const shown = id => () => !$(id).hidden;
 const who = () => state && state.dj ? "DJ" : "host";
 // Emoji's: every tap floats up from the button at once; the Hub gets them together. After five taps the buttons rest for ten
 // seconds. The Hub counts too, and its answer goes over this phone's own count (after a reload, for example).
+/** A button that throws something at the screens now and then, with the guest's name. The Hub keeps the time; this only counts down. */
+function tosser(id, action, idle, busy, full, more = () => ({})) {
+  const how = $(id + "-how"), go = $(id + "-go");
+  let until = 0, clock = 0, said = "";
+  const say = t => { if (t !== said) how.textContent = said = t; };
+  const show = () => {
+    const left = Math.ceil((until - Date.now()) / 1000), cool = left > 0;
+    say(cool ? `${busy} Over ${left} ${left === 1 ? "seconde" : "seconden"} kun je weer.` : idle);
+    go.disabled = cool;
+    clearTimeout(clock);
+    if (cool) clock = setTimeout(show, 250);
+  };
+  go.onclick = async () => {
+    go.disabled = true;
+    try {
+      const d = await post(action, { name: store("name"), ...more() });
+      until = Date.now() + d.wait * 1000;
+      show();
+      if (!d.ok) say(full);
+    } catch (e) { go.disabled = false; say(e.message); }
+  };
+  return s => { $(id).hidden = !s; if (s) { if (s.wait) until = Math.max(until, Date.now() + (s.wait - 1) * 1000); show(); } };
+}
+const fireShow = tosser("fire", "log", "Houd het vuur op het grote scherm brandend. Je naam komt erbij te staan.", "Je blok ligt op het vuur.", "Er ligt al veel hout op. Probeer het zo nog eens.");
+const shootShow = tosser("shoot", "rocket", "Het knalt op het grote scherm en schrijft je naam in de lucht. Met drie of meer tegelijk volgt er een grote finale.", "Kijk naar het grote scherm!", "De lucht is al vol. Probeer het zo nog eens.", () => ({ wish }));
+/** The wish that goes with it: one of the Hub's, or none (tap it again). */
+let wish = null, wishKey = "";
+function renderWishes(list) {
+  const key = JSON.stringify([list, wish]);
+  if (key === wishKey) return;
+  wishKey = key;
+  $("wishes").innerHTML = list.map((w, i) => `<button type="button" data-i="${i}" aria-pressed="${i === wish}">${esc(w)}</button>`).join("");
+}
+$("wishes").onclick = e => {
+  const b = e.target.closest("button"), i = b ? +b.dataset.i : -1;
+  if (!b) return;
+  wish = wish === i ? null : i;
+  renderWishes(state.rocket.wishes);
+};
+/** The name, before the guest plays anything: for the stocking at the fire. Also when the Hub has restarted. */
+let told = "";
+function tellName(s) {
+  const n = store("name");
+  if (!n || s.name || told === n) return;
+  told = n;
+  fetch("/api/guest/hello", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voter, name: n }) }).catch(() => { told = ""; });
+}
 const emoTaps = [];
 let emoTimer = 0, emoClock = 0, emoUsed = 0, emoAt = 0, emoUntil = 0, emoSay = "";
 function emoShow() {

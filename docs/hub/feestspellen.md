@@ -49,6 +49,31 @@ In het dashboard, onder **Decoratie** (een eigen onderdeel, ook in de kop), kies
 
 Klik **Opslaan**: de schermen en de gastenpagina's volgen binnen een paar seconden. Met **Voorbeeld** speelt het dashboard de intro van de schermen af met de gekozen decoratie, zodat je ziet hoe het eruitziet zonder dat de schermen veranderen. Staat een apparaat op "minder beweging", dan staat alles stil.
 
+### Haardvuur
+
+Bij **Decoratie** zie je alleen de opties van het gekozen thema: de haard bij **Kerst**, de aftelklok en het siervuurwerk bij **Oud & nieuw**. Kies je **Automatisch**, dan zijn het die van het thema dat nu aanstaat.
+
+Met de decoratie op **kerst** kan er een open haard branden achter de muziek, in plaats van de vage hoes. Zet hem aan bij **Decoratie** met **Haardvuur**. Dat werkt meteen, je hoeft niet op Opslaan te klikken. Hij brandt op alle schermen, ook als er even geen muziek speelt.
+
+- **Kerstsokken met de namen van je gasten:** aan de schouw hangt een sok voor iedereen die op de gastenpagina een naam invult. Zijn het er veel, dan wisselen ze elkaar af. Na drie uur zonder de gastenpagina verdwijnt een sok weer. Op een staand scherm zie je ze alleen bij **Alleen de haard**.
+- **Gasten mogen hout op het vuur gooien:** op de gastenpagina staat **Gooi hout op het vuur**. Er valt een blok in de haard, de vonken vliegen omhoog en de naam komt in beeld. Daarna moet die gast 30 seconden wachten.
+- **Alleen de haard:** de haard vult het hele scherm, met de titel klein in de hoek. De songtekst en Hierna zijn dan weg. Meldingen en spellen komen gewoon door. Standaard staat dit uit.
+- Met **Je hoort de haard zacht knetteren** kies je of je hem ook hoort. Hij blijft altijd onder de muziek, luistert naar de volumeregelaar bij **Geluid** en is stil bij Raad het nummer. Hoor je niets, klik dan één keer op het scherm.
+- Met de 999-stand van juicewrld.io brandt het vuur paars.
+- Is de kerstdecoratie voorbij, dan gaat de haard vanzelf uit. Je keuze blijft bewaard.
+- Trage tv's tekenen het vuur wat eenvoudiger. Staat een apparaat op "minder beweging", dan staat het vuur stil.
+
+### Siervuurwerk met namen
+
+Met de decoratie op **oud & nieuw** kunnen gasten vanaf hun telefoon siervuurwerk afsteken. Zet het aan bij **Decoratie** met **Gasten steken siervuurwerk af** en klik op **Opslaan**. Op de gastenpagina staat dan **Steek siervuurwerk af**.
+
+- Op alle schermen schiet een lichtspoor omhoog, dat openbarst in gekleurde bollen en gouden slierten. De vonken schrijven de naam van de gast in de lucht. Daarna moet die gast 20 seconden wachten.
+- **Een wens erbij:** gasten kiezen als ze willen een korte wens, zoals **Proost!** of **Veel geluk!**, die onder hun naam komt. Het zijn vaste wensen, dus er kan niets anders op je scherm komen.
+- **Samen knallen:** steken drie of meer gasten binnen acht seconden iets af, dan volgt er een grote finale met al hun namen, tot acht tegelijk. Dat kan hoogstens een keer per minuut, en niet tijdens het aftellen en vlak na middernacht.
+- **Om middernacht** krijgt iedereen die op de gastenpagina een naam heeft ingevuld om de beurt vanzelf vuurwerk met zijn naam.
+- Staat **Geluid** aan, dan hoor je het ook. Tijdens het grote aftellen is het stil. Wie in de laatste tien seconden tikt, ziet het vuurwerk na middernacht.
+- Bij een spel, een melding of een pauze wacht het vuurwerk tot het scherm weer vrij is. Op een apparaat met "minder beweging" zie je het niet.
+
 ### Aftellen naar middernacht
 
 Staat de decoratie op **oud & nieuw** (vanzelf met **Automatisch**, of zelf gekozen), dan staat in december bovenaan het scherm een klok die aftelt in dagen, uren, minuten en seconden. Je ziet hem zodra er muziek speelt. Hij gaat alleen uit als iets het hele scherm gebruikt, zoals een melding, een spel of een pauze. Uitzetten kan bij **Decoratie**.

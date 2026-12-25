@@ -279,6 +279,20 @@ const Decor = (() => {
     if (svg) svg.dataset.t = tw = (tw + 1) % 3;
   }, 1200);
 
+  // The guests' rockets (the screens only): who set one off, waiting for their turn, and the names for midnight.
+  let queue = [], guests = [], rocketSeen = null, finaleSeen = null;
+  const covered = () => document.body.classList.contains("quiz") || document.body.classList.contains("reveal")
+    || !!document.querySelector(":is(#notice, #wifibig, #ending, #pause, #slides):not([hidden]), #reveal, #splash:not(.gone)");
+  /** r: { n, items: [[n, name, wish]], names, finale: { n, items: [[n, names]] } }, or null (off). Called with every answer of the Hub. */
+  function named(r) {
+    if (!r) { rocketSeen = finaleSeen = null; queue = []; guests = []; return; }
+    guests = r.names;
+    if (rocketSeen !== null) queue.push(...r.items.filter(([n]) => n > rocketSeen).map(([, name, wish]) => ({ name, wish })));
+    queue = queue.slice(-12);
+    if (finaleSeen !== null) for (const [n, all] of r.finale.items) if (n > finaleSeen) queue.push({ all });
+    rocketSeen = r.n; finaleSeen = r.finale.n;
+  }
+
   // What moves over the page. Snow: soft flakes. Fireworks: now and then a burst of sparks. Confetti: little paper
   // strips tumbling down. Bats: flapping across now and then. Balloons: rising slowly.
   function sky(th) {
@@ -332,6 +346,178 @@ const Decor = (() => {
       }
       rockets.push({ x: W * x, y: H * y, t, len, sway: (Math.random() - .5) * W * (t < rush ? .12 : .04) });
       if (near(t)) noisy((S) => S.rocket(len / 1000, near(t)));
+    };
+    // A guest's own fireworks: a light climbs with a golden tail and opens in big balls and golden threads, and its sparks
+    // write the name in the sky. Beside the figures around midnight, in the corners after it, otherwise under the clock.
+    let big = [], balls = [], words = [], turn = 0, wait = 0, auto = 0;
+    const write = (name, hue, room, tall = 1) => {   // where the sparks fly to: along the strokes of the letters, a little uneven
+      const c = document.createElement("canvas"), q = c.getContext("2d", { willReadFrequently: true });
+      const thin = (px) => `400 ${px}px Inter, system-ui, sans-serif`;
+      let px = Math.min(H * .16, 135 * U) * tall;
+      q.font = thin(px); q.letterSpacing = px * .06 + "px";
+      px *= Math.min(1, room / q.measureText(name).width); q.font = thin(px); q.letterSpacing = px * .06 + "px";
+      const w = c.width = Math.ceil(q.measureText(name).width + px), h = c.height = Math.ceil(px * 1.7);
+      Object.assign(q, { font: thin(px), letterSpacing: px * .06 + "px", textAlign: "center", textBaseline: "middle", fillStyle: "#fff" });
+      q.fillText(name, w / 2, h / 2);
+      const data = q.getImageData(0, 0, w, h).data, gap = px * (light ? .05 : .034), cell = new Map(), pts = [];
+      const near2 = (x, y) => { const a = Math.floor(x / gap), b = Math.floor(y / gap); for (let i = -1; i < 2; i++) for (let l = -1; l < 2; l++) { const o = cell.get((a + i) * 9999 + b + l); if (o && Math.hypot(o[0] - x, o[1] - y) < gap) return true; } return false; };
+      for (let n = 0; n < 26000 && pts.length < (light ? 320 : 900) * (tall < 1 ? .75 : 1); n++) {
+        const x = Math.random() * w, y = Math.random() * h;
+        if (data[((y | 0) * w + (x | 0)) * 4 + 3] < 128 || near2(x, y)) continue;
+        cell.set(Math.floor(x / gap) * 9999 + Math.floor(y / gap), [x, y]);
+        pts.push([x - w / 2, y - h / 2, Math.random(), Math.random()]);
+      }
+      const dot = document.createElement("canvas"); dot.width = dot.height = 32;   // one glowing spark
+      const o = dot.getContext("2d"), l = o.createRadialGradient(16, 16, 0, 16, 16, 16);
+      l.addColorStop(0, "#fff"); l.addColorStop(.16, `hsl(${hue} 100% 90%)`); l.addColorStop(.34, `hsl(${hue} 100% 62% / .6)`); l.addColorStop(1, `hsl(${hue} 100% 50% / 0)`);
+      o.fillStyle = l; o.fillRect(0, 0, 32, 32);
+      return { pts, dot, px, w };
+    };
+    const first = (name) => [...String(name).trim().split(/\s+/)[0]].slice(0, 12).join("");
+    /** Enough guests at once: the screen goes dark, all their shells climb together, every name stays up, and then one big
+     *  bang with Samen! over them. Around midnight there is no room for it (the names came by one by one already). */
+    let show = 0, showLen = 1;
+    const finale = (all, t) => {
+      const wide = W > H, n = all.length, cols = Math.min(wide ? (n === 4 ? 2 : n > 6 ? 4 : 3) : 2, n), rows = Math.ceil(n / cols), last = t + 500 + n * 170 + 1400;
+      show = t; showLen = 1900 + n * 170 + 5600;
+      all.forEach((name, i) => {
+        const row = Math.floor(i / cols), here = row === rows - 1 ? n - row * cols : cols, hue = hues[i % 5];
+        const x = .5 + (i % cols - (here - 1) / 2) * (wide ? .84 / cols : .46), y = (wide ? .56 : .46) + (row - (rows - 1) / 2) * (wide ? .23 : .11) + (wide ? .06 : .05);
+        big.push({ name, hue, t: t + 500 + i * 170, x: W * x, y: H * y, sway: (x < .5 ? 1 : -1) * W * .06, len: 1400, gain: i % 2 ? .4 : .75, small: true, hold: (n - i) * .17 + 2.3, ...write(first(name), hue, W * (wide ? .7 / cols : .4), .85) });
+      });
+      const top = { hue: gold, x: W / 2, y: H * (wide ? .24 : .22), gain: .9 }, w = write("Samen!", gold, W * .7, 1.25);
+      ends.push({ ...top, ...w, t: last + 500, hold: 1.7 });
+      wait = t + showLen - 600;
+    };
+    let ends = [];   // finales whose last bang is still to come
+    const shoot = ({ name, wish = "" }, t) => {
+      const n = turn++, wide = W > H, hot = heat > 0;   // hot: counting down
+      name = first(name);
+      const hue = hues[n % 5], room = W * (wide ? .25 : .8);
+      const [x, y] = nyEl && !hot ? (wide ? [[.15, .17], [.85, .17], [.15, .86], [.85, .86]] : [[.5, .12], [.5, .8], [.5, .2], [.5, .9]])[n % 4]   // the corners, clear of the year and the words
+        : nyEl ? (wide ? [[.15, .3], [.85, .42], [.15, .62], [.85, .7]] : [[.5, .12], [.5, .86], [.5, .2], [.5, .78]])[n % 4]
+        : (wide ? [[.47, .42], [.81, .5], [.5, .6], [.78, .36]] : [[.42, .42], [.58, .54], [.45, .66], [.55, .36]])[n % 4];   // clear of the cover
+      const g1 = t < rush || t < soft || heat ? near(t) : .8;   // on its own, the rest of the evening: well heard
+      const r = { name, hue, t, x: W * x, y: H * y, sway: (x < .5 ? 1 : -1) * W * (wide ? .1 : .16), len: 1500, gain: g1, ...write(name, hue, room) };
+      if (wish) {   // under the name, together in the same place
+        r.under = write(wish, hues[(n + 1) % 5], room, .62);
+        r.lift = r.px * .42;
+      }
+      big.push(r);
+    };
+    /** The shell opens: a big ball in the guest's colour with a second colour in its heart, golden threads that hang down like
+     *  a willow, and two smaller balls beside it a moment later. Every star has a tail; they brake, sink and burn up. */
+    const open = (r, t) => {
+      const z = nyEl || r.small ? .62 : 1, other = hues[(hues.indexOf(r.hue) + 2) % 5], side = Math.random() < .5 ? 1 : -1;
+      const ball = (after, dx, dy, R, n, life, tail, hue, drop, g1 = 0) => {
+        const stars = Array.from({ length: Math.round(n / k) }, () => {   // spread over a ball, seen from the side
+          const a = Math.random() * 6.28, h = Math.random() * 2 - 1, q = Math.sqrt(1 - h * h), v = R * z * U * (.9 + Math.random() * .16);
+          return [Math.cos(a) * q * v, h * v, .75 + Math.random() * .35];
+        });
+        balls.push({ x: r.x + dx * z * U, y: r.y + dy * z * U, t: t + after, stars, life, tail, hue, drop: drop * U, g1: g1 * r.gain });
+      };
+      ball(0, 0, 0, 250, 150, 1.9, .13, r.hue, 38, 1);
+      ball(0, 0, 0, 130, 60, 1.4, .1, other, 30);
+      ball(0, 0, 0, 285, 80, 3.3, .42, gold, 30);
+      if (r.small) return;
+      ball(330, side * 300, -70, 130, 70, 1.5, .11, other, 34, .55);
+      ball(620, -side * 280, 40, 120, 70, 1.5, .11, hues[(hues.indexOf(r.hue) + 3) % 5], 34, .5);
+    };
+    const drawBalls = (t) => {
+      g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+      balls = balls.filter((b) => {
+        const s = (t - b.t) / 1000;
+        if (s < 0) return true;
+        if (b.g1) { const v = b.g1; b.g1 = 0; noisy((S) => S.shell(v)); }
+        const at = (o, q) => { const e = 1 - Math.exp(-3.4 * Math.max(0, q)); return [b.x + o[0] * e, b.y + o[1] * e + b.drop * q * q]; };
+        if (s < .22) {   // the flash of the bang
+          const f = 170 * U * (.5 + s * 3), l = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, f);
+          l.addColorStop(0, `rgba(255,250,235,${.8 * (1 - s / .22)})`); l.addColorStop(1, "rgba(255,240,210,0)");
+          g.globalAlpha = 1; g.fillStyle = l; g.fillRect(b.x - f, b.y - f, 2 * f, 2 * f);
+        }
+        const left = Math.max(0, 1 - s / b.life), glow = Math.pow(left, .8);
+        for (const [w, light1, a, far] of [[2, 56, .28, 2.4], [3.4, 58, .5, 1], [1.5, 84, .95, .6]]) {   // the fading end of the tail, the coloured glow, and the hot thread in it
+          g.strokeStyle = `hsl(${b.hue} 100% ${light1}%)`; g.lineWidth = w * U; g.globalAlpha = a * glow;
+          g.beginPath();
+          for (const o of b.stars) {
+            if (s > b.life * o[2]) continue;
+            if (left < .45 && Math.random() < .4) continue;   // burning up they flicker
+            const [x, y] = at(o, s), [x0, y0] = at(o, s - b.tail * far);
+            g.moveTo(x0, y0); g.lineTo(x, y);
+          }
+          g.stroke();
+        }
+        return s < b.life;
+      });
+      g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+    };
+    const guestRockets = (t) => {
+      if (t > wait && t > hush && !covered()) {
+        // The minute after midnight everybody who is here gets one, in turn, also without a tap.
+        if (!queue.length && t < rush && guests.length && t > auto) { queue.push({ name: guests[turn % guests.length] }); auto = t + 2600; }
+        if (queue.length) {
+          const q = queue.shift();
+          wait = t + 1100;
+          if (!q.all) shoot(q, t); else if (!nyEl && !heat) finale(q.all, t);
+        }
+      }
+      if (show && t - show < showLen) {   // the finale: everything behind it goes dark
+        g.globalAlpha = .72 * Math.min(1, (t - show) / 600, (show + showLen - t) / 900); g.fillStyle = "#05030c"; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+      }
+      ends = ends.filter((r) => { if (t < r.t) return true; open(r, t); words.push({ ...r, t: t + 200 }); return false; });
+      big = big.filter((r) => {   // on its way up: a ball of light with a long golden tail
+        if (t < r.t) return true;
+        if (!r.off) { r.off = true; if (r.gain) noisy((S) => S.rocket(r.len / 1000, r.gain)); }
+        const p = Math.min(1, (t - r.t) / r.len), up = 1 - Math.pow(1 - p, 1.8);
+        const x = r.x - r.sway * (1 - up) * (1 - up) + Math.sin(p * 26) * 3 * U * (1 - p), y = H + 30 * U + (r.y - H - 30 * U) * up;
+        if (p < 1) {
+          for (let i = 0; i < 12 / k; i++) sparks.push({ x: x + (Math.random() - .5) * 5 * U, y: y + Math.random() * 16 * U, vx: (Math.random() - .5) * 1.1 * U, vy: (.6 + Math.random() * 2.6) * U, life: .2 + Math.random() * .55 * (1 - .4 * p), hue: gold - 6 + Math.random() * 10 });
+          const d = (64 + Math.random() * 16) * U;
+          g.globalCompositeOperation = "lighter"; g.drawImage(r.dot, x - d / 2, y - d / 2, d, d); g.drawImage(r.dot, x - d / 5, y - d / 5, d * .4, d * .4); g.globalCompositeOperation = "source-over";
+          return true;
+        }
+        open(r, t);
+        words.push({ ...r, y: r.y - (r.lift || 0), from: r.lift || 0, t: t + 250 });   // the name comes out of the middle of it
+        if (r.under) words.push({ ...r, ...r.under, y: r.y + r.px * .42 + r.under.px * .2, from: -r.px * .42, t: t + 600 });
+        return false;
+      });
+      drawBalls(t);
+      words = words.filter((r) => {
+        const s = (t - r.t) / 1000, more = r.hold || 0, END = 4.6 + more, size = Math.max(5, r.px * .105);
+        if (s < 0) return true;
+        // One spark's way: shot out of the bang, braking at its place in a letter, hanging there while it slowly sinks, and
+        // then, each in its own time, falling with a tail until it has burnt up.
+        const at = ([px, py, z, y], q) => {
+          const p = 1 - Math.pow(1 - Math.min(1, Math.max(0, q) / (.5 + .35 * z)), 3.2), f = Math.max(0, q - 2.7 - more - .7 * y);
+          return [r.x + px * p + (z - .5) * 46 * U * f, r.y + py * p + (r.from || 0) * (1 - p) + 3 * U * Math.min(q, 4) * q + (50 + 150 * z) * U * f * f];
+        };
+        g.save();
+        const dusk = Math.min(1, s * 3) * Math.max(0, Math.min(1, (3.6 + more - s) / .8));   // its smoke, so it stands out on a bright picture too
+        g.translate(r.x, r.y); g.scale(1, Math.min(1, r.px * 1.7 / r.w));
+        const sm = g.createRadialGradient(0, 0, 0, 0, 0, r.w * .62); sm.addColorStop(0, `rgba(8,6,14,${.5 * dusk})`); sm.addColorStop(.6, `rgba(8,6,14,${.3 * dusk})`); sm.addColorStop(1, "rgba(8,6,14,0)");
+        g.fillStyle = sm; g.fillRect(-r.w, -r.w, 2 * r.w, 2 * r.w);
+        g.restore();
+        g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+        g.strokeStyle = `hsl(${r.hue} 100% 66%)`; g.lineWidth = r.px * .02;
+        g.globalAlpha = .55 * Math.max(0, Math.min(1, (END - s) / .9));
+        g.beginPath();   // the tails, while they fly and while they fall
+        for (const o of r.pts) {
+          if (s > .8 && s < 2.75 + more + .7 * o[3]) continue;
+          const [x, y] = at(o, s), [x0, y0] = at(o, s - (s < .8 ? .07 : .16));
+          g.moveTo(x0, y0); g.lineTo(x, y);
+        }
+        g.stroke();
+        for (const o of r.pts) {
+          const [x, y] = at(o, s), z = o[2], life = Math.min(1, Math.max(0, (3.6 + more + .9 * o[3] - s) / .9));
+          if (!life) continue;
+          const flash = Math.random() < .035, d = size * (.75 + .6 * z) * (flash ? 1.7 : 1) * (.5 + .5 * life);
+          g.globalAlpha = life * (flash ? 1 : .62 + .38 * Math.sin(t / (45 + 70 * z) + z * 90));
+          g.drawImage(r.dot, x - d / 2, y - d / 2, d, d);
+          if (s > .7 && s < 3 + more && Math.random() < .006 / k) sparks.push({ x, y, vx: (Math.random() - .5) * U, vy: Math.random() * U, life: .3 + Math.random() * .25, hue: r.hue });   // embers drip off
+        }
+        g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+        return s < END;
+      });
     };
     const bat = (b, t) => {
       const s = b.r, f = Math.sin(t / 90 + b.d) * .6;   // wings up and down
@@ -432,6 +618,7 @@ const Decor = (() => {
         }
         g.globalCompositeOperation = "source-over";
         sparks = sparks.filter((s) => s.life > 0);
+        if (!calm) guestRockets(t);
       }
       if (!calm) raf = requestAnimationFrame(draw);
     };
@@ -760,5 +947,5 @@ const Decor = (() => {
 
   if (forced) set(forced);
   if (preview) newyear(true);
-  return { set, newyear, THEMES };
+  return { set, newyear, rockets: named, THEMES };
 })();
