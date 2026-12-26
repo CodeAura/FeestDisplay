@@ -550,6 +550,7 @@
 <script>
 (() => {
   const el = document.getElementById("splash");
+  document.body.dataset.soundHint = "seen";   // the note "click for sound" is for the screens
   let seen = false;
   try { seen = sessionStorage.getItem("gast.intro") === "1"; sessionStorage.setItem("gast.intro", "1"); } catch {}
   if (seen) { el.remove(); return; }
@@ -2381,6 +2382,7 @@ function revealStart(newGuest) {
       .from(btns.children, { y: 16, opacity: 0, duration: .4, ease: "power3.out", stagger: .08 }, .35);
   };
   const show = i => {
+    if (typeof Sound !== "undefined") Sound.play(i ? "slide" : "eiland");
     if (i >= REVEAL.length) return finish();
     at = i;
     tl && tl.kill();
@@ -2451,6 +2453,7 @@ $("wie").onsubmit = e => {
   if (navigator.vibrate) navigator.vibrate(12);
   if (!window.gsap || matchMedia("(prefers-reduced-motion: reduce)").matches) return away();
   const hoi = document.createElement("div");
+  if (typeof Sound !== "undefined") { Sound.play("naam"); gsap.delayedCall(1.4, () => Sound.play("spopen")); }   // your name lands, and the page opens
   hoi.id = "hoi"; hoi.innerHTML = "<small>Leuk dat je er bent</small><b></b>";
   document.body.append(hoi);
   hoi.lastChild.replaceChildren(...[...n].map(c => { const l = document.createElement("i"); l.textContent = c === " " ? "\u00a0" : c; return l; }));

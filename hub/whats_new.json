@@ -1,8 +1,37 @@
 {
-  "version": "6.0.4",
-  "title": "Het dashboard op je telefoon",
-  "lead": "Het dashboard werkt nu prettig op een telefoon, met een menu onderaan en overal de nieuwe symbolen.",
+  "version": "6.1.0",
+  "title": "Een nieuw geluid",
+  "lead": "Nieuwe, warme geluiden in de hele app, met eigen instrumenten voor elk thema en voor de 999-stand.",
   "releases": [
+    {
+      "version": "6.1.0",
+      "items": [
+        [
+          "volume-2",
+          "Nieuwe geluiden",
+          "Warme, ronde tonen die gelijklopen met de animaties, op de schermen, de gastenpagina en in het dashboard.",
+          "sfeer"
+        ],
+        [
+          "party-popper",
+          "Elk thema een eigen klank",
+          "Van een accordeon met carnaval tot hoeven op het dak met Sinterklaas. De 999-stand heeft een gitaar en een diepe bas.",
+          "sfeer"
+        ],
+        [
+          "play",
+          "Hier beluisteren",
+          "Kies bij Geluid een moment en een thema, en hoor het op je eigen apparaat. De schermen blijven stil.",
+          "sfeer"
+        ],
+        [
+          "sparkles",
+          "Geluid bij het opstarten",
+          "Ook het opstartscherm van de Hub heeft nu geluid. Je zet het uit met Geluidjes in dit dashboard.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.0.4",
       "items": [

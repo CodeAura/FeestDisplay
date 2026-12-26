@@ -13,8 +13,8 @@ import wave
 
 RATE = 22050
 # (frequency, start, how long it rings, how loud)
-NOTES = [(523.25, 0.0, 0.32, 0.28), (783.99, 0.13, 0.32, 0.28), (659.25, 0.26, 0.32, 0.28), (1046.5, 0.39, 0.32, 0.28),
-         (1318.5, 0.56, 1.3, 0.20), (1568.0, 0.61, 1.3, 0.20), (2093.0, 0.74, 1.2, 0.10)]
+NOTES = [(261.63, 0.0, 0.5, 0.26), (392.0, 0.13, 0.5, 0.26), (261.63, 0.26, 0.5, 0.26), (523.25, 0.39, 0.5, 0.26),
+         (392.0, 0.56, 1.5, 0.19), (523.25, 0.572, 1.5, 0.19), (659.25, 0.584, 1.5, 0.19)]
 
 
 def make(path: pathlib.Path) -> None:
@@ -23,8 +23,9 @@ def make(path: pathlib.Path) -> None:
         first = int(at * RATE)
         for i in range(int(dur * RATE)):
             t = i / RATE
-            fade = min(1, t / 0.006) * math.exp(-4.6 * t / dur) * min(1, (dur - t) / 0.02)
-            out[first + i] += vol * fade * (math.sin(2 * math.pi * f * t) + 0.18 * math.sin(4 * math.pi * f * t))
+            fade = min(1, t / 0.012) * math.exp(-4.6 * t / dur) * min(1, (dur - t) / 0.02)
+            out[first + i] += vol * fade * (   # soft keys: warm, with the octave under it and a hammer that is gone at once
+                math.sin(2 * math.pi * f * t + 0.9 * math.exp(-9 * t) * math.sin(2 * math.pi * f * t)) + 0.4 * math.sin(math.pi * f * t))
     data = array.array("h", (int(max(-1, min(1, x * 1.1)) * 32767) for x in out))
     if sys.byteorder == "big":
         data.byteswap()

@@ -82,6 +82,7 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(getColor(R.color.night));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);   // the dashboard's startup sounds
         s.setDomStorageEnabled(true);   // the dashboard keeps its PIN and choices in localStorage
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);

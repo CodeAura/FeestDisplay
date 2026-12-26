@@ -1,6 +1,6 @@
-// FeestDisplay's sounds, made in code (Web Audio): no sound files; only the bangs of the fireworks are a recording (fireworks.js). One family of soft,
-// round tones (a sine with a touch of its octave, a quick attack and a ringing tail), so a ding, a fanfare and the
-// wheel's ticks sound like they belong together. Short on purpose: the music plays from the speaker, these only mark
+// FeestDisplay's sounds, made in code (Web Audio): no sound files; only the bangs of the fireworks are a recording (fireworks.js).
+// Every moment is written once and played on a kit: soft, warm keys normally, and each decoration and the 999-stand has its own
+// instruments, drums and tune. Short on purpose: the music plays from the speaker, these only mark
 // a moment. The screens play them when the Hub says so (one screen, or all); the guest page only a tap under a finger.
 "use strict";
 const Sound = (() => {
@@ -85,320 +85,296 @@ const Sound = (() => {
     return c;
   }
 
-  /** One tone: frequency f (Hz) at time t (s from now), length len, loudness g, shape: "bell" rings, "soft" fades. */
-  function tone(c, f, t, len, g, shape = "bell", type = "sine") {
-    const at = c.currentTime + t, o = c.createOscillator(), o2 = c.createOscillator(), a = c.createGain(), b = c.createGain();
+  // ---- The building blocks -----------------------------------------------------------------------------------------
+  // A small room gives every sound the same space, a sine that shakes another one (FM) gives keys, bells and mallets,
+  // and one long piece of noise is cut up for everything with air in it: cheap enough for a TV.
+  const F = m => 440 * Math.pow(2, (m - 69) / 12);   // MIDI number to Hz (C5 = 72)
+  let space = null, grain = null;
+  function hall(c) {
+    if (space) return space;
+    const R = c.sampleRate, n = Math.ceil(R * 1.1), b = c.createBuffer(2, n, R), echo = c.createConvolver();
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { const p = i / n; y += (Math.random() * 2 - 1 - y) * (0.7 - 0.5 * p); d[i] = y * Math.exp(-6 * p); } }
+    echo.buffer = b; space = c.createGain(); space.connect(echo); echo.connect(master);
+    return space;
+  }
+  function sand(c) {
+    if (grain) return grain;
+    const n = c.sampleRate * 2, d = (grain = c.createBuffer(1, n, c.sampleRate)).getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return grain;
+  }
+  /** What every voice goes through: attack (a), a while at full strength (hold, 0 to 1 of len), and out. wet: how much room. */
+  function env(c, t, len, g, { a = 0.004, hold = 0, wet = 0.18, pan = 0 } = {}) {
+    const at = c.currentTime + t, e = c.createGain();
+    e.gain.setValueAtTime(0.0001, at); e.gain.exponentialRampToValueAtTime(g, at + a);
+    if (hold) e.gain.setValueAtTime(g, at + Math.max(a, len * hold));
+    e.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    let to = e;
+    if (pan && c.createStereoPanner) { to = c.createStereoPanner(); to.pan.value = pan; e.connect(to); }
+    to.connect(master);
+    if (wet) { const w = c.createGain(); w.gain.value = wet; to.connect(w); w.connect(hall(c)); }
+    return e;
+  }
+  function osc(c, to, f, t, len, type = "sine", g = 1) {
+    const at = c.currentTime + t, o = c.createOscillator();
     o.type = type; o.frequency.value = f;
-    o2.type = "sine"; o2.frequency.value = f * 2;   // the octave: what makes it round rather than a beep
-    b.gain.value = shape === "bell" ? 0.25 : 0.12;
-    o2.connect(b); b.connect(a); o.connect(a); a.connect(master);
-    a.gain.setValueAtTime(0.0001, at);
-    a.gain.exponentialRampToValueAtTime(g, at + 0.008);
-    a.gain.exponentialRampToValueAtTime(0.0001, at + len);
-    o.start(at); o2.start(at); o.stop(at + len + 0.05); o2.stop(at + len + 0.05);
+    if (g === 1) o.connect(to); else { const a = c.createGain(); a.gain.value = g; o.connect(a); a.connect(to); }
+    o.start(at); o.stop(at + len + 0.05);
+    return o;
   }
-
-  /** A short burst of filtered noise: the wheel's click and the stop. */
-  function noise(c, t, len, g, freq) {
-    const at = c.currentTime + t, n = Math.max(1, Math.floor(c.sampleRate * len));
-    const buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain();
-    s.buffer = buf; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.2;
-    a.gain.value = g;
-    s.connect(f); f.connect(a); a.connect(master);
-    s.start(at);
+  /** FM: ratio says what it is made of (whole: warm, odd: metal), index how bright the stroke is, die how fast that goes. */
+  function fm(c, f, t, len, g, ratio, index, die, o) {
+    const e = env(c, t, len, g, o), at = c.currentTime + t, car = osc(c, e, f, t, len), m = c.createOscillator(), d = c.createGain();
+    m.frequency.value = f * ratio; d.gain.setValueAtTime(f * ratio * index, at); d.gain.exponentialRampToValueAtTime(0.01, at + die);
+    m.connect(d); d.connect(car.frequency); m.start(at); m.stop(at + len + 0.05);
+    return e;
   }
+  /** A plain round tone. shape: "bell" rings, "soft" fades. */
+  function tone(c, f, t, len, g, shape = "bell", type = "sine") {
+    const e = env(c, t, len, g, { a: 0.006, wet: shape === "bell" ? 0.2 : 0.1 });
+    osc(c, e, f, t, len, type); osc(c, e, f * 2, t, len, "sine", shape === "bell" ? 0.2 : 0.1);
+  }
+  /** A short burst of filtered noise: a click, a tick, the skin of a drum. */
+  function noise(c, t, len, g, freq, Q = 1.2) {
+    const at = c.currentTime + t, s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain();
+    s.buffer = sand(c); s.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = Q;
+    a.gain.setValueAtTime(g, at); a.gain.linearRampToValueAtTime(0, at + len);
+    s.connect(f); f.connect(a); a.connect(master); s.start(at, Math.random() * 1.9); s.stop(at + len + 0.01);
+  }
+  /** Air that moves: noise whose filter goes from f0 to f1 while it crosses the room. */
+  function sweep(c, t, len, g, f0, f1) {
+    const at = c.currentTime + t, s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
+    s.buffer = sand(c); s.loop = true; f.type = "bandpass"; f.Q.value = 0.9;
+    f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at + len);
+    const top = at + len * (f1 > f0 ? 0.72 : 0.25);
+    a.gain.setValueAtTime(0, at); a.gain.linearRampToValueAtTime(g * 1.05, top); a.gain.linearRampToValueAtTime(0, at + len);
+    if (p.pan) { const side = f1 > f0 ? 0.55 : -0.55; p.pan.setValueAtTime(-side, at); p.pan.linearRampToValueAtTime(side, at + len); }
+    s.connect(f); f.connect(a); a.connect(p); p.connect(master); s.start(at, Math.random()); s.stop(at + len + 0.02);
+  }
+  /** Something heavy lands. */
+  const boem = (c, t = 0, g = 1) => { thud(c, 125, 46, t, 0.5, 0.5 * g); noise(c, t, 0.09, 0.8 * g, 170); noise(c, t, 0.012, 0.35 * g, 2400); };
 
-  const N = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, E6: 1318.5, G6: 1568, C7: 2093 };
+  // ---- The instruments ---------------------------------------------------------------------------------------------
+  /** FeestDisplay's own voice: soft keys. A felt hammer on a warm, round tone with the octave under it, nothing that tinkles. */
+  const keys = (c, f, t, len, g, pan = 0) => {
+    const l = len + 0.4, e = env(c, t, l, g * 0.82, { a: 0.012, hold: 0.12, wet: 0.22, pan }), p = c.createBiquadFilter(), at = c.currentTime + t, m = c.createOscillator(), d = c.createGain();
+    p.type = "lowpass"; p.frequency.setValueAtTime(Math.min(4200, f * 5), at); p.frequency.exponentialRampToValueAtTime(f * 1.8, at + 0.35); p.connect(e);
+    const o = osc(c, p, f, t, l); osc(c, p, f * 1.003, t, l, "triangle", 0.5); osc(c, p, f / 2, t, l, "sine", 0.45);
+    m.frequency.value = f; d.gain.setValueAtTime(f * 0.9, at); d.gain.exponentialRampToValueAtTime(f * 0.08, at + 0.25); m.connect(d); d.connect(o.frequency); m.start(at); m.stop(at + l);
+  };
+  /** Brass: the sound opens as it is blown. */
+  const brass = (c, f, t, len, g) => {
+    const e = env(c, t, len + 0.08, g, { a: 0.025, hold: 0.6, wet: 0.2 }), at = c.currentTime + t, l = c.createBiquadFilter();
+    l.type = "lowpass"; l.Q.value = 1.5; l.frequency.setValueAtTime(f * 1.2, at); l.frequency.exponentialRampToValueAtTime(Math.min(9000, f * 5), at + 0.06); l.frequency.exponentialRampToValueAtTime(f * 2, at + len + 0.08);
+    l.connect(e); osc(c, l, f * 0.997, t, len + 0.08, "sawtooth", 0.62); osc(c, l, f * 1.004, t, len + 0.08, "sawtooth", 0.62);
+  };
+  /** A plucked steel string (a burst of noise going round, a little duller each time), made once and played at any pitch. */
+  let string = null;
+  function pluck(c, f, t, len, g, pan = 0) {
+    if (!string) {
+      const R = c.sampleRate, N = Math.round(R / 220), n = Math.ceil(R * 2.4), d = (string = c.createBuffer(1, n, R)).getChannelData(0);
+      let y = 0; for (let i = 0; i <= N; i++) { y += (Math.random() * 2 - 1 - y) * 0.55; d[i] = y; }
+      for (let i = N + 1; i < n; i++) d[i] = 0.4985 * (d[i - N] + d[i - N - 1]);
+      let top = 0; for (const x of d) top = Math.max(top, Math.abs(x)); for (let i = 0; i < n; i++) d[i] /= top;
+      string.hz = R / (N + 0.5);
+    }
+    const s = c.createBufferSource(), e = env(c, t, Math.max(0.5, len + 0.7), g, { a: 0.002, hold: 0.3, wet: 0.5, pan });
+    s.buffer = string; s.playbackRate.value = f / string.hz; s.connect(e); s.start(c.currentTime + t);
+  }
+  // Sleigh bells: eight little bells shaken together, struck once in a buffer.
+  let bel = null;
+  function sleigh(c, t, g = 1, n = 5) {
+    if (!bel) {
+      const R = c.sampleRate, d = (bel = c.createBuffer(1, Math.ceil(R * 0.4), R)).getChannelData(0);
+      for (let b = 0; b < 8; b++) { const f = 2300 * Math.pow(2.3, b / 7), from = Math.floor(R * Math.random() * 0.03);
+        [[1, 1, 0.09], [1.53, 0.7, 0.06], [2.24, 0.4, 0.035]].forEach(([k, a, die]) => { const w = 2 * Math.PI * f * k / R; if (w < 2.9) for (let i = from; i < d.length; i++) d[i] += Math.sin(w * (i - from)) * a * 0.09 * Math.exp((from - i) / (die * R)); }); }
+      for (let i = 0, e = Math.floor(R * 0.02); i < e; i++) d[d.length - 1 - i] *= i / e;
+    }
+    for (let i = 0; i < n; i++) { const s = c.createBufferSource(), a = c.createGain(); s.buffer = bel; s.playbackRate.value = 0.94 + Math.random() * 0.12; a.gain.value = 0.85 * g * (i % 2 ? 0.55 : 1); s.connect(a); a.connect(master); s.start(c.currentTime + t + i * 0.09); }
+  }
+  const snaar = (c, t, g) => { noise(c, t, 0.13, 0.85 * g, 2300, 0.6); thud(c, 230, 150, t, 0.1, 0.2 * g); };   // a snare drum
 
+  // ---- The kits ----------------------------------------------------------------------------------------------------
+  // A kit is what a day sounds like: an instrument (v), a percussion (hit), four notes going up (up), two going down
+  // (down), a tune with its first notes for a notice (motif) and a new game (call), and a scale for what guests do.
+  // Every moment below is written once and played on the kit of today, so the timing fits the pictures on all of them.
+  // The tunes are free of rights (a folk tune or a composer long gone) or our own.
+  const DUR = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], MOL = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24];
+  const HUIS = { v: keys, hit: (c, t, g = 1) => { thud(c, 150, 62, t, 0.24, 0.32 * g); noise(c, t, 0.04, 0.3 * g, 1500, 0.7); }, up: [60, 67, 72, 76], down: [67, 60], beat: 0.15, motif: 2, call: 4, scale: DUR,
+    wifi: [[60, 0, 0.12], [67, 0.17, 0.12], [74, 0.34, 0.14], [79, 0.56, 0.8]],
+    tune: [[67, 0, 1], [72, 1, 1], [74, 2, 1], [76, 3, 2], [74, 5, 1], [72, 6, 1], [79, 7, 4]] };
+  const JINGLE = [[88, 0, 1], [88, 1, 1], [88, 2, 2], [88, 4, 1], [88, 5, 1], [88, 6, 2], [88, 8, 1], [91, 9, 1], [84, 10, 1.5], [86, 11.5, 0.5], [88, 12, 4]];
+  const DAYS = {
+    // A celesta and a strap of sleigh bells; Deck the Halls (Welsh, 16th century).
+    kerst: { v: (c, f, t, len, g, pan) => { const e = fm(c, f, t, len + 0.6, g, 3, 0.35, 0.2, { wet: 0.4, pan }); osc(c, e, f * 4, t, 0.3, "sine", 0.1); }, hit: sleigh, scale: DUR,
+      wifi: [[84, 0, 0.16], [91, 0.17, 0.16], [88, 0.34, 0.16], [96, 0.51, 0.8]], up: [79, 84, 88, 91], down: [83, 79], beat: 0.17, motif: 5, call: 8,
+      tune: [[91, 0, 1.5], [89, 1.5, 0.5], [88, 2, 1], [86, 3, 1], [84, 4, 1], [86, 5, 1], [88, 6, 1], [84, 7, 1], [86, 8, 0.5], [88, 8.5, 0.5], [89, 9, 0.5], [86, 9.5, 0.5], [88, 10, 1.5], [86, 11.5, 0.5], [84, 12, 1], [83, 13, 1], [84, 14, 3]] },
+    // A warm organ of chimes, a cork and the bubbles after it; Auld Lang Syne.
+    oudnieuw: { v: (c, f, t, len, g, pan) => { const e = fm(c, f, t, len + 0.4, g * 0.75, 1, 0.8, 0.3, { a: 0.012, hold: 0.2, wet: 0.35, pan }); osc(c, e, f * 1.004, t, len + 0.4, "triangle", 0.5); osc(c, e, f / 2, t, len + 0.4, "sine", 0.5); }, scale: DUR,
+      hit: (c, t, g = 1) => { thud(c, 520, 170, t, 0.09, 0.5 * g); noise(c, t, 0.03, 1.1 * g, 1100); for (let i = 0; i < 7; i++) { const f = 1300 + Math.random() * 2300; fm(c, f, t + 0.08 + i * 0.045 + Math.random() * 0.03, 0.05, 0.09 * g, 1, 0.4, 0.03, { wet: 0, pan: Math.random() - 0.5 }); } },
+      wifi: [[77, 0, 0.12], [84, 0.13, 0.12], [89, 0.26, 0.3], [93, 0.56, 0.9]], up: [77, 81, 84, 89], down: [77, 72], beat: 0.2, motif: 4, call: 5,
+      tune: [[72, 0, 1], [77, 1, 1.5], [77, 2.5, 0.5], [77, 3, 1], [81, 4, 1], [79, 5, 1.5], [77, 6.5, 0.5], [79, 7, 1], [81, 8, 3]] },
+    // A brass band with a marching drum; the Wilhelmus.
+    koningsdag: { v: (c, f, t, len, g) => { brass(c, f, t, len, g * 0.72); osc(c, env(c, t, len, g * 0.35, { a: 0.02, hold: 0.5 }), f / 2, t, len, "triangle"); }, scale: DUR,
+      hit: (c, t, g = 1) => { thud(c, 110, 58, t, 0.26, 0.5 * g); [0, 0.07, 0.14].forEach((x, i) => snaar(c, t + x, (i === 2 ? 0.8 : 0.4) * g)); },
+      wifi: [[67, 0, 0.13], [67, 0.16, 0.13], [74, 0.32, 0.22], [79, 0.56, 0.6]], up: [67, 71, 74, 79], down: [74, 67], beat: 0.24, motif: 3, call: 6,
+      tune: [[74, 0, 1], [79, 1, 1], [79, 2, 1], [81, 3, 1], [81, 4, 1], [83, 5, 3]] },
+    // An accordion, a big drum and a cymbal; a tune of our own.
+    carnaval: { v: (c, f, t, len, g, pan) => { const e = env(c, t, len + 0.05, g * 0.7, { a: 0.018, hold: 0.75, wet: 0.15, pan }), l = c.createBiquadFilter(); l.type = "lowpass"; l.frequency.value = 3200; l.connect(e);
+        [[0.994, 0.4, "square"], [1.006, 0.4, "square"], [2.003, 0.35, "sawtooth"]].forEach(([k, a, w]) => osc(c, l, f * k, t, len + 0.05, w, a)); }, scale: DUR,
+      hit: (c, t, g = 1) => { thud(c, 120, 52, t, 0.3, 0.6 * g); noise(c, t, 0.3, 0.4 * g, 7200, 0.5); },
+      wifi: [[79, 0, 0.1], [76, 0.13, 0.1], [79, 0.26, 0.1], [84, 0.42, 0.45]], up: [67, 72, 76, 79], down: [70, 64], beat: 0.15, motif: 4, call: 8,
+      tune: [[67, 0, 0.5], [67, 0.5, 0.5], [72, 1, 1], [76, 2, 1], [72, 3, 1], [79, 4, 1.5], [76, 5.5, 0.5], [84, 6, 2], [79, 8, 1], [81, 9, 1], [83, 10, 1], [84, 11, 3]] },
+    // A singing saw that slides into its notes, a kettledrum and the wind; In the Hall of the Mountain King (Grieg).
+    halloween: { v: (c, f, t, len, g, pan) => { const l = len + 0.18, e = env(c, t, l, g, { a: 0.03, hold: 0.55, wet: 0.5, pan }), at = c.currentTime + t, o = osc(c, e, f, t, l), w = c.createOscillator(), d = c.createGain();
+        o.frequency.setValueAtTime(f * 0.93, at); o.frequency.exponentialRampToValueAtTime(f, at + 0.07); w.frequency.value = 6.2; d.gain.value = f * 0.012; w.connect(d); d.connect(o.frequency); w.start(at); w.stop(at + l);
+        osc(c, e, f / 2, t, l, "triangle", 0.55); osc(c, e, f * 1.498, t, l, "sine", 0.12); }, scale: MOL,
+      hit: (c, t, g = 1) => { thud(c, 98, 73, t, 0.7, 0.45 * g); sweep(c, t, 0.7, 0.3 * g, 900, 240); },
+      wifi: [[62, 0, 0.28], [68, 0.3, 0.28], [65, 0.6, 0.28], [74, 0.9, 0.9]], up: [62, 65, 68, 74], down: [65, 59], beat: 0.19, motif: 5, call: 7,
+      tune: [[71, 0, 0.9], [73, 1, 0.9], [74, 2, 0.9], [76, 3, 0.9], [78, 4, 0.9], [74, 5, 0.9], [78, 6, 1.8], [77, 8, 0.9], [73, 9, 0.9], [77, 10, 1.8], [76, 12, 0.9], [72, 13, 0.9], [76, 14, 1], [71, 16, 3]] },
+    // A music box with a paper trumpet behind it, and a party popper; Happy Birthday (1893).
+    verjaardag: { v: (c, f, t, len, g, pan) => { fm(c, f * 2, t, len + 0.45, g * 0.6, 3.5, 0.4, 0.07, { wet: 0.3, pan }); const e = env(c, t, len, g * 0.6, { a: 0.02, hold: 0.7, wet: 0.1 }), b = c.createBiquadFilter(); b.type = "bandpass"; b.frequency.value = f * 2.4; b.Q.value = 0.8; b.connect(e); osc(c, b, f, t, len, "sawtooth"); }, scale: DUR,
+      hit: (c, t, g = 1) => { noise(c, t, 0.04, 1.2 * g, 1300); thud(c, 300, 110, t, 0.12, 0.35 * g); for (let i = 0; i < 9; i++) noise(c, t + 0.06 + i * 0.035 + Math.random() * 0.02, 0.02, 0.3 * g * (1 - i / 11), 5200 + Math.random() * 2600); },
+      wifi: [[72, 0, 0.12], [79, 0.15, 0.12], [76, 0.3, 0.12], [84, 0.45, 0.2], [88, 0.66, 0.6]], up: [72, 76, 79, 84], down: [72, 67], beat: 0.24, motif: 4, call: 6,
+      tune: [[79, 0, 0.75], [79, 0.75, 0.25], [81, 1, 1], [79, 2, 1], [84, 3, 1], [83, 4, 2.5]] },
+    // A wooden recorder with breath in it, and hooves on the roof; Zie ginds komt de stoomboot (before 1850).
+    sint: { v: (c, f, t, len, g, pan) => { const l = len + 0.1, e = env(c, t, l, g * 0.7, { a: 0.03, hold: 0.7, wet: 0.3, pan }); osc(c, e, f, t, l, "triangle"); osc(c, e, f * 2, t, l, "sine", 0.22); noise(c, t, Math.min(0.12, l), g * 0.7, f * 2, 3); }, scale: DUR,
+      hit: (c, t, g = 1) => [0, 0.12, 0.3, 0.42].forEach((x, i) => knock(c, t + x, (i % 2 ? 0.16 : 0.26) * g, i % 2 ? 2.1 : 1.7)),
+      wifi: [[72, 0, 0.14], [76, 0.16, 0.14], [79, 0.32, 0.5]], up: [72, 76, 79, 84], down: [76, 72], beat: 0.2, motif: 4, call: 6,
+      tune: [[67, 0, 1], [72, 1, 1], [72, 2, 1], [72, 3, 1], [76, 4, 2], [72, 6, 1], [76, 7, 1], [79, 8, 3]] },
+    // The 999-stand: a plucked guitar in a wide room, an 808 and hats that roll, in A minor; a tune of our own.
+    nine: { v: (c, f, t, len, g, pan) => { pluck(c, f, t, len, g * 1.5, pan); osc(c, env(c, t, len + 0.4, g * 0.3, { a: 0.03, wet: 0.5 }), f / 2, t, len + 0.4); }, scale: MOL,
+      hit: (c, t, g = 1) => { thud(c, 165, 46, t, 0.75, 0.6 * g); [0, 0.06, 0.12, 0.24].forEach((x, i) => noise(c, t + x, 0.03, (i ? 0.22 : 0.4) * g, 8800, 0.8)); },
+      wifi: [[69, 0, 0.14], [76, 0.17, 0.14], [84, 0.34, 0.14], [88, 0.51, 0.9]], up: [69, 76, 79, 84], down: [76, 69], beat: 0.3, motif: 4, call: 4,
+      tune: [[69, 0, 1], [76, 0.5, 1], [84, 1, 1], [83, 1.5, 1], [65, 2, 1], [72, 2.5, 1], [81, 3, 1], [79, 3.5, 1], [69, 4, 1], [76, 4.5, 1], [84, 5, 1], [88, 5.5, 3]] },
+  };
+  /** Today's kit. The 999-stand goes over the decoration, as its colours do. */
+  const kit = () => DAYS[document.documentElement.classList.contains("nine") || document.body && document.body.classList.contains("nine") ? "nine" : theme] || HUIS;
+  /** The first n notes of a tune; returns when it is done. */
+  const tune = (c, k, n = k.tune.length, t = 0, g = 0.28) => {
+    k.tune.slice(0, n).forEach(([m, at, len]) => k.v(c, F(m), t + at * k.beat, len * k.beat * 0.92, g));
+    return t + (k.tune[n - 1][1] + k.tune[n - 1][2]) * k.beat;
+  };
+  /** Note i of the four, a run of them, and the top three together, spread over the room. */
+  const nt = (c, k, i, t, len, g, pan) => k.v(c, F(k.up[i]), t, len, g, pan);
+  const run = (c, k, t, gap, last, g) => k.up.forEach((m, i) => k.v(c, F(m), t + i * gap, i === 3 ? last : gap * 1.4, g, i * 0.2 - 0.3));
+  const chord = (c, k, t, len, g) => k.up.slice(1).forEach((m, i) => k.v(c, F(m), t + i * 0.012, len, g, i * 0.4 - 0.4));
+  const roffel = (c, n, gap, g0, g1) => { for (let i = 0; i < n; i++) snaar(c, i * gap, g0 + (g1 - g0) * i / n); };
+
+  // ---- The moments -------------------------------------------------------------------------------------------------
   const SOUNDS = {
     // A guest's tap on the phone: barely there.
-    tap: c => tone(c, 1400, 0, 0.06, 0.12, "soft"),
-    // A notice: two notes, up.
-    ding: c => { tone(c, N.E6, 0, 1.1, 0.32); tone(c, N.B5 * 2, 0.14, 1.4, 0.26); },
-    // The guest wifi large on the screens: a signal that goes looking (three soft pings, each a step wider, like the
-    // arcs of the wifi icon) and connects: two notes together on top.
-    wifi: c => {
-      [N.C5, N.G5, N.D5 * 2].forEach((f, i) => { tone(c, f, i * 0.17, 0.3, 0.3, "bell", "triangle"); tone(c, f, i * 0.17 + 0.085, 0.16, 0.09, "soft"); });
-      tone(c, N.G6, 0.56, 1.2, 0.24); tone(c, N.B5 * 2, 0.62, 1.2, 0.16);
-    },
-    // Belangrijk: three notes down and up, twice as present.
-    alert: c => { [N.A5, N.E5, N.A5].forEach((f, i) => tone(c, f, i * 0.22, 0.9, 0.42, "bell", "triangle")); },
-    // Bingo: a quick run up, landing on a bright top note.
-    bingo: c => { [N.C6, N.E6, N.G6, N.C7].forEach((f, i) => tone(c, f, i * 0.08, i === 3 ? 1.4 : 0.35, 0.3)); },
-    // Winnaar van de avond and midnight: a small fanfare, then the chord rings out.
-    fanfare: c => {
-      [N.C5, N.E5, N.G5].forEach((f, i) => tone(c, f, i * 0.13, 0.3, 0.3, "bell", "triangle"));
-      [N.C6, N.E6, N.G6].forEach(f => tone(c, f, 0.42, 1.6, 0.2, "bell", "triangle"));
-    },
-    // Snelle ronde: someone pressed first. A low, round buzz.
-    buzz: c => { tone(c, 196, 0, 0.45, 0.4, "soft", "square"); tone(c, 147, 0, 0.45, 0.3, "soft", "sawtooth"); },
-    // The wheel's pointer passing a segment, and the stop.
-    tick: c => noise(c, 0, 0.025, 0.5, 3200),
-    clack: c => { noise(c, 0, 0.12, 0.9, 900); tone(c, 140, 0, 0.25, 0.35, "soft"); tone(c, N.C6, 0.08, 0.9, 0.22); },
-    // The games, all in one family: round triangle tones, a soft thump under the big moments.
-    // A question comes up (PubQuiz, Ik heb nog nooit, Raad het nummer, Waarheid of durven): a quick game-show sting.
-    question: c => {
-      noise(c, 0, 0.18, 0.7, 180); tone(c, 98, 0, 0.35, 0.35, "soft");
-      [N.G5, N.C6, N.E6].forEach((f, i) => tone(c, f, 0.04 + i * 0.09, i === 2 ? 0.9 : 0.25, 0.28, "bell", "triangle"));
-    },
-    // The last five seconds of a clock: a woodblock tick, a little higher on the last one (see clock()).
-    tock: c => { noise(c, 0, 0.03, 0.55, 1800); tone(c, 880, 0, 0.09, 0.2, "soft", "triangle"); },
-    tockLast: c => { noise(c, 0, 0.03, 0.7, 2400); tone(c, 1175, 0, 0.12, 0.26, "soft", "triangle"); },
-    // Time's up: two notes down, like a game show's horn, softened.
-    timeup: c => { tone(c, 392, 0, 0.32, 0.34, "soft", "square"); tone(c, 294, 0.26, 0.6, 0.34, "soft", "square"); },
-    // A guest answered: a small pop, so the room hears the answers come in.
-    pop: c => tone(c, 1568 + Math.random() * 240, 0, 0.09, 0.14, "soft", "triangle"),
-    // The answer comes up: a short drum roll, then the chord.
-    reveal: c => {
-      for (let i = 0; i < 9; i++) noise(c, i * 0.045, 0.035, 0.25 + i * 0.04, 260);
-      [N.C6, N.E6, N.G6].forEach(f => tone(c, f, 0.42, 1.3, 0.2, "bell", "triangle"));
-    },
-    decor: () => {},   // only a holiday has a sound for its decoration
-    // Buzz! open: go.
-    // The host starts a game: two calls and a bright chord, so the room looks up.
-    newgame: c => { [0, 0.16].forEach(t => tone(c, N.G5, t, 0.14, 0.32, "bell", "triangle")); noise(c, 0.3, 0.1, 0.5, 600);
-      [N.C6, N.E6, N.G6].forEach(f => tone(c, f, 0.34, 1.1, 0.2, "bell", "triangle")); },
-    go: c => { tone(c, N.E6, 0, 0.12, 0.3, "bell", "triangle"); tone(c, N.A5 * 2, 0.1, 0.5, 0.3, "bell", "triangle"); },
-    // Waarheid of durven: done is a bright run up, skipped a soft "womp womp".
-    yes: c => [N.E5, N.G5, N.C6, N.E6].forEach((f, i) => tone(c, f, i * 0.07, i === 3 ? 0.9 : 0.2, 0.26, "bell", "triangle")),
-    womp: c => { tone(c, 220, 0, 0.35, 0.3, "soft", "sawtooth"); tone(c, 185, 0.32, 0.7, 0.3, "soft", "sawtooth"); },
-    // A soft wrong on a phone: one low note, not a buzzer.
-    nope: c => tone(c, 262, 0, 0.35, 0.22, "soft", "triangle"),
-    // A guest's message comes on the screen: a soft whoosh of air, then a small bell.
-    swoosh: c => { sweep(c, 0, 0.45, 0.35, 400, 3200); tone(c, N.G6, 0.32, 0.7, 0.12); },
-    // A new rule from the wheel: a small bell, twice.
-    rule: c => { tone(c, N.C7, 0, 0.5, 0.16); tone(c, N.G6, 0.12, 0.8, 0.14); },
-    // The wheel lands on Iedereen or Regel: a thump and a cheer of three notes.
-    special: c => { noise(c, 0, 0.2, 0.8, 160); [N.C6, N.E6, N.G6, N.C7].forEach((f, i) => tone(c, f, 0.05 + i * 0.06, 0.6, 0.22, "bell", "triangle")); },
-    // Tussenstand: a longer drum roll, then one bright note.
-    roll: c => {
-      for (let i = 0; i < 18; i++) noise(c, i * 0.04, 0.03, 0.18 + i * 0.025, 240);
-      tone(c, N.G6, 0.76, 1.2, 0.24, "bell", "triangle"); noise(c, 0.74, 0.16, 0.7, 180);
-    },
-    // A new leader at the top of the scoreboard: a quick run up, two notes at the top.
-    leader: c => { [N.G5, N.C6, N.E6].forEach((f, i) => tone(c, f, i * 0.06, 0.2, 0.22, "bell", "triangle")); tone(c, N.G6, 0.2, 0.25, 0.26); tone(c, N.G6, 0.36, 0.9, 0.26); },
-    // Party Break: a calm chord down. And when the party goes on: a bright run up.
-    pause: c => [N.G5, N.E5, N.C5].forEach((f, i) => tone(c, f, i * 0.18, 1.4, 0.24, "soft", "triangle")),
-    resume: c => [N.C5, N.E5, N.G5, N.C6, N.E6].forEach((f, i) => tone(c, f, i * 0.07, i === 4 ? 1.2 : 0.25, 0.26, "bell", "triangle")),
-    // The last song of the evening (or before the Party Break): three slow, warm notes that ask for one more dance.
-    lastsong: c => {
-      [N.G5, N.E5, N.C6].forEach((f, i) => tone(c, f, i * 0.26, i === 2 ? 1.6 : 0.6, 0.28, "bell", "triangle"));
-      tone(c, N.E6, 0.6, 1.5, 0.16);
-    },
-    // The Party Break is coming: a station's chime, two notes down and one back up.
-    soon: c => [N.C6, N.G5, N.A5].forEach((f, i) => tone(c, f, i * 0.2, i === 2 ? 1.2 : 0.4, 0.28)),
-    // The thank-you screen: a slow, warm close, the chord ringing out.
-    outro: c => {
-      [N.C5, N.G5, N.E6].forEach((f, i) => tone(c, f, i * 0.28, 2.2, 0.2, "bell", "triangle"));
-      [N.C6, N.E6, N.G6].forEach(f => tone(c, f, 0.9, 2.6, 0.14, "soft", "triangle"));
-    },
-    // The update reveal: the logo lands (a deep thump, a shimmer), and every new game slides in on a whoosh.
-    land: c => { noise(c, 0, 0.35, 1, 120); tone(c, 65, 0, 0.6, 0.45, "soft"); [N.C6, N.G6, N.C7].forEach((f, i) => tone(c, f, 0.1 + i * 0.05, 1.4, 0.12)); },
-    slide: c => sweep(c, 0, 0.35, 0.25, 600, 2600),
-    // The welcome show: the logo lands as in the reveal. Its slides and its end only sound on a holiday (see DAY).
-    welcome: c => SOUNDS.land(c),
-    card: () => {},
-    bye: () => {},
-    // A guest's request starts: a warm run up and a bell on top, a little "this one is for you".
-    request: c => {
-      [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(c, f, i * 0.08, 0.3, 0.22, "bell", "triangle"));
-      tone(c, N.E6, 0.34, 1.2, 0.2); tone(c, N.G6, 0.46, 1.3, 0.14);
-    },
-    // The host's dashboard: a request (two knocks and a bright note), a message (a small double ping), and a screen that
-    // went away (two notes down, the same on every holiday: a warning should always sound like one).
-    hostreq: c => { [0, 0.12].forEach(t => tone(c, N.C5, t, 0.1, 0.34, "soft", "triangle")); tone(c, N.G6, 0.26, 0.9, 0.28); },
-    hostmsg: c => { tone(c, N.A5, 0, 0.25, 0.28); tone(c, N.D5 * 2, 0.11, 0.8, 0.28); },
-    hostgone: c => { tone(c, N.A5, 0, 0.3, 0.34, "bell", "triangle"); tone(c, N.D5, 0.24, 0.9, 0.34, "bell", "triangle"); },
-    // The DJ writes to the host (an urgent one is "alert"), and the host's answer on the DJ page: a little turn.
-    hostdj: c => { [N.G5, N.C6, N.G5].forEach((f, i) => tone(c, f, i * 0.11, i === 2 ? 0.7 : 0.16, 0.32, "bell", "triangle")); },
-    // A new version is ready: two steps up and an open chord that shines, unlike anything that waits for an answer.
-    hostupdate: c => {
-      [N.C5, N.G5, N.E5, N.C6].forEach((f, i) => tone(c, f, i * 0.13, 0.32, 0.28, "bell", "triangle"));
-      [N.E6, N.G6].forEach((f, i) => tone(c, f, 0.56 + i * 0.05, 1.3, 0.2)); tone(c, N.C7, 0.74, 1.2, 0.1);
-    },
-    // Your turn, on the phone: three quick, bright notes you hear in a pocket.
-    turn: c => [N.E6, N.G6, N.C7].forEach((f, i) => tone(c, f, i * 0.1, i === 2 ? 0.7 : 0.18, 0.34, "bell", "triangle")),
-  };
-
-  // On a holiday the moments sound like the decoration. A day has an instrument (v), a percussion (hit), four notes going
-  // up (up), two going down (time's up) and a tune: whole for the winner, its first notes for a notice (motif) and a new
-  // game (call). The guest wifi has a few notes of its own (wifi: [note, start, length] in seconds). The hit is about as loud as the notes: under music it is what makes the day recognisable. The tune is
-  // written as [note, start, length] in beats. Notes are MIDI numbers (C5 = 72).
-  // The tunes are all free of rights: Jingle Bells (1857), Auld Lang Syne, the Wilhelmus, Happy Birthday (1893), Bach.
-  const F = m => 440 * Math.pow(2, (m - 69) / 12);
-  const sleigh = (c, t, g = 1, n = 5) => { for (let i = 0; i < n; i++) { const at = t + i * 0.085, k = g * (i % 2 ? 0.6 : 1); noise(c, at, 0.07, 1.5 * k, 5200); [2637, 3322, 4186].forEach(f => tone(c, f, at, 0.13, 0.13 * k)); } };
-  const crackle = (c, t, g = 1, n = 6) => { noise(c, t, 0.3, 0.8 * g, 600); for (let i = 0; i < n; i++) noise(c, t + i * 0.05 + Math.random() * 0.03, 0.04, 0.9 * g, 2600); };
-  const drum = (c, t, g = 1) => { noise(c, t, 0.14, 0.7 * g, 170); tone(c, 92, t, 0.2, 0.3 * g, "soft"); };
-  const DAYS = {
-    // Small bells (a struck bar rings at 2.76 times its note too), and sleigh bells for the drum.
-    kerst: { v: (c, f, t, len, g) => { tone(c, f, t, len + 0.5, g); tone(c, f * 2.76, t, 0.22, g * 0.22); }, hit: sleigh,
-      wifi: [[84, 0, 0.16], [91, 0.17, 0.16], [88, 0.34, 0.16], [96, 0.51, 0.8]],
-      up: [84, 88, 91, 96], down: [83, 79], beat: 0.16, motif: 3, call: 6,
-      tune: [[88, 0, 1], [88, 1, 1], [88, 2, 2], [88, 4, 1], [88, 5, 1], [88, 6, 2], [88, 8, 1], [91, 9, 1], [84, 10, 1.5], [86, 11.5, 0.5], [88, 12, 4]] },
-    // A bright chime with fireworks crackling behind it.
-    oudnieuw: { v: (c, f, t, len, g) => { tone(c, f, t, len + 0.3, g); tone(c, f * 1.005, t, len, g * 0.5, "bell", "triangle"); }, hit: crackle,
-      wifi: [[77, 0, 0.12], [84, 0.13, 0.12], [89, 0.26, 0.3], [93, 0.56, 0.9]],
-      up: [77, 81, 84, 89], down: [77, 72], beat: 0.2, motif: 4, call: 5,
-      tune: [[72, 0, 1], [77, 1, 1.5], [77, 2.5, 0.5], [77, 3, 1], [81, 4, 1], [79, 5, 1.5], [77, 6.5, 0.5], [79, 7, 1], [81, 8, 3]] },
-    // A brass band with a drum.
-    koningsdag: { v: (c, f, t, len, g) => { tone(c, f, t, len, g * 1.1, "soft", "sawtooth"); tone(c, f / 2, t, len, g * 0.7, "soft", "triangle"); }, hit: drum,
-      wifi: [[67, 0, 0.13], [67, 0.16, 0.13], [74, 0.32, 0.22], [79, 0.56, 0.6]],
-      up: [67, 71, 74, 79], down: [74, 67], beat: 0.24, motif: 3, call: 6,
-      tune: [[74, 0, 1], [79, 1, 1], [79, 2, 1], [81, 3, 1], [81, 4, 1], [83, 5, 3]] },
-    // A toy horn and a big drum.
-    carnaval: { v: (c, f, t, len, g) => { tone(c, f, t, len, g * 0.8, "soft", "square"); tone(c, f * 1.01, t, len, g * 0.45, "soft", "sawtooth"); }, hit: drum,
-      wifi: [[79, 0, 0.1], [76, 0.13, 0.1], [79, 0.26, 0.1], [84, 0.42, 0.45]],
-      up: [67, 72, 76, 79], down: [70, 64], beat: 0.15, motif: 4, call: 6,
-      tune: [[67, 0, 1], [72, 1, 1], [76, 2, 1], [79, 3, 2], [76, 5, 1], [79, 6, 4]] },
-    // A hollow organ, a little out of tune, and a breath of wind.
-    halloween: { v: (c, f, t, len, g) => { tone(c, f, t, len + 0.15, g, "soft", "triangle"); tone(c, f * 1.012, t, len + 0.15, g * 0.6, "soft", "sawtooth"); }, hit: (c, t, g = 1) => sweep(c, t, 0.5, 0.35 * g, 900, 220),
-      wifi: [[62, 0, 0.28], [68, 0.3, 0.28], [65, 0.6, 0.28], [74, 0.9, 0.9]],
-      up: [62, 65, 68, 74], down: [65, 59], beat: 0.13, motif: 3, call: 9,
-      tune: [[81, 0, 0.6], [79, 0.8, 0.6], [81, 1.6, 4], [79, 6.5, 0.8], [77, 7.3, 0.8], [76, 8.1, 0.8], [74, 8.9, 0.8], [73, 9.7, 2], [74, 12, 4]] },
-    // A party blower and a pop.
-    verjaardag: { v: (c, f, t, len, g) => { tone(c, f, t, len, g * 0.65, "soft", "square"); tone(c, f * 2, t, len + 0.2, g * 0.6); }, hit: (c, t, g = 1) => { noise(c, t, 0.05, 0.9 * g, 1500); noise(c, t + 0.05, 0.25, 0.2 * g, 5200); },
-      wifi: [[72, 0, 0.12], [79, 0.15, 0.12], [76, 0.3, 0.12], [84, 0.45, 0.2], [88, 0.66, 0.6]],
-      up: [72, 76, 79, 84], down: [72, 67], beat: 0.24, motif: 4, call: 6,
-      tune: [[79, 0, 0.75], [79, 0.75, 0.25], [81, 1, 1], [79, 2, 1], [84, 3, 1], [83, 4, 2.5]] },
-  };
-  /** The day's version of a moment, or undefined: then it sounds as always (ticks, a tap, a wrong answer). */
-  const tune = (c, d, n, t = 0, g = 0.3) => {   // the first n notes of the day's tune
-    d.tune.slice(0, n).forEach(([m, at, len]) => d.v(c, F(m), t + at * d.beat, len * d.beat * 0.92, g));
-    return t + (d.tune[n - 1][1] + d.tune[n - 1][2]) * d.beat;
-  };
-  const DAY = {
-    ding: (c, d) => { d.hit(c, 0); tune(c, d, d.motif, 0.12); },
-    wifi: (c, d) => { d.wifi.forEach(([m, at, len]) => d.v(c, F(m), at, len, 0.28)); d.hit(c, d.wifi[d.wifi.length - 1][1], 0.8); },
-    decor: (c, d) => { d.hit(c, 0); d.hit(c, tune(c, d, d.call, 0.12) - 0.1, 0.7); },   // the decoration goes up
-    alert: (c, d) => { [0, 0.5].forEach(t => { d.hit(c, t); d.v(c, F(d.up[3]), t, 0.2, 0.34); d.v(c, F(d.up[1]), t + 0.2, 0.26, 0.34); }); },
-    swoosh: (c, d) => { d.hit(c, 0, 0.6); d.v(c, F(d.up[3]), 0.2, 0.5, 0.2); },
-    rule: (c, d) => { d.v(c, F(d.up[3]), 0, 0.2, 0.24); d.v(c, F(d.up[2]), 0.14, 0.5, 0.24); d.hit(c, 0.14, 0.6); },
-    roll: (c, d) => { for (let i = 0; i < 18; i++) noise(c, i * 0.04, 0.03, 0.18 + i * 0.025, 240); d.hit(c, 0.74); d.v(c, F(d.up[3]), 0.76, 0.8, 0.28); },
-    pause: (c, d) => { d.hit(c, 0, 0.6); [2, 1, 0].forEach((k, i) => d.v(c, F(d.up[k]), i * 0.2, i === 2 ? 0.9 : 0.25, 0.24)); },
-    hostreq: (c, d) => { d.hit(c, 0, 0.5); [0, 0.12].forEach(t => d.v(c, F(d.up[1]), t, 0.1, 0.26)); d.v(c, F(d.up[3]), 0.26, 0.6, 0.28); },
-    hostmsg: (c, d) => { d.v(c, F(d.up[2]), 0, 0.12, 0.26); d.v(c, F(d.up[3]), 0.13, 0.5, 0.26); d.hit(c, 0.13, 0.4); },
-    lastsong: (c, d) => { [1, 0, 2].forEach((k, i) => d.v(c, F(d.up[k]), i * 0.28, i === 2 ? 1.1 : 0.26, 0.26)); d.v(c, F(d.up[3]), 0.62, 1, 0.16); d.hit(c, 0.56, 0.7); },
-    soon: (c, d) => { d.hit(c, 0, 0.7); [3, 1, 2].forEach((k, i) => d.v(c, F(d.up[k]), 0.08 + i * 0.2, i === 2 ? 0.8 : 0.18, 0.26)); },
-    question: (c, d) => { d.hit(c, 0); d.up.slice(1).forEach((m, i) => d.v(c, F(m), 0.04 + i * 0.1, i === 2 ? 0.7 : 0.2, 0.28)); },
-    reveal: (c, d) => { for (let i = 0; i < 9; i++) noise(c, i * 0.045, 0.035, 0.2 + i * 0.03, 260); d.hit(c, 0.42); d.up.slice(1).forEach(m => d.v(c, F(m), 0.42, 1, 0.18)); },
-    hostdj: (c, d) => { [1, 3, 1].forEach((n, i) => d.v(c, F(d.up[n]), i * 0.13, i === 2 ? 0.5 : 0.12, 0.26)); d.hit(c, 0.26, 0.4); },
-    yes: (c, d) => d.up.forEach((m, i) => d.v(c, F(m), i * 0.08, i === 3 ? 0.7 : 0.16, 0.26)),
-    bingo: (c, d) => { d.up.forEach((m, i) => d.v(c, F(m), i * 0.08, 0.16, 0.26)); d.up.slice(1).forEach(m => d.v(c, F(m), 0.4, 1, 0.18)); d.hit(c, 0.4); d.hit(c, 0.75, 0.7); },
-    timeup: (c, d) => { d.v(c, F(d.down[0]), 0, 0.28, 0.32); d.v(c, F(d.down[1]), 0.26, 0.55, 0.32); },
-    special: (c, d) => { d.hit(c, 0); d.up.forEach((m, i) => d.v(c, F(m), 0.05 + i * 0.06, 0.5, 0.22)); d.hit(c, 0.4, 0.6); },
-    clack: (c, d) => { noise(c, 0, 0.12, 0.9, 900); d.hit(c, 0.05, 0.7); d.v(c, F(d.up[2]), 0.08, 0.6, 0.22); },
-    leader: (c, d) => { d.up.slice(0, 3).forEach((m, i) => d.v(c, F(m), i * 0.07, 0.14, 0.22)); [0.22, 0.38].forEach((t, i) => d.v(c, F(d.up[3]), t, i ? 0.7 : 0.12, 0.26)); },
-    resume: (c, d) => { d.hit(c, 0); d.up.forEach((m, i) => d.v(c, F(m), i * 0.1, i === 3 ? 0.9 : 0.2, 0.26)); d.hit(c, 0.45, 0.7); },
-    newgame: (c, d) => { d.hit(c, 0); const end = tune(c, d, d.call, 0.05); d.up.slice(1).forEach(m => d.v(c, F(m), end, 0.8, 0.2)); d.hit(c, end); },
-    request: (c, d) => { d.up.forEach((m, i) => d.v(c, F(m), i * 0.09, 0.25, 0.2)); d.v(c, F(d.up[2]), 0.42, 0.9, 0.2); },
-    fanfare: (c, d) => {
-      d.tune.forEach(([m, at, len]) => d.v(c, F(m), at * d.beat, len * d.beat * 0.92, 0.28));
-      const end = d.tune[d.tune.length - 1][1] * d.beat;
-      d.hit(c, 0, 0.7); d.hit(c, end); d.hit(c, end + 0.3, 0.6);
+    tap: c => fm(c, 1250, 0, 0.06, 0.13, 2, 0.3, 0.02, { wet: 0 }),
+    // A notice; an important one, twice as present; a guest's message; the wifi that goes looking and connects.
+    ding: (c, k) => { k.hit(c, 0, 0.8); const end = tune(c, k, k.motif, 0.05, 0.3); if (k === HUIS) nt(c, k, 3, end, 0.9, 0.28); },
+    alert: (c, k) => { [0, 0.5].forEach(t => { boem(c, t, 0.6); k.hit(c, t, 0.6); nt(c, k, 3, t, 0.16, 0.38); nt(c, k, 1, t + 0.17, 0.26, 0.38); }); },
+    swoosh: (c, k) => { sweep(c, 0, 0.4, 0.34, 380, 3000); nt(c, k, 1, 0.24, 0.1, 0.16, -0.3); nt(c, k, 3, 0.33, 0.6, 0.2, 0.3); },
+    wifi: (c, k) => { k.wifi.forEach(([m, at, len], i) => k.v(c, F(m), at, len, 0.27, i * 0.25 - 0.35)); k.hit(c, k.wifi[k.wifi.length - 1][1], 0.8); },
+    // The winner of the evening, bingo, the end of the evening.
+    fanfare: (c, k) => { const at = k.tune[k.tune.length - 1][1] * k.beat; k.hit(c, 0, 0.7); tune(c, k); boem(c, at, 0.8); k.hit(c, at); chord(c, k, at, 1.1, 0.13); k.hit(c, at + 0.3, 0.6); },
+    bingo: (c, k) => { run(c, k, 0, 0.08, 0.2, 0.26); boem(c, 0.38, 0.7); k.hit(c, 0.38); chord(c, k, 0.4, 1.1, 0.2); k.hit(c, 0.75, 0.6); },
+    outro: (c, k) => { if (k !== HUIS) return SOUNDS.fanfare(c, k); [48, 55, 64].forEach((m, i) => k.v(c, F(m), i * 0.28, 1.8, 0.22, i * 0.3 - 0.3)); chord(c, k, 0.9, 2.2, 0.16); },
+    // Snelle ronde: someone pressed first. A rubber stop with two notes that rub.
+    buzz: c => { const e = env(c, 0, 0.42, 0.34, { a: 0.006, hold: 0.7, wet: 0.12 }), l = c.createBiquadFilter(); l.type = "lowpass"; l.frequency.value = 1700; l.connect(e); osc(c, l, 174.6, 0, 0.42, "sawtooth", 0.8); osc(c, l, 185, 0, 0.42, "square", 0.5); boem(c, 0, 0.6); },
+    go: (c, k) => { nt(c, k, 1, 0, 0.09, 0.3, -0.3); nt(c, k, 3, 0.1, 0.5, 0.34, 0.3); k.hit(c, 0.1, 0.6); },
+    // The wheel: the pointer on a pin, and the stop.
+    tick: c => { noise(c, 0, 0.02, 0.5, 2600, 2); thud(c, 900, 620, 0, 0.03, 0.12); },
+    clack: (c, k) => { knock(c, 0, 0.3, 1.5); k.hit(c, 0.05, 0.6); nt(c, k, 2, 0.08, 0.7, 0.24); },
+    radstop: (c, k) => { knock(c, 0, 0.4, 1.2); boem(c); k.hit(c, 0.05, 0.8); nt(c, k, 2, 0.06, 0.2, 0.2); nt(c, k, 3, 0.18, 0.7, 0.24); },
+    special: (c, k) => { boem(c); k.hit(c, 0); run(c, k, 0.05, 0.06, 0.6, 0.24); k.hit(c, 0.4, 0.6); },
+    rule: (c, k) => { nt(c, k, 3, 0, 0.14, 0.22, -0.2); nt(c, k, 2, 0.14, 0.6, 0.22, 0.2); k.hit(c, 0.14, 0.4); },
+    // The games: a question, the clock's last seconds, time's up, an answer, the solution.
+    question: (c, k) => { boem(c, 0, 0.7); k.hit(c, 0, 0.8); [1, 2, 3].forEach((i, n) => nt(c, k, i, 0.04 + n * 0.1, n === 2 ? 0.7 : 0.12, 0.27, n * 0.3 - 0.3)); },
+    tock: c => { knock(c, 0, 0.2, 3.1); fm(c, 880, 0, 0.08, 0.16, 2, 0.4, 0.02, { wet: 0.1 }); },
+    tockLast: c => { knock(c, 0, 0.26, 4); fm(c, 1175, 0, 0.14, 0.22, 2, 0.4, 0.03, { wet: 0.2 }); },
+    timeup: (c, k) => { k.v(c, F(k.down[0]), 0, 0.24, 0.34); k.v(c, F(k.down[1]), 0.26, 0.6, 0.34); boem(c, 0.26, 0.6); },
+    pop: c => { const f = 620 + Math.random() * 240, o = osc(c, env(c, 0, 0.09, 0.24, { a: 0.003, wet: 0.08, pan: Math.random() - 0.5 }), f, 0, 0.09), at = c.currentTime; o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f * 2.3, at + 0.06); },
+    reveal: (c, k) => { roffel(c, 9, 0.045, 0.12, 0.4); boem(c, 0.42, 0.7); k.hit(c, 0.42, 0.8); chord(c, k, 0.42, 1.1, 0.2); },
+    yes: (c, k) => run(c, k, 0, 0.075, 0.7, 0.27),
+    womp: c => [[233, 0, 0.3], [220, 0.3, 0.3], [207, 0.6, 0.65]].forEach(([f, t, l]) => brass(c, f, t, l, 0.24)),
+    nope: c => { fm(c, 233, 0, 0.16, 0.26, 1, 0.5, 0.08, { wet: 0.05 }); fm(c, 196, 0.12, 0.3, 0.26, 1, 0.5, 0.1, { wet: 0.05 }); },
+    turn: (c, k) => { run(c, k, 0, 0.09, 0.6, 0.34); },
+    newgame: (c, k) => { k.hit(c, 0); const end = tune(c, k, k.call, 0.05); boem(c, end, 0.8); k.hit(c, end); chord(c, k, end, 0.9, 0.2); },
+    // The scoreboard: a drum roll and a note at .76 s; someone new at the top.
+    roll: (c, k) => { roffel(c, 18, 0.04, 0.08, 0.42); boem(c, 0.74, 0.8); k.hit(c, 0.74); nt(c, k, 1, 0.76, 0.9, 0.16, -0.3); nt(c, k, 3, 0.76, 0.9, 0.26, 0.2); },
+    leader: (c, k) => { [0, 1, 2].forEach(i => nt(c, k, i, i * 0.07, 0.1, 0.22, i * 0.2 - 0.3)); nt(c, k, 3, 0.22, 0.12, 0.27); nt(c, k, 3, 0.38, 0.8, 0.27); k.hit(c, 0.38, 0.6); },
+    // The evening: the break comes, starts and ends; the last song; a guest's request.
+    soon: (c, k) => { k.hit(c, 0, 0.6); [3, 1, 2].forEach((i, n) => nt(c, k, i, 0.08 + n * 0.2, n === 2 ? 0.9 : 0.16, 0.27)); },
+    pause: (c, k) => { k.hit(c, 0, 0.5); [2, 1, 0].forEach((i, n) => nt(c, k, i, n * 0.2, n === 2 ? 1.1 : 0.22, 0.25)); },
+    resume: (c, k) => { k.hit(c, 0); run(c, k, 0, 0.1, 0.9, 0.26); boem(c, 0.42, 0.7); k.hit(c, 0.42, 0.8); chord(c, k, 0.45, 0.9, 0.12); },
+    lastsong: (c, k) => { [1, 0, 2].forEach((i, n) => nt(c, k, i, n * 0.28, n === 2 ? 1.2 : 0.26, 0.27, n * 0.3 - 0.3)); nt(c, k, 3, 0.62, 1.1, 0.17); k.hit(c, 0.56, 0.6); },
+    request: (c, k) => { run(c, k, 0, 0.09, 0.4, 0.21); nt(c, k, 2, 0.42, 0.9, 0.2, -0.2); nt(c, k, 3, 0.5, 1, 0.14, 0.3); },
+    // The shows: the logo lands, a slide comes, the end. Slides, the end and the decoration only sound on a special day.
+    land: (c, k) => { boem(c, 0, 1.1); sweep(c, 0.02, 0.5, 0.12, 3000, 700); run(c, k, 0.06, 0.06, 1.1, 0.17); },
+    welcome: (c, k) => { if (k === HUIS) return SOUNDS.land(c, k); boem(c, 0, 1.1); k.hit(c, 0.12); k.hit(c, tune(c, k, k.call, 0.35) - 0.1, 0.7); },
+    slide: c => sweep(c, 0, 0.35, 0.28, 520, 2700),
+    card: (c, k) => { if (k !== HUIS) { k.hit(c, 0, 0.28); nt(c, k, 1, 0.1, 0.16, 0.16); nt(c, k, 3, 0.24, 0.5, 0.16); } },
+    bye: (c, k) => { if (k !== HUIS) SOUNDS.fanfare(c, k); },
+    decor: (c, k) => { if (k !== HUIS) { k.hit(c, 0); k.hit(c, tune(c, k, k.call, 0.12) - 0.1, 0.7); } },
+    // The host's dashboard and the DJ. A screen that went away sounds the same every day: a warning should.
+    hostreq: (c, k) => { knock(c, 0, 0.26, 2.2); knock(c, 0.13, 0.26, 2.2); nt(c, k, 1, 0.26, 0.1, 0.24); nt(c, k, 3, 0.36, 0.7, 0.28); },
+    hostmsg: (c, k) => { nt(c, k, 2, 0, 0.1, 0.27); nt(c, k, 3, 0.12, 0.6, 0.27); },
+    hostgone: c => { keys(c, F(72), 0, 0.2, 0.36); keys(c, F(65), 0.22, 0.2, 0.36); keys(c, F(60), 0.44, 0.7, 0.36); },
+    hostdj: (c, k) => { [1, 3, 1].forEach((i, n) => nt(c, k, i, n * 0.12, n === 2 ? 0.6 : 0.09, 0.3)); knock(c, 0.24, 0.12, 2.4); },
+    hostupdate: (c, k) => { sweep(c, 0, 0.5, 0.14, 500, 3000); [0, 1, 0, 2].forEach((i, n) => nt(c, k, i, n * 0.13, 0.16, 0.27)); chord(c, k, 0.56, 1.3, 0.19); },
+    // The island opens, closes, and a line of news in it.
+    eiland: (c, k) => { sweep(c, 0, 0.3, 0.26, 460, 2500); nt(c, k, 1, 0.05, 0.12, 0.2, -0.2); nt(c, k, 3, 0.15, 0.5, 0.23, 0.2); },
+    eilanddicht: (c, k) => { nt(c, k, 2, 0, 0.08, 0.1); nt(c, k, 0, 0.09, 0.2, 0.1); },
+    pil: (c, k) => { nt(c, k, 2, 0, 0.07, 0.13); nt(c, k, 1, 0.08, 0.22, 0.13); },
+    // A game's title: two halves slam together and apart; a name, a card, a row, the buzzer pressed, a sleigh overtakes.
+    titelin: (c, k) => { boem(c, 0, 1.1); k.hit(c, 0, 0.6); nt(c, k, 0, 0, 0.5, 0.2, -0.4); nt(c, k, 2, 0, 0.5, 0.16, 0.4); },
+    titeluit: c => sweep(c, 0, 0.55, 0.42, 300, 3300),
+    naam: (c, k) => { boem(c, 0, 0.9); k.hit(c, 0, 0.7); run(c, k, 0.04, 0.07, 0.8, 0.23); },
+    kaart: (c, k) => { noise(c, 0, 0.05, 0.6, 900); nt(c, k, 1, 0, 0.08, 0.14); },
+    rij: (c, k) => { noise(c, 0, 0.025, 0.35, 2300); nt(c, k, 0, 0, 0.07, 0.13); },
+    druk: c => { thud(c, 180, 70, 0, 0.16, 0.6); noise(c, 0, 0.03, 1, 520); noise(c, 0.13, 0.03, 0.5, 1500); },
+    inhaal: (c, k) => { sweep(c, 0, 0.28, 0.4, 700, 3200); sleigh(c, 0.06, 0.5, 3); nt(c, k, 1, 0.04, 0.1, 0.17, -0.3); nt(c, k, 2, 0.14, 0.35, 0.19, 0.3); },
+    // The next song: air rises, the cover fills the screen, flies off and lands.
+    wisselin: c => sweep(c, 0, 0.56, 0.45, 220, 3600),
+    wisselvol: (c, k) => { boem(c, 0, 1.2); k.hit(c, 0.05, 0.5); nt(c, k, 0, 0.02, 0.8, 0.18, -0.4); nt(c, k, 2, 0.12, 0.8, 0.18, 0.4); },
+    wisseluit: c => sweep(c, 0, 0.8, 0.34, 3000, 260),
+    wisselland: (c, k) => { noise(c, 0, 0.06, 0.6, 420); thud(c, 160, 80, 0, 0.14, 0.25); nt(c, k, 3, 0.01, 0.4, 0.17); },
+    // A photo: the shutter and the picture; it leaves; a slide of the slideshow; a bar; a sheet of paper.
+    foto: (c, k) => { noise(c, 0, 0.022, 1.1, 3600); noise(c, 0.07, 0.035, 0.9, 1900); thud(c, 240, 120, 0.07, 0.05, 0.25); nt(c, k, 1, 0.12, 0.1, 0.17, -0.2); nt(c, k, 2, 0.22, 0.5, 0.17, 0.2); },
+    fotoweg: c => sweep(c, 0, 0.4, 0.24, 2200, 480),
+    dia: c => sweep(c, 0, 0.9, 0.13, 480, 1700),
+    balk: (c, k) => { sweep(c, 0, 0.3, 0.4, 480, 3800); boem(c, 0.28, 0.6); k.hit(c, 0.28, 0.5); },
+    vel: c => { noise(c, 0, 0.05, 0.35, 3400, 0.6); noise(c, 0.05, 0.13, 0.5, 2300, 0.6); noise(c, 0.2, 0.06, 0.6, 520); },
+    // The startup: the dot falls, writes the f, the tile lands, the screen opens; and an old part of the screen replaced.
+    spval: c => { thud(c, 260, 110, 0, 0.2, 0.42); noise(c, 0, 0.03, 0.5, 1400); keys(c, F(64), 0.02, 0.15, 0.16); },
+    spschrijf: c => { sweep(c, 0, 0.62, 0.3, 700, 3300); [60, 67, 72].forEach((m, i) => keys(c, F(m), i * 0.17, 0.15, 0.14, i * 0.3 - 0.3)); },
+    spland: (c, k) => { boem(c, 0, 1.15); k.hit(c, 0.02, 0.5); run(c, k, 0.03, 0.05, 1, 0.19); },
+    spopen: (c, k) => { sweep(c, 0, 0.58, 0.45, 250, 3600); boem(c, 0.58, 0.9); chord(c, k, 0.6, 0.8, 0.13); },
+    ruil: c => { sweep(c, 0, 0.5, 0.35, 400, 3000); noise(c, 0.44, 0.07, 0.8, 340); thud(c, 170, 80, 0.44, 0.14, 0.3); },
+    // The end of the evening: a number slams in, counts up (.6 s), the winner; and the record slows down for the break.
+    eindcijfer: (c, k) => { boem(c); k.hit(c, 0, 0.4); },
+    eindtel: (c, k) => { for (let i = 0; i < 11; i++) { const t = 0.6 * (1 - Math.sqrt(1 - i / 11)); noise(c, t, 0.015, 0.3, 2900); fm(c, 660 + i * 60, t, 0.05, 0.09, 2, 0.3, 0.02, { wet: 0.05 }); } nt(c, k, 3, 0.6, 0.5, 0.18); },
+    eindwinst: (c, k) => { boem(c, 0, 1.2); k.hit(c, 0, 0.9); run(c, k, 0.03, 0.1, 0.3, 0.25); boem(c, 0.45, 0.6); chord(c, k, 0.45, 1.4, 0.19); k.hit(c, 0.45, 0.6); },
+    plaatstop: (c, k) => {   // one chord on a record that is held: everything in it goes down together
+      const at = c.currentTime, e = env(c, 0, 2.4, 0.3, { a: 0.01, hold: 0.5, wet: 0.2 }), l = c.createBiquadFilter();
+      l.type = "lowpass"; l.frequency.setValueAtTime(3400, at); l.frequency.exponentialRampToValueAtTime(140, at + 2.3); l.connect(e);
+      k.up.forEach(m => { const o = osc(c, l, F(m) / 2, 0, 2.4, "sawtooth", 0.3); o.frequency.setValueAtTime(F(m) / 2, at); o.frequency.exponentialRampToValueAtTime(F(m) / 14, at + 2.3); });
+      for (let i = 0; i < 7; i++) noise(c, 0.1 + i * i * 0.05, 0.02, 0.4, 3600);
     },
   };
   // The Pakjesrace, a Christmas game: always Christmas, whatever decoration is up. Sleigh bells and the first notes at the
   // start line, a crack of the whip, hooves and bells while they run, a bell for who is in, and Jingle Bells for the winner.
-  const X = DAYS.kerst;
-  SOUNDS.raceline = c => { sleigh(c, 0, 0.8, 7); tune(c, X, 6, 0.3, 0.28); };
-  SOUNDS.racego = c => { noise(c, 0, 0.05, 1.6, 2600); noise(c, 0.05, 0.14, 0.7, 900); sleigh(c, 0.1, 1, 8); X.up.forEach((m, i) => X.v(c, F(m), 0.12 + i * 0.07, i === 3 ? 0.7 : 0.14, 0.28)); };
-  SOUNDS.racetrot = c => { [0, 0.11, 0.3, 0.41].forEach((t, i) => { noise(c, t, 0.05, i % 2 ? 0.45 : 0.7, 520); tone(c, i % 2 ? 210 : 165, t, 0.07, 0.12, "soft"); }); sleigh(c, 0, 0.32, 2); sleigh(c, 0.3, 0.32, 2); };
+  const X = { ...DAYS.kerst, tune: JINGLE, beat: 0.16 };
+  SOUNDS.raceline = c => { sleigh(c, 0, 0.9, 7); tune(c, X, 6, 0.3, 0.28); };
+  SOUNDS.racego = c => { noise(c, 0, 0.035, 1.8, 2900); noise(c, 0.035, 0.14, 0.7, 900); sleigh(c, 0.1, 1.1, 8); run(c, X, 0.12, 0.07, 0.7, 0.28); };
+  SOUNDS.racetrot = c => { [0, 0.11, 0.3, 0.41].forEach((t, i) => { noise(c, t, 0.045, i % 2 ? 0.45 : 0.7, 560); thud(c, i % 2 ? 250 : 200, 130, t, 0.06, 0.16); }); sleigh(c, 0, 0.35, 2); sleigh(c, 0.3, 0.35, 2); };
   SOUNDS.racein = c => { X.v(c, F(96), 0, 0.7, 0.3); X.v(c, F(91), 0.1, 0.8, 0.2); sleigh(c, 0.05, 0.6, 4); };
-  SOUNDS.racewin = c => { DAY.fanfare(c, X); sleigh(c, 1.28, 0.5, 6); };
-  // The welcome show: the logo lands and the day's tune starts, every slide gets a small accent, the whole tune closes it.
-  DAY.welcome = (c, d) => { noise(c, 0, 0.35, 1, 120); tone(c, 65, 0, 0.6, 0.45, "soft"); d.hit(c, 0.12); d.hit(c, tune(c, d, d.call, 0.35) - 0.1, 0.7); };
-  DAY.card = (c, d) => { d.hit(c, 0, 0.28); d.v(c, F(d.up[1]), 0.1, 0.16, 0.16); d.v(c, F(d.up[3]), 0.24, 0.5, 0.16); };
-  DAY.bye = DAY.fanfare;
-  DAY.outro = DAY.fanfare;   // the thank-you screen closes the evening with the day's tune
+  SOUNDS.racewin = c => { SOUNDS.fanfare(c, X); sleigh(c, 1.28, 0.5, 6); };
 
-  /** Air that rises: filtered noise whose filter sweeps from f0 to f1. */
-  function sweep(c, t, len, g, f0, f1) {
-    const at = c.currentTime + t, n = Math.max(1, Math.floor(c.sampleRate * len));
-    const buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain();
-    s.buffer = buf; f.type = "bandpass"; f.Q.value = 2;
-    f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at + len);
-    a.gain.value = g;
-    s.connect(f); f.connect(a); a.connect(master);
-    s.start(at);
-  }
-
-
-  // The island opens and closes, a small line of news in it
-  SOUNDS.eiland = c => { sweep(c, 0, 0.3, 0.3, 500, 2600); tone(c, N.G5, 0.05, 0.3, 0.2); tone(c, N.C6, 0.15, 0.7, 0.24); };
-  SOUNDS.eilanddicht = c => { tone(c, N.C6, 0, 0.16, 0.1, "soft"); tone(c, N.G5, 0.09, 0.3, 0.1, "soft"); };
-  SOUNDS.pil = c => { tone(c, N.E6, 0, 0.12, 0.12, "soft"); tone(c, N.A5, 0.07, 0.3, 0.12, "soft"); };
-  // The title of a game: two halves that slam together, and apart again
-  SOUNDS.titelin = c => { noise(c, 0, 0.28, 1.1, 110); tone(c, 62, 0, 0.5, 0.42, "soft"); noise(c, 0, 0.05, 0.5, 1500); };
-  SOUNDS.titeluit = c => { sweep(c, 0, 0.55, 0.42, 300, 3400); };
-  // A name lands
-  SOUNDS.naam = c => { noise(c, 0, 0.2, 0.9, 150); tone(c, 78, 0, 0.4, 0.36, "soft"); [N.C6, N.E6, N.G6].forEach((f, i) => tone(c, f, 0.04 + i * 0.05, 0.9, 0.2)); };
-  SOUNDS.kaart = c => { noise(c, 0, 0.06, 0.55, 750); tone(c, 330, 0, 0.12, 0.16, "soft"); };
-  SOUNDS.rij = c => { noise(c, 0, 0.035, 0.35, 1900); tone(c, N.E5, 0, 0.12, 0.1, "soft"); };
-  SOUNDS.druk = c => { noise(c, 0, 0.05, 1.1, 420); tone(c, 105, 0, 0.18, 0.4, "soft"); noise(c, 0.13, 0.04, 0.5, 1100); };
-  // The next song: air that rises, the cover fills the screen, flies off and lands in its place
-  SOUNDS.wisselin = c => sweep(c, 0, 0.56, 0.45, 220, 3600);
-  SOUNDS.wisselvol = c => { noise(c, 0, 0.4, 1.2, 100); tone(c, 55, 0, 0.7, 0.45, "soft"); tone(c, N.G5, 0.02, 0.9, 0.14); };
-  SOUNDS.wisseluit = c => sweep(c, 0, 0.8, 0.34, 3000, 260);
-  SOUNDS.wisselland = c => { noise(c, 0, 0.08, 0.6, 380); tone(c, N.C6, 0.01, 0.5, 0.16); };
-  // A photo: the shutter, then the picture is there
-  SOUNDS.foto = c => { noise(c, 0, 0.03, 1, 3400); noise(c, 0.075, 0.045, 0.8, 2100); tone(c, N.G5, 0.12, 0.6, 0.16); };
-  SOUNDS.fotoweg = c => sweep(c, 0, 0.4, 0.22, 2200, 500);
-  SOUNDS.dia = c => sweep(c, 0, 0.9, 0.12, 500, 1700);
-  SOUNDS.balk = c => { sweep(c, 0, 0.3, 0.4, 500, 3800); noise(c, 0.28, 0.12, 0.7, 240); };
-  SOUNDS.vel = c => { noise(c, 0, 0.16, 0.4, 2600); noise(c, 0.2, 0.09, 0.5, 500); };
-  SOUNDS.radstop = c => { noise(c, 0, 0.12, 1, 900); noise(c, 0, 0.3, 1, 120); tone(c, 70, 0, 0.6, 0.42, "soft"); tone(c, N.C6, 0.06, 0.9, 0.22); };
-  // Sinterklaas: a wooden flute and hooves on the roof ("Zie ginds komt de stoomboot", a folk tune from before 1850)
-  const hoef = (c, t, g = 1) => [0, 0.12, 0.3, 0.42].forEach((x, i) => { noise(c, t + x, 0.05, (i % 2 ? 0.6 : 0.95) * g, 560); tone(c, i % 2 ? 230 : 180, t + x, 0.07, 0.16 * g, "soft"); });
-  DAYS.sint = { v: (c, f, t, len, g) => { tone(c, f, t, len + 0.1, g, "soft", "triangle"); tone(c, f * 2, t, len, g * 0.35, "soft"); }, hit: hoef,
-    wifi: [[72, 0, 0.14], [76, 0.16, 0.14], [79, 0.32, 0.5]], up: [72, 76, 79, 84], down: [76, 72], beat: 0.2, motif: 4, call: 6,
-    tune: [[67, 0, 1], [72, 1, 1], [72, 2, 1], [72, 3, 1], [76, 4, 2], [72, 6, 1], [76, 7, 1], [79, 8, 3]] };
-  // The same moments on a holiday: the day's own instrument and drum on top of the hit
-  const plof = (c, g = 1) => { noise(c, 0, 0.24, g, 120); tone(c, 66, 0, 0.45, 0.4 * g, "soft"); };
-  DAY.eiland = (c, d) => { sweep(c, 0, 0.3, 0.22, 500, 2600); d.v(c, F(d.up[1]), 0.05, 0.14, 0.18); d.v(c, F(d.up[3]), 0.17, 0.4, 0.22); d.hit(c, 0.17, 0.3); };
-  DAY.eilanddicht = (c, d) => { d.v(c, F(d.up[2]), 0, 0.1, 0.09); d.v(c, F(d.up[0]), 0.1, 0.2, 0.09); };
-  DAY.pil = (c, d) => { d.v(c, F(d.up[2]), 0, 0.08, 0.12); d.v(c, F(d.up[1]), 0.09, 0.2, 0.12); };
-  DAY.titelin = (c, d) => { plof(c); d.hit(c, 0, 0.7); d.v(c, F(d.up[0]), 0, 0.5, 0.2); d.v(c, F(d.up[2]), 0, 0.5, 0.16); };
-  DAY.titeluit = (c, d) => { SOUNDS.titeluit(c); d.hit(c, 0.3, 0.3); };
-  DAY.naam = (c, d) => { plof(c, 0.8); d.hit(c, 0, 0.8); d.up.forEach((m, i) => d.v(c, F(m), 0.04 + i * 0.08, i === 3 ? 0.7 : 0.12, 0.24)); };
-  DAY.rij = (c, d) => { noise(c, 0, 0.035, 0.3, 1900); d.v(c, F(d.up[0]), 0, 0.09, 0.12); };
-  DAY.kaart = (c, d) => { noise(c, 0, 0.06, 0.5, 750); d.v(c, F(d.up[1]), 0, 0.1, 0.13); };
-  DAY.wisselvol = (c, d) => { plof(c, 1.1); d.hit(c, 0.05, 0.7); d.v(c, F(d.up[0]), 0.02, 0.5, 0.18); d.v(c, F(d.up[2]), 0.16, 0.5, 0.18); };
-  DAY.wisselland = (c, d) => { noise(c, 0, 0.08, 0.5, 380); d.v(c, F(d.up[3]), 0.01, 0.35, 0.16); };
-  DAY.foto = (c, d) => { noise(c, 0, 0.03, 1, 3400); noise(c, 0.075, 0.045, 0.8, 2100); d.v(c, F(d.up[1]), 0.12, 0.12, 0.16); d.v(c, F(d.up[2]), 0.24, 0.4, 0.16); };
-  DAY.balk = (c, d) => { SOUNDS.balk(c); d.hit(c, 0.28, 0.7); };
-  DAY.radstop = (c, d) => { noise(c, 0, 0.12, 1, 900); plof(c); d.hit(c, 0.05, 0.8); d.v(c, F(d.up[3]), 0.06, 0.6, 0.24); };
-  /** What guests do, heard: n steps up a scale that is never out of tune, in the day's own instrument. */
-  const TRAP = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
-  function trap(n, g = 0.14) { if (!on) return; const c = ready(); if (!c) return; const d = DAYS[theme], f = F((d ? d.up[0] : 72) + TRAP[Math.min(n, TRAP.length - 1)]); if (d) d.v(c, f, 0, 0.12, g); else { tone(c, f, 0, 0.22, g); noise(c, 0, 0.02, 0.25, 3000); } }
+  /** What guests do, heard: n steps up a scale that is never out of tune, on today's instrument. */
+  function trap(n, g = 0.14) { if (!on) return; const c = ready(); if (!c) return; const k = kit(); k.v(c, F(k.up[0] + k.scale[Math.min(n, k.scale.length - 1)]), 0, 0.1, g); }
   /** The pen on the paper, as long as the stroke. */
-  function pen(n) { if (!on) return; const c = ready(); if (!c) return; for (let i = 0; i < Math.min(4, n); i++) sweep(c, i * 0.09 + Math.random() * 0.02, 0.08, 0.16, 2600 + Math.random() * 900, 3800 + Math.random() * 900); }
-  SOUNDS.inhaal = c => { sweep(c, 0, 0.28, 0.4, 700, 3200); sleigh(c, 0.06, 0.45, 3); tone(c, N.G5, 0.04, 0.12, 0.16); tone(c, N.C6, 0.14, 0.35, 0.18); };
-  // The startup: the dot falls, writes the f, the tile lands, the screen opens
-  SOUNDS.spval = c => { noise(c, 0, 0.06, 0.6, 500); tone(c, 190, 0, 0.16, 0.3, "soft"); tone(c, N.E5, 0.02, 0.25, 0.12); };
-  SOUNDS.spschrijf = c => { sweep(c, 0, 0.62, 0.32, 700, 3400); [N.C5, N.E5, N.G5].forEach((f, i) => tone(c, f, i * 0.17, 0.3, 0.12)); };
-  SOUNDS.spland = c => { noise(c, 0, 0.3, 1.1, 110); tone(c, 65, 0, 0.6, 0.45, "soft"); [N.C5, N.G5, N.C6, N.E6].forEach((f, i) => tone(c, f, 0.02 + i * 0.03, 1.2, 0.16)); };
-  DAY.spland = (c, d) => { noise(c, 0, 0.3, 1.1, 110); tone(c, 65, 0, 0.6, 0.45, "soft"); d.hit(c, 0.02, 0.8); d.up.forEach((m, i) => d.v(c, F(m), 0.04 + i * 0.07, i === 3 ? 0.8 : 0.12, 0.22)); };
-  SOUNDS.spopen = c => { sweep(c, 0, 0.58, 0.45, 250, 3600); noise(c, 0.58, 0.3, 0.9, 120); tone(c, N.C6, 0.6, 0.9, 0.16); tone(c, N.G5, 0.6, 0.9, 0.12); };
-  SOUNDS.ruil = c => { sweep(c, 0, 0.5, 0.35, 400, 3000); noise(c, 0.44, 0.09, 0.7, 300); };
-  // The end of the evening: a number slams in and counts up, the winner, and the record that slows down for the Party Break
-  SOUNDS.eindcijfer = c => { noise(c, 0, 0.2, 1, 130); tone(c, 70, 0, 0.4, 0.38, "soft"); noise(c, 0, 0.04, 0.45, 1700); };
-  SOUNDS.eindtel = c => { for (let i = 0; i < 11; i++) { const t = 0.6 * (1 - Math.sqrt(1 - i / 11)); noise(c, t, 0.02, 0.3, 2600); tone(c, 700 + i * 55, t, 0.05, 0.07, "soft"); } tone(c, N.C6, 0.6, 0.5, 0.16); };
-  SOUNDS.eindwinst = c => { noise(c, 0, 0.35, 1.2, 110); tone(c, 58, 0, 0.7, 0.45, "soft"); [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(c, f, 0.03 + i * 0.09, 0.4, 0.22, "bell", "triangle")); [N.C6, N.E6, N.G6].forEach(f => tone(c, f, 0.45, 1.5, 0.17)); };
-  SOUNDS.plaatstop = c => { sweep(c, 0, 2.4, 0.5, 1900, 90); [N.G5, N.E5, N.C5, N.G5 / 2, N.E5 / 2, N.C5 / 2].forEach((f, i) => tone(c, f, 0.06 * i * (i + 4), 0.3 + i * 0.12, 0.15, "soft", "triangle")); for (let i = 0; i < 7; i++) noise(c, 0.3 + i * i * 0.05, 0.02, 0.35, 3600); };
-  DAY.eindcijfer = (c, d) => { plof(c, 0.9); d.hit(c, 0, 0.6); };
-  DAY.eindwinst = (c, d) => { plof(c, 1.1); d.hit(c, 0, 0.9); d.up.forEach((m, i) => d.v(c, F(m), 0.04 + i * 0.1, i === 3 ? 1.1 : 0.14, 0.26)); d.hit(c, 0.44, 0.6); };
-  /** Play one sound by name, when sound is on here. */
-  function play(name) {
+  function pen(n) { if (!on) return; const c = ready(); if (!c) return; for (let i = 0; i < Math.min(4, n); i++) noise(c, i * 0.09 + Math.random() * 0.02, 0.085, 0.2, 2500 + Math.random() * 1500, 0.8); }
+  /** Play one sound by name, when sound is on here. as: on that kit ("" for the usual one), whatever is up today. */
+  function play(name, as) {
     if (!on || !SOUNDS[name]) return;
     const c = ready();
-    if (!c) return;
-    const d = DAYS[theme];
-    if (d && DAY[name]) DAY[name](c, d);
-    else SOUNDS[name](c);
+    if (c) SOUNDS[name](c, as === undefined ? kit() : DAYS[as] || HUIS);
   }
   /** The decoration on the screens (decor.js): the moments then sound like that day. "" for the usual sounds. */
   function setTheme(t) { theme = t || ""; }
@@ -423,7 +399,7 @@ const Sound = (() => {
       const t = at(k / segments) * ms / 1000;
       if (t - last < 0.045) continue;   // too fast to hear apart: a rattle, not a buzz
       last = t;
-      noise(c, t, 0.022, 0.45, 3200);
+      noise(c, t, 0.02, 0.5, 2600, 2); thud(c, 900, 620, t, 0.03, 0.1);
     }
     setTimeout(() => play("clack"), ms);
   }
@@ -435,7 +411,7 @@ const Sound = (() => {
     if (!c) return;
     for (let k = 1; k <= steps; k++) {
       const t = (1 - Math.pow(1 - k / steps, 2.2)) * ms / 1000;   // close to the bar's ease-out
-      tone(c, 900 + k * 40, t * 0.9, 0.05, 0.12, "soft", "triangle");
+      fm(c, 780 + k * 45, t * 0.9, 0.05, 0.13, 2, 0.3, 0.02, { wet: 0.05 });
     }
     setTimeout(() => play("tockLast"), ms);
   }
@@ -445,8 +421,8 @@ const Sound = (() => {
     if (!on || !rows) return;
     const c = ready();
     if (!c) return;
-    const scale = [N.C6, N.D5 * 2, N.E6, N.G6, N.A5 * 2, N.C7];
-    for (let i = 0; i < Math.min(rows, scale.length); i++) tone(c, scale[i], delay + i * gap, 0.3, 0.16, "bell", "triangle");
+    const k = kit();
+    for (let i = 0; i < Math.min(rows, 6); i++) k.v(c, F(k.up[0] + 12 + k.scale[i]), delay + i * gap, 0.16, 0.12);
   }
 
   /** A low thud that falls in pitch, from f0 to f1: a big drum, a shell going off. The same three times as high rides
@@ -477,7 +453,7 @@ const Sound = (() => {
   /** The big bang: a deep hit, a cymbal and a wide chord. */
   function blast(c) {
     thud(c, 170, 32, 0, 2.6, 1); noise(c, 0, 0.9, 1.4, 110); noise(c, 0, 2.2, 0.5, 6500);
-    [53, 60, 65, 69, 72, 77].forEach(k => tone(c, F(k), 0.02, 1.8, 0.1, "soft", "sawtooth"));
+    [53, 60, 65, 69, 72, 77].forEach(k => brass(c, F(k), 0.02, 1.8, 0.1));
   }
 
   /** The New Year countdown, one call a second with the seconds left. A deep gong opens the minute, a heartbeat comes in
@@ -487,13 +463,13 @@ const Sound = (() => {
     if (!on) return;
     const c = ready();
     if (!c) return;
-    if (secs === 60) { thud(c, 110, 55, 0, 2.6, 0.22); [220, 331, 467].forEach(f => tone(c, f, 0, 2.4, 0.06)); }
+    if (secs === 60) { thud(c, 110, 55, 0, 2.6, 0.22); [[110, 1.4], [165.5, 2.76]].forEach(([f, k]) => fm(c, f * 2, 0, 2.6, 0.08, k, 1.2, 1.4, { wet: 0.5 })); }
     else if (secs > 20) { if (secs <= 30) { thud(c, 70, 45, 0, 0.22, 0.24); thud(c, 62, 42, 0.24, 0.26, 0.17); } }
-    else if (secs > 10) { thud(c, 130, 55, 0, 0.6, 0.6); noise(c, 0, 0.12, 0.9, 300); tone(c, F(65 + 20 - secs), 0, 0.45, 0.22, "soft", "triangle"); }
+    else if (secs > 10) { thud(c, 130, 55, 0, 0.6, 0.6); noise(c, 0, 0.12, 0.9, 300); DAYS.oudnieuw.v(c, F(65 + 20 - secs), 0, 0.3, 0.24); }
     else if (secs > 0) {
       const m = 65 + (10 - secs);   // F, a step higher every second: at midnight the chord it was climbing to
       thud(c, 150, 45, 0, 0.7, 0.9); noise(c, 0, 0.14, 0.9, 200); thud(c, 120, 50, 0.5, 0.3, 0.45);
-      [m - 12, m - 5, m].forEach(k => tone(c, F(k), 0, 0.5, 0.13, "soft", "sawtooth"));
+      [m - 12, m - 5, m].forEach(k => brass(c, F(k), 0, 0.42, 0.14));
       if (secs === 5) riser(c, 5);
       if (secs <= 3) for (let i = 0; i < 12; i++) noise(c, 0.08 + i * 0.075, 0.05, 0.25 + 0.1 * (3 - secs) + i * 0.015, 1900);
     } else {
@@ -513,28 +489,28 @@ const Sound = (() => {
     const end = i === 4;
     thud(c, 150, 45, 0, end ? 1.2 : 0.7, 1); noise(c, 0, end ? 1.2 : 0.2, end ? 0.5 : 1.2, end ? 6000 : 220);
     [[41, 53, 60, 65, 69], [46, 53, 62, 65, 70], [43, 55, 62, 67, 71], [48, 55, 64, 67, 72], [41, 53, 65, 72, 77]][i]
-      .forEach(k => tone(c, F(k), 0.01, end ? 1.6 : 0.6, end ? 0.13 : 0.2, "soft", "sawtooth"));
+      .forEach(k => brass(c, F(k), 0.01, end ? 1.6 : 0.55, end ? 0.13 : 0.14));
   }
   /** Vuurpijl op scherp: the tension, one beat a call. k (0 to 1): how far it is; higher and harder as it goes. */
   function climb(k) {
     const c = on && ready();
     if (!c) return;
     thud(c, 90 + 60 * k, 45, 0, 0.22, 0.9 + 0.9 * k);
-    tone(c, F(60 + Math.round(24 * k)), 0, 0.2, 0.5 + 0.35 * k, "soft", "triangle");
+    fm(c, F(60 + Math.round(24 * k)), 0, 0.2, 0.5 + 0.35 * k, 2, 0.8, 0.08, { wet: 0.2 });
   }
   /** A run of small bells going up. */
   function sparkle() {
     const c = on && ready();
-    if (c) [77, 81, 84, 89, 93, 96, 101].forEach((k, i) => tone(c, F(k), i * 0.07, 1.1, 0.16));
+    if (c) [77, 81, 84, 89, 93, 96, 101].forEach((k, i) => DAYS.oudnieuw.v(c, F(k), i * 0.07, 0.8, 0.16, i * 0.15 - 0.45));
   }
   /** The maker's name: the bang, a roll that swells under it, and the chord once more. */
   function finale() {
     const c = on && ready();
     if (!c) return;
-    blast(c); [84, 89, 93].forEach((k, i) => tone(c, F(k), 0.05 + i * 0.06, 2.2, 0.16, "bell", "triangle"));
+    blast(c); [84, 89, 93].forEach((k, i) => DAYS.oudnieuw.v(c, F(k), 0.05 + i * 0.06, 1.9, 0.16));
     for (let i = 0; i < 9; i++) thud(c, 110, 60, 0.5 + i * 0.09, 0.2, 0.2 + i * 0.05);
     thud(c, 150, 38, 1.35, 1.6, 0.9); noise(c, 1.35, 1.5, 0.4, 6500);
-    [53, 60, 65, 72, 77, 81].forEach(k => tone(c, F(k), 1.35, 1.8, 0.1, "soft", "sawtooth"));
+    [53, 60, 65, 72, 77, 81].forEach(k => brass(c, F(k), 1.35, 1.8, 0.1));
   }
 
   /** Fireworks: a real recording (fireworks.js, only on the screens), cut into its bangs. */
@@ -945,7 +921,7 @@ const Sound = (() => {
   function vote(part) {
     if (!on) return;
     const c = ready();
-    if (c) tone(c, 700 * Math.pow(2, Math.max(0, Math.min(1, part))), 0, 0.14, 0.24, "soft", "triangle");
+    if (c) fm(c, 620 * Math.pow(2, Math.max(0, Math.min(1, part))), 0, 0.16, 0.26, 2, 0.5, 0.04, { wet: 0.15 });
   }
 
   /** The phone: your turn, or your answer right or wrong. A sound and, where the phone can, a buzz to feel it. */

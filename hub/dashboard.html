@@ -1247,10 +1247,13 @@
       <option value="bingo">Bingo</option><option value="leader">Nieuwe koploper</option><option value="fanfare">Winnaar</option>
       <option value="soon">Party Break komt eraan</option><option value="lastsong">Laatste nummer</option></select>
       <button id="snd-test">Geluid testen</button></div>
+    <div class="row"><select id="snd-kit" aria-label="Klank" style="flex:1 1 160px;margin:0"><option value="now">Klank van nu</option><option value="">Zonder versiering</option><option value="sint">Sinterklaas</option><option value="kerst">Kerst</option>
+      <option value="oudnieuw">Oud &amp; nieuw</option><option value="carnaval">Carnaval</option><option value="koningsdag">Koningsdag</option><option value="halloween">Halloween</option><option value="verjaardag">Verjaardag</option><option value="nine">999-stand</option></select>
+      <button id="snd-here">Hier beluisteren</button></div>
     <details class="more"><summary>Uitleg</summary>
       <p><b>Meerdere schermen?</b> Kies er één, anders hoor je het uit elke kamer net niet tegelijk.</p>
       <p><b>In een gewone browser</b> hoor je pas geluid na één klik of toets op dat scherm. De app en de Android TV-app spelen het meteen.</p>
-      <p><b>Met een versiering aan</b> klinken de geluiden als die dag: arrenbellen met kerst, trompetten met Koningsdag.</p>
+      <p><b>Met een versiering aan</b> klinken de geluiden als die dag: arrenbellen met kerst, trompetten met Koningsdag. Ook de 999-stand heeft een eigen klank. Kies er een en klik op Hier beluisteren: je hoort hem op dit apparaat, de schermen blijven stil.</p>
       <p><b>Zachter of harder dan Spotify:</b> bij Zachter blijven de geluidjes onder de muziek, bij Harder komen ze er bovenuit. Met de schuif stel je het daarna precies af. Klik op Opslaan en dan op Geluid testen terwijl er muziek speelt.</p>
       <p><b>Volume van Spotify volgen:</b> zet je Spotify zachter, dan gaan de geluidjes vanzelf mee. De Hub weet niet hoe hard je tv of versterker zelf staat.</p>
       <p><b>Muziek zachter:</b> bij een melding op Belangrijk is de muziek 5 seconden bijna stil.</p>
@@ -1482,7 +1485,7 @@
   <section id="s-decor">
     <div class="show" aria-hidden="true"><div class="tv" data-tv="decor"></div></div>
     <h2><i data-icon="sparkles"></i>Decoratie <small id="d-live"></small></h2>
-    <p>De schermen en de gastenpagina in de stijl van de feestdag, van Sinterklaas tot Koningsdag. De geluiden klinken mee: met kerst hoor je arrenbellen en Jingle Bells.</p>
+    <p>De schermen en de gastenpagina in de stijl van de feestdag, van Sinterklaas tot Koningsdag. De geluiden klinken mee: met kerst hoor je arrenbellen en Deck the Halls.</p>
     <label for="p-decor">Welke decoratie?</label>
     <select id="p-decor">
       <option value="auto">Automatisch (op de feestdagen)</option><option value="sint">Sinterklaas</option>
@@ -1757,6 +1760,10 @@ const Splash = (() => {
     document.body.append(el);
     el.onclick = end;
     if (typeof Decor !== "undefined") { Decor.set(""); if (theme) Decor.set(theme); }
+    // Its sounds, unless the host turned the dashboard's off (Geluidjes in dit dashboard). A browser may keep the first time quiet.
+    let bell = "1"; try { bell = localStorage.getItem("hub.wait-bell"); } catch {}
+    document.body.dataset.soundHint = "seen";
+    if (bell !== "0") { Sound.configure({ on: true, near: true }); Sound.setTheme(theme || ""); } else Sound.configure({ on: false });
     const hold = theme ? 3.2 : 1.9, me = el;
     if (window.gsap && typeof splashIntro === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       splashIntro(gsap, el, el.querySelector(".mark"), hold, () => { if (el === me) end(); });
@@ -3750,6 +3757,7 @@ const HostSound = (() => {
     b.checked = on();
     b.onchange = () => { store.set("wait-bell", b.checked ? "1" : "0"); boxes.forEach(x => { x.checked = b.checked; }); if (b.checked) play("hostreq"); };
   });
+  $("snd-here").onclick = () => { const k = $("snd-kit").value; if (k === "now") play($("snd-which").value); else { setup(""); Sound.play($("snd-which").value, k); } };
   $("snd-dash-try").onclick = e => { const n = e.target.closest("[data-snd]"); if (n) play(n.dataset.snd); };
   return { look };
 })();
