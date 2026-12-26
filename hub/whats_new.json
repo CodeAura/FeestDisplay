@@ -1,8 +1,25 @@
 {
-  "version": "6.1.5",
-  "title": "Boven de stad",
-  "lead": "Oud & nieuw heeft een nieuwe look: een stad bij nacht, echter vuurwerk en een nieuwe aftelklok.",
+  "version": "6.1.6",
+  "title": "Druk nu!",
+  "lead": "In de snelle ronde komt de buzzer pas in beeld als je mag drukken.",
   "releases": [
+    {
+      "version": "6.1.6",
+      "items": [
+        [
+          "timer",
+          "Vrij aftellen in de snelle ronde",
+          "De buzzer stond over de cijfers heen. Hij springt nu pas in beeld als je mag drukken.",
+          "spellen"
+        ],
+        [
+          "party-popper",
+          "Rustig naar middernacht",
+          "Staat er nog een spel aan bij het grote aftellen? Dan schemert het niet meer door de achtergrond.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.1.5",
       "items": [
