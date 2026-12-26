@@ -27,6 +27,7 @@ const GLYPH = (() => {
     timer: f("M12 4.4a8.900 8.900 0 1 0 0 17.8a8.900 8.900 0 1 0 0-17.8ZM12 7.900a1.2 1.2 0 0 0-1.2 1.2v4.4a1.2 1.2 0 0 0 2.4 0V9.100A1.2 1.2 0 0 0 12 7.900Z") + l("M9.6 1.900h4.8", 2.6),
     crown: vol("M3.2 7.2l4.5 3.900L12 4l4.300 7.100 4.5-3.900-1.7 11.6H4.900Z"),
     wifi: l("M2.6 9.2a13.6 13.6 0 0 1 18.8 0M6.4 13.4a8.2 8.2 0 0 1 11.2 0") + `<circle cx="12" cy="18" r="2.100" fill="currentColor" stroke="none"/>`,
+    "wifi-off": l("M2.6 9.2a13.6 13.6 0 0 1 4.6-3M11 5.300a13.6 13.6 0 0 1 10.400 3.900M6.4 13.4a8.2 8.2 0 0 1 3.600-2.100M16 12.200l1.600 1.200M3.500 2.800l17 17.400") + `<circle cx="12" cy="18" r="2.100" fill="currentColor" stroke="none"/>`,
     pause: `<rect x="5" y="3.5" width="5" height="17" rx="1.7" fill="currentColor" stroke="none"/><rect x="14" y="3.5" width="5" height="17" rx="1.7" fill="currentColor" stroke="none"/>`,
     coffee: f("M3 8h14v7a5.5 5.5 0 0 1-5.5 5.5h-3A5.5 5.5 0 0 1 3 15Z") + l("M17.2 10h1.300a2.6 2.6 0 0 1 0 5.2h-1.7", 2.300) + l("M7.5 2.5v2.300M12.5 2.5v2.300", 2.300),
     megaphone: vol("M4 9h5l9.5-5v15L9 14.5H4Z") + l("M7.6 15.5l1.300 5", 3),

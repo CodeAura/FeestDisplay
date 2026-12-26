@@ -1011,7 +1011,7 @@ const Hub = (() => {
     if (!!dj !== wasDj) showJam();
     // What the empty screen says: Spotify is linked at the Hub only.
     if (source !== "ha") {
-      $("idle").textContent = !d ? "Geen FeestDisplay Hub gevonden. Start FeestDisplay op de pc met de Hub."
+      $("idle").textContent = !d ? "Hub niet gevonden"
         : dj ? `DJ Mode: wacht op de eerste plaat${dj.name ? " van " + dj.name : ""}` : d.site ? "Zet muziek aan op " + d.site : d.spotify === false ? HUB_NEEDED : "Zet muziek aan in Spotify";
     }
     // The Jam link set in the dashboard counts on every screen.

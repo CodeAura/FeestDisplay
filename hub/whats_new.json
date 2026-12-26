@@ -1,8 +1,25 @@
 {
-  "version": "6.0.1",
-  "title": "De puntjes op de i",
-  "lead": "Het scherm zonder muziek, de welkomstshow en de slideshow zijn mooier, en alle teksten passen weer op het scherm.",
+  "version": "6.0.2",
+  "title": "Symbolen terug in beeld",
+  "lead": "De symbolen bij meldingen en speltitels zijn terug, en het scherm zonder Hub heeft de nieuwe look.",
   "releases": [
+    {
+      "version": "6.0.2",
+      "items": [
+        [
+          "sparkles",
+          "Symbolen terug",
+          "Bij de meldingen bovenin en de grote titels van spellen, pauze en wifi staat weer een symbool. Die ontbraken sinds 6.0.0.",
+          "sfeer"
+        ],
+        [
+          "wifi",
+          "Scherm zonder Hub vernieuwd",
+          "Vindt een scherm de Hub niet, dan zie je het bewegende logo met het adres en wat je kunt doen. Komt de Hub terug, dan gaat het scherm vanzelf verder.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.0.1",
       "items": [
