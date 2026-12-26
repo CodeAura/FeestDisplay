@@ -48,7 +48,12 @@ with tempfile.TemporaryDirectory() as d:
     f.unlink()
     n.fetch()
     assert n.get("5.0.0", "app")["id"] == "app-only"
-# the file in the repository is valid and shows nothing now
+# the file in the repository is valid and bothers nobody who is up to date
 repo = json.loads((pathlib.Path(__file__).resolve().parent.parent / "notice.json").read_text())
-assert pick(repo, "5.0.0", "app") is None and pick(repo, "5.0.0", "hub") is None
+for n in repo["notices"]:   # a live message: aimed at older copies only, whole, and its button works
+    shown = pick({"notices": [n]}, "5.0.1", "hub")
+    assert shown and shown["text"] == n["text"] and shown["url"] == n.get("url", ""), n
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "desktop"))
+import sp_version  # noqa: E402
+assert pick(repo, sp_version.VERSION, "app") is None and pick(repo, sp_version.VERSION, "hub") is None
 print("ok  ophalen")

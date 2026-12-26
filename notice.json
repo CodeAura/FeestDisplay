@@ -1,3 +1,15 @@
 {
-  "notices": []
+  "notices": [
+    {
+      "id": "nieuwe-look-6",
+      "below": "6.0.0",
+      "for": [
+        "app",
+        "hub"
+      ],
+      "text": "Belangrijk: grote UI-update! Werk FeestDisplay bij voor een compleet nieuwe look, met nieuwe schermen, spellen en een nieuwe gastenpagina. Ververs daarna je schermen.",
+      "button": "Bekijk de update",
+      "url": "https://github.com/CodeAura/FeestDisplay/releases/latest"
+    }
+  ]
 }
