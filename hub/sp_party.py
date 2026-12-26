@@ -586,7 +586,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         self.rad_next = 0.0                  # "Automatisch draaien": the next spin is due then (0: not planned yet)
         self.nooit_next = self.wod_next = 0.0   # the same for "Ik heb nog nooit" and "Waarheid of durven"
         # The evening in numbers, for the thank-you screen and the big pause: songs played, by artist, messages sent.
-        self.songs, self.artists, self.msg_count = 0, {}, 0
+        self.songs, self.artists, self.msg_count, self.emo_count, self.req_count = 0, {}, 0, 0, 0
         self.history = []                    # [minute, guests here, songs played] for the dashboard's charts
 
     # ---------- songs ----------
@@ -652,7 +652,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         """Every score back to zero (the quiz, bingo and next-song points)."""
         self.scores = {}
         self.winner_until = 0.0
-        self.songs, self.artists, self.msg_count = 0, {}, 0
+        self.songs, self.artists, self.msg_count, self.emo_count, self.req_count = 0, {}, 0, 0, 0
         self.history = []
         self.notes = []
         self.dj_msgs = []
@@ -662,11 +662,19 @@ class Party(sp_race.Race, sp_pijl.Pijl):
     def reset_scores(self):   # the dashboard's older "Scores wissen"
         self.new_party()
 
-    def stats(self) -> dict:
-        """The evening in numbers: songs played, the artist heard most, messages, the winner and the best bingo player."""
+    def stats(self, at=None) -> dict:
+        """The evening in numbers, up to `at` (now): songs and artists, how long and how busy it was, what the guests sent,
+        the winner and the best bingo player."""
+        first = next((m for m, _, n in self.history if n), 0)     # the minute the first song played
+        busy = max(self.history, key=lambda h: h[1], default=None)
+        busy = busy if busy and busy[1] > 1 else None
         top = self.top(3)
         bingo = max(self.scores.values(), key=lambda s: s.get("bingo", 0), default=None)
         return {"songs": self.songs, "artist": max(self.artists, key=self.artists.get) if self.artists else "",
+                "artist_n": max(self.artists.values(), default=0), "artists": len(self.artists),
+                "mins": max(0, int((at or time.time()) // 60) - first) if first else 0,
+                "guests": busy[1] if busy else 0, "busy": time.strftime("%H:%M", time.localtime(busy[0] * 60)) if busy else "",
+                "emos": self.emo_count, "reqs": self.req_count, "pts": sum(s["pts"] for s in self.scores.values()),
                 "msgs": self.msg_count, "top": top, "winner": top[0][0] if top else "",
                 "bingo": bingo["name"] if bingo and bingo.get("bingo") else ""}
 
@@ -1459,6 +1467,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                     break
                 used, at = used + 1, now
                 self.emo_n += 1
+                self.emo_count += 1
                 self.emo.append([self.emo_n, i, now])
         if len(self.emo_used) > 500:   # phones that left long ago
             self.emo_used = {v: x for v, x in self.emo_used.items() if now - x[1] < EMO_COOL_S}
@@ -1636,6 +1645,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
     def _req_playing(self, r):
         """A request plays now: the screens say whose song it is, and that guest's phone says it's theirs."""
         r["state"] = "played"
+        self.req_count += 1
         self.req_now = {"id": r["id"], "voter": r["voter"], "name": r["name"], "title": r["title"], "artist": r["artist"],
                         "at": time.time()}
 

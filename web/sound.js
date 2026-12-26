@@ -384,6 +384,13 @@ const Sound = (() => {
   DAY.spland = (c, d) => { noise(c, 0, 0.3, 1.1, 110); tone(c, 65, 0, 0.6, 0.45, "soft"); d.hit(c, 0.02, 0.8); d.up.forEach((m, i) => d.v(c, F(m), 0.04 + i * 0.07, i === 3 ? 0.8 : 0.12, 0.22)); };
   SOUNDS.spopen = c => { sweep(c, 0, 0.58, 0.45, 250, 3600); noise(c, 0.58, 0.3, 0.9, 120); tone(c, N.C6, 0.6, 0.9, 0.16); tone(c, N.G5, 0.6, 0.9, 0.12); };
   SOUNDS.ruil = c => { sweep(c, 0, 0.5, 0.35, 400, 3000); noise(c, 0.44, 0.09, 0.7, 300); };
+  // The end of the evening: a number slams in and counts up, the winner, and the record that slows down for the Party Break
+  SOUNDS.eindcijfer = c => { noise(c, 0, 0.2, 1, 130); tone(c, 70, 0, 0.4, 0.38, "soft"); noise(c, 0, 0.04, 0.45, 1700); };
+  SOUNDS.eindtel = c => { for (let i = 0; i < 11; i++) { const t = 0.6 * (1 - Math.sqrt(1 - i / 11)); noise(c, t, 0.02, 0.3, 2600); tone(c, 700 + i * 55, t, 0.05, 0.07, "soft"); } tone(c, N.C6, 0.6, 0.5, 0.16); };
+  SOUNDS.eindwinst = c => { noise(c, 0, 0.35, 1.2, 110); tone(c, 58, 0, 0.7, 0.45, "soft"); [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(c, f, 0.03 + i * 0.09, 0.4, 0.22, "bell", "triangle")); [N.C6, N.E6, N.G6].forEach(f => tone(c, f, 0.45, 1.5, 0.17)); };
+  SOUNDS.plaatstop = c => { sweep(c, 0, 2.4, 0.5, 1900, 90); [N.G5, N.E5, N.C5, N.G5 / 2, N.E5 / 2, N.C5 / 2].forEach((f, i) => tone(c, f, 0.06 * i * (i + 4), 0.3 + i * 0.12, 0.15, "soft", "triangle")); for (let i = 0; i < 7; i++) noise(c, 0.3 + i * i * 0.05, 0.02, 0.35, 3600); };
+  DAY.eindcijfer = (c, d) => { plof(c, 0.9); d.hit(c, 0, 0.6); };
+  DAY.eindwinst = (c, d) => { plof(c, 1.1); d.hit(c, 0, 0.9); d.up.forEach((m, i) => d.v(c, F(m), 0.04 + i * 0.1, i === 3 ? 1.1 : 0.14, 0.26)); d.hit(c, 0.44, 0.6); };
   /** Play one sound by name, when sound is on here. */
   function play(name) {
     if (!on || !SOUNDS[name]) return;

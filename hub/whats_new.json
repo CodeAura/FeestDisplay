@@ -1,8 +1,37 @@
 {
-  "version": "6.0.2",
-  "title": "Symbolen terug in beeld",
-  "lead": "De symbolen bij meldingen en speltitels zijn terug, en het scherm zonder Hub heeft de nieuwe look.",
+  "version": "6.0.3",
+  "title": "Een groots einde",
+  "lead": "Afsluiten en de Party Break vullen nu het hele scherm, met meer cijfers van de avond en eigen geluiden.",
   "releases": [
+    {
+      "version": "6.0.3",
+      "items": [
+        [
+          "party-popper",
+          "Afsluiten als aftiteling",
+          "De cijfers van de avond komen één voor één groot in beeld, met de winnaar als laatste. Daarna staat alles bij elkaar.",
+          "sfeer"
+        ],
+        [
+          "coffee",
+          "Party Break met draaiende plaat",
+          "De plaat met de hoes van het laatste nummer draait langzaam uit. Vul je een tijd in, dan telt het scherm af tot het feest verdergaat.",
+          "sfeer"
+        ],
+        [
+          "trophy",
+          "Meer cijfers van de avond",
+          "Zoals hoe lang het feest duurde, het drukste moment, verzoeknummers, emoji's en de top 3.",
+          "sfeer"
+        ],
+        [
+          "images",
+          "Slideshow blijft weg",
+          "Tijdens Afsluiten en de Party Break komt de slideshow niet meer in beeld.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.0.2",
       "items": [

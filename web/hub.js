@@ -1075,6 +1075,8 @@ const Hub = (() => {
 
   /** Afsluiten and the big pause, from the Hub: a pill while the last song plays (or the guests vote for it), then
    *  the whole screen: "Bedankt voor een geweldige avond" or "Feest gepauzeerd", with the evening in numbers. */
+  // "vannacht", "vandaag" or "vanavond", for the photos: a party can be in the daytime
+  const dagdeel = () => { const u = new Date(Date.now() + offset).getHours(); return u < 6 ? "vannacht" : u < 18 ? "vandaag" : "vanavond"; };
   let endKey = "";
   function applyEnd(e) {
     const box = $("ending"), pill = $("lastpill");
@@ -1105,7 +1107,7 @@ const Hub = (() => {
     const kind = full ? e.kind : "";
     if (kind !== endKind) {
       if (kind === "pause") sound("pause");
-      else if (kind === "thanks") sound("outro");
+      else if (kind === "thanks" && !window.eindeKlinkt?.()) sound("outro");   // after the credits, where they play (glas.js)
       else if (endKind === "pause") sound("resume");
       endKind = kind;
     }
@@ -1119,17 +1121,25 @@ const Hub = (() => {
     card.querySelector(".title").innerHTML = Icon.rich(pause ? e.title : "We gaan langzaam afronden.");
     card.querySelector(".text").innerHTML = Icon.rich(pause ? e.text || "" : e.host ? `Bedankt namens ${e.host}` : "");
     if (!pause && typeof Reveal !== "undefined" && Reveal.helperRow) card.querySelector(".text").insertAdjacentHTML("beforeend", Reveal.helperRow(e.hosts));
-    card.querySelector(".resume").textContent = pause && e.resume ? `Feest gaat verder om: ${e.resume}` : "";
+    card.querySelector(".resume").innerHTML = pause && /^\d{1,2}:\d{2}$/.test(e.resume || "") ? `<small>Feest gaat verder om</small><b>${e.resume}</b><em></em>` : "";
     const stats = [];
     const add = (icon, big, small, wide) => stats.push([icon, big, small, wide]);
-    if (!pause && e.winner) add("crown", e.winner, "winnaar van de avond", true);
+    const rest = (e.top || []).slice(1).map(([n], i) => `${i + 2}. ${n}`).join(" · ");
+    if (!pause && e.winner) add("crown", e.winner, "winnaar van de avond" + (rest ? " · " + rest : ""), true);
     add("music", e.songs, e.songs === 1 ? "nummer gespeeld" : "nummers gespeeld");
-    if (e.artist) add("mic-vocal", e.artist, "meest gespeelde artiest");
+    if (e.artist) add("mic-vocal", e.artist, e.artist_n > 1 ? `meest gespeeld, ${e.artist_n} keer` : "meest gespeelde artiest");
+    if (e.mins > 9) add("hourglass", e.mins < 60 ? `${e.mins} min` : `${Math.floor(e.mins / 60)}u ${String(e.mins % 60).padStart(2, "0")}m`, "feest gevierd");
+    if (e.guests) add("users", e.guests, "gasten tegelijk");
+    if (e.busy) add("flame", e.busy, "drukste moment");
     if (pause && e.top && e.top.length)
       add("trophy", e.top.map(([n, pts], i) => `${i + 1}. ${n} ${pts}`).join(" · "), "tussenstand van de spellen", true);
+    if (e.artists > 1) add("headphones", e.artists, "verschillende artiesten");
+    if (e.reqs) add("list-music", e.reqs, e.reqs === 1 ? "verzoeknummer gedraaid" : "verzoeknummers gedraaid");
+    if (e.emos) add("sparkles", e.emos, e.emos === 1 ? "emoji verstuurd" : "emoji's verstuurd");
+    if (e.msgs) add("message-square-text", e.msgs, e.msgs === 1 ? "bericht" : "berichten");
     if (!pause) {
-      add("message-square-text", e.msgs, e.msgs === 1 ? "bericht" : "berichten");
-      add("camera", e.photos, e.photos === 1 ? "foto" : "foto's");
+      if (e.photos) add("camera", e.photos, e.photos === 1 ? "foto" : "foto's");
+      if (e.pts) add("trophy", e.pts, "punten verdiend");
       if (e.bingo) add("grid-3x3", e.bingo, "beste bingospeler");
     }
     card.querySelector("ul").replaceChildren(...stats.map(([icon, big, small, wide]) => {
@@ -1142,7 +1152,7 @@ const Hub = (() => {
       return li;
     }));
     // QR codes: the photo album (download them all) and, at the end, the playlist.
-    const codes = [[e.album, "Foto's van vanavond"]];
+    const codes = [[e.album, `Foto's van ${dagdeel()}`]];
     if (!pause) codes.push([e.playlist, "De afspeellijst"]);
     const qrs = card.querySelector(".qrs");
     qrs.replaceChildren(...codes.filter(([u]) => /^https?:\/\//.test(u || "")).map(([u, label]) => {
@@ -1155,7 +1165,6 @@ const Hub = (() => {
     qrs.hidden = !qrs.children.length;
     if (box.hidden) {
       box.hidden = false;
-      if (Motion) Motion.from(card.querySelectorAll("li, figure"), { y: 30, opacity: 0, duration: .7, ease: "power3.out", stagger: .1, delay: .4 });
     }
   }
 
@@ -1355,8 +1364,7 @@ const Hub = (() => {
     const sh = $("slidetop").querySelector(".held"), paused = !$("slides").hidden && !b && !!now && !now.playing;
     if (sh.hidden === paused) {
       sh.hidden = !paused;
-      const uur = new Date(Date.now() + offset).getHours();   // the photos of today, tonight or last night
-      sh.querySelector("span").textContent = `Ondertussen: de foto's van ${uur < 6 ? "vannacht" : uur < 18 ? "vandaag" : "vanavond"}`;
+      sh.querySelector("span").textContent = `Ondertussen: de foto's van ${dagdeel()}`;
       $("slides").classList.toggle("paused", paused);
     }
     if (!sb.hidden) {

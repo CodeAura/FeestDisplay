@@ -185,7 +185,7 @@ Bij **Laatste nummer** kies je:
 
 Klik op **Afsluiten**. Met **Nu bedanken** sla je het wachten op het laatste nummer over, met **Stoppen** zet je het afsluiten stop.
 
-Het **bedankscherm** staat op alle schermen: "Bedankt voor een geweldige avond! We gaan langzaam afronden.", met "Bedankt namens" de host als je op de pagina Hub een naam voor de host hebt ingevuld, met de winnaar van de avond, het aantal gespeelde nummers, de meest gespeelde artiest, het aantal berichten en foto's, de beste bingospeler, en QR-codes naar het fotoalbum en de afspeellijst (die waar de muziek vandaan komt, of anders die van de spellen). Met **Weghalen** gaat het weg; nog niet teruggezette lampen gaan dan ook terug.
+Het **bedankscherm** staat op alle schermen: "Bedankt voor een geweldige avond! We gaan langzaam afronden.", met "Bedankt namens" de host als je op de pagina Hub een naam voor de host hebt ingevuld, met de avond in cijfers en QR-codes naar het fotoalbum en de afspeellijst (die waar de muziek vandaan komt, of anders die van de spellen). Eerst komen de grootste cijfers één voor één groot in beeld, met de winnaar als laatste. Daarna staat alles bij elkaar: de winnaar en de top 3, gespeelde nummers en artiesten, hoe lang het feest duurde, het drukste moment, verzoeknummers, emoji's, berichten, foto's, punten en de beste bingospeler. Wat op nul staat, laat FeestDisplay weg. Met **Weghalen** gaat het weg; nog niet teruggezette lampen gaan dan ook terug.
 
 **Herinner mij om**: vul een tijd in en klik **Opslaan**. Vanaf die tijd (tot 6 uur later) staat bovenaan het dashboard de vraag of je wilt afsluiten of een Party Break plannen. Het is alleen een voorstel: FeestDisplay doet nooit zelf iets. **Later** verbergt de vraag voor die avond.
 

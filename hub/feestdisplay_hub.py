@@ -754,7 +754,7 @@ class Hub:
             if e["kind"] == "pause" and e["title"] != "Feest gepauzeerd":
                 out["title"] = e["title"]   # why the pause is: "We zijn bij het Veerhuys, tot half 3"
             return out
-        out = dict(self.party.stats(), id=e["id"], kind="thanks" if e["kind"] == "end" else "pause", photos=len(self.album),
+        out = dict(self.party.stats(e["at"]), id=e["id"], kind="thanks" if e["kind"] == "end" else "pause", photos=len(self.album),
                    host=sp_hosts.host(self.cfg), hosts=sp_hosts.marks(self.cfg))
         show = self.album and self.cfg.get("photos_on", True)
         out["album"] = f"http://{lan_addresses()[0]}:{self.port}/album?k={self.cfg['album_key']}" if show else ""
@@ -1265,6 +1265,10 @@ class Hub:
         # Photos switched off in the dashboard: no slideshow either (a pause shows the pause sign only).
         if not self.album or not self.cfg.get("photos_on", True):
             return None
+        # Afsluiten and the Party Break have the screens to themselves, from the last song on: the music that stops then
+        # is no pause. A Party Break that only waits for its time changes nothing yet.
+        if self.end_busy():
+            return None
         if not self.cfg.get("album_now"):
             if self.cfg.get("album_show", "off") != "pause":
                 return None
@@ -1280,6 +1284,10 @@ class Hub:
             day, pick = "", self.album[:60]
         return {"photos": [{k: a.get(k) for k in ("id", "name", "text", "at")} for a in pick], "day": day,
                 "url": f"http://{lan_addresses()[0]}:{self.port}/album?k={self.cfg['album_key']}"}
+
+    def end_busy(self):
+        """Afsluiten or the Party Break runs: its vote, its last song or its own screen."""
+        return bool(self.end) and self.end["phase"] != "soon"
 
     def music_paused(self):
         """The host paused the music. With Spotify linked at the Hub: a song that stopped (after a few minutes on pause
@@ -2010,6 +2018,8 @@ class Hub:
                     on = bool(b["album_now"])
                     if on and not self.cfg.get("photos_on", True):
                         return 400, {"error": "Foto's staan uit. Zet eerst \"Gasten mogen een foto meesturen\" aan."}
+                    if on and self.end_busy():
+                        return 400, {"error": "Afsluiten of de Party Break loopt. Daarna kan de slideshow weer aan."}
                     if on and not self.album:
                         return 400, {"error": "Er staan nog geen foto's in het album. Voeg er een toe of laat gasten er een sturen."}
                     self.cfg["album_now"] = on
