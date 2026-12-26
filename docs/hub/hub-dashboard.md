@@ -40,7 +40,7 @@ Open daarna het dashboard op `http://<adres-van-die-computer>:8770`, ook op je t
 
 ![Het dashboard, pagina Overzicht: wat er speelt, de cijfers van de avond en alle schermen in huis](../images/hub-overzicht.png)
 
-Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een balk met knoppen onder de titel):
+Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een balk onderaan, met de laatste drie pagina's onder **Meer**):
 
 | Pagina | Wat erop staat |
 | --- | --- |
@@ -82,7 +82,7 @@ Voor het feest begint vraagt het dashboard welke bron de schermen volgen: **Spot
 
 * **Rondleiding:** de eerste keer dat je het dashboard opent, loopt een korte uitleg langs alle pagina's. Het onderdeel waar het over gaat licht op, de rest wordt donker. Klik op **Volgende** (of gebruik de pijltjestoetsen), of op **Uitleg overslaan** om meteen te beginnen. Terugzien kan altijd met **Uitleg** rechtsboven.
 * **Aan de slag:** op het overzicht staan dezelfde drie stappen zolang ze niet allemaal klaar zijn. Met **Startwizard** open je de wizard opnieuw. Is alles klaar, of klik je op **Verbergen**, dan verdwijnt de lijst.
-* **Snel naar een onderdeel:** met de zijbalk links (op een telefoon de balk bovenaan).
+* **Snel naar een onderdeel:** met de zijbalk links (op een telefoon de balk onderaan). Bovenaan een pagina staat op een telefoon ook een rij met de onderdelen: tik erop en je springt ernaartoe.
 
 * **Wat is er nieuw:** na een update zie je één keer wat er nieuw is sinds je vorige versie. Klik op een tegel om naar die pagina te gaan. Teruglezen kan bij **Instellingen**, onder **Updates**.
 

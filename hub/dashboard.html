@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FeestDisplay Hub</title>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Feest Hub">
@@ -45,7 +45,7 @@
     position: sticky; top: 0; background: #0a110bee; backdrop-filter: blur(8px); z-index: 2; }
   header h1 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; margin: 0; flex: 1; display: flex; align-items: baseline; gap: 10px; }
   header h1 #hubname { font-size: 14px; letter-spacing: 0; }
-  .ic { width: 1.1em; height: 1.1em; flex: none; vertical-align: -0.18em; color: var(--accent, #a1cca5); }
+  .ic { width: 1.1em; height: 1.1em; flex: none; vertical-align: -0.18em; color: #fff; }   /* one colour, as on the screens */
   .player .ic, button .ic { color: inherit; }
   /* A service's own logo, on a tile in our sage green (see icons.js) */
   .ic.logo { box-sizing: border-box; width: auto; height: 36px; padding: 6px; border-radius: 10px; background: #a1cca5; vertical-align: middle; }
@@ -75,7 +75,7 @@
   #side button.on { background: #ffffff0b; color: #fff; font-weight: 600; }
   #side button.on::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0;
     background: var(--accent); }
-  #side button.on .ic { color: var(--accent); opacity: 1; }
+  #side button.on .ic { color: #fff; opacity: 1; }
   #side button .dot { margin-left: auto; width: auto; height: 20px; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #0a110b;
     font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
   #side button .dot:empty { display: none; }
@@ -148,7 +148,7 @@
   #do .acts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
   #do .acts button { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 76px; padding: 8px 2px; font-size: 12.5px; background: #ffffff0d; }
   #do .acts button:hover:not(:disabled) { background: #ffffff1a; }
-  #do .acts .ic { width: 22px; height: 22px; color: var(--accent); }
+  #do .acts .ic { width: 22px; height: 22px; color: #fff; }
   @media (max-width: 640px) { #do .acts { grid-template-columns: repeat(2, minmax(0, 1fr)); } #do .acts button:last-child { grid-column: 1 / -1; } }
   #do .msg:empty, #lv .msg:empty, #s-wait .msg:empty { min-height: 0; margin: 0; }
   #p-charts { margin-bottom: 16px; }
@@ -223,7 +223,7 @@
     #hr-list .sub { grid-column: 1 / -1; gap: 8px 10px; } #hr-list .sub .tv-at { display: none; } #hr-list .del { padding: 6px; }
   }
   #hr-list .icons { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
-  #hr-list .icons button { width: 36px; height: 36px; display: grid; place-items: center; background: none; } #hr-list .icons button.on { background: #26352a; color: var(--accent); }
+  #hr-list .icons button { width: 36px; height: 36px; display: grid; place-items: center; background: none; } #hr-list .icons button.on { background: #26352a; color: #fff; }
   /* A small tv on top of a card: what the screens will show with what you fill in below (see TV in the script). */
   .show { margin: -16px -20px 16px; padding: 16px; background: #070c08; border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--line); }
   .show .tv, .show .scene { width: min(100%, 340px); margin: 0 auto; }
@@ -512,7 +512,7 @@
   #start .step { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 12px;
     border: 1px solid var(--line); background: #0000001a; }
   #start .step .ic { width: 22px; height: 22px; margin-top: 1px; color: var(--muted); }
-  #start .step.done .ic { color: var(--accent); }
+  #start .step.done .ic { color: #fff; }
   #start .step b { display: block; font-size: 14px; }
   #start .step.done b { color: var(--muted); text-decoration: line-through; text-decoration-color: #ffffff40; }
   #start .step span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
@@ -571,7 +571,7 @@
   #up.open { display: grid; }
   #up .card { width: min(440px, 100%); background: #162418; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
   #up h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 19px; }
-  #up h3 .ic { color: var(--accent); } #up h3 small { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: auto; }
+  #up h3 .ic { color: #fff; } #up h3 small { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: auto; }
   #up .foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
   #up .foot span { color: var(--muted); font-size: 12px; flex: 1 0 100%; }
   #up #up-later { margin-left: auto; }
@@ -601,7 +601,7 @@
     background: #131f15; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 24px 64px #000a; overflow: hidden;
     animation: news-in .35s cubic-bezier(.2, .8, .2, 1); }
   .dlg .head { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center; padding: 24px 24px 20px; }
-  .dlg .head .ic { grid-row: span 2; width: 44px; height: 44px; padding: 10px; border-radius: 12px; background: #ffffff0d; color: var(--accent); }
+  .dlg .head .ic { grid-row: span 2; width: 44px; height: 44px; padding: 10px; border-radius: 12px; background: #ffffff0d; color: #fff; }
   .dlg h3 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; }
   .dlg .lead { margin: 0; color: #d7e3d8; font-size: 14px; }
   .dlg .body { overflow: auto; padding: 0 24px 8px; overscroll-behavior: contain; }
@@ -648,14 +648,14 @@
   #news button.tile:hover { border-color: var(--accent); }
   #news .tile em { margin-top: 4px; color: var(--accent); font-size: 13px; font-style: normal; }
   #news details { margin-bottom: 20px; } #news details .sec { margin: 12px 0 0; }
-  #news .tile .ic { width: 20px; height: 20px; margin-bottom: 8px; color: var(--accent); }
+  #news .tile .ic { width: 20px; height: 20px; margin-bottom: 8px; color: #fff; }
   #news .tile b, #news .row b { font-size: 15px; font-weight: 600; }
   #news .tile span, #news .row span { color: #d7e3d8; font-size: 14px; line-height: 1.45; }
   #news .row { display: grid; grid-template-columns: 20px 1fr; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
   #news .row .ic { align-self: start; width: 18px; height: 18px; margin-top: 2px; color: var(--muted); grid-row: span 2; }
   #news .todo .row { padding: 12px 16px; border: 0; border-radius: 12px; background: #ffffff0a; box-shadow: inset 3px 0 0 var(--accent); }
   #news .todo .row + .row { margin-top: 8px; }
-  #news .todo .row .ic { color: var(--accent); }
+  #news .todo .row .ic { color: #fff; }
   #news .foot { display: flex; align-items: center; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--line); flex-wrap: wrap; }
   #news .foot label { margin: 0 auto 0 0; display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 14px; }
   @media (max-width: 520px) {
@@ -682,14 +682,89 @@
   @keyframes splash-rise { from { opacity: 0; transform: translateY(16px); } }
   @media (prefers-reduced-motion: reduce) { #splash * { animation: none !important; } }
   #jam-qr { width: 140px; height: 140px; background: #fff; border-radius: 10px; padding: 6px; display: block; }
+
+  /* A phone: the pages in a bar at the thumb, the rest under "Meer"; everything big enough to tap; fields of 16px, or
+     an iPhone zooms in on them. A wider screen keeps the sidebar or the bar on top. */
+  #side #side-more, #side .lens, #more, #jump { display: none; }
+  @media (max-width: 640px) {
+    /* The menu in the glass of the screens (the island in glas.js): smoke, a light top edge and a hairline. A pill of
+       glass slides to the page you are on. */
+    #side, #more .sheet { border: 0; background: rgb(24 28 25 / .55); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+      box-shadow: inset 0 1.2px 0 #ffffff47, inset 0 0 0 1px #ffffff1f, 0 10px 30px #0006; }
+    #side .lens { display: block; position: absolute; left: 0; top: 0; border-radius: 99px; background: #ffffff24; box-shadow: inset 0 1.2px 0 #ffffff66; pointer-events: none; }
+    #side .lens.glijdt { transition: transform .45s cubic-bezier(.3, 1.25, .4, 1), width .3s; }
+    #side button { z-index: 1; color: #ffffffbf; } #side button:is(.on, :hover) { background: none; color: #fff; } #side button.on::before { display: none; } #side button .ic { opacity: 1; }
+    :root { --bar: calc(76px + env(safe-area-inset-bottom, 0px)); --top: calc(56px + env(safe-area-inset-top, 0px)); }
+    body { display: block; padding-bottom: calc(var(--bar) + 16px); }
+    header { position: sticky; top: 0; z-index: 4; min-height: var(--top); background: var(--bg); backdrop-filter: none; padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 6px; gap: 8px; }
+    header h1 { min-width: 0; } header h1 #page-title { white-space: nowrap; } header h1 #hubname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    header :is(.status, .help) { min-width: 44px; min-height: 44px; justify-content: center; }
+    #stpop { top: calc(var(--top) + 8px); }
+    main { padding: 12px; }
+    main > *, .games, .games > *, .games-more > * { min-width: 0; max-width: 100%; }
+    #lv .scene, .show, .charts { margin-left: -16px; margin-right: -16px; }
+    section { padding: 16px; scroll-margin-top: calc(var(--top) + 64px); }
+
+    #side { position: fixed; inset: auto 12px calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; overflow: visible;
+      width: auto; height: 64px; margin: 0; padding: 6px; border-radius: 99px; }
+    #side button { width: auto; min-height: 52px; flex-direction: column; justify-content: center; gap: 3px; padding: 0; font-size: 12px; font-weight: 600; border-radius: 99px; }
+    #side button .ic { width: 22px; height: 22px; }
+    #side button .dot { position: absolute; left: calc(50% + 6px); top: 2px; margin: 0; height: 18px; min-width: 18px; padding: 0 5px; font-size: 11px; line-height: 18px; }
+    #side-pages button:nth-child(n+5) { display: none; } #side #side-more { display: flex; }
+    /* Typing: the bar makes room for the keyboard. */
+    body:has(:is(textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):focus) #side { display: none; }
+
+    #more { position: fixed; inset: 0; z-index: 4; place-items: end stretch; background: #00000080; }
+    #more.open { display: grid; }
+    #more .sheet { background: rgb(24 28 25 / .82); margin: 0 12px calc(86px + env(safe-area-inset-bottom, 0px)); padding: 8px; border-radius: 28px; animation: more-in .32s cubic-bezier(.2, .9, .25, 1); }
+    #more button { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 0 16px; width: 100%; min-height: 64px; padding: 8px 16px; background: none; text-align: left; border-radius: 20px; }
+    #more button.on { background: #ffffff0d; } #more button .ic { width: 22px; height: 22px; color: #fff; }
+    #more b { display: block; font-size: 16px; font-weight: 600; } #more small { color: var(--muted); font-size: 13px; }
+    #more .dot { width: auto; height: 20px; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #0a110b; font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; } #more .dot:empty { display: none; }
+
+    /* The cards of this page, to jump to. */
+    #jump:not(:empty) { display: flex; gap: 8px; position: sticky; top: var(--top); z-index: 3; max-width: none; margin: -12px -12px 12px; padding: 8px 12px; overflow-x: auto; scrollbar-width: none;
+      background: var(--bg); border-bottom: 1px solid var(--line); }
+    #jump::-webkit-scrollbar { display: none; }
+    #jump button { min-height: 40px; padding: 0 14px; border-radius: 999px; background: #ffffff0d; font-size: 14px; white-space: nowrap; }
+    #jump button.on { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+    input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea, .pick .find { font-size: 16px; min-height: 44px; }
+    input[type="range"] { height: 32px; } #login input { font-size: 24px; }
+    main button, .dlg button, #news button, #up button, #src button, #stpop button { min-height: 44px; font-size: 15px; }
+    main :is(.chips, .targets) :is(button, label) { min-width: 44px; min-height: 44px; }
+    .targets { gap: 8px; } .targets label { padding: 8px 14px; font-size: 14px; }
+    .row > button { flex: 1 1 auto !important; }
+    .check { min-height: 44px; margin-top: 4px; font-size: 15px; } .check input { width: 24px; height: 24px; }
+    main summary { min-height: 44px; align-content: center; }
+    .msgs .m:has(> button ~ button) { flex-wrap: wrap; } .msgs .m:has(> button ~ button) > div { flex: 1 1 calc(100% - 60px); } .msgs .m > button ~ button, .msgs .m > button:has(~ button) { flex: 1 1 35% !important; }
+    .screen .lite { min-height: 40px; } .screen .acts button { flex: 1 1 auto !important; padding: 6px 8px; }
+    .autorow { flex-wrap: wrap; } .autorow input[type="range"] { flex: 1 1 140px; min-width: 0; } .autorow output { min-width: 0; }
+    .dlg .card, #news .card { max-height: calc(100dvh - 32px); }
+
+    /* A game is a short row; the one that is on, or whose explanation is open, gets the room. */
+    .games { gap: 12px; grid-template-columns: minmax(0, 1fr); }
+    .gm.game { grid-template-columns: minmax(0, 1fr); }
+    .gm.game:not(.on) { grid-template-columns: 112px minmax(0, 1fr); }
+    .gm.game:not(.on) .scene { margin: 16px 0 0 12px; align-self: start; border-radius: 8px; overflow: hidden; }
+    .gm.game:not(.on) .info { padding: 12px 12px 0; } .gm.game .info > p { min-height: 0; font-size: 14px; line-height: 1.4; }
+    .gm.game details { grid-column: 1 / -1; min-width: 0; padding: 0 12px; }
+    .gm.game summary { padding: 0; } .gm.game:not(.on) .tags { display: none; }
+    #s-party { padding: 0; border: 0; background: none; } #s-party > :is(h2, p) { margin-left: 4px; margin-right: 4px; }
+  }
+  @keyframes more-in { from { transform: translateY(40px) scale(.96); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #more .sheet { animation: none; } #side .lens.glijdt { transition: none; } }
 </style>
 </head>
 <body>
 <aside id="side" aria-label="Pagina's">
+  <i class="lens"></i>
   <a class="logo" href="#overzicht"><svg viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#lg)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><path class="px" fill="#A1CCA5" d="M182 44A20 20 0 1 1 222 44A20 20 0 1 1 182 44Z"/></g></svg><div><b>FeestDisplay</b><small>Hub</small></div></a>
   <div id="side-pages" style="display:contents"></div>
+  <button id="side-more" aria-haspopup="dialog" aria-expanded="false"><i data-icon="menu"></i><span>Meer</span><span class="dot" id="dot-more"></span></button>
   <div class="foot" id="side-foot"></div>
 </aside>
+<div id="more" role="dialog" aria-modal="true" aria-label="Meer pagina's"><div class="sheet" id="more-list"></div></div>
 <header>
   <svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#lg2)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><path class="px" fill="#A1CCA5" d="M182 44A20 20 0 1 1 222 44A20 20 0 1 1 182 44Z"/></g></svg>
   <h1><span id="page-title">Overzicht</span> <span id="hubname" style="color:var(--muted);font-weight:400"></span></h1>
@@ -699,6 +774,7 @@
 <div id="stpop" role="dialog" aria-label="Status van je feest"></div>
 
 <main>
+  <nav id="jump" aria-label="Op deze pagina"></nav>
   <div id="remote-notice"></div>
   <div id="pc-update"></div>
   <div id="end-due"></div>
@@ -1652,6 +1728,7 @@
 </div>
 
 <script src="icons.js"></script>
+<script src="symbols.js"></script>
 <script src="qr.js"></script>
 <script src="/gsap.js"></script>
 <script src="/lenis.js"></script>
@@ -1998,6 +2075,51 @@ const pageOf = {};
 PAGES.forEach(pg => pg.els.forEach(id => { $(id).dataset.page = pg.id; pageOf[id] = pg.id; }));
 $("side-pages").innerHTML = PAGES.map(pg => `<button data-p="${pg.id}">${Icon.svg(pg.icon)}<span>${pg.title}</span><span class="dot" id="dot-${pg.id}"></span></button>`).join("");
 let page = "";
+// A phone: the first four pages are in the bar at the bottom, the others under "Meer".
+const MORE = PAGES.slice(4);
+$("more-list").innerHTML = MORE.map(pg => `<button data-p="${pg.id}">${Icon.svg(pg.icon)}<span><b>${pg.title}</b><small>${pg.text}</small></span><span class="dot" data-dot="${pg.id}"></span></button>`).join("");
+function openMore(on) {
+  $("more").classList.toggle("open", on);
+  $("side-more").setAttribute("aria-expanded", on);
+  (on ? $("more-list").querySelector("button") : $("side-more")).focus({ preventScroll: true });
+}
+$("side-more").onclick = () => openMore(true);
+$("more").onclick = e => { if (e.target === $("more")) openMore(false); };
+addEventListener("keydown", e => { if (e.key === "Escape" && $("more").classList.contains("open")) openMore(false); });
+/** A phone: a row with this page's cards, to jump to. Cards come and go, so it is looked at again with every refresh. */
+/** The pill of glass behind the page you are on (a phone: behind "Meer" for the pages in there). */
+function moveLens() {
+  const l = $("side").querySelector(".lens"), b = [...$("side").querySelectorAll("button.on")].find(x => x.offsetParent !== null || x.getClientRects().length);
+  if (!b) return;
+  l.style.width = b.offsetWidth + "px"; l.style.height = b.offsetHeight + "px";
+  l.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
+  if (l.offsetWidth) requestAnimationFrame(() => l.classList.add("glijdt"));
+}
+new ResizeObserver(() => { $("side").querySelector(".lens").classList.remove("glijdt"); moveLens(); }).observe($("side"));
+let jumpKey = "";
+function renderJump() {
+  const pg = PAGES.find(x => x.id === page);
+  const l = page === "overzicht" ? [] : pg.els.filter(id => $(id).tagName === "SECTION" && !$(id).hidden && $(id).querySelector("h2"))
+    .sort((a, b) => $(a).getBoundingClientRect().top - $(b).getBoundingClientRect().top)   // as they stand on the page
+    .map(id => [id, [...$(id).querySelector("h2").childNodes].filter(n => n.nodeType === 3).map(n => n.data).join("").trim()]).filter(x => x[1]);
+  const key = JSON.stringify([page, l]);
+  if (key === jumpKey) return;
+  jumpKey = key;
+  $("jump").innerHTML = l.length > 2 ? l.map(([id, t]) => `<button data-jump="${id}">${esc(t)}</button>`).join("") : "";
+  $("jump").scrollLeft = 0;
+  markJump();
+}
+function markJump() {
+  const bs = [...$("jump").children];
+  if (!bs.length || !$("jump").offsetParent) return;
+  const line = $("jump").getBoundingClientRect().bottom + 40, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  const now = end ? bs[bs.length - 1] : bs.reduce((a, b) => $(b.dataset.jump).getBoundingClientRect().top <= line ? b : a, bs[0]);
+  if (now.classList.contains("on")) return;
+  bs.forEach(b => b.classList.toggle("on", b === now));
+  $("jump").scrollTo({ left: now.offsetLeft - ($("jump").clientWidth - now.offsetWidth) / 2, behavior: "smooth" });
+}
+addEventListener("scroll", markJump, { passive: true });
+$("jump").onclick = e => { const b = e.target.closest("[data-jump]"); if (b) goTo(b.dataset.jump); };
 function setPage(id, { scroll = true } = {}) {
   const pg = PAGES.find(x => x.id === id) || PAGES[0];
   if (pg.id === page) return;
@@ -2006,6 +2128,10 @@ function setPage(id, { scroll = true } = {}) {
   document.querySelectorAll("#side-pages button").forEach(b => b.classList.toggle("on", b.dataset.p === page));
   const bar = $("side"), tab = bar.querySelector("button.on");   // on a phone: the bar scrolls along to this page
   if (tab) bar.scrollLeft += tab.getBoundingClientRect().left - (innerWidth - tab.offsetWidth) / 2;
+  $("more-list").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === page));
+  $("side-more").classList.toggle("on", MORE.includes(pg));
+  moveLens();
+  renderJump();
   $("page-title").textContent = pg.title;
   if (location.hash.slice(1) !== page) history.replaceState(null, "", "#" + page);
   if (scroll) window.hubLenis ? window.hubLenis.scrollTo(0, { immediate: true }) : scrollTo(0, 0);
@@ -2022,7 +2148,7 @@ function goTo(el, block = "start") {
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-p]");
-  if (b) { setPage(b.dataset.p); return; }
+  if (b) { if ($("more").classList.contains("open")) openMore(false); setPage(b.dataset.p); return; }
   const a = e.target.closest('a[href="#overzicht"]');
   if (a) { e.preventDefault(); setPage("overzicht"); }
 });
@@ -2072,6 +2198,9 @@ function renderDots(s) {
   const pa = s.party || {};
   const dots = { gasten: (pa.msgs || []).length + (pa.reqs || []).length };
   for (const pg of PAGES) { const d = $("dot-" + pg.id); if (d) d.textContent = dots[pg.id] || ""; }
+  MORE.forEach(pg => { $("more-list").querySelector(`[data-dot="${pg.id}"]`).textContent = dots[pg.id] || ""; });
+  $("dot-more").textContent = MORE.reduce((n, pg) => n + (+dots[pg.id] || 0), 0) || "";
+  renderJump();
   $("side-foot").textContent = s.name ? "Hub: " + s.name : "";
 }
 

@@ -1,4 +1,4 @@
-/** The symbols of the screens and the guest page. Icon.svg() gives these first and Lucide (icons.js) for the rest; Icon.solid() swaps what the page already shows. */
+/** The symbols of the screens, the guest page and the dashboard. Icon.svg() gives these first and Lucide (icons.js) for the rest; Icon.solid() swaps what the page already shows. */
 /* ---------- one set of symbols: solid shapes in one colour, same roundness everywhere ---------- */
 const GLYPH = (() => {
   const f = d => `<path fill="currentColor" stroke="none" fill-rule="evenodd" d="${d}"/>`, l = (d, w = 2.8) => `<path fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
@@ -39,10 +39,35 @@ const GLYPH = (() => {
     "thumbs-down": f("M2.5 4.5h3.7v10H2.5ZM8 4h9.300a2.300 2.300 0 0 1 2.300 1.8l1.8 6.7a2.300 2.300 0 0 1-2.2 2.900h-4.7l.6 3.900a2.2 2.2 0 0 1-4.100 1.4L8 14.5Z"),
     smartphone: f("M8 1.5h8a2.5 2.5 0 0 1 2.5 2.5v16a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 20V4A2.5 2.5 0 0 1 8 1.5ZM10.5 18a1 1 0 0 0 0 2h3a1 1 0 0 0 0-2Z"),
     "list-music": l("M3 5.5h12M3 11.5h8M3 17.5h6") + `<circle cx="16" cy="18" r="3.4" fill="currentColor" stroke="none"/>` + l("M18.300 17.5V8.5l3 1.2", 2.300),
+    house: vol("M12 3.4 3.6 10.4V20h5.600v-5.600h5.600V20h5.600v-9.600Z"),
+    tv: f("M5 6.500h14a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9.500a3 3 0 0 1 3-3Z") + l("M7.800 2.500 12 6.500l4.200-4", 2.4),
+    monitor: f("M5 3h14a3 3 0 0 1 3 3v8.500a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z") + l("M8 21h8", 2.6),
+    settings: `<path fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill-rule="evenodd" d="M9.8 4.7L10.0 1.8L14.0 1.8L14.2 4.7L15.5 5.3L17.8 3.4L20.6 6.2L18.7 8.5L19.3 9.8L22.2 10.0L22.2 14.0L19.3 14.2L18.7 15.5L20.6 17.8L17.8 20.6L15.5 18.7L14.2 19.3L14.0 22.2L10.0 22.2L9.8 19.3L8.5 18.7L6.2 20.6L3.4 17.8L5.3 15.5L4.7 14.2L1.8 14.0L1.8 10.0L4.7 9.8L5.3 8.5L3.4 6.2L6.2 3.4L8.5 5.3ZM12 8.300a3.700 3.700 0 1 0 0 7.400a3.700 3.700 0 1 0 0-7.400Z"/>`,
+    play: vol("M7 4.200 19 12 7 19.800Z"), "skip-back": vol("M19.2 5l-9.600 7 9.600 7Z") + l("M4.8 5v14", 3),
+    "volume-1": vol("M3.500 9.500h3.700L12 5.200v13.600l-4.800-4.300H3.500Z") + l("M16 9.300a4 4 0 0 1 0 5.400", 2.6),
+    "volume-2": vol("M3.500 9.500h3.700L12 5.200v13.600l-4.800-4.300H3.500Z") + l("M16 9.300a4 4 0 0 1 0 5.400M18.900 6.200a8.300 8.300 0 0 1 0 11.600", 2.6),
+    lightbulb: vol("M12 2.800a6.400 6.400 0 0 0-3.700 11.600c.5.400.7 1 .7 1.600h6c0-.6.2-1.200.7-1.600A6.400 6.400 0 0 0 12 2.800Z") + l("M9.800 20.500h4.400", 2.6),
+    lock: f("M6.500 10.500h11A2.500 2.500 0 0 1 20 13v6.500a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 19.500V13a2.500 2.500 0 0 1 2.500-2.500Z") + l("M7.800 10.500V7.200a4.200 4.200 0 0 1 8.400 0v3.300", 2.6),
+    download: l("M12 3v11M7 9.800l5 5 5-5M4 20.500h16"), "arrow-left": l("M20 12H4.500M11 5l-7 7 7 7", 3), plus: l("M12 4.500v15M4.500 12h15", 3.2), menu: l("M4 6.500h16M4 12h16M4 17.500h16", 2.8),
+    "sliders-horizontal": l("M3 7h8M19 7h2M3 17h2M13 17h8", 2.6) + `<circle cx="15" cy="7" r="3.300" fill="currentColor" stroke="none"/><circle cx="9" cy="17" r="3.300" fill="currentColor" stroke="none"/>`,
+    "grip-vertical": [5, 12, 19].map(y => [8.500, 15.500].map(x => `<circle cx="${x}" cy="${y}" r="1.900" fill="currentColor" stroke="none"/>`).join("")).join(""),
+    "door-closed": f("M7 2.500h10A2 2 0 0 1 19 4.500V20h2v2H3v-2h2V4.500a2 2 0 0 1 2-2ZM14.800 11a1.400 1.400 0 1 0 0 2.800a1.400 1.400 0 1 0 0-2.800Z"),
+    "flip-horizontal-2": vol("M3.500 18.500 9 6v12.500ZM20.500 18.500 15 6v12.500Z") + l("M12 3v2.500M12 10.800v2.500M12 18.500V21", 2.2),
+    "paw-print": `<ellipse cx="4.900" cy="11.500" rx="2.200" ry="2.700" fill="currentColor" stroke="none"/><ellipse cx="9.300" cy="6" rx="2.300" ry="3" fill="currentColor" stroke="none"/><ellipse cx="14.700" cy="6" rx="2.300" ry="3" fill="currentColor" stroke="none"/><ellipse cx="19.100" cy="11.500" rx="2.200" ry="2.700" fill="currentColor" stroke="none"/>` + vol("M12 12c-2.600 0-5 3.300-5 5.700 0 3.300 3.300 2 5 2s5 1.300 5-2c0-2.400-2.400-5.700-5-5.700Z"),
+    "qr-code": [[3, 3], [14, 3], [3, 14]].map(([x, y]) => `<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M${x + 1.500} ${y}h4a1.500 1.500 0 0 1 1.500 1.500v4a1.500 1.500 0 0 1-1.500 1.500h-4a1.500 1.500 0 0 1-1.500-1.500v-4a1.500 1.500 0 0 1 1.500-1.500ZM${x + 2.200} ${y + 2.200}v2.600h2.600v-2.600Z"/>`).join("") + f("M14 14h3v3h-3ZM18 18h3v3h-3ZM18.500 14H21v2.500h-2.500ZM14 18.500h2.500V21H14Z"),
+    cpu: f("M8 5h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM9.500 9.500v5h5v-5Z") + l("M9 2v2.500M15 2v2.500M9 19.500V22M15 19.500V22M2 9h2.500M2 15h2.500M19.500 9H22M19.500 15H22", 2.2),
+    laptop: f("M6 4h12a2.500 2.500 0 0 1 2.500 2.500V16h-17V6.500A2.500 2.500 0 0 1 6 4Z") + l("M2.800 19.500h18.400", 2.8),
+    footprints: `<g fill="currentColor" stroke="none"><ellipse cx="7.500" cy="7.500" rx="3.300" ry="4.700"/><rect x="5" y="13.600" width="5" height="4.200" rx="2.100"/><ellipse cx="16.500" cy="10.800" rx="3.300" ry="4.700"/><rect x="14" y="16.900" width="5" height="4.200" rx="2.100"/></g>`,
+    cigarette: `<rect x="2" y="14" width="13.500" height="5" rx="1.300" fill="currentColor" stroke="none"/><rect x="17" y="14" width="2" height="5" rx=".7" fill="currentColor" stroke="none"/><rect x="20.200" y="14" width="2" height="5" rx=".7" fill="currentColor" stroke="none"/>` + l("M17.600 10.500c0-2.400-2.800-2-2.800-4.200M21.300 10.500c0-3.700-2.900-3.800-2.900-6.500", 2.2),
+    moon: vol("M10 3.600a8.600 8.600 0 1 0 10.400 10.400A7.600 7.600 0 0 1 10 3.600Z"),
+    wine: vol("M7.200 3h9.600c.7 4.500-.6 9-4.800 9s-5.500-4.500-4.800-9Z") + l("M12 12.500v8M8 21h8", 2.6),
+    recycle: l("M19.800 10a8.200 8.200 0 0 0-14.600-3M4.200 14a8.200 8.200 0 0 0 14.600 3", 2.8) + vol("M3.800 3.500v5h5ZM20.200 20.500v-5h-5Z"),
+    car: f("M6.700 5h10.600a2.500 2.500 0 0 1 2.400 1.700l1.300 4A3 3 0 0 1 22 13v5.500a1.500 1.500 0 0 1-1.500 1.500h-1A1.500 1.500 0 0 1 18 18.500V18H6v.500A1.500 1.500 0 0 1 4.500 20h-1A1.500 1.500 0 0 1 2 18.500V13a3 3 0 0 1 1-2.300l1.300-4A2.500 2.500 0 0 1 6.700 5ZM7 7.400l-1 3.100h12l-1-3.100ZM6.300 12.800a1.400 1.400 0 1 0 0 2.800a1.400 1.400 0 1 0 0-2.800ZM17.700 12.800a1.400 1.400 0 1 0 0 2.800a1.400 1.400 0 1 0 0-2.800Z"),
     x: l("M5.5 5.5l13 13M18.5 5.5l-13 13", 3.2), check: l("M4 12.5l5.300 5.2L20 6.5", 3.2)
   };
 })();
 GLYPH["circle-help"] = GLYPH["help-circle"] = GLYPH["circle-question-mark"]; GLYPH.image = GLYPH.images; GLYPH["message-square"] = GLYPH["message-square-text"];
 { const oud = Icon.svg.bind(Icon), nieuw = (n, c = "") => GLYPH[n] ? `<svg class="ic${c ? " " + c : ""}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${GLYPH[n]}</svg>` : oud(n, c).replace('stroke-width="2"', 'stroke-width="2.6"'), was = new Map(); const t = document.createElement("div");
   for (const n of Object.keys(GLYPH)) { t.innerHTML = oud(n); if (t.firstChild) was.set(t.firstChild.innerHTML, n); }
+  Icon.fill = (root = document) => root.querySelectorAll("i[data-icon]").forEach(e => { e.outerHTML = nieuw(e.dataset.icon, e.className); });
   Icon.svg = nieuw; Icon.solid = () => document.querySelectorAll("svg.ic").forEach(e => { const n = was.get(e.innerHTML); if (n) { e.innerHTML = GLYPH[n]; ["stroke", "stroke-width"].forEach(a => e.removeAttribute(a)); } }); Icon.solid(); }

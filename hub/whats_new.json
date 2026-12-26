@@ -1,8 +1,37 @@
 {
-  "version": "6.0.3",
-  "title": "Een groots einde",
-  "lead": "Afsluiten en de Party Break vullen nu het hele scherm, met meer cijfers van de avond en eigen geluiden.",
+  "version": "6.0.4",
+  "title": "Het dashboard op je telefoon",
+  "lead": "Het dashboard werkt nu prettig op een telefoon, met een menu onderaan en overal de nieuwe symbolen.",
   "releases": [
+    {
+      "version": "6.0.4",
+      "items": [
+        [
+          "smartphone",
+          "Menu onderaan op je telefoon",
+          "De pagina's staan bij je duim, de laatste drie onder Meer. Bovenaan de meeste pagina's spring je met een tik naar een onderdeel.",
+          "overzicht"
+        ],
+        [
+          "party-popper",
+          "Spellen past weer op je telefoon",
+          "De pagina liep rechts van het scherm af. Elk spel is nu een korte rij, en het spel dat bezig is staat groot bovenaan.",
+          "spellen"
+        ],
+        [
+          "message-square-text",
+          "Makkelijker tikken en lezen",
+          "Knoppen en velden zijn groter, en bij berichten die op je wachten staan de knoppen onder de tekst.",
+          "overzicht"
+        ],
+        [
+          "sparkles",
+          "Nieuwe symbolen",
+          "Het hele dashboard gebruikt nu dezelfde symbolen als de schermen, ook op de computer.",
+          "overzicht"
+        ]
+      ]
+    },
     {
       "version": "6.0.3",
       "items": [
