@@ -63,7 +63,10 @@ cfg["host"] = "Lotte"                                                           
 assert p.guest("voter-mike")["co"] == 0 and not p.admin()["host_star"]["linked"]
 cfg["host"] = ""
 assert p.admin()["host_star"] is None and S.stars(cfg) == {}
-print("ok  de gouden ster van de host")
-print("ok  de ster, en geen telefoon-id naar buiten")
+p.shown, p.msg_now = [{"id": "h1", "voter": "host", "name": "Mike (Host)", "text": "Hoi", "photo": ""}], None   # from the dashboard
+m = p.screen(0)["msg"]
+assert (m["name"], m["co"]) == ("Mike", 2)
+print("ok  de badge van de host")
+print("ok  de badge, en geen telefoon-id naar buiten")
 sys.stdout.flush()
 os._exit(0)

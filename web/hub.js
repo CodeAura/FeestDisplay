@@ -227,7 +227,7 @@ const Hub = (() => {
   }
 
   let shoutId = "";
-  const star = lv => `<span class="costar${lv === 2 ? " gold" : ""}">${Icon.svg("star")}</span>`;   // 2: the host, 1: a helper
+  const rol = lv => `<span class="rol${lv === 2 ? " host" : ""}" data-r="${lv === 2 ? "Host" : "Hulp"}"></span>`;   // 2: the host, 1: a helper; the word is in the CSS, so the name stays the name
   function applyGames(p) {
     const m = p && p.msg, sh = $("shout");
     if (!m) { sh.hidden = true; shoutId = ""; }
@@ -235,7 +235,7 @@ const Hub = (() => {
       shoutId = m.id;
       sound("swoosh");
       sh.querySelector("b").textContent = m.name + (m.text && !m.photo && !m.co ? ":" : "");   // with a photo the name stands above the words
-      if (m.co) sh.querySelector("b").insertAdjacentHTML("beforeend", star(m.co));
+      if (m.co) sh.querySelector("b").insertAdjacentHTML("beforeend", rol(m.co));
       sh.querySelector(".say > span").innerHTML = Icon.rich(m.text);
       // A photo with it: the pill grows into a card with the photo (from the Hub, like everything else here).
       const img = sh.querySelector("img");
@@ -868,7 +868,7 @@ const Hub = (() => {
           const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("b");
           li.innerHTML = `<span class="n">${i ? i + 1 : Icon.svg("crown")}</span>`;
           s.textContent = n;
-          if (co && q.phase !== "year") s.insertAdjacentHTML("beforeend", star(co));
+          if (co && q.phase !== "year") s.insertAdjacentHTML("beforeend", rol(co));
           li.append(s, b);
           ol.append(li);
           if (q.phase === "year") b.textContent = pts;   // the year they said, not points

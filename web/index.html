@@ -261,7 +261,7 @@
   /* The rest in purple too: the shows and the holiday games. Not the startup screen: that always looks the same (hub.js waits for it). Red stays for what is urgent, and the
      players' sleighs keep their own colours. */
   body.nine #reveal .mark .px { fill: #a1cca5; }   /* the logo itself keeps its own colours */
-  body.nine :is(.costar.gold, #shout .costar.gold .ic, #votes .ic) { color: #c79bff; }
+  body.nine #votes .ic { color: #c79bff; }
   body.nine #votes .meter > i { background: #a78bff; }
   body.nine #quiz .wood { isolation: isolate; }
   body.nine #quiz .wood::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #6d3bff; mix-blend-mode: color; }
@@ -779,8 +779,9 @@
   #shout .ic { color: var(--accent); }
   #shout .say { display: contents; }
   #shout b { flex: none; }
-  #shout .costar { overflow: visible; color: var(--accent); }
-  .costar.gold, #shout .costar.gold .ic { color: #f2c14e; }   /* the host */
+  /* Host or Hulp, small behind the name */
+  .rol { display: inline-block; vertical-align: middle; margin-left: .55em; padding: .22em .62em .26em; border-radius: 99px; background: var(--zing, #a1cca5); color: #0c120d; font-size: .58em; font-weight: 700; letter-spacing: 0; line-height: 1.1; white-space: nowrap; }
+  .rol::after { content: attr(data-r); } .rol.host { background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; }   /* the host */
   #shout span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fffe; }
   /* With a photo: a card, the photo (always 4:3, the guest page cuts it so) on top and the words underneath. It
      stands on its own right of the lyrics, centred above the QR code, in the middle of the room up there (hub.js measures that card: --qrw, --qrh). */
@@ -985,8 +986,6 @@
   .helpers span { display: inline-flex; align-items: center; gap: .45em; overflow-wrap: anywhere; }
   .helpers i { flex: none; display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--c); color: #0a110b;
     font-style: normal; font-weight: 600; line-height: 1; }
-  .costar { display: inline-block; vertical-align: -.08em; margin-left: .28em; color: var(--accent); }
-  .costar svg { display: block; width: .82em; height: .82em; fill: currentColor; }
   /* With helpers the welcome is longer: logo and text a little higher, so the names stay clear of the bottom. */
   #reveal:has(.helpers) :is(.mark, .intro, .spot) { margin-top: -11cqh; }
   #reveal:has(.helpers) .wave { top: calc(40% - 11cqh); }   /* the rings start from the logo */

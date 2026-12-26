@@ -1914,8 +1914,8 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                                "until": int(z["close_at"] * 1000)}
         m = self._message_now(time.time())
         if m:
-            out["msg"] = {"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", ""),
-                          "host": m.get("voter") == "host", "co": sp_hosts.stars(self.cfg).get(m.get("voter"), 0), "queue": len(self.shown)}   # how many still wait for the screen after this one
+            out["msg"] = {"id": m["id"], "name": m["name"].removesuffix(" (Host)"), "text": m["text"], "photo": m.get("photo", ""),
+                          "host": m.get("voter") == "host", "co": 2 if m.get("voter") == "host" else sp_hosts.stars(self.cfg).get(m.get("voter"), 0), "queue": len(self.shown)}   # how many still wait for the screen after this one
         # "Stem het volgende nummer": the screens show the three songs and the votes; voting is on the guest page.
         n = self.next
         if self.next_on and n:

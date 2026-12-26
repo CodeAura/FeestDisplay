@@ -1,8 +1,31 @@
 {
-  "version": "6.1.1",
-  "title": "Nieuwe voorbeelden",
-  "lead": "Alle voorbeelden in het dashboard lijken nu op je echte schermen.",
+  "version": "6.1.2",
+  "title": "Badges en hoeskleuren",
+  "lead": "Host en Hulp hebben een eigen badge, en de gastenpagina kleurt mee met de hoes.",
   "releases": [
+    {
+      "version": "6.1.2",
+      "items": [
+        [
+          "users",
+          "Badges Host en Hulp",
+          "Een gouden badge voor de host en een badge in de hoeskleur voor wie er meehelpt, in plaats van een sterretje. Ook bij berichten vanuit het dashboard.",
+          "hub"
+        ],
+        [
+          "smartphone",
+          "Gastenpagina in de hoeskleuren",
+          "Het glas, de knoppen en de stip in het logo nemen de kleuren over van het nummer dat speelt.",
+          "gasten"
+        ],
+        [
+          "sparkles",
+          "Rustiger opstarten",
+          "Het logo bovenaan de gastenpagina komt pas in beeld als het opstartscherm klaar is.",
+          "gasten"
+        ]
+      ]
+    },
     {
       "version": "6.1.1",
       "items": [

@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0a110b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23709775'/%3E%3Cstop offset='.5' stop-color='%23415D43'/%3E%3Cstop offset='1' stop-color='%23111D13'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='256' height='256' rx='48' fill='url(%23g)'/%3E%3Cg transform='translate(128 128) scale(0.9) translate(-131 -128)'%3E%3Cpath fill='%23FFFFFF' d='M144 21A21 21 0 0 1 144 63A23 23 0 0 0 121 86V99H142A21 21 0 0 1 142 141H121V170A65 65 0 0 1 56 235A21 21 0 0 1 56 193A23 23 0 0 0 79 170V141H62A21 21 0 0 1 62 99H79V86A65 65 0 0 1 144 21Z'/%3E%3Cpath class='px' fill='%23A1CCA5' d='M184 45A24 24 0 1 1 232 45A24 24 0 1 1 184 45Z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
-  :root { --accent: #a1cca5; --bg: #0a110b; --card: #111a12; --line: #ffffff17; --muted: #9fb0a0; --err: #ff7b72; }
+  :root { --accent: var(--c-acc, #a1cca5); --bg: #0a110b; --card: #111a12; --line: #ffffff17; --muted: #9fb0a0; --err: #ff7b72; }
   /* brand-controls: checkboxes, radio buttons, selects, sliders, focus and selection in FeestDisplay's colours, not the browser's. */
   :root { color-scheme: dark; accent-color: var(--accent); caret-color: var(--accent); }
   ::selection { background: color-mix(in srgb, var(--accent) 45%, transparent); color: #fff; }
@@ -119,7 +119,7 @@
     border-radius: 99px; background: #ffffff0f; border: 1px solid var(--line); }
   #me .can .ic { width: 14px; height: 14px; }
   /* Vanavond aan: everything the host switched on, as chips that take you there (no icons). */
-  /* Host and helpers: who to ask, each with a round initial in their own colour; a star behind a helper's name */
+  /* Host and helpers: who to ask, each with a round initial in their own colour; a small badge behind the name */
   .hosts { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
   .hosts div { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 16px; }
   .hosts i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c); color: #0a110b; font-style: normal; font-weight: 600; }
@@ -131,9 +131,8 @@
   @media (prefers-reduced-motion: reduce) { .djcall { animation: none; background-color: rgb(255 157 122 / .22); } }
   .djcall p { font-size: 19px; line-height: 1.35; margin: 6px 0 12px; overflow-wrap: anywhere; }
   .djcall small { color: #ffb59a; }
-  .costar { display: inline-block; vertical-align: -1px; margin-left: 4px; color: var(--accent); }
-  .costar.gold, .costar.gold svg.ic { color: #f2c14e; }   /* the host */
-  .costar svg { display: block; width: .85em; height: .85em; fill: currentColor; }
+  .rol { display: inline-block; vertical-align: middle; margin-left: .55em; padding: .22em .62em .26em; border-radius: 99px; background: var(--accent); color: #0c120d; font-size: max(11px, .58em); font-weight: 700; letter-spacing: 0; line-height: 1.1; white-space: nowrap; }
+  .rol::after { content: attr(data-r); } .rol.host { background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; }
   ol.rules { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: r; display: grid; gap: 8px; }
   ol.rules li { counter-increment: r; display: flex; gap: 10px; align-items: baseline; font-size: 16px; line-height: 1.4; }
   .qtext:has(strong) { font-weight: 400; } .qtext strong { font-weight: 700; }
@@ -251,7 +250,7 @@
   .opts { display: grid; gap: 8px; margin: 8px 0 4px; }
   .opts button { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; text-align: left;
     font-weight: 600; font-size: 15px; padding: 12px 14px; isolation: isolate; }
-  .opts button .fill { position: absolute; inset: 0 auto 0 0; background: #a1cca533; z-index: -1; transition: width .4s; }
+  .opts button .fill { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--accent) 20%, transparent); z-index: -1; transition: width .4s; }
   .opts button .l { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
     background: #ffffff1f; font-size: 13px; }
   .opts button .t { flex: 1; min-width: 0; }
@@ -278,11 +277,11 @@
   /* Ik heb nog nooit… and Waarheid of durven: two big choices side by side */
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 4px; }
   .two button { padding: 16px 8px; }
-  .two button.mine { outline: 2px solid var(--accent); background: #a1cca533; }
+  .two button.mine { outline: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 20%, transparent); }
   .qtext { font-size: 19px; font-weight: 600; color: #fff; line-height: 1.3; margin: 6px 0; }
   .qtext small { display: block; font-size: 13px; font-weight: 500; color: var(--accent); margin-bottom: 2px; }
   /* The holiday games: the whole phone is the button, so a fast thumb never misses or scrolls */
-  .pad { position: fixed; inset: 0; z-index: 9002; display: flex; flex-direction: column; gap: 14px; background: #0d1610; touch-action: none; user-select: none; -webkit-user-select: none;
+  .pad { position: fixed; inset: 0; z-index: 9002; display: flex; flex-direction: column; gap: 14px; background: color-mix(in oklab, var(--m1) 20%, #0a0c0b); touch-action: none; user-select: none; -webkit-user-select: none;
     padding: calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); text-align: center; }
   .pad[hidden] { display: none; }
   .pad .top { display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; }
@@ -323,7 +322,7 @@
      FeestDisplay's own colours, and an urgent call from the DJ stays orange. */
   /* The look of the screens: the cover, very soft, behind the page and panes that let it through. */
   #sfeer { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; background: var(--bg); }
-  #sfeer i { position: absolute; inset: -18%; background: center / cover no-repeat; filter: blur(56px) saturate(1.35) brightness(.5); opacity: 0; transition: opacity 1.4s; }
+  #sfeer i { position: absolute; inset: -18%; background: center / cover no-repeat; filter: blur(56px) saturate(1.4) brightness(.6); opacity: 0; transition: opacity 1.4s; }
   #sfeer i.on { opacity: 1; }
   :root:has(#sfeer i.on):not(.nine) { --card: rgb(14 15 18 / .56); --line: #ffffff1f; --muted: #ffffffb0; --btn: #ffffff1f; }
   body { isolation: isolate; }
@@ -360,25 +359,27 @@
   #me-edit { border-radius: 99px; padding: 9px 16px; } .help { border-radius: 50%; }
   section .go { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #fff), var(--accent) 55%, color-mix(in srgb, var(--accent) 90%, #000)); box-shadow: inset 0 1px 0 #ffffffb3, inset 0 -1px 0 #0000001f, 0 8px 20px -10px #000a; border-radius: 99px; }
   /* scanned for the first time: only your name, then the party */
-  #wie { position: fixed; inset: 0; z-index: 46; display: grid; place-items: center; padding: 24px; overflow: hidden; background: #0f1912; }
+  #wie { position: fixed; inset: 0; z-index: 46; display: grid; place-items: center; padding: 24px; overflow: hidden; background: color-mix(in oklab, var(--m1) 20%, #0a0e0b); }
   .nine #wie { background: #0b0618; }
   #wie .vlek { position: absolute; inset: 0; filter: blur(50px); }
   #wie .vlek i { position: absolute; width: 90vmax; height: 90vmax; left: 50%; top: 50%; margin: -45vmax; border-radius: 50%; background: radial-gradient(closest-side, var(--v), transparent); }
-  #wie .vlek i:nth-child(1) { --v: #4f7a57; } #wie .vlek i:nth-child(2) { --v: #2f5a4a; } #wie .vlek i:nth-child(3) { --v: #6f9a5f; }
+  #wie .vlek i:nth-child(1) { --v: var(--m1); } #wie .vlek i:nth-child(2) { --v: color-mix(in oklab, var(--m2) 70%, #000); } #wie .vlek i:nth-child(3) { --v: color-mix(in oklab, var(--m1) 70%, var(--m2)); }
   .nine #wie .vlek i:nth-child(1) { --v: #4b27b0; } .nine #wie .vlek i:nth-child(2) { --v: #2a1580; } .nine #wie .vlek i:nth-child(3) { --v: #7c4dff; }
   #wie .in { position: relative; width: min(100%, 460px); display: grid; gap: 14px; text-align: center; }
   #wie .merk { height: 92px; margin-bottom: 12px; display: grid; place-items: center; } #wie .merk svg { width: 92px; height: 92px; }
   #wie h1 { margin: 0; font-size: 22px; font-weight: 600; color: #ffffffd9; }
   #wie p { margin: 0 auto 18px; max-width: 300px; font-size: 15px; color: #ffffffb0; order: 3; }
-  #wie input { width: 100%; padding: 0; border: 0; border-radius: 0; background: none !important; outline: 0; text-align: center; color: #fff; caret-color: #a1cca5; font-size: var(--groot, 64px); line-height: 1.15; height: 92px; font-weight: 700; letter-spacing: -.045em; }
+  #wie input { width: 100%; padding: 0; border: 0; border-radius: 0; background: none !important; outline: 0; text-align: center; color: #fff; caret-color: var(--accent); font-size: var(--groot, 64px); line-height: 1.15; height: 92px; font-weight: 700; letter-spacing: -.045em; }
   #wie input::placeholder { color: #ffffff3d; opacity: 1; }
-  #wie .go { min-height: 62px; margin: 0; font-size: 18px; order: 4; --accent: #a1cca5; } .nine #wie .go { --accent: #a78bff; }
+  #wie .go { min-height: 62px; margin: 0; font-size: 18px; order: 4; }
   #wie:has(input:placeholder-shown) .go { filter: saturate(.4) brightness(.6); }
   #hoi { position: fixed; z-index: 47; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; pointer-events: none; padding: 24px; }
   #hoi b { display: block; font-size: var(--groot, 64px); line-height: 1.05; letter-spacing: -.045em; font-weight: 700; } #hoi small { font-size: 22px; font-weight: 600; color: #ffffffd9; } #hoi i { display: inline-block; font-style: normal; }
   .weg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   body:has(#wie:not([hidden])) { overflow: hidden; }
   body:has(#wie:not([hidden])) :is(.decor-logo, .help) { visibility: hidden; }
+  /* The intro opens onto the page: the logo up there comes in after it (see build). */
+  .eiland { transition: opacity .5s; } body:is(.logolater, :has(#splash)) .eiland { opacity: 0; pointer-events: none; transition: none; }
   /* who you are, as a greeting */
   .who { gap: 14px; } .who .av { width: 52px; height: 52px; font-size: 22px; box-shadow: inset 0 1px 0 #fffc, 0 8px 18px -8px #000a; }
   .who .nm { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; overflow-wrap: anywhere; } .who > div:nth-child(2) { min-width: 0; }
@@ -408,7 +409,7 @@
   .vonk { position: fixed; z-index: 21; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--accent); pointer-events: none; }
   h2 { gap: 11px; } .chip > .ic { display: none; }
   /* the glass of the screens (glas.js), to the letter: smoke, a light top edge and a hairline */
-  :root { --glas: rgb(18 17 22 / .42); --glasrand: inset 0 1.2px 0 #ffffff47, inset 0 0 0 1px #ffffff1f, 0 10px 30px #0004; }
+  :root { --glas: color-mix(in oklab, var(--m1) 24%, rgb(18 17 22 / .44)); --glasrand: inset 0 1.2px 0 #ffffff47, inset 0 0 0 1px #ffffff1f, 0 10px 30px #0004; }
   :root.nine { --glas: rgb(24 12 56 / .5); --glasrand: inset 0 1.2px 0 #c79bff80, inset 0 0 0 1px #a78bff33, 0 10px 30px #0006; }
   :root:root section:not(.djcall) { background: var(--glas); box-shadow: var(--glasrand); border: 0; padding: 21px; }
   :root:root .chips { margin: 12px -21px -21px; }
@@ -420,6 +421,7 @@
   /* the island at the top, like on the screens: the logo, and whose party it is */
   header { display: flex; gap: 10px; padding: 0 0 14px; }
   .eiland { flex: 1; min-width: 0; min-height: 66px; display: grid; align-content: center; justify-items: start; gap: 3px; padding: 8px 24px 9px 20px; border-radius: 99px; }
+  .eiland .logo .px, #greveal .mark g > :not([fill="#fff"]) { fill: var(--accent); transition: fill 1.2s; }   /* the dot takes the cover's colour */
   .eiland .logo { display: block; width: auto; height: 31px; max-width: 100%; margin: 0; overflow: hidden; }
   .eiland .hub { margin: 0; max-width: 100%; font-size: 13px; line-height: 1.25; color: #ffffffb3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .eiland .hub b { font-weight: 600; color: #fff; }
   .help { position: static; flex: none; width: 66px; height: 66px; z-index: auto; } .help .ic { width: 24px; height: 24px; }
@@ -453,7 +455,7 @@
   :root:root .pad button:disabled { background: #ffffff1c; box-shadow: var(--glasrand); }
   body:has(.vol) :is(#dok, .decor-logo) { visibility: hidden; }
   /* Dit kun jij vanavond: the cover's colours, one big glass scene per thing, the words large at the bottom */
-  #greveal { background: #0b0c0f; grid-template-rows: auto minmax(0, 1fr) auto; }
+  #greveal { background: color-mix(in oklab, var(--m1) 14%, #0b0c0f); grid-template-rows: auto minmax(0, 1fr) auto; }
   #greveal .kleur { position: absolute; inset: 0; overflow: hidden; } #greveal .kleur i { position: absolute; inset: -30%; background-size: cover; background-position: 50%; filter: blur(54px) saturate(1.5); opacity: .8; }
   #greveal .kleur::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0b0c0f8c, #0b0c0f59 40%, #0b0c0fe0 82%); }
   #greveal .spot, #greveal .num { display: none; }
@@ -483,7 +485,7 @@
   .wheel text { fill: #fff; font-weight: 700; text-anchor: middle; dominant-baseline: central; } .wheel text.oc { font-weight: 600; fill: #ffffffd9; } .wheel .velg { fill: #0c0d10; stroke: #ffffff2e; stroke-width: 1; } .wheel .hub { fill: #fff; stroke: #0c0d10; stroke-width: 3; } .wheel .hart { fill: #0c0d10; } .wheel .pin { fill: #fff; stroke: #0c0d10; stroke-width: 2; stroke-linejoin: round; }
   .wheel :is(path, text) { transition: opacity .5s, fill .4s; } .wheel.landed :is(path.nm, path.oc, text):not(.hit) { opacity: .5; } .wheel.landed path.hit { fill: #fff; } .wheel.landed text.hit { fill: #0c0d10; }
   #greveal .wheel { width: min(300px, 40vh); height: min(300px, 40vh); margin: 0; }
-  :root { --m1: var(--accent); } .eiland { cursor: pointer; }
+  :root { --m1: var(--c-1, #5f8a66); --m2: var(--c-2, #3c6246); } :root.nine { --m1: #8a4af5; --m2: #b47bff; } .eiland { cursor: pointer; }
   body:is([data-thema=oudnieuw], [data-thema=koningsdag], [data-thema=carnaval], [data-thema=verjaardag], [data-thema=halloween]):has(#sier svg) header { margin-top: max(0px, calc(8vh - 8px)); }
   :root:root section:not(.vol, .djcall) :is(textarea, input:not([type=checkbox], [type=range], [type=file])) { background: #00000047; border: 0; box-shadow: inset 0 0 0 1px #ffffff24; border-radius: 18px; }
   .golf { position: fixed; z-index: 20; width: 200px; height: 200px; margin: -100px; border-radius: 50%; border: 4px solid var(--accent); pointer-events: none; }
@@ -514,7 +516,6 @@
   .nine .opts button .fill, .nine .two button.mine { background: #a78bff33; }
   .nine #tek .tools button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 40%, #2a1d50); }
   .nine #greveal .tv { background: #07040f; }
-  .nine .costar.gold, .nine .costar.gold svg.ic { color: #c79bff; }
   /* His background behind the cards, as on the screens (web/index.html): the 999, the rain and the heartbeat. The cards let a little through. */
   .nine #nine { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
   .nine section { background: #160d2e99; border-color: #a78bff38; }
@@ -554,6 +555,9 @@
   let seen = false;
   try { seen = sessionStorage.getItem("gast.intro") === "1"; sessionStorage.setItem("gast.intro", "1"); } catch {}
   if (seen) { el.remove(); return; }
+  document.body.classList.add("logolater");
+  // it shows with the page's own animation; without one, right after the intro
+  const later = setInterval(() => { if (document.querySelector("#splash, #wie:not([hidden])")) return; clearInterval(later); setTimeout(() => document.body.classList.remove("logolater"), 900); }, 200);
   el.onclick = () => { el.classList.add("gone"); setTimeout(() => el.remove(), 700); };
   if (window.gsap && typeof splashIntro === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     let named = false;
@@ -924,7 +928,7 @@ function phoneSounds(s) {
   const fresh = Object.keys(keys).find(k => !(k in was));
   if (fresh) Sound.feel(...keys[fresh]);   // one per look: the most important comes first in the list above
 }
-const star = lv => `<span class="costar${lv === 2 ? " gold" : ""}" title="${lv === 2 ? "Host" : "Helpt mee"}">${Icon.svg("star")}</span>`;
+const rol = lv => `<span class="rol${lv === 2 ? " host" : ""}" data-r="${lv === 2 ? "Host" : "Hulp"}"></span>`;
 /** Host and helpers, only when there are helpers. */
 function renderHosts(s) {
   const l = Array.isArray(s.hosts) ? s.hosts : [], box = $("hosts"), key = JSON.stringify(l);
@@ -933,7 +937,7 @@ function renderHosts(s) {
   box.hidden = !l.length;
   $("hosts-ask").textContent = `Vraag het aan ${new Intl.ListFormat("nl", { type: "disjunction" }).format(l.map(h => h.n))}.`;
   $("hosts-list").innerHTML = l.map(h => `<div><i style="--c:${/^#[0-9a-f]{6}$/.test(h.c) ? h.c : "#a1cca5"}">${esc([...h.n][0].toUpperCase())}</i>` +
-    `<span>${esc(h.n)}${star(h.co ? 1 : 2)}<small>${h.co ? "Helpt mee" : "Host"}</small></span></div>`).join("");
+    `<span>${esc(h.n)}${rol(h.co ? 1 : 2)}</span></div>`).join("");
 }
 /** A helper's phone: the DJ needs someone now. Gone once somebody comes or the host answered. */
 function renderDjCall(s) {
@@ -1000,6 +1004,7 @@ const Show = (() => {
   function build(name) {   // the first time the page has something to show; after the name screen everything but the name
     if (calm || built || (!name && busy())) return;
     built = true;
+    document.body.classList.remove("logolater");
     gs.from([...document.querySelectorAll(name ? "main > section:not([hidden], #me), #me .av, #me-edit" : "main > :not([hidden], header)")].slice(0, 8), { y: 90, scale: .9, opacity: 0, duration: .95, ease: "expo.out", stagger: .08, clearProps: "all" });
     const isl = document.querySelector(".eiland"), w = isl.offsetWidth;
     gs.fromTo(isl, { clipPath: `inset(0 ${w - 66}px 0 0 round 99px)` }, { clipPath: "inset(0 0px 0 0 round 99px)", duration: 1, delay: .25, ease: "back.out(1.3)", clearProps: "clipPath" });
@@ -1088,7 +1093,7 @@ function sfeer(url) {
   if (url === sfeerNow) return;
   sfeerNow = url;
   const [a, b] = document.querySelectorAll("#sfeer i"), root = document.documentElement.style;
-  const plain = () => { a.classList.remove("on"); b.classList.remove("on"); root.removeProperty("--accent"); };
+  const plain = () => { a.classList.remove("on"); b.classList.remove("on"); ["--c-1", "--c-2", "--c-acc"].forEach(k => root.removeProperty(k)); };
   if (!url) return plain();
   const img = new Image();
   img.crossOrigin = "anonymous";
@@ -1100,18 +1105,19 @@ function sfeer(url) {
     to.classList.add("on"); from.classList.remove("on");
     try {
       const c = document.createElement("canvas"), g = c.getContext("2d");
-      c.width = c.height = 16;
-      g.drawImage(img, 0, 0, 16, 16);
-      const d = g.getImageData(0, 0, 16, 16).data, w = new Array(12).fill(0);
-      let all = 0;
-      for (let i = 0; i < d.length; i += 4) {
-        const [r, v, l] = [d[i], d[i + 1], d[i + 2]], max = Math.max(r, v, l), dif = max - Math.min(r, v, l);
-        if (max < 50 || dif / max < .3) continue;
-        const h = max === r ? (v - l) / dif + 6 : max === v ? (l - r) / dif + 2 : (r - v) / dif + 4;
-        w[Math.round(h * 2) % 12] += dif; all++;
-      }
-      root.setProperty("--accent", all < 10 ? "#e9e6e1" : `hsl(${w.indexOf(Math.max(...w)) * 30} 62% 76%)`);
-    } catch { root.removeProperty("--accent"); }
+      c.width = c.height = 32;
+      g.drawImage(img, 0, 0, 32, 32);
+      // the two colours that stand out most, as on the screens (palette in glas.js)
+      const d = g.getImageData(0, 0, 32, 32).data, bins = {};
+      for (let i = 0; i < d.length; i += 4) { const e = bins[[d[i] >> 5, d[i + 1] >> 5, d[i + 2] >> 5]] ??= [0, 0, 0, 0]; e[0] += d[i]; e[1] += d[i + 1]; e[2] += d[i + 2]; e[3]++; }
+      const l = Object.values(bins).map(e => { const k = e.slice(0, 3).map(v => v / e[3]), M = Math.max(...k), m = Math.min(...k); return { k, s: Math.sqrt(e[3]) * (.08 + (M - m) / 255) * (M > 50 ? 1 : .3) }; }).sort((x, y) => y.s - x.s);
+      const one = l[0].k, two = (l.find(x => Math.hypot(...x.k.map((v, i) => v - one[i])) > 70) || l[0]).k;
+      // the accent carries dark letters: the same colour, light enough for that
+      const M = Math.max(...one), m = Math.min(...one), dif = M - m, h = !dif ? 0 : M === one[0] ? ((one[1] - one[2]) / dif + 6) % 6 : M === one[1] ? (one[2] - one[0]) / dif + 2 : (one[0] - one[1]) / dif + 4;
+      const css = k => `rgb(${k.map(Math.round)})`;
+      root.setProperty("--c-1", css(one)); root.setProperty("--c-2", css(two));
+      root.setProperty("--c-acc", M < 40 || dif / M < .1 ? "#e9e6e1" : `hsl(${Math.round(h * 60)} ${Math.round(Math.min(85, 25 + dif / M * 70))}% 77%)`);
+    } catch { ["--c-1", "--c-2", "--c-acc"].forEach(k => root.removeProperty(k)); }
   };
   img.src = url;
 }
@@ -1199,7 +1205,7 @@ function render() {
   $("board").hidden = !(s.quiz_on || s.next || s.bingo || s.year_on || s.buzz_on || s.wod_on || s.tek_on || s.race_on || s.pijl_on) && !s.top.length;
   const myName = $("name").value.trim();
   $("top").innerHTML = s.top.length ? s.top.map(([n, p, co]) =>
-    `<li class="${n === myName ? "me" : ""}"><span>${esc(n)}${co ? star(co) : ""}</span> <b>${p}</b></li>`).join("") : "<p>Nog geen punten.</p>";
+    `<li class="${n === myName ? "me" : ""}"><span>${esc(n)}${co ? rol(co) : ""}</span> <b>${p}</b></li>`).join("") : "<p>Nog geen punten.</p>";
 
   const n = s.next;
   $("next").hidden = !n;
@@ -1481,7 +1487,7 @@ function renderMe(s) {
   $("me-who").hidden = !name || editing;
   $("me-form").hidden = !welcome;
   $("me-go").textContent = name ? "Opslaan" : "Doe mee";
-  if (name) { $("me-name").textContent = name; if (s.co) $("me-name").insertAdjacentHTML("beforeend", star(s.co)); $("me-av").textContent = name.trim().charAt(0).toUpperCase(); }
+  if (name) { $("me-name").textContent = name; if (s.co) $("me-name").insertAdjacentHTML("beforeend", rol(s.co)); $("me-av").textContent = name.trim().charAt(0).toUpperCase(); }
   renderRules(s);
   const tiles = renderTonight(s);
   $("me-intro").textContent = tiles ? "Hieronder zie je wat er vanavond aanstaat." : "Hier doe je mee met de muziek op het scherm.";

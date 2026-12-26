@@ -365,15 +365,15 @@
   .crop .zoom { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; }
   .crop .zoom input { flex: 1; padding: 0; border: 0; background: none; accent-color: var(--accent); }
   .chips button { padding: 8px 12px; }
-  /* Helpers: the round initial in the colour the screens use, the star, and the buttons */
+  /* Helpers: the round initial in the colour the screens use, the badge, and the buttons */
   .cohost { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
   #co-list { margin-top: 16px; }
   .cohost > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #0a110b; font-style: normal; font-weight: 600; }
   .cohost > div:nth-child(2) { flex: 1; min-width: 0; }
   .cohost b { display: flex; align-items: center; gap: 6px; font-weight: 500; overflow-wrap: anywhere; }
-  .cohost b svg { width: 14px; height: 14px; fill: currentColor; color: var(--accent); }
+  .cohost .rol { padding: 2px 8px; border-radius: 99px; background: #a1cca5; color: #0c120d; font-size: 11.5px; font-weight: 700; line-height: 1.3; }
   .cohost.gold { border-top: 0; }
-  .cohost.gold b svg { color: #f2c14e; }
+  .cohost.gold .rol { background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; }
   .cohost small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
   .cohost .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
   .cohost .acts button { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
@@ -1591,7 +1591,7 @@
     <form class="row" id="co-form"><input id="co-name" maxlength="24" placeholder="Bijv. Tim" autocomplete="off"><button class="go">Naam toevoegen</button></form>
     <details class="more"><summary>Uitleg</summary>
     <p class="hint">Het feest is bij jou. Wie meehelpt, staat er apart onder: in de welkomstshow en op het bedankscherm. Op de gastenpagina zien gasten aan wie ze hulp kunnen vragen.
-      Meedoen op de gastenpagina hoeft niet. Doet iemand die meehelpt daar wel mee onder dezelfde naam, dan komt er vanzelf een ster achter bij berichten en in de stand. Heten meer gasten zo, dan kies je hier wie de ster krijgt.
+      Meedoen op de gastenpagina hoeft niet. Doet iemand die meehelpt daar wel mee onder dezelfde naam, dan komt de badge Hulp vanzelf achter de naam, bij berichten en in de stand. Heten meer gasten zo, dan kies je hier wie de badge krijgt.
       Zij kunnen niet in dit dashboard: daarvoor blijft je PIN nodig.</p></details>
     </div>
     <p class="msg" id="co-msg"></p>
@@ -4330,7 +4330,7 @@ $("w-big").onclick = async () => {
 $("h-host").onchange = async () => {
   try { await api("name", { name: state.name, host: $("h-host").value }); msg("co-msg", "Opgeslagen."); refresh(); } catch (e) { msg("co-msg", e.message, true); }
 };
-/** Helpers: a list that saves itself. Which guest gets the star is pointed out here (hub/sp_hosts.py). */
+/** Helpers: a list that saves itself. Which guest gets the badge is pointed out here (hub/sp_hosts.py). */
 const Hosts = {
   key: "",
   render(pa) {
@@ -4341,14 +4341,14 @@ const Hosts = {
     $("co-box").hidden = !pa.cohosts_on;
     $("co-off").hidden = !!pa.cohosts_on;
     const row = (c, what) => {
-      const n = esc(c.name), ic = Icon.svg("star"), many = c.maybe.length > 1;
-      // The star comes with being a helper. Only when the Hub can't tell which guest it is, the host picks.
-      const give = many ? c.maybe.map(m => `<button data-star="${c.id}" data-key="${esc(m.key)}">${ic}${m.pts} punten</button>`).join("")
-        : c.star ? "" : `<button data-star="${c.id}" data-key="${c.maybe.length ? esc(c.maybe[0].key) : "auto"}">${ic}Geef ster</button>`;
-      const say = many ? `${c.maybe.length} gasten heten ${n}. Wie krijgt de ster? Kies op punten.`
-        : c.linked ? `${what}, doet ook mee op de gastenpagina` : c.star ? what : `${what} zonder ster`;
-      return `<div class="cohost${what === "Host" ? " gold" : ""}"><i style="--c:${c.color}">${esc([...c.name][0].toUpperCase())}</i><div><b>${n}${c.star ? Icon.svg("star") : ""}</b><small>${say}</small></div>
-        <div class="acts">${c.star && !many ? `<button data-star="${c.id}" data-key="">Ster weg</button>` : give}${what === "Host" ? "" : `<button data-del="${c.id}" aria-label="${n} weghalen">${Icon.svg("x")}</button>`}</div></div>`;
+      const n = esc(c.name), many = c.maybe.length > 1;
+      // The badge comes with being a helper. Only when the Hub can't tell which guest it is, the host picks.
+      const give = many ? c.maybe.map(m => `<button data-star="${c.id}" data-key="${esc(m.key)}">${m.pts} punten</button>`).join("")
+        : c.star ? "" : `<button data-star="${c.id}" data-key="${c.maybe.length ? esc(c.maybe[0].key) : "auto"}">Geef badge</button>`;
+      const say = many ? `${c.maybe.length} gasten heten ${n}. Wie krijgt de badge? Kies op punten.`
+        : c.linked ? "Doet ook mee op de gastenpagina" : c.star ? "" : `${what === "Host" ? "Host" : "Helpt mee"}, zonder badge`;
+      return `<div class="cohost${what === "Host" ? " gold" : ""}"><i style="--c:${c.color}">${esc([...c.name][0].toUpperCase())}</i><div><b>${n}${c.star ? `<span class="rol">${what === "Host" ? "Host" : "Hulp"}</span>` : ""}</b>${say ? `<small>${say}</small>` : ""}</div>
+        <div class="acts">${c.star && !many ? `<button data-star="${c.id}" data-key="">Badge weg</button>` : give}${what === "Host" ? "" : `<button data-del="${c.id}" aria-label="${n} weghalen">${Icon.svg("x")}</button>`}</div></div>`;
     };
     $("host-row").innerHTML = pa.host_star ? row(pa.host_star, "Host") : "";
     $("co-list").innerHTML = l.map(c => row(c, "Helpt mee")).join("");
@@ -4369,7 +4369,7 @@ $("host-row").onclick = $("co-list").onclick = ev => {
   const b = ev.target.closest("button");
   if (!b) return;
   if (b.dataset.del) Hosts.send({ del: b.dataset.del }, "Weggehaald.");
-  else Hosts.send({ star: b.dataset.star, key: b.dataset.key }, b.dataset.key ? "Ster gegeven." : "Ster weggehaald.");
+  else Hosts.send({ star: b.dataset.star, key: b.dataset.key }, b.dataset.key ? "Badge gegeven." : "Badge weggehaald.");
 };
 
 $("h-save").onclick = async () => {

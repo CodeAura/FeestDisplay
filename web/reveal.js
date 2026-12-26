@@ -132,8 +132,8 @@ const Reveal = (() => {
         { y: 0, x: i => (i - 1) * 9 + "cqmin", rotation: i => [-13, 7, -3][i], opacity: 1, duration: .65, ease: "back.out(1.3)", stagger: .28 }, .05)];
     },
     help(gs) {
-      const box = el("div", "demo help", [["Sanne", "Host", "#a1cca5"], ["Tim", "Helpt mee", "#e0b15c"], ["Noor", "Helpt mee", "#8fb8de"]].map(([n, what, c]) =>
-        `<div><i style="--c:${c}">${n[0]}</i><b>${n}</b><small>${ic("star")}${what}</small></div>`).join(""));
+      const box = el("div", "demo help", [["Sanne", "Host", "#a1cca5"], ["Tim", "Hulp", "#e0b15c"], ["Noor", "Hulp", "#8fb8de"]].map(([n, what, c]) =>
+        `<div><i style="--c:${c}">${n[0]}</i><b>${n}</b><small><span class="rol${what === "Host" ? " host" : ""}" data-r="${what}"></span></small></div>`).join(""));
       const tl = gs.timeline()
         .from(box.children, { x: -40, opacity: 0, duration: .6, ease: "power3.out", stagger: .18 })
         .from(box.querySelectorAll("i"), { scale: 0, duration: .5, ease: "back.out(2.4)", stagger: .18 }, .2);

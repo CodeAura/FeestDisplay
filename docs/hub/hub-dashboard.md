@@ -159,8 +159,8 @@ Helpt iemand je op het feest? Zet bij **Instellingen → Host en wie er meehelpt
 
 * **Op de schermen** is het feest bij jou, met "Samen met" en de namen eronder, elk met een eigen kleur: in de welkomstshow en op het bedankscherm.
 * **Op de gastenpagina** staat **Hulp nodig?** met jouw naam en die van wie er meehelpt.
-* **Een ster** achter de naam van wie er meehelpt, bij berichten en in de stand. Die komt vanzelf zodra diegene onder dezelfde naam meedoet op de gastenpagina. Heten er meer gasten zo, dan kies je in het dashboard wie de ster krijgt. Heeft de verkeerde gast hem, klik dan op **Ster weg**, laat diegene een andere naam kiezen en klik op **Geef ster**.
-* **De host** heeft een gouden ster, ook als er niemand meehelpt. Die komt vanzelf achter je naam als je onder je hostnaam meedoet op de gastenpagina.
+* **De badge Hulp** achter de naam van wie er meehelpt, bij berichten en in de stand. Die komt vanzelf zodra diegene onder dezelfde naam meedoet op de gastenpagina. Heten er meer gasten zo, dan kies je in het dashboard wie de badge krijgt. Heeft de verkeerde gast hem, klik dan op **Badge weg**, laat diegene een andere naam kiezen en klik op **Geef badge**.
+* **De host** heeft een gouden badge **Host**, ook als er niemand meehelpt. Hij staat ook bij een bericht dat je vanuit het dashboard stuurt. Die komt vanzelf achter je naam als je onder je hostnaam meedoet op de gastenpagina.
 
 * **Een dringend bericht van de DJ** komt ook bij wie er meehelpt: boven aan hun gastenpagina, met de knop **Ik kom eraan**. Zie [DJ Mode](dj-mode.md#een-bericht-naar-de-host).
 
