@@ -1,8 +1,31 @@
 {
-  "version": "6.1.0",
-  "title": "Een nieuw geluid",
-  "lead": "Nieuwe, warme geluiden in de hele app, met eigen instrumenten voor elk thema en voor de 999-stand.",
+  "version": "6.1.1",
+  "title": "Nieuwe voorbeelden",
+  "lead": "Alle voorbeelden in het dashboard lijken nu op je echte schermen.",
   "releases": [
+    {
+      "version": "6.1.1",
+      "items": [
+        [
+          "party-popper",
+          "Spellen",
+          "Elk spel heeft een nieuw bewegend voorbeeld, van het rad met de witte winnaar tot de sleeën in de sneeuw.",
+          "spellen"
+        ],
+        [
+          "tv",
+          "Scherm en decoratie",
+          "Je ziet vooraf hoe je scherm eruitziet, met de grote hoes, de songtekst en elk thema.",
+          "sfeer"
+        ],
+        [
+          "coffee",
+          "Meldingen en pauzes",
+          "Ook meldingen, de Korte pauze en de Party Break hebben een nieuw voorbeeld dat meebeweegt met wat je invult.",
+          "pauze"
+        ]
+      ]
+    },
     {
       "version": "6.1.0",
       "items": [

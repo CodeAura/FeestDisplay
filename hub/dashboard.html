@@ -227,36 +227,46 @@
   /* A small tv on top of a card: what the screens will show with what you fill in below (see TV in the script). */
   .show { margin: -16px -20px 16px; padding: 16px; background: #070c08; border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--line); }
   .show .tv, .show .scene { width: min(100%, 340px); margin: 0 auto; }
-  .tv { container-type: inline-size; position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; border: 1px solid #ffffff2b;
-    background: linear-gradient(#1a271d, #101a12); color: #fff; line-height: 1.25; }
-  .tv > div { position: absolute; inset: 0; font-size: 4.2cqw; }
-  .tv .np-l { position: absolute; left: 6cqw; top: 6cqw; width: 34cqw; }
-  .tv .art { width: 14cqw; height: 14cqw; border-radius: 1.6cqw; background: #6d9272 center/cover; margin-bottom: 1.4cqw; }
-  .tv .np-l b, .tv .np-l span, .tv .next span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tv .np-l span, .tv .next { color: #ffffffa6; font-size: 3.3cqw; }
-  .tv .pb { height: .9cqw; border-radius: 1cqw; margin: 1.4cqw 0; background: linear-gradient(90deg, var(--accent) 45%, #ffffff2b 45%); }
-  .tv .next i { font-style: normal; color: var(--accent); }
-  .tv .ly { position: absolute; left: 47cqw; right: 5cqw; top: 12cqw; font-size: 4.6cqw; font-weight: 600; color: #ffffff59; }
-  .tv .ly p { margin: 0 0 2.4cqw; color: inherit; font-size: inherit; } .tv .ly .cur { color: #fff; }
-  .tv .ly .sung { color: var(--accent); }
-  .tv .wave { position: absolute; left: 50cqw; top: 20cqw; width: 42cqw; }
-  .tv .qr { position: absolute; right: 4cqw; bottom: 4cqw; display: flex; align-items: center; gap: 2cqw; padding: 1.6cqw 2.4cqw 1.6cqw 1.6cqw; border-radius: 2cqw;
-    background: #16211ae6; font-size: 3.2cqw; font-weight: 600; }
-  .tv .code { width: 9cqw; height: 9cqw; flex: none; border-radius: 1cqw; border: 1cqw solid #fff; color: #0a110b;
-    background: conic-gradient(currentColor 25%, #fff 0 50%, currentColor 0 75%, #fff 0) 0 0 / 2.4cqw 2.4cqw; }
-  .tv .veil { position: absolute; inset: 0; display: grid; place-items: center; background: #070c08b8; }
-  .tv .card { max-width: 84cqw; padding: 4cqw 7cqw; border-radius: 4cqw; background: #1b281ef2; text-align: center; }
-  .tv .card small { display: block; color: var(--accent); font-size: 3.3cqw; font-weight: 600; }
-  .tv .card b { display: block; font-size: 7cqw; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; } .tv .card b.long { font-size: 4.4cqw; }
-  .tv :is(.card, .slide) b:has(strong) { font-weight: 400; } .tv strong { font-weight: 700; }
-  .tv .card .clock { font-size: 16cqw; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .tv .card span { display: block; color: #ffffffb8; font-size: 3.6cqw; margin-top: 1cqw; }
-  .tv .party { background: #3b543f; } .tv .alert { box-shadow: 0 0 0 .6cqw #ff6b6b; } .tv .alert small { color: #ff8d8d; }
-  .tv .slide { display: grid; place-content: center; justify-items: center; gap: 1.6cqw; text-align: center; padding: 5cqw; opacity: 0; transition: opacity .4s; }
+  .tv { container-type: inline-size; position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; border: 1px solid #ffffff2b; background: #0a100b; color: #fff; line-height: 1.2;
+    font-family: -apple-system, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif; }
+  .tv > div { position: absolute; inset: 0; font-size: 3.2cqw; }
+  .tv .bgd { position: absolute; inset: -12cqw; background: var(--art) center / cover; filter: blur(9cqw) brightness(.5) saturate(1.15); }
+  .tv .art { position: absolute; left: 3.6cqw; top: 5cqw; width: 21.5cqw; height: 21.5cqw; border-radius: 1cqw; background: var(--art) center / cover; box-shadow: 0 1cqw 3cqw #0007; }
+  .tv .tvnu { position: absolute; left: 3.6cqw; top: 28cqw; width: 24cqw; } .tv .tvnu > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tv .tvnu b { font-size: 3.4cqw; font-weight: 800; letter-spacing: -.03em; } .tv .tvnu span { font-size: 2.2cqw; color: #ffffffd1; }
+  .tv .pb { height: .5cqw; margin-top: 1cqw; border-radius: 1cqw; background: linear-gradient(90deg, #fff 30%, #ffffff40 0); }
+  .tv .next { position: absolute; left: 3.6cqw; bottom: 3.4cqw; width: 24cqw; padding: 1cqw; border-radius: 1.6cqw; background: #0000003d; border: .2cqw solid #ffffff24; font-size: 1.7cqw; }
+  .tv .next div { display: flex; align-items: center; gap: 1.2cqw; margin-top: .6cqw; } .tv .next i { width: 5.4cqw; height: 5.4cqw; flex: none; border-radius: .7cqw; background: linear-gradient(#f5a04c, #f7d27a); }
+  .tv .next b { font-size: 2.2cqw; font-weight: 800; white-space: nowrap; } .tv .next p { margin: .6cqw 0 0; color: #ffffffc2; font-size: 1.7cqw; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tv .isl { position: absolute; left: 50%; top: 2.2cqw; translate: -50% 0; display: flex; align-items: center; gap: .7cqw; height: 4.4cqw; padding: 0 1.8cqw; border-radius: 3cqw; background: #10160fe8; border: .2cqw solid #ffffff1f; font-size: 1.6cqw; font-weight: 700; white-space: nowrap; }
+  .tv .isl svg { width: 2.2cqw; height: 2.2cqw; } .tv .isl b { margin-left: 5cqw; font-size: 2.2cqw; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .tv .ly { position: absolute; left: 36cqw; right: 4cqw; top: 13cqw; font-size: 4.6cqw; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
+  .tv .ly p { margin: 0 0 2cqw; color: #ffffff57; font-size: .8em; } .tv .ly .cur { color: #fff; font-size: 1em; } .tv .ly .sung { color: #9fe0a6; }
+  .tv .rings { position: absolute; left: 47cqw; top: 9cqw; width: 34cqw; height: 34cqw; } .tv .rings circle { fill: none; stroke: #7cc782; transform-origin: 50px 50px; animation: tv-ring 3s ease-in-out infinite alternate; } .tv .rings .kern { fill: #7fd487; stroke: none; }
+  @keyframes tv-ring { to { transform: scale(1.05); } }
+  .tv .qr { position: absolute; right: 3.4cqw; bottom: 4cqw; display: flex; align-items: center; width: 34cqw; height: 11.6cqw; border-radius: 1.6cqw; overflow: hidden; background: #ffffff26; border: .2cqw solid #ffffff1f; }
+  .tv .qr > svg { height: 100%; aspect-ratio: 1; padding: 1cqw; background: #fff; } .tv .qr div { padding: 0 1.6cqw; min-width: 0; } .tv .qr b { display: block; font-size: 2.6cqw; font-weight: 800; letter-spacing: -.03em; } .tv .qr span { font-size: 1.6cqw; color: #ffffffd1; }
+  /* A notice floods the screen, with its own words behind it. */
+  .tv .flood { overflow: hidden; background: #e2502a; } .tv .flood.alert { background: #c8131c; } .tv .flood.info { background: #35583d; }
+  .tv .flood .rows { position: absolute; inset: -20% -30%; display: flex; flex-direction: column; justify-content: space-around; rotate: -9deg; } .tv .flood .rows div { white-space: nowrap; font-size: 11cqw; font-weight: 800; letter-spacing: -.04em; line-height: .95; color: #0000001c; }
+  .tv .mid { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 3cqw 6cqw; }
+  .tv .mid .dot { width: 8.4cqw; height: 8.4cqw; display: grid; place-items: center; border-radius: 50%; background: #fff; } .tv .mid .dot .ic { width: 4cqw; height: 4cqw; color: #121813; }
+  .tv .mid small { margin: 1.4cqw 0 .6cqw; font-size: 2.4cqw; font-weight: 650; } .tv .mid b { max-width: 88cqw; font-size: 6.4cqw; font-weight: 800; letter-spacing: -.04em; line-height: 1.06; overflow-wrap: anywhere; } .tv .mid b.long { font-size: 4cqw; letter-spacing: -.03em; }
+  .tv b:has(strong) { font-weight: 550 !important; } .tv strong { font-weight: 850; }
+  .tv .line { width: 40cqw; height: .6cqw; margin: 2cqw 0 0; border-radius: 1cqw; background: linear-gradient(90deg, #fff 62%, #ffffff4d 0); } .tv .mid span { margin-top: 1.4cqw; font-size: 2.2cqw; }
+  .tv .mid h6 { margin: 0; display: flex; align-items: center; gap: 1.4cqw; font-size: 3.6cqw; font-weight: 750; letter-spacing: -.03em; } .tv .mid h6 .ic { width: 3.6cqw; height: 3.6cqw; } .tv .mid .clock { font-size: 21cqw; line-height: 1; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+  /* The Party Break: the title on the left, the record that is spinning down on the right. */
+  .tv .lp { position: absolute; right: -9cqw; top: -8cqw; width: 50cqw; height: 50cqw; border-radius: 50%; background: radial-gradient(circle, transparent 38%, #0000 0), repeating-radial-gradient(circle, #17191a 0 .5cqw, #101112 .5cqw 1cqw); }
+  .tv .lp::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: var(--art) center / cover; }
+  .tv .stop { position: absolute; left: 5cqw; top: 5cqw; width: 58cqw; } .tv .stop > * { display: block; } .tv .stop small { font-size: 2.2cqw; font-weight: 700; } .tv .stop b { margin: 1cqw 0 .6cqw; font-size: 6.6cqw; font-weight: 800; letter-spacing: -.045em; line-height: 1.02; overflow-wrap: anywhere; } .tv .stop b.long { font-size: 4.2cqw; }
+  .tv .stop span { font-size: 2.4cqw; color: #ffffffd9; } .tv .stop .om { margin-top: 1.6cqw; font-size: 2cqw; } .tv .stop .uur { font-size: 10cqw; font-weight: 800; letter-spacing: -.05em; line-height: 1; color: #fff; }
+  .tv .cijfers { position: absolute; left: 5cqw; right: 5cqw; bottom: 4cqw; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2cqw; } .tv .cijfers div { border-top: .2cqw solid #ffffff38; padding-top: 1cqw; font-size: 1.7cqw; color: #ffffffc2; } .tv .cijfers b { display: block; font-size: 3.4cqw; font-weight: 800; color: #fff; letter-spacing: -.03em; }
+  .tv .slide { display: grid; place-content: center; justify-items: center; gap: 1.4cqw; text-align: center; padding: 5cqw; opacity: 0; transition: opacity .4s; background: radial-gradient(60% 80% at 15% 15%, #5f9469, transparent 70%), radial-gradient(60% 80% at 90% 90%, #3a6b4c, transparent 70%), #14231a; }
   .tv .slide.on { opacity: 1; }
-  .tv .slide b { font-size: 7.4cqw; font-weight: 600; line-height: 1.15; } .tv .slide small { color: var(--accent); font-size: 3.8cqw; font-weight: 600; }
-  .tv .slide .code { width: 19cqw; height: 19cqw; } .tv .rl p { display: flex; align-items: center; gap: 2cqw; margin: 0 0 1cqw; color: #fff; font-size: 4.2cqw; text-align: left; }
-  .tv .sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tv .slide b { font-size: 8cqw; font-weight: 800; letter-spacing: -.045em; line-height: 1.05; overflow-wrap: anywhere; } .tv .slide small { font-size: 3.4cqw; font-weight: 700; } .tv .slide > span { color: #ffffffd9; }
+  .tv .slide > svg:not(.ic) { width: 21cqw; height: 21cqw; padding: 1.4cqw; border-radius: 2cqw; background: #fff; }
+  .tv .rl p { display: flex; align-items: center; gap: 2cqw; margin: 0 0 1cqw; color: #fff; font-size: 4cqw; font-weight: 650; text-align: left; }
+  .tv .sky { position: absolute; inset: 0; width: 100%; height: 100%; } .tv .val { animation: tv-val 9s linear infinite; } @keyframes tv-val { from { transform: translateY(-90px); } to { transform: none; } }
   /* Spellen: a card for each game with a small demo of it. The one that is on comes first, over the full width. */
   .games { display: grid; gap: 16px; align-items: start; margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
   .gm.game { margin: 0; padding: 0; display: grid; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0d150e; }
@@ -286,20 +296,23 @@
     .games-more > div { break-inside: avoid; }
   }
   /* The demos: one drawing of 320 by 180 each. As written they show the end; the animation plays up to that, every 7 seconds. */
-  .scene { background: #070c08; min-width: 0; }
-  .scene svg { display: block; width: 100%; height: auto; }
-  .scene text { fill: #fff; font: 600 14px system-ui, "Segoe UI", Roboto, sans-serif; }
-  .scene .m { fill: #9fb0a0; font-weight: 400; } .scene .a { fill: #a1cca5; } .scene .k { fill: #0a110b; } .scene .c { text-anchor: middle; }
-  .scene .box { fill: #16211a; } .scene .acc { fill: #a1cca5; } .scene .ln { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .scene { min-width: 0; background: radial-gradient(55% 75% at 4% 30%, #6b7a6d70, transparent 72%), radial-gradient(50% 70% at 88% 82%, #58675b66, transparent 72%), linear-gradient(140deg, #223026, #0a100b 70%); }
+  .scene svg { display: block; } .scene > svg { width: 100%; height: auto; }
+  .scene text { fill: #fff; font: 700 11px -apple-system, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif; letter-spacing: -.02em; }
+  .scene .m { fill: #ffffffb8; font-weight: 500; letter-spacing: 0; } .scene .k { fill: #0c120d; } .scene .c { text-anchor: middle; } .scene .e { text-anchor: end; }
+  .scene .big { font-weight: 800; letter-spacing: -.045em; }
+  .scene .box { fill: #ffffff21; } .scene .acc { fill: #fff; } .scene .ln { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .scene .hand { font-family: "Chalkboard SE", "Comic Sans MS", "Comic Neue", cursive; fill: #161a17; letter-spacing: 0; }
   .scene [class*="t-"] { animation: 7s cubic-bezier(.2, .8, .3, 1) infinite both; transform-box: fill-box; transform-origin: center; }
   .scene .t-1 { animation-name: sc-1; } .scene .t-2 { animation-name: sc-2; } .scene .t-3 { animation-name: sc-3; } .scene .t-4 { animation-name: sc-4; }
   .scene .t-gone { animation-name: sc-gone; }
   .scene .t-wave { animation: sc-wave 1.1s ease-in-out infinite alternate; transform-origin: center; }
-  .scene .t-spin { animation: sc-spin 7s cubic-bezier(.15, .7, .1, 1) infinite; transform-box: view-box; transform-origin: 104px 92px; }
+  .scene .t-spin { animation: sc-spin 7s cubic-bezier(.15, .7, .1, 1) infinite; transform-box: view-box; transform-origin: 84px 102px; }
   .scene .t-fill { animation-name: sc-fill; transform-origin: 0 50%; }
   .scene .t-slide { animation-name: sc-slide; }
   .scene .t-press { animation-name: sc-press; }
   .scene .t-ring { animation-name: sc-ring; }
+  .scene .t-ride { animation: sc-ride 7s cubic-bezier(.45, .1, .5, 1) infinite; } .scene .t-fly { animation-name: sc-fly; } .scene .t-boom { animation-name: sc-boom; }
   .scene .t-dim { animation-name: sc-dim; }
   .scene .t-draw { stroke-dasharray: 1 2; animation-name: sc-draw; animation-timing-function: ease-in-out; }
   .scene .d1 { animation-delay: .7s; } .scene .d2 { animation-delay: 1.4s; } .scene .d3 { animation-delay: 2.1s; }
@@ -307,7 +320,7 @@
      any animation they would all show at once, on top of each other. */
   @media (prefers-reduced-motion: reduce) {
     .scene { --y: 0px; --s: 1; }
-    .scene :is(.t-spin, .t-wave, .t-press, .t-slide, .t-ring) { animation: none; }
+    .scene :is(.t-spin, .t-wave, .t-press, .t-slide, .t-ring, .t-ride, .t-fly, .t-boom) { animation: none; } .tv .val, .tv .rings circle { animation: none; }
     .scene .t-fill { animation-name: sc-2; } .scene .t-draw { stroke-dasharray: none; animation-name: sc-1; }
   }
   @keyframes sc-1 { 0%, 4% { opacity: 0; transform: translateY(var(--y, 10px)); } 12%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
@@ -321,6 +334,9 @@
   @keyframes sc-slide { 0%, 8% { transform: translateX(-144px); } 24% { transform: translateX(46px); } 44%, 100% { transform: none; } }
   @keyframes sc-press { 0%, 28% { transform: none; } 32% { transform: scale(.88); } 38%, 100% { transform: none; } }
   @keyframes sc-ring { 0%, 32% { opacity: 0; transform: scale(.7); } 34% { opacity: .9; } 56%, 100% { opacity: 0; transform: scale(1.5); } }
+  @keyframes sc-ride { 0%, 8% { transform: translateX(var(--from, -170px)); } 62%, 100% { transform: none; } }
+  @keyframes sc-fly { 0%, 10% { transform: translateY(96px); } 52% { transform: none; opacity: 1; } 53%, 100% { opacity: 0; } }
+  @keyframes sc-boom { 0%, 52% { opacity: 0; transform: scale(.15); } 60%, 78% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: scale(1.12); } }
   @keyframes sc-dim { 0%, 48% { opacity: 1; } 56%, 95% { opacity: .35; } 100% { opacity: 1; } }
   @keyframes sc-draw { 0%, 6% { stroke-dashoffset: 1.05; } 20%, 95% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
   html.lenis, html.lenis body { height: auto; }
@@ -409,6 +425,9 @@
   .minitv { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 9; margin-bottom: 8px; border: 3px solid #26352a; border-radius: 10px;
     background: #0a110b; display: grid; grid-template-columns: 30% minmax(0, 1fr); gap: 8%; align-items: center; padding: 0 8%; }
   .minitv::before { content: ""; position: absolute; inset: -20px; z-index: -1; background: var(--art, none) center / cover; filter: blur(14px) brightness(.5); }
+  .minitv::after { content: ""; position: absolute; right: 13%; top: 50%; height: 74%; aspect-ratio: 1; translate: 0 -50%; border-radius: 50%; background: radial-gradient(circle, #ffffffd9 0 16%, transparent 17% 27%, #ffffff66 28% 33%, transparent 34% 43%, #ffffff40 44% 48%, transparent 49% 59%, #ffffff24 60% 63%, transparent 64%); }
+  .screen.off .minitv::after { display: none; }
+  .minitv > div { width: 58%; }
   .minitv img { width: 100%; aspect-ratio: 1; border-radius: 6px; object-fit: cover; display: block; }
   .minitv i { display: block; height: 5px; margin: 7px 0; border-radius: 3px; background: #ffffff40; } .minitv i:nth-child(2) { height: 7px; background: #fff; } .minitv i:last-child { width: 60%; }
   .screen.off .minitv { display: grid; grid-template-columns: 1fr; place-items: center; color: var(--muted); font-size: 13px; } .screen.off .minitv::before { display: none; }
@@ -835,7 +854,7 @@
       die op het scherm staat. Er loopt één spel tegelijk: start je een ander, dan stopt het vorige.</p>
     <div class="games">
     <article class="gm game" data-game="quiz">
-      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><g class="t-gone"><rect class="box" x="30" y="30" width="96" height="96" rx="10"/><text class="c a" x="78" y="94" style="font-size:46px">?</text></g><g class="t-3"><rect x="30" y="30" width="96" height="96" rx="10" fill="#6d9272"/><circle cx="92" cy="66" r="18" fill="#f1efe2"/><path d="M30 104q26-22 48-6t48-10v28a10 10 0 0 1-10 10H40a10 10 0 0 1-10-10z" fill="#2a3f2e"/></g><rect class="acc t-wave" style="animation-delay:-0.00s" x="150" y="65.0" width="6" height="26" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.23s" x="163" y="54.0" width="6" height="48" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.46s" x="176" y="43.0" width="6" height="70" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.69s" x="189" y="58.0" width="6" height="40" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.92s" x="202" y="47.0" width="6" height="62" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.05s" x="215" y="36.0" width="6" height="84" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.28s" x="228" y="53.0" width="6" height="50" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.51s" x="241" y="63.0" width="6" height="30" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.74s" x="254" y="49.0" width="6" height="58" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.97s" x="267" y="60.0" width="6" height="36" rx="3"/><rect class="acc t-wave" style="animation-delay:-0.10s" x="280" y="68.0" width="6" height="20" rx="3"/><g class="t-3"><text x="30" y="156">Zomeravond</text><text class="m" x="122" y="156">geraden door Lisa</text><text class="a" x="258" y="156">+100</text></g></svg></div>
+      <div class="scene" data-demo="quiz" aria-hidden="true"></div>
       <div class="info">
         <h2><i data-icon="mic-vocal"></i>Raad het nummer <span class="on-now">Nu bezig</span></h2>
         <p>De titel is even geheim. Wie hem het snelst raadt, wint de meeste punten.</p>
@@ -850,7 +869,7 @@
       </details>
     </article>
     <article class="gm game" data-game="year">
-      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><text class="c t-gone" x="160" y="92" style="font-size:60px">19??</text><text class="c a t-3" x="160" y="92" style="font-size:60px">1998</text><path class="ln" stroke="#2c3b30" stroke-width="6" d="M40 128h240"/><g class="t-slide"><circle class="acc" cx="184" cy="128" r="10"/></g><text class="m" x="40" y="160" font-size="12">1980</text><text class="m" x="280" y="160" font-size="12" text-anchor="end">2010</text></svg></div>
+      <div class="scene" data-demo="year" aria-hidden="true"></div>
       <div class="info">
         <h2><i data-icon="hourglass"></i>Raad het jaar <span class="on-now">Nu bezig</span></h2>
         <p>Uit welk jaar komt dit nummer? Wie het dichtst bij zit, scoort het meest.</p>
@@ -865,7 +884,7 @@
       </details>
     </article>
     <article class="gm game" data-game="buzz">
-      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><circle class="ln t-ring" cx="106" cy="90" r="54" stroke="#a1cca5" stroke-width="4" opacity="0"/><g class="t-press"><circle cx="106" cy="90" r="50" class="acc"/><text class="c k" x="106" y="97" style="font-size:22px">Buzz!</text></g><g class="t-3"><rect class="box" x="186" y="58" width="112" height="64" rx="10"/><text class="c" x="242" y="86" style="font-size:20px">Tom</text><text class="c m" x="242" y="106" style="font-size:12px">was het eerst</text></g></svg></div>
+      <div class="scene" data-demo="buzz" aria-hidden="true"></div>
       <div class="info">
         <h2><i data-icon="rocket"></i>Snelle ronde <span class="on-now">Nu bezig</span></h2>
         <p>Wie drukt het eerst op de buzzer en zegt de titel hardop?</p>
@@ -881,7 +900,7 @@
       </details>
     </article>
     <article class="gm game" data-game="nooit">
-      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><text class="c m t-1" x="160" y="38">Ik heb nog nooit</text><text class="c t-1" x="160" y="60" style="font-size:17px">karaoke gezongen</text><text class="c a t-2" x="160" y="118" style="font-size:48px">73%</text><rect class="box" x="50" y="136" width="220" height="12" rx="6"/><rect class="acc t-fill" x="50" y="136" width="161" height="12" rx="6"/><text class="c m t-3" x="160" y="168" style="font-size:12px">11 van de 15 gasten wel</text></svg></div>
+      <div class="scene" data-demo="nooit" aria-hidden="true"></div>
       <div class="info">
         <h2><i data-icon="hand"></i>Ik heb nog nooit… <span class="on-now">Nu bezig</span></h2>
         <p>Gasten tikken stiekem aan of ze het deden. Het scherm toont het percentage.</p>
@@ -902,7 +921,7 @@
       </details>
     </article>
     <article class="gm game" data-game="trivia">
-      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><text class="c t-1" x="160" y="38">Wat is de hoofdstad van Australië?</text><g class="t-dim"><rect class="box" x="24" y="58" width="132" height="40" rx="8"/><circle cx="44" cy="78" r="11" fill="#ffffff24"/><text class="c" x="44" y="82" style="font-size:12px">A</text><text x="62" y="83">Sydney</text></g><g class="t-1"><rect class="box" x="164" y="58" width="132" height="40" rx="8"/><rect class="acc t-3" x="164" y="58" width="132" height="40" rx="8"/><circle cx="184" cy="78" r="11" fill="#ffffff24"/><text class="c" x="184" y="82" style="font-size:12px">B</text><text x="202" y="83">Canberra</text><text class="k t-3" x="202" y="83">Canberra</text></g><g class="t-dim"><rect class="box" x="24" y="108" width="132" height="40" rx="8"/><circle cx="44" cy="128" r="11" fill="#ffffff24"/><text class="c" x="44" y="132" style="font-size:12px">C</text><text x="62" y="133">Perth</text></g><g class="t-dim"><rect class="box" x="164" y="108" width="132" height="40" rx="8"/><circle cx="184" cy="128" r="11" fill="#ffffff24"/><text class="c" x="184" y="132" style="font-size:12px">D</text><text x="202" y="133">Melbourne</text></g></svg></div>
+      <div class="scene" data-demo="trivia" aria-hidden="true"></div>
       <div class="info">
         <h2><i data-icon="circle-help"></i>PubQuiz <span class="on-now">Nu bezig</span></h2>
         <p>Een vraag met vier antwoorden. Gasten kiezen A, B, C of D op hun telefoon.</p>
@@ -933,7 +952,7 @@
       </details>
     </article>
     <article class="gm game" data-game="tek">
-      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><rect x="26" y="34" width="66" height="120" rx="11" class="box" stroke="#3a4a3e" stroke-width="2"/><rect x="32" y="50" width="54" height="42" rx="4" fill="#f6f7f2"/><g transform="translate(34 51) scale(.6)" class="ln" stroke-width="3.4"><path class="t-draw" pathLength="1" stroke="#1b1f1c" d="M14 34h40v30H14z"/><path class="t-draw d1" pathLength="1" stroke="#d93a32" d="M8 36L34 12l26 24"/><path class="t-draw d2" pathLength="1" stroke="#8a5a34" d="M29 64V48h10v16"/><path class="t-draw d3" pathLength="1" stroke="#f08a24" d="M72 14a7 7 0 1 1-.1 0"/></g><circle cx="40" cy="106" r="4.5" fill="#d93a32"/><circle cx="53" cy="106" r="4.5" fill="#f3c623"/><circle cx="66" cy="106" r="4.5" fill="#3f9b52"/><circle cx="79" cy="106" r="4.5" fill="#2f7fd0"/><path class="ln" stroke="#a1cca5" stroke-width="2.4" stroke-dasharray="1 7" d="M102 74h22"/><rect x="134" y="22" width="164" height="112" rx="8" fill="#f6f7f2" stroke="#3a4a3e" stroke-width="3"/><g transform="translate(156 30) scale(1.32)" class="ln" stroke-width="3.4"><path class="t-draw" pathLength="1" stroke="#1b1f1c" d="M14 34h40v30H14z"/><path class="t-draw d1" pathLength="1" stroke="#d93a32" d="M8 36L34 12l26 24"/><path class="t-draw d2" pathLength="1" stroke="#8a5a34" d="M29 64V48h10v16"/><path class="t-draw d3" pathLength="1" stroke="#f08a24" d="M72 14a7 7 0 1 1-.1 0"/></g><g class="t-4"><rect class="acc" x="160" y="144" width="112" height="26" rx="13"/><text class="c k" x="216" y="162" style="font-size:13px">Noor: een huis</text></g></svg></div>
+      <div class="scene" data-demo="tek" aria-hidden="true"></div>
       <div class="info">
         <h2><i data-icon="pencil"></i>Tekenen en raden <span class="on-now">Nu bezig</span></h2>
         <p>Eén gast tekent op de telefoon, live op de tv. De rest raadt wat het is.</p>
@@ -952,7 +971,7 @@
       </details>
     </article>
     <article class="gm game" data-game="wod">
-      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><text class="c t-1" x="160" y="30">Daan is aan de beurt</text><g class="t-dim"><g class="t-1"><rect class="box" x="34" y="46" width="118" height="112" rx="10"/><text class="m" x="48" y="70" style="font-size:12px">Waarheid</text><text x="48" y="98">Wie is</text><text x="48" y="116">je crush?</text></g></g><g class="t-1"><rect class="box" x="168" y="46" width="118" height="112" rx="10"/><rect class="acc t-3" x="168" y="46" width="118" height="112" rx="10"/><text class="t-gone" x="182" y="70" style="font-size:12px;font-weight:400">Durven</text><g class="t-3"><text class="k" x="182" y="70" style="font-size:12px;font-weight:400">Durven</text><text class="k" x="182" y="98">Doe je</text><text class="k" x="182" y="116">beste dansje</text></g></g></svg></div>
+      <div class="scene" data-demo="wod" aria-hidden="true"></div>
       <div class="info">
         <h2><i data-icon="flame"></i>Waarheid of durven <span class="on-now">Nu bezig</span></h2>
         <p>De Hub kiest wie aan de beurt is. Die kiest een vraag of een opdracht.</p>
@@ -979,7 +998,7 @@
       </details>
     </article>
     <article class="gm game" data-game="rad">
-      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><g class="t-spin"><path d="M104 92L67.0 27.9A74 74 0 0 1 141.0 27.9Z" fill="#33493a"/><text class="c" font-size="12" transform="rotate(0 104 92)" x="104" y="44">Lisa</text><path d="M104 92L141.0 27.9A74 74 0 0 1 178.0 92.0Z" fill="#5d7f62"/><text class="c" font-size="12" transform="rotate(60 104 92)" x="104" y="44">Daan</text><path d="M104 92L178.0 92.0A74 74 0 0 1 141.0 156.1Z" fill="#33493a"/><text class="c" font-size="12" transform="rotate(120 104 92)" x="104" y="44">Noor</text><path d="M104 92L141.0 156.1A74 74 0 0 1 67.0 156.1Z" fill="#5d7f62"/><text class="c" font-size="12" transform="rotate(180 104 92)" x="104" y="44">Tom</text><path d="M104 92L67.0 156.1A74 74 0 0 1 30.0 92.0Z" fill="#33493a"/><text class="c" font-size="12" transform="rotate(240 104 92)" x="104" y="44">Mila</text><path d="M104 92L30.0 92.0A74 74 0 0 1 67.0 27.9Z" fill="#5d7f62"/><text class="c" font-size="12" transform="rotate(300 104 92)" x="104" y="44">Sem</text></g><circle cx="104" cy="92" r="11" fill="#070c08"/><circle cx="104" cy="92" r="5" class="acc"/><path d="M95 10h18l-9 17z" fill="#fff"/><g class="t-4"><rect class="box" x="200" y="62" width="100" height="60" rx="10"/><text class="c" x="250" y="88" style="font-size:18px">Lisa</text><text class="c a" x="250" y="108">Drink 2</text></g></svg></div>
+      <div class="scene" data-demo="rad" aria-hidden="true"></div>
       <div class="info">
         <h2><i data-icon="party-popper"></i>Rad van fortuin <span class="on-now">Nu bezig</span></h2>
         <p>Een drankspel. Het rad kiest wie er drinkt, uitdeelt of een regel maakt.</p>
@@ -1007,7 +1026,7 @@
       </details>
     </article>
     <article class="gm game" data-game="race" id="race-card" hidden>
-      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><style>.rc-a,.rc-b,.rc-c{animation:rc 4s ease-in infinite}.rc-b{animation-duration:4.6s}.rc-c{animation-duration:5.3s}@keyframes rc{0%{transform:none}85%,100%{transform:translateX(206px)}}@media (prefers-reduced-motion:reduce){.rc-a,.rc-b,.rc-c{animation:none}}</style><path class="ln" stroke="#ffffff22" stroke-width="2" d="M24 62h272"/><g class="rc-a"><path d="M30 42c-3 11 3 17 10 17h24c8 0 11-5 10-14c-6 2-6 6-11 6H44c-7 0-6-9-14-9z" fill="#e5484d"/><rect x="42" y="39" width="13" height="12" rx="2" fill="#f6f7f2"/><path class="ln" stroke="#f3d38a" stroke-width="2.5" d="M32 62h38c6 0 8-3 8-7"/></g><path class="ln" stroke="#ffffff22" stroke-width="2" d="M24 108h272"/><g class="rc-b"><path d="M30 88c-3 11 3 17 10 17h24c8 0 11-5 10-14c-6 2-6 6-11 6H44c-7 0-6-9-14-9z" fill="#46a758"/><rect x="42" y="85" width="13" height="12" rx="2" fill="#f6f7f2"/><path class="ln" stroke="#f3d38a" stroke-width="2.5" d="M32 108h38c6 0 8-3 8-7"/></g><path class="ln" stroke="#ffffff22" stroke-width="2" d="M24 154h272"/><g class="rc-c"><path d="M30 134c-3 11 3 17 10 17h24c8 0 11-5 10-14c-6 2-6 6-11 6H44c-7 0-6-9-14-9z" fill="#3b9eff"/><rect x="42" y="131" width="13" height="12" rx="2" fill="#f6f7f2"/><path class="ln" stroke="#f3d38a" stroke-width="2.5" d="M32 154h38c6 0 8-3 8-7"/></g><path stroke="#f6f7f2" stroke-width="6" stroke-dasharray="8 8" d="M290 26v132"/></svg></div>
+      <div class="scene" data-demo="race" aria-hidden="true"></div>
       <div class="info">
         <h2><i data-icon="sparkles"></i>Pakjesrace <span class="on-now">Nu bezig</span></h2>
         <p id="rc-what">Wie het snelst tikt op de telefoon, is als eerste bij de finish.</p>
@@ -1026,10 +1045,7 @@
       </details>
     </article>
     <article class="gm game" data-game="pijl" id="pijl-card" hidden>
-      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><style>.pj{animation:pj 4s ease-in infinite}.pj-b{opacity:0;animation:pjb 4s linear infinite}@keyframes pj{0%{transform:translateY(70px)}70%{transform:translateY(-34px);opacity:1}71%,100%{transform:translateY(-34px);opacity:0}}@keyframes pjb{0%,70%{opacity:0;transform:scale(.2)}73%{opacity:1}90%,100%{opacity:0;transform:scale(1.25)}}.pj-b{transform-origin:200px 52px}@media (prefers-reduced-motion:reduce){.pj,.pj-b{animation:none}}</style>
-        <text class="c k" x="92" y="86" style="font-size:44px;fill:#ffd75e">57</text><rect x="52" y="104" width="80" height="34" rx="10" fill="#a8392f"/><text class="c k" x="92" y="127" style="font-size:17px">Stop</text>
-        <g class="pj"><path stroke="#a9794a" stroke-width="3" d="M200 92v48"/><path d="M194 108c-2 9 4 12 6 22c2-10 8-13 6-22z" fill="#ffb02e"/><rect x="191" y="68" width="18" height="40" rx="3" fill="#c8323a"/><path d="M191 80l18-8v7l-18 8z" fill="#ffd75e"/><path d="M200 46l12 23h-24z" fill="#ffd75e"/></g>
-        <g class="pj-b ln" stroke="#ffd75e" stroke-width="4"><path d="M200 40V14M200 64v26M188 52h-26M212 52h26M191 43l-18-18M209 43l18-18M191 61l-18 18M209 61l18 18"/></g></svg></div>
+      <div class="scene" data-demo="pijl" aria-hidden="true"></div>
       <div class="info">
         <h2><i data-icon="rocket"></i>Vuurpijl op scherp <span class="on-now">Nu bezig</span></h2>
         <p>De punten stijgen met de vuurpijl mee. Wie op tijd op Stop drukt, houdt ze.</p>
@@ -1046,7 +1062,7 @@
       </details>
     </article>
     <article class="gm game" data-game="bingo">
-      <div class="scene" aria-hidden="true"><svg viewBox="0 0 320 180"><g transform="translate(-41 0)"><rect class="box" x="100" y="20" width="27" height="32" rx="5"/><path d="M106 33h15M106 39h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="131" y="20" width="27" height="32" rx="5"/><path d="M137 33h15M137 39h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-1" x="131" y="20" width="27" height="32" rx="5"/><rect class="box" x="162" y="20" width="27" height="32" rx="5"/><path d="M168 33h15M168 39h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="193" y="20" width="27" height="32" rx="5"/><path d="M199 33h15M199 39h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-1" x="193" y="20" width="27" height="32" rx="5"/><rect class="box" x="100" y="56" width="27" height="32" rx="5"/><path d="M106 69h15M106 75h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-1" x="100" y="56" width="27" height="32" rx="5"/><rect class="box" x="131" y="56" width="27" height="32" rx="5"/><path d="M137 69h15M137 75h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="162" y="56" width="27" height="32" rx="5"/><path d="M168 69h15M168 75h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-2" x="162" y="56" width="27" height="32" rx="5"/><rect class="box" x="193" y="56" width="27" height="32" rx="5"/><path d="M199 69h15M199 75h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="100" y="92" width="27" height="32" rx="5"/><path d="M106 105h15M106 111h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-1" x="100" y="92" width="27" height="32" rx="5"/><rect class="box" x="131" y="92" width="27" height="32" rx="5"/><path d="M137 105h15M137 111h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-2" x="131" y="92" width="27" height="32" rx="5"/><rect class="box" x="162" y="92" width="27" height="32" rx="5"/><path d="M168 105h15M168 111h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-2" x="162" y="92" width="27" height="32" rx="5"/><rect class="box" x="193" y="92" width="27" height="32" rx="5"/><path d="M199 105h15M199 111h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-3" x="193" y="92" width="27" height="32" rx="5"/><rect class="box" x="100" y="128" width="27" height="32" rx="5"/><path d="M106 141h15M106 147h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="131" y="128" width="27" height="32" rx="5"/><path d="M137 141h15M137 147h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="162" y="128" width="27" height="32" rx="5"/><path d="M168 141h15M168 147h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="box" x="193" y="128" width="27" height="32" rx="5"/><path d="M199 141h15M199 147h9" class="ln" stroke="#5f7263" stroke-width="2"/><rect class="acc t-3" x="193" y="128" width="27" height="32" rx="5"/><g class="t-4"><rect x="96" y="88" width="128" height="40" rx="9" class="ln" stroke="#fff" stroke-width="3"/></g><g class="t-4"><rect class="acc" x="236" y="94" width="70" height="28" rx="14"/><text class="c k" x="271" y="113">Bingo!</text></g></g></svg></div>
+      <div class="scene" data-demo="bingo" aria-hidden="true"></div>
       <div class="info">
         <h2><i data-icon="grid-3x3"></i>Muziekbingo <span class="on-now">Nu bezig</span></h2>
         <p>Elke gast heeft een kaart met titels. Speelt er een, dan wordt die afgestreept.</p>
@@ -1378,7 +1394,7 @@
     </details>
   </section>
   <section id="s-next" class="no-dj">
-    <div class="show flat" aria-hidden="true"><div class="scene"><svg viewBox="0 0 320 180"><text class="m" x="24" y="28">Wat wordt het volgende nummer?</text><rect class="box" x="24" y="40" width="272" height="38" rx="8"/><rect class="t-fill" x="24" y="40" width="210" height="38" rx="8" fill="#5d7f62"/><text x="38" y="64">Zomeravond</text><rect class="box" x="24" y="84" width="272" height="38" rx="8"/><rect class="t-fill" x="24" y="84" width="110" height="38" rx="8" fill="#33493a"/><text x="38" y="108">Neonlicht</text><rect class="box" x="24" y="128" width="272" height="38" rx="8"/><rect class="t-fill" x="24" y="128" width="64" height="38" rx="8" fill="#33493a"/><text x="38" y="152">Laatste trein</text><g class="t-4"><rect x="216" y="48" width="70" height="22" rx="11" fill="#0a110b"/><text class="c a" x="251" y="64" style="font-size:12px">Wint</text></g></svg></div></div>
+    <div class="show flat" aria-hidden="true"><div class="scene" data-demo="next" aria-hidden="true"></div></div>
     <h2><i data-icon="vote"></i>Stem het volgende nummer</h2>
     <p>Gasten kiezen uit drie nummers. De winnaar komt in de wachtrij.</p>
     <div class="live-box" id="nx-live"></div>
@@ -2373,36 +2389,98 @@ function render() {
 
 // The party lights (Home Assistant): the list of lights, what is on, the last error.
 let lightsPicked = null;   // the ticked lights, kept while the dashboard refreshes
+const MARK = '<path fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><circle cx="202" cy="44" r="20" fill="#a1cca5"/>';
+/** A make-believe QR code of 21 by 21: looks the part, leads nowhere. */
+const QRP = (() => {
+  let d = "", n = 7;
+  const eye = (x, y) => x < 8 && y < 8 || x > 12 && y < 8 || x < 8 && y > 12;
+  for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) { n = (n * 1103515245 + 12345) & 0x7fffffff; if (!eye(x, y) && (n >> 16) % 2) d += `M${x} ${y}h1v1h-1z`; }
+  for (const [x, y] of [[0, 0], [14, 0], [0, 14]]) d += `M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`;
+  return `<path fill="#0c120d" d="${d}"/>`;
+})();
+/** The demos on the cards: every game as it looks on the screens, in 320 by 180. */
+const Demo = (() => {
+  const t = (x, y, text, size, cls = "") => `<text class="${cls}" x="${x}" y="${y}" style="font-size:${size}px">${text}</text>`;
+  const ic = (name, x, y, w, c = "#fff") => Icon.svg(name).replace("<svg ", `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;color:${c}" `);
+  const box = (x, y, w, h, cls = "box", rx = 5) => `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+  const island = `<rect x="136" y="7" width="48" height="15" rx="7.500" fill="#0c110dcc" stroke="#ffffff24" stroke-width=".7"/><g transform="translate(142 10.300) scale(.033)">${MARK}</g>${t(178, 17.100, "20:45", 7.200, "e")}`;
+  const top = (icon, title, c = "") => `${ic(icon, 16, 9, 10, c ? "#161a17" : "#fff")}${t(30, 18, title, 9.500, c)}${island}`;
+  const qr = (x, y, w, side) => `${box(x, y, w, w, "acc", 4)}<g transform="translate(${x + w * .09} ${y + w * .09}) scale(${w * .82 / 21})">${QRP}</g>${side ? t(x + w + 6, y + w / 2, "Speel mee", 8.500) + t(x + w + 6, y + w / 2 + 9, "Scan met je camera", 6, "m") : t(x + w / 2, y + w + 9, "Speel mee", 7.500, "c")}`;
+  const rank = rows => rows.map(([name, n], i) => `<g class="t-3" style="animation-delay:${i * .09}s">${box(168, 48 + i * 23, 136, 20, i ? "box" : "acc")}${i ? `<circle cx="180" cy="${58 + i * 23}" r="5.500" fill="#ffffff24"/>${t(180, 60.800 + i * 23, i + 1, 7, "c")}` : `<circle cx="180" cy="58" r="5.500" fill="#0c120d"/>${ic("crown", 176.500, 54.500, 7)}`}${t(192, 61.800 + i * 23, name, 10.500, i ? "" : "k")}${t(297, 61.800 + i * 23, n, 10.500, i ? "e" : "e k")}</g>`).join("");
+  const answer = (x, y, l, text, good) => `<g class="${good ? "t-1" : "t-dim"}">${box(x, y, 141, 28)}${good ? box(x, y, 141, 28, "acc t-3") : ""}<circle cx="${x + 15}" cy="${y + 14}" r="7.500" fill="#fff"/>${good ? `<circle class="t-3" cx="${x + 15}" cy="${y + 14}" r="7.500" fill="#0c120d"/>` : ""}${t(x + 15, y + 17.300, l, 9, "c k")}${t(x + 29, y + 18, text, 11.500)}${good ? t(x + 15, y + 17.300, l, 9, "c t-3") + t(x + 29, y + 18, text, 11.500, "k t-3") : ""}</g>`;
+  const pol = (a, d, x = 84, y = 102) => `${(x + d * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(y + d * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
+  const seg = (a, fill, cls = "") => `<path class="${cls}" d="M84 102L${pol(a - 22.5, 64)}A64 64 0 0 1 ${pol(a + 22.5, 64)}Z" fill="${fill}" stroke="#0c120d" stroke-width="1.200"/>`;
+  const wheel = () => {
+    const names = ["Noor", "Mila", "Tom", "Sanne", "Daan", "Lisa", "Ruben", "Sem"];
+    const name = (n, i, cls) => `<text class="c ${cls}" style="font-size:9.500px" transform="translate(${pol(i * 45, 44)}) rotate(${i * 45})" y="3.300">${n}</text>`;
+    return `<circle cx="84" cy="102" r="69" fill="#0c120d"/><g class="t-spin">${names.map((n, i) => seg(i * 45, i % 2 ? "#26352a" : "#466b4d") + name(n, i, "")).join("")}${[...Array(16)].map((_, i) => `<circle cx="${pol(i * 22.5, 66.5).replace(" ", '" cy="')}" r="1.300" fill="#fff"/>`).join("")}</g>
+      <g class="t-4" style="--s:1">${seg(0, "#fff")}${name("Noor", 0, "k")}</g><circle cx="84" cy="102" r="12" fill="#fff"/><circle cx="84" cy="102" r="4" fill="#0c120d"/><path d="M149 102l12-7.500v15z" fill="#fff"/>`;
+  };
+  const sled = (y, c, from, x) => `<g transform="translate(${x} ${y})"><g class="t-ride" style="--from:${from}px"><rect x="7" y="-13" width="11" height="12" rx="1.500" fill="#f6f7f2"/><path d="M12.500-13v12M7-8h11" stroke="${c}" stroke-width="2"/><rect x="19" y="-9" width="9" height="8" rx="1.500" fill="#ffd166"/>
+    <path d="M0-7c0 8 3 12 9 12h19c5 0 8-3 8-9c-4 1-5 4-8 4H10C5 0 5-7 0-7z" fill="${c}"/><path class="ln" d="M4 10h30c4 0 6-2 6-5M11 5v5M27 5v5" stroke="#8a5a34" stroke-width="1.700"/>
+    <path class="ln" d="M37-1l11 0" stroke="#5b3a21"/><g fill="#8a5a34"><rect x="47" y="-6" width="16" height="8" rx="4"/><path d="M59-4l3-9h4l-1 10z"/><ellipse cx="66" cy="-12" rx="5" ry="3"/></g><path class="ln" d="M50 1v8M54 1v8M58 1v8M61 1v8" stroke="#6b4426" stroke-width="1.600"/><path class="ln" d="M63-14l-2-6M62-17l-4-1M65-14l2-6" stroke="#5b3a21" stroke-width="1.200"/><circle cx="71" cy="-12" r="1.500" fill="#ff3b30"/></g></g>`;
+  const cover = (x, y, w, a, b) => `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="3" fill="${a}"/><circle cx="${x + w * .62}" cy="${y + w * .4}" r="${w * .2}" fill="${b}"/>`;
+  const house = '<path class="t-draw" pathLength="1" stroke="#1b1f1c" d="M112 88h72v58h-72z"/><path class="t-draw d1" pathLength="1" stroke="#cf3f34" d="M101 92L148 50l47 42"/><path class="t-draw d2" pathLength="1" stroke="#8a5a34" d="M138 146v-30h20v30"/><path class="t-draw d3" pathLength="1" stroke="#e88b2e" d="M230 38a13 13 0 1 1-.1 0"/><path class="t-draw d3" pathLength="1" stroke="#3f9b52" d="M78 147h148"/>';
+  const stars = [[40, 44], [96, 34], [150, 40], [206, 30], [262, 48], [300, 34], [120, 70], [280, 84], [60, 96], [246, 66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="#fff" opacity=".7"/>`).join("");
+  const D = {
+    quiz: () => `${top("mic-vocal", "Raad het nummer")}<g class="t-gone">${t(160, 104, "4", 64, "c big")}${t(160, 128, "Raad op je telefoon", 10.500, "c m")}</g><g class="t-3">${t(16, 72, "Zomeravond", 25, "big")}${t(16, 88, "De Voorbeelden", 10, "m")}</g>${rank([["Sanne", 285], ["Daan", 240], ["Noor", 190], ["Mila", 145]])}${qr(16, 126, 40, 1)}`,
+    year: () => `${top("hourglass", "Raad het jaar")}${t(16, 90, "19??", 46, "big t-gone")}${t(16, 90, "1998", 46, "big t-3")}${rank([["Sanne", 1997], ["Mila", 1999], ["Daan", 2004], ["Noor", 1985]])}${qr(16, 126, 40, 1)}`,
+    buzz: () => `${top("rocket", "Snelle ronde")}<g class="t-3">${t(16, 102, "Daan", 36, "big")}${t(17, 118, "was het snelst", 9.500, "m")}</g><circle class="ln t-ring" cx="174" cy="100" r="46" stroke="#bfdcc1" stroke-width="3" opacity="0"/><circle cx="174" cy="100" r="47" fill="#00000052"/><g class="t-press"><circle cx="174" cy="100" r="41" fill="#bfdcc1"/>${t(174, 107, "Buzz!", 21, "c k big")}</g>${qr(256, 72, 46)}`,
+    nooit: () => `${top("hand", "Ik heb nog nooit...")}${t(16, 58, "karaoke gezongen", 21, "big t-1")}${t(16, 108, "80%", 46, "big t-2")}${t(17, 125, "heeft het wel gedaan · 12 van de 15", 9.500, "m t-2")}${box(16, 136, 226, 11, "box", 4)}${box(16, 136, 181, 11, "acc t-fill", 4)}${qr(258, 58, 46)}`,
+    trivia: () => `${top("circle-question-mark", "PubQuiz")}${t(304, 30, "18", 24, "e big")}${t(16, 53, "Wat is de hoofdstad", 17, "big t-1")}${t(16, 71, "van Australië?", 17, "big t-1")}${answer(16, 82, "A", "Sydney")}${answer(163, 82, "B", "Canberra", 1)}${answer(16, 115, "C", "Perth")}${answer(163, 115, "D", "Melbourne")}${t(16, 164, "Kies je antwoord op je telefoon", 9.500, "m")}`,
+    tek: () => `<rect width="320" height="180" fill="#f5f5ef"/>${top("pencil", "Mila tekent", "hand")}${t(304, 34, "43", 25, "e hand")}<g class="ln" stroke-width="3">${house}</g><path d="M0 154L26 180H0Z" fill="#171b18"/><path d="M0 154c12 0 20 6 26 26C16 172 8 166 0 154z" fill="#dcdcd4"/>
+      <g transform="rotate(3 280 136)"><rect x="256" y="108" width="50" height="62" rx="1.500" fill="#fffef8" stroke="#0000001f"/><rect x="270" y="104" width="22" height="7" fill="#f1dfa9"/><g transform="translate(264 115) scale(1.62)">${QRP}</g>${t(281, 161, "Meetekenen?", 7, "c hand")}</g><g class="t-4"><rect x="98" y="152" width="112" height="22" rx="11" fill="#161a17"/>${t(154, 167, "Noor raadt het: huis", 9.500, "c")}</g>`,
+    wod: () => `${top("flame", "Waarheid of durven")}${t(16, 92, "Daan", 46, "big t-1")}<g class="t-gone">${box(16, 106, 92, 28)}${t(62, 124, "Waarheid", 12, "c")}${box(114, 106, 92, 28)}${t(160, 124, "Durven", 12, "c")}</g><g class="t-3">${t(16, 116, "Doe je beste dansje, tot het", 14)}${t(16, 134, "refrein voorbij is", 14)}</g>${qr(256, 112, 44)}`,
+    rad: () => `${top("party-popper", "Rad van fortuin")}${wheel()}<g class="t-4">${t(182, 86, "Noor", 34, "big")}${t(183, 103, "Deel 3 slokken uit", 11)}${t(183, 115, "Alles mag ook met fris", 7.500, "m")}</g>${qr(183, 128, 38, 1)}`,
+    race: () => `<rect width="320" height="180" fill="#22364d"/>${stars}<circle cx="92" cy="42" r="8" fill="#fff6d8"/><path d="${[8, 34, 62, 104, 132, 168, 204, 226, 258, 290].map((x, i) => `M${x} 74l${9 + i % 3 * 2}-${24 + i % 4 * 5}l${9 + i % 3 * 2} ${24 + i % 4 * 5}z`).join("")}" fill="#2c5a43"/><path d="M0 74Q40 64 90 70T190 69T320 68V180H0Z" fill="#eef3f8"/><path class="ln" d="M0 107h320M0 143h320" stroke="#c9d5e2" stroke-width="1.500"/>
+      <path d="M286 72v108" stroke="#fff" stroke-width="5"/><path d="M286 72v108" stroke="#cf3434" stroke-width="5" stroke-dasharray="6 6"/><rect x="268" y="62" width="36" height="13" rx="3" fill="#cf3434"/>${t(286, 71.500, "Finish", 8, "c")}${sled(93, "#cf3f43", -150, 196)}${sled(129, "#3f9b57", -126, 168)}${sled(165, "#3b82d6", -108, 150)}${t(12, 96, "Ruben", 10.500, "k")}${t(12, 132, "Daan", 10.500, "k")}${t(12, 168, "Mila", 10.500, "k")}${top("gift", "Pakjesrace")}`,
+    pijl: () => `<rect width="320" height="180" fill="#1b2c40"/><rect y="90" width="320" height="90" fill="#2a4058" opacity=".6"/>${stars}${top("rocket", "Vuurpijl op scherp")}${t(16, 92, "57", 56, "big")}<g class="t-press">${box(17, 106, 74, 24, "acc", 12)}${t(54, 122, "Stop", 12, "c k")}</g>
+      <g class="t-fly"><path d="M190 96v40" stroke="#c8a06a" stroke-width="2.500"/><path d="M185 97c-2 9 3 13 5 22c2-9 7-13 5-22z" fill="#ffb02e"/><rect x="182.500" y="66" width="15" height="31" rx="2" fill="#c8323a"/><path d="M182.500 80l15-7v7l-15 7zM182.500 94l15-7v7l-9 3h-6z" fill="#ffe19a"/><path d="M190 46l11 21h-22z" fill="#ffe19a"/></g>
+      <g class="t-boom">${[...Array(28)].map((_, i) => { const a = i * 360 / 14 + (i > 13 ? 12 : 0), d = i > 13 ? 21 : 38; return `<circle cx="${pol(a, d, 190, 66).replace(" ", '" cy="')}" r="${i > 13 ? 1.7 : 2.1}" fill="${["#ffe19a", "#ff8f6b", "#fff"][i % 3]}"/>`; }).join("")}</g>
+      <path d="M0 180v-18h20l12-9l12 9h14v-7h26v7h16l13-11l13 11h22v-6h30v6h18l12-9l12 9h16v-9h22v9h20l12-10l12 10h28v18z" fill="#0b1420"/><path d="M28 168h5v5h-5zM66 164h5v5h-5zM116 167h5v5h-5zM154 166h5v5h-5zM246 162h5v5h-5zM284 167h5v5h-5z" fill="#ffd98a"/>${qr(256, 96, 42)}`,
+    bingo: () => { const hit = { 1: 1, 3: 1, 4: 1, 6: 2, 8: 2, 9: 2, 10: 2, 11: 3, 15: 3 }; return `${top("grid-3x3", "Songbingo")}${[...Array(16)].map((_, i) => { const x = 16 + i % 4 * 35, y = 34 + (i >> 2) * 35, l = c => `<path d="M${x + 6} ${y + 14}h19M${x + 6} ${y + 20}h12" class="ln" stroke="${c}" stroke-width="2.200"/>`; return box(x, y, 31, 31) + l("#ffffff70") + (hit[i] ? `<g class="t-${hit[i]}">${box(x, y, 31, 31, "acc")}${l("#0c120d")}</g>` : ""); }).join("")}<rect class="ln t-4" x="12.500" y="100.500" width="143" height="38" rx="7" stroke="#fff" stroke-width="2.500"/><g class="t-4">${t(174, 92, "Bingo!", 38, "big")}${t(175, 111, "Lisa heeft een volle rij", 11, "m")}</g>${qr(175, 128, 38, 1)}`; },
+    next: () => `${top("vote", "Stem op het volgende")}${[["Zomeravond", 232, "58%", "#6d9272", "#f1efe2"], ["Neonlicht", 116, "29%", "#4a2f86", "#f07fb8"], ["Laatste trein", 52, "13%", "#e8924a", "#ffe19a"]].map(([n, w, pct, a, b], i) => { const y = 36 + i * 45; return `${box(16, y, 288, 38, "box", 7)}<rect class="t-fill" x="16" y="${y}" width="${w}" height="38" rx="7" fill="#ffffff${i ? "24" : "40"}"/>${cover(21, y + 5, 28, a, b)}${t(58, y + 23.500, n, 13.500)}${t(294, y + 24, pct, 14, "e big")}`; }).join("")}<g class="t-4">${box(188, 46, 50, 18, "acc", 9)}${t(213, 58.500, "Wint", 9.500, "c k")}</g>`,
+  };
+  document.querySelectorAll(".scene[data-demo]").forEach(el => { el.innerHTML = `<svg viewBox="0 0 320 180">${D[el.dataset.demo]()}</svg>`; });
+})();
+
 /** The small tvs on the cards: a sketch of what the screens show with what is filled in now, saved or not. */
 const TV = (() => {
   const val = id => $(id).value.trim(), on = id => $(id).checked;
-  const code = '<div class="code"></div>';
-  const wave = `<svg class="wave" viewBox="0 0 100 30"><path d="M0 15C10 0 15 0 25 15S40 30 50 15 65 0 75 15 90 30 100 15" fill="none" stroke="#a1cca5" stroke-width="2" stroke-linecap="round"/></svg>`;
-  function song({ n = 3, lyrics = true, karaoke = false, clean = false } = {}) {
-    const p = (state && playerOf(state)) || {}, art = /^https:\/\/[^"'()\s]+$/.test(p.art || "") ? ` style="background-image:url('${esc(p.art)}')"` : "";
-    const next = ["Neonlicht", "Laatste trein", "Nog één dans"].slice(0, n);
-    return `<div><div class="np-l"><div class="art"${art}></div><b>${esc(p.title || "Zomeravond")}</b><span>${esc(p.artist || "De Voorbeelden")}</span>
-      <div class="pb"></div>${next.length ? `<div class="next"><i>Hierna</i>${next.map(t => `<span>${t}</span>`).join("")}</div>` : ""}</div>
-      ${lyrics ? `<div class="ly"><p>De regel van net</p><p class="cur">${karaoke ? '<span class="sung">Deze regel</span> zing je nu' : "Deze regel zing je nu"}</p><p>En deze komt zo</p></div>` : wave}
-      ${clean ? "" : `<div class="qr">${code}Doe mee</div>`}</div>`;
+  const code = `<svg viewBox="0 0 21 21">${QRP}</svg>`;
+  const rings = `<svg class="rings" viewBox="0 0 100 100"><circle class="kern" cx="50" cy="50" r="7"/>${[[14, 2.6, .85], [21, 2.3, .62], [28, 2, .44], [35, 1.6, .28], [42, 1, .16]].map(([q, w, o], i) => `<circle cx="50" cy="50" r="${q}" stroke-width="${w}" stroke-opacity="${o}" style="animation-delay:-${i * .5}s"/>`).join("")}</svg>`;
+  const COVER = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#86a88a" d="M0 0h100v100H0z"/><circle cx="66" cy="46" r="19" fill="#eaf2e6"/><path fill="#3a5a40" d="M0 62Q25 52 50 64T100 60V100H0z"/><path fill="#1c2c20" d="M0 80Q30 68 56 82T100 78V100H0z"/></svg>')}")`;
+  const art = () => { const p = (state && playerOf(state)) || {}; return /^https:\/\/[^"'()\\\s]+$/.test(p.art || "") ? `url('${esc(p.art)}')` : COVER.replace(/"/g, "&quot;"); };
+  const root = html => `<div style="--art:${art()}"><div class="bgd"></div>${html}</div>`;
+  const clock = () => new Date().toLocaleTimeString("nl", { hour: "2-digit", minute: "2-digit" });
+  function song({ n = 3, lyrics = false, karaoke = false, clean = false, back = "", front = "", time = "" } = {}) {
+    const p = (state && playerOf(state)) || {};
+    return root(`${back}<div class="art"></div><div class="tvnu"><b>${esc(p.title || "Zomeravond")}</b><span>${esc(p.artist || "De Voorbeelden")}</span><div class="pb"></div></div>
+      ${n ? `<div class="next">Hierna<div><i></i><b>Neonlicht</b></div>${n > 1 ? "<p>Laatste trein</p><p>Nog één dans</p>" : ""}</div>` : ""}
+      ${lyrics ? `<div class="ly"><p>De regel van net</p><p class="cur">${karaoke ? 'Deze regel <span class="sung">zing</span> je nu' : "Deze regel zing je nu"}</p><p>En deze komt zo</p></div>` : rings}
+      ${clean ? "" : `<div class="qr">${code}<div><b>Doe mee</b><span>Scan en speel mee</span></div></div>`}${front}<div class="isl"><svg viewBox="0 0 256 256">${MARK}</svg>FeestDisplay<b>${time || clock()}</b></div>`);
   }
-  const over = (cls, html) => `${song()}<div class="veil"><div class="card ${cls}">${html}</div></div>`;
   function decor() {
-    const v = $("p-decor").value, th = Decor.THEMES[v === "auto" ? state && state.decor_now : v];
+    const v = $("p-decor").value, k = v === "auto" ? state && state.decor_now : v, th = Decor.THEMES[k];
     if (!th) return song();
-    let g = "", sky = "";
-    for (let i = 0; i < 16; i++) {
-      const c = th.colors[i % th.colors.length], x = 5 + i * 10, y = 5 + 5 * Math.sin((i % 5) / 4 * Math.PI);
-      g += th.garland === "flags" ? `<path d="M${x - 4} ${y}h8l-4 9z" fill="${c}"/>` : `<circle cx="${x}" cy="${y + 4}" r="2.6" fill="${c}"/>`;
-    }
-    for (let i = 0; i < 26; i++) {
-      const c = th.sky === "snow" ? "#fff" : th.colors[i % th.colors.length], x = (i * 61) % 157, y = 18 + (i * 37) % 70;
-      sky += th.sky === "balloons" ? (i % 4 ? "" : `<ellipse cx="${x}" cy="${y}" rx="4" ry="5" fill="${c}"/><path d="M${x} ${y + 5}v8" stroke="#ffffff80" stroke-width=".5"/>`)
-        : th.sky === "confetti" ? `<rect x="${x}" y="${y}" width="2.4" height="1.4" fill="${c}" transform="rotate(${i * 40} ${x} ${y})"/>`
-        : th.sky === "fireworks" ? (i % 7 ? "" : [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M${x} ${y - 3}v-6" stroke="${c}" stroke-linecap="round" transform="rotate(${a} ${x} ${y})"/>`).join(""))
-        : `<circle cx="${x}" cy="${y}" r="${.6 + i % 3 * .35}" fill="${c}" opacity=".8"/>`;
-    }
-    return `${song()}<div><svg class="sky" viewBox="0 0 160 90"><path d="${[0, 1, 2, 3].map(k => `M${k * 50 - 5} 5q25 11 50 0`).join("")}" fill="none" stroke="#ffffff66" stroke-width=".6"/>${g}${sky}</svg></div>`;
+    const flags = { koningsdag: ["#ff7b00", "#ae1c28", "#fff", "#21468b", "#ff9e2c"], carnaval: ["#e63946", "#ffd60a", "#2a9d8f"], verjaardag: ["#f0266f", "#ffbe0b", "#3a86ff", "#7a43d6", "#12c296"] }[k], cs = flags || th.colors;
+    const rope = x => { const u = (x % 40) / 40; return 1 + 16 * u * (1 - u); }, spots = (n, f) => [...Array(n)].map((_, i) => f((i * 61 + 9) % 158, (i * 37 + 5) % 90, i)).join("");
+    const fall = f => `<g class="val">${f}<g transform="translate(0 90)">${f}</g></g>`;
+    const line = `<path d="${[0, 40, 80, 120].map(x => `M${x} 1q20 8 40 0`).join("")}" fill="none" stroke="#ffffff80" stroke-width=".5"/>`;
+    let back = "", front = "";
+    if (flags) front = line + [...Array(20)].map((_, i) => `<path d="M${i * 8 + .6} ${rope(i * 8 + .6)}L${i * 8 + 7.4} ${rope(i * 8 + 7.4)}L${i * 8 + 4} ${rope(i * 8 + 4) + 7}z" fill="${cs[i % cs.length]}"/>`).join("");
+    if (k === "oudnieuw" || k === "halloween") front = line + [...Array(20)].map((_, i) => { const x = i * 8 + 4, y = rope(x); return k === "halloween" && i % 3 === 1 ? `<g transform="translate(${x} ${y + 3.6})"><ellipse rx="4" ry="3.300" fill="#e0701c"/><path d="M-2-.8l1 -1.200l.8 1.200zM.3-.8l1-1.200l.8 1.200zM-2 1h4l-1 1h-2z" fill="#ffe08a"/><path d="M0-3.200v-1.300" stroke="#4d7a35"/></g>` : `<ellipse cx="${x}" cy="${y + 2.2}" rx="1.200" ry="1.800" fill="${k === "halloween" ? ["#8b5cf6", "#6fbf4a", "#ff8a2a"][i % 3] : "#ffe9ad"}"/>`; }).join("");
+    if (k === "kerst") { back = `<path d="M0 82Q40 74 80 80T160 77V90H0z" fill="#dfe8f5" opacity=".28"/>` + fall(spots(34, (x, y, i) => `<circle cx="${x}" cy="${y}" r="${.4 + i % 3 * .25}" fill="#fff" opacity=".85"/>`)); front = `<path d="M5 9q2-2.500 5-1.500q6-2 12-.6q7-1.500 12 .2q5-.8 6.500 1.900zM98 65q3-2.500 9-1.200q10-1.800 20-.2q12-1.600 27.500 1.400z" fill="#fff"/>`; }
+    if (k === "sint") { back = `<circle cx="122" cy="22" r="8" fill="#fff0c0"/><path d="M0 90V76l10-8l10 8h6l12-9l12 9h10l9-7l9 7h12l11-9l11 9h8l10-8l10 8h20v14z" fill="#3b3f78" opacity=".8"/>`; front = fall(spots(16, (x, y) => `<circle cx="${x}" cy="${y}" r="1" fill="#b87436"/>`)); }
+    if (k === "koningsdag" || k === "carnaval" || k === "verjaardag") front += fall(spots(18, (x, y, i) => `<path d="M${x} ${y}h2v1.100h-2z" fill="${cs[i % cs.length]}" transform="rotate(${i * 40} ${x} ${y})"/>`));
+    if (k === "carnaval") front += `<path d="M134 28q3-5 5 0t5 0t5 0t5 0t5 0" fill="none" stroke="#ffd60a" stroke-width="1.200" transform="rotate(20 146 28)"/>`;
+    if (k === "verjaardag") back = [[74, 30, 0], [148, 34, 2], [60, 62, 1]].map(([x, y, i]) => `<path d="M${x} ${y + 5}q-2 6 0 12" stroke="#ffffff80" stroke-width=".4" fill="none"/><ellipse cx="${x}" cy="${y}" rx="4.200" ry="5.200" fill="${cs[i]}"/>`).join("");
+    if (k === "halloween") back = [[70, 26, 1], [146, 46, 1.4], [56, 64, .8]].map(([x, y, m]) => `<path transform="translate(${x} ${y}) scale(${m})" d="M0 0C-3-3-7-3-9 0C-6 0-5 1-5 3C-3 1.500-1 2 0 4C1 2 3 1.500 5 3C5 1 6 0 9 0C7-3 3-3 0 0z" fill="#574370"/>`).join("");
+    if (k === "oudnieuw") back = [[70, 30, "#ffd36b", 11], [142, 26, "#9ec9ff", 9], [62, 66, "#ff8f6b", 7]].map(([x, y, c, d]) => [...Array(20)].map((_, i) => `<circle cx="${(x + (i % 2 ? d : d * .6) * Math.cos(i * .314)).toFixed(1)}" cy="${(y + (i % 2 ? d : d * .6) * Math.sin(i * .314)).toFixed(1)}" r=".6" fill="${c}"/>`).join("")).join("");
+    const sky = g => g && `<svg class="sky" viewBox="0 0 160 90">${g}</svg>`;
+    let time = "";
+    if (k === "oudnieuw") { const now = new Date(), d = now.getMonth() ? new Date(now.getFullYear() + 1, 0, 1) - now : 0; if (d) time = `${Math.floor(d / 864e5)} d ${Math.floor(d / 36e5) % 24} u ${Math.floor(d / 6e4) % 60} m`; }
+    return song({ back: sky(back), front: sky(front), time });
   }
   function welcome() {
     const help = ((state && state.party && state.party.cohosts_on && state.party.cohosts) || []).map(c => c.name);
@@ -2419,10 +2497,11 @@ const TV = (() => {
   }
   const DRAW = {
     song: () => song({ n: +$("p-upnext").value, lyrics: on("p-lyrics"), karaoke: on("p-karaoke"), clean: on("p-clean") }),
-    notice: () => { const st = $("n-style").value, t = val("n-text") || "De pizza's zijn er!";
-      return over(st, `<small>${{ info: "Mededeling", party: "Feest", alert: "Belangrijk" }[st]}</small><b class="${Icon.plain(t).length > 50 ? "long" : ""}">${Icon.rich(t)}</b>`); },
-    break: () => over("", `<small>${Icon.rich(val("b-title") || "Pauze")}</small><b class="clock">${esc(String(+$("b-min").value || 0))}:00</b><span>We gaan zo verder</span>`),
-    pb: () => over("", `<small>Party Break</small><b class="${val("g-title").length > 40 ? "long" : ""}">${Icon.rich(val("g-title") || "We zijn zo terug")}</b>${val("g-text") ? `<span>${Icon.rich(val("g-text"))}</span>` : ""}${$("g-resume").value ? `<span>Het feest gaat verder om ${esc($("g-resume").value)}</span>` : ""}`),
+    notice: () => { const st = $("n-style").value, tx = val("n-text") || "De pizza's zijn er!", plain = Icon.plain(tx), row = `<div>${`${esc(plain.replace(/:[a-z0-9-]+:/g, "").trim().slice(0, 60).toUpperCase())} `.repeat(6)}</div>`;
+      return `<div class="flood ${st}"><div class="rows">${row.repeat(7)}</div><div class="mid"><div class="dot">${Icon.svg({ info: "megaphone", party: "party-popper", alert: "triangle-alert" }[st])}</div><small>${{ info: "Mededeling", party: "Feest", alert: "Belangrijk" }[st]}</small><b class="${plain.length > 50 ? "long" : ""}">${Icon.rich(tx)}</b><div class="line"></div></div></div>`; },
+    break: () => root(`<div class="mid"><h6>${Icon.svg("coffee")}<span style="all:unset">${Icon.rich(val("b-title") || "Pauze")}</span></h6><b class="clock">${esc(String(+$("b-min").value || 0))}:00</b><div class="line"></div><span>De muziek gaat zo weer verder</span></div>`),
+    pb: () => root(`<div class="lp"></div><div class="stop"><small>Party Break</small><b class="${val("g-title").length > 24 ? "long" : ""}">${Icon.rich(val("g-title") || "We zijn zo terug")}</b>${val("g-text") ? `<span>${Icon.rich(val("g-text"))}</span>` : ""}${$("g-resume").value ? `<span class="om">Feest gaat verder om</span><span class="uur">${esc($("g-resume").value)}</span>` : ""}</div>
+      <div class="cijfers"><div><b>87</b>nummers gespeeld</div><div><b>18</b>gasten tegelijk</div><div><b>412</b>emoji's verstuurd</div><div><b>23</b>berichten</div></div>`),
     decor, welcome,
   };
   const last = {};
