@@ -52,6 +52,8 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 | **Pauze & afsluiten** | Korte pauze, Afsluiten en Party Break; wat er loopt, staat bovenaan |
 | **Instellingen** | De naam van de hub, de [host en wie er meehelpt](#wie-helpt-er-mee) (gasten zien "Feest bij" met de naam van de host), PIN, updates, of de schermen na een update één keer laten zien wat gasten kunnen doen, en de back-up |
 
+**Zoeken**: typ in de zoekbalk bovenaan wat je zoekt, zoals `wifi`, `volume` of `buzzer`. Kies een resultaat en het dashboard springt naar die instelling, dat spel of die knop en licht hem even op. Ook andere woorden (`internet` voor de wifi) en een kleine typefout werken. Op een telefoon tik je op het ronde vergrootglas naast de balk onderaan; op een computer opent ook de toets `/`, of `Ctrl` + `K` (`Cmd` + `K` op een Mac).
+
 **Wacht op jou** staat bovenaan het overzicht zodra een gast een nummer aanvraagt of een bericht stuurt dat je moet goedkeuren. Keur het daar meteen goed of wijs het af. Een verzoeknummer en een bericht hebben elk hun eigen geluidje, en ook een scherm dat wegvalt hoor je (uit te zetten met **Belletje bij iets nieuws**, of bij **Geluid**), en de titel van het tabblad toont hoeveel er wachten.
 
 Het **statuslampje** rechtsboven zegt of alles werkt: groen is **Alles werkt**, oranje of rood als Spotify niet gekoppeld is of niet reageert, of als een scherm offline is gegaan. Klik erop: per probleem staat er wat je moet doen, met een knop naar de goede plek.

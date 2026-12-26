@@ -496,7 +496,38 @@
   header .help { flex: 0 0 auto !important; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
     border-radius: 99px; background: #ffffff10; font-size: 13px; }
   header .help:hover { background: #ffffff1c; }
-  section[id] { scroll-margin-top: 120px; }
+  section[id], .gm { scroll-margin-top: 120px; }
+  /* Search: the bar in the header opens it, and so do / and Cmd or Ctrl + K */
+  header .zoek { flex: 0 1 260px !important; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: #ffffff0a; color: var(--muted); font-size: 14px; font-weight: 400; text-align: left; cursor: text; }
+  header .zoek:hover { background: #ffffff14; color: #fff; }
+  header .zoek .ic { flex: none; width: 16px; height: 16px; }
+  header .zoek span { flex: 1; white-space: nowrap; }
+  header .zoek kbd { padding: 1px 6px; border-radius: 5px; background: #ffffff14; font: 500 12px/1.5 inherit; font-family: inherit; }
+  #zoek { position: fixed; inset: 0; z-index: 21; display: none; justify-items: center; align-items: start; padding: 10vh 16px 16px; background: #000000b8; }
+  #zoek.open { display: grid; }
+  #zoek .card { display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(600px, 100%); max-height: min(620px, 80vh); background: #131f15; border: 1px solid var(--line);
+    border-radius: 20px; box-shadow: 0 24px 64px #000a; overflow: hidden; animation: news-in .22s cubic-bezier(.2, .8, .2, 1); }
+  #zoek .balk { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--line); }
+  #zoek .balk .ic { flex: none; width: 20px; height: 20px; color: var(--muted); }
+  #zoek input { flex: 1; min-width: 0; width: auto; margin: 0; padding: 12px 0; border: 0; background: none; box-shadow: none; outline: 0; color: #fff; font-size: 18px; }
+  #zoek input::-webkit-search-cancel-button { display: none; }
+  #zoek .balk button { flex: none; margin: 0; padding: 8px 12px; background: none; color: var(--muted); font-size: 14px; }
+  #zoek .balk button:hover { color: #fff; }
+  #zoek-list { overflow: auto; padding: 8px; overscroll-behavior: contain; }
+  #zoek-list h4 { margin: 8px 12px 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
+  #zoek-list [role=option] { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 16px; align-items: center; min-height: 52px; padding: 8px 12px; border-radius: 12px; cursor: pointer; }
+  #zoek-list [aria-selected=true] { background: #ffffff14; }
+  #zoek-list .ic { grid-row: span 2; width: 20px; height: 20px; color: #fff; }
+  #zoek-list b { font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  #zoek-list mark { background: none; color: var(--accent); }
+  #zoek-list small { color: var(--muted); font-size: 13px; }
+  #zoek-list p { margin: 24px 12px; color: var(--muted); text-align: center; }
+  .gevonden { animation: gevonden 2.4s ease-out; border-radius: 10px; }
+  @keyframes gevonden { 0%, 60% { outline: 2px solid var(--accent); outline-offset: 5px; } 100% { outline: 2px solid transparent; outline-offset: 5px; } }
+  @media (max-width: 980px) { header .zoek { flex: 0 0 auto !important; min-width: 44px; min-height: 44px; justify-content: center; padding: 8px 12px; cursor: pointer; } header .zoek :is(span, kbd) { display: none; } }
+  @media (max-width: 640px) { #zoek { padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 8px; } #zoek .card { max-height: min(560px, calc(100dvh - 24px)); } }
+  @media (prefers-reduced-motion: reduce) { #zoek .card { animation: none; } }
 
   /* Waar komt de muziek vandaan: Spotify, or a DJ with VirtualDJ */
   #src { position: fixed; inset: 0; z-index: 21; display: none; place-items: center; padding: 16px; background: #000000b8; }
@@ -704,11 +735,11 @@
 
   /* A phone: the pages in a bar at the thumb, the rest under "Meer"; everything big enough to tap; fields of 16px, or
      an iPhone zooms in on them. A wider screen keeps the sidebar or the bar on top. */
-  #side #side-more, #side .lens, #more, #jump { display: none; }
+  #side #side-more, #side .lens, #more, #jump, #zoek-tel { display: none; }
   @media (max-width: 640px) {
     /* The menu in the glass of the screens (the island in glas.js): smoke, a light top edge and a hairline. A pill of
        glass slides to the page you are on. */
-    #side, #more .sheet { border: 0; background: rgb(24 28 25 / .55); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+    #side, #zoek-tel, #more .sheet { border: 0; background: rgb(24 28 25 / .55); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
       box-shadow: inset 0 1.2px 0 #ffffff47, inset 0 0 0 1px #ffffff1f, 0 10px 30px #0006; }
     #side .lens { display: block; position: absolute; left: 0; top: 0; border-radius: 99px; background: #ffffff24; box-shadow: inset 0 1.2px 0 #ffffff66; pointer-events: none; }
     #side .lens.glijdt { transition: transform .45s cubic-bezier(.3, 1.25, .4, 1), width .3s; }
@@ -724,14 +755,18 @@
     #lv .scene, .show, .charts { margin-left: -16px; margin-right: -16px; }
     section { padding: 16px; scroll-margin-top: calc(var(--top) + 64px); }
 
-    #side { position: fixed; inset: auto 12px calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; overflow: visible;
+    #side { position: fixed; inset: auto 84px calc(10px + env(safe-area-inset-bottom, 0px)) 12px; z-index: 5; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; overflow: visible;
       width: auto; height: 64px; margin: 0; padding: 6px; border-radius: 99px; }
     #side button { width: auto; min-height: 52px; flex-direction: column; justify-content: center; gap: 3px; padding: 0; font-size: 12px; font-weight: 600; border-radius: 99px; }
     #side button .ic { width: 22px; height: 22px; }
     #side button .dot { position: absolute; left: calc(50% + 6px); top: 2px; margin: 0; height: 18px; min-width: 18px; padding: 0 5px; font-size: 11px; line-height: 18px; }
+    /* Search: a round piece of the same glass beside the bar, under the thumb. */
+    #zoek-tel { position: fixed; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: grid; place-items: center; width: 64px; height: 64px; margin: 0; padding: 0; border-radius: 50%; color: #fff; transition: transform .25s cubic-bezier(.3, 1.6, .4, 1); }
+    #zoek-tel:active { transform: scale(.9); } #zoek-tel .ic { width: 24px; height: 24px; } header .zoek { display: none; }
+    @media (max-width: 400px) { #side button { font-size: 11px; letter-spacing: -.01em; } } @media (max-width: 350px) { #side button { font-size: 9.5px; } }
     #side-pages button:nth-child(n+5) { display: none; } #side #side-more { display: flex; }
     /* Typing: the bar makes room for the keyboard. */
-    body:has(:is(textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):focus) #side { display: none; }
+    body:has(:is(textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):focus) :is(#side, #zoek-tel) { display: none; }
 
     #more { position: fixed; inset: 0; z-index: 4; place-items: end stretch; background: #00000080; }
     #more.open { display: grid; }
@@ -783,12 +818,14 @@
   <button id="side-more" aria-haspopup="dialog" aria-expanded="false"><i data-icon="menu"></i><span>Meer</span><span class="dot" id="dot-more"></span></button>
   <div class="foot" id="side-foot"></div>
 </aside>
+<button id="zoek-tel" aria-haspopup="dialog" aria-label="Zoeken in het dashboard"><i data-icon="search"></i></button>
 <div id="more" role="dialog" aria-modal="true" aria-label="Meer pagina's"><div class="sheet" id="more-list"></div></div>
 <header>
   <svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#lg2)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><path class="px" fill="#A1CCA5" d="M182 44A20 20 0 1 1 222 44A20 20 0 1 1 182 44Z"/></g></svg>
   <h1><span id="page-title">Overzicht</span> <span id="hubname" style="color:var(--muted);font-weight:400"></span></h1>
+  <button class="zoek" id="zoek-open" aria-haspopup="dialog" aria-label="Zoeken in het dashboard" title="Zoeken in het dashboard"><i data-icon="search"></i><span>Zoeken</span><kbd>/</kbd></button>
   <button class="status" id="status" aria-haspopup="dialog" aria-expanded="false" title="Werkt alles?"><span class="dot"></span><span id="status-text">Even kijken…</span></button>
-  <button class="help" id="tour-open" title="Laat zien hoe alles werkt"><i data-icon="circle-help"></i>Uitleg</button>
+  <button class="help" id="tour-open" title="Laat zien hoe alles werkt" aria-label="Uitleg"><i data-icon="circle-help"></i><span>Uitleg</span></button>
 </header>
 <div id="stpop" role="dialog" aria-label="Status van je feest"></div>
 
@@ -1723,6 +1760,14 @@
   </div>
 </div>
 
+<div id="zoek" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Zoeken in het dashboard">
+  <div class="card">
+    <div class="balk"><i data-icon="search"></i>
+      <input type="search" id="zoek-in" role="combobox" aria-expanded="true" aria-controls="zoek-list" aria-autocomplete="list" aria-label="Zoeken" placeholder="Zoek een instelling, spel of knop" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <button id="zoek-x">Sluiten</button></div>
+    <div id="zoek-list" role="listbox" aria-label="Resultaten"></div>
+  </div>
+</div>
 <div id="news" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="news-title">
   <div class="card">
     <div class="head" id="news-head"></div>
@@ -2178,6 +2223,150 @@ document.addEventListener("click", e => {
 });
 addEventListener("hashchange", () => setPage(location.hash.slice(1)));
 setPage(location.hash.slice(1), { scroll: false });
+
+// ---------- Search: every card, setting and button of the dashboard, read from the page itself ----------
+const Search = (() => {
+  // Other words people use for a card. The page's own words are found without this list.
+  const WORDS = {
+    "s-screens": "tv televisie beeldscherm koppelen offline lichte stand", "p-charts": "statistieken grafiek cijfers", "do": "snelkoppeling",
+    "s-music": "spotify account volume liedje afspelen virtualdj dj bron inloggen koppelen", "s-jam": "wachtrij samen luisteren link qr",
+    "s-requests": "aanvragen verzoekje liedje wachtrij goedkeuren", "s-next": "kiezen poll wachtrij", "s-skip": "overslaan volgende",
+    "s-guestpage": "qr code telefoon link meedoen", "s-msgs": "chat reactie emoji goedkeuren blokkeren", "s-photos": "camera plaatjes diashow afbeelding",
+    "s-wifi": "internet netwerk wachtwoord", "s-rules": "afspraken schoenen", "s-welcome": "begroeting intro start gastheer", "s-screen": "lyrics karaoke tekst uitlijning",
+    "s-notice": "bericht omroep tekst waarschuwing", "s-decor": "thema versiering feestdag kerst sinterklaas halloween carnaval koningsdag verjaardag sneeuw vuurwerk haard aftellen", "s-sound": "audio volume hard zacht stil muziekje",
+    "s-lights": "hue licht verlichting kleur", "s-ha": "automatisering yaml events slim huis", "s-break": "pauzeren eten", "s-end": "stoppen einde slotscherm bedanken klaar",
+    "s-pb": "pauze rust automatisch", "s-phone": "app installeren android iphone apk", "s-hosts": "hulp helper badge gastheer cohost", "s-hub": "pincode wachtwoord beveiliging inloggen hernoemen",
+    "s-update": "versie bijwerken nieuw vernieuwen", "s-backup": "reservekopie herstellen exporteren bewaren",
+    quiz: "raden titel", year: "raden jaartal", buzz: "buzzer drukken snelste", trivia: "vragen kennis quiz", tek: "tekening schetsen", wod: "truth dare opdracht", rad: "draaien wiel prijs",
+    race: "slee cadeau", pijl: "oud nieuw raket", bingo: "kaart", nooit: "drinken stelling" };
+  const DULL = /^(opslaan|starten|stoppen|start|stop|sluiten|verbergen|annuleren|toevoegen|verwijderen|sturen|test sturen|uitleg|uitleg en instellen|wissen|kopieer|vorige|volgende|ja|nee)$/;
+  const flat = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  /** The words of an element itself: no counters, badges or fields. */
+  function own(el) {
+    const c = el.cloneNode(true);
+    c.querySelectorAll("small, .on-now, input, select, textarea, svg, button, .dot").forEach(x => x.remove());
+    return c.textContent.replace(/\s+/g, " ").trim().replace(/\s*\(nu [^)]*\)$/, "").replace(/\s*\d+\s*%$/, "").replace(/\s*[:…]$/, "");
+  }
+  /** One letter wrong, missing, extra or swapped. */
+  function near(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    const x = a.slice(i), y = b.slice(i);
+    return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+  }
+  let list = [], hits = [], at = 0, back = null;
+  function build() {
+    list = PAGES.map(pg => ({ title: pg.title, icon: pg.icon, where: "Pagina", words: flat(pg.text || "start schermen"), rank: 4, run: () => setPage(pg.id) }));
+    for (const pg of PAGES) for (const id of pg.els) {
+      if ($(id).hidden) continue;
+      const blocks = [...($(id).matches("section") ? [$(id)] : []), ...$(id).querySelectorAll("section, article")].filter(b => !b.closest("[hidden]"));
+      for (const box of blocks) {
+        const mine = e => e.closest("section, article") === box, h = [...box.querySelectorAll("h2")].find(mine);
+        if (!h) continue;
+        const name = own(h), icon = (h.querySelector("svg") || {}).outerHTML || Icon.svg(pg.icon), words = flat(WORDS[box.dataset.game || box.id] || ""), seen = new Set([flat(name)]);
+        if (name !== pg.title) list.push({ title: name, html: icon, where: pg.title, words, text: flat([...box.querySelectorAll("p")].filter(mine).map(own).join(" ")), rank: 3, el: box });
+        for (const e of box.querySelectorAll("label, h3, summary, button[id], a.btn[id]")) {
+          if (!mine(e) || e.closest(".msgs, .foot, h2, .yaml, .targets") || (e.hidden && e.tagName === "BUTTON")) continue;
+          const t = e.tagName === "BUTTON" ? e.textContent.replace(/\s+/g, " ").trim() : own(e), k = flat(t);
+          if (k.length < 3 || t.length > 110 || DULL.test(k) || seen.has(k)) continue;
+          seen.add(k);
+          const f = e.htmlFor ? $(e.htmlFor) : null, more = f && f.tagName === "SELECT" ? flat([...f.options].map(o => o.text).join(" ")) : "";
+          list.push({ title: t, html: icon, where: pg.title + " · " + name, words: more, text: flat(name) + " " + words, rank: 1, el: e });
+        }
+      }
+    }
+    list.push({ title: "Rondleiding door het dashboard", icon: "circle-help", where: "Uitleg", words: "help hoe werkt tour", rank: 1, run: () => $("tour-open").click() });
+    list.forEach(x => { x.flat = flat(x.title); });
+  }
+  /** How well one typed word fits: 0 is not at all. */
+  function fit(x, w) {
+    const ws = x.flat.split(" ");
+    if (ws.includes(w)) return 12;
+    if (ws.some(t => t.startsWith(w))) return 10;
+    if (w.length > 2 && x.flat.includes(w)) return 7;
+    const ex = (x.words || "").split(" ");
+    if (ex.includes(w)) return x.rank === 3 ? 11 : 6;
+    if (ex.some(t => t.startsWith(w))) return 5;
+    if ((x.text || "").split(" ").some(t => t.startsWith(w))) return 2;
+    if (w.length > 3 && ws.some(t => t.length > 3 && (near(w, t) || near(w, t.slice(0, w.length))))) return 4;
+    return w.length > 3 && ex.some(t => t.length > 3 && near(w, t)) ? 2 : 0;
+  }
+  function find(q) {
+    const ws = flat(q).split(" ").filter(Boolean);
+    if (!ws.length) return list.slice(0, PAGES.length);
+    return list.map((x, i) => { const s = ws.map(w => fit(x, w)); return { x, i, s: s.includes(0) ? 0 : s.reduce((a, b) => a + b, 0) / ws.length + x.rank + (x.flat === ws.join(" ") ? 5 : x.flat.startsWith(ws.join(" ")) ? 2 : 0) }; })
+      .filter(r => r.s).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, 12).map(r => r.x);
+  }
+  /** The title with the typed words in colour. */
+  function lit(t, q) {
+    const ws = q.trim().split(/\s+/).filter(Boolean).map(w => (w.length < 2 ? "\\b" : "") + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    return ws.length ? t.split(new RegExp(`(${ws.join("|")})`, "i")).map((p, i) => i % 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join("") : esc(t);
+  }
+  function mark(i) {
+    at = i;
+    [...$("zoek-list").querySelectorAll("[role=option]")].forEach((o, n) => { o.setAttribute("aria-selected", n === at); if (n === at) o.scrollIntoView({ block: "nearest" }); });
+    hits.length ? $("zoek-in").setAttribute("aria-activedescendant", "zoek-" + at) : $("zoek-in").removeAttribute("aria-activedescendant");
+  }
+  function draw() {
+    const q = $("zoek-in").value;
+    hits = find(q);
+    $("zoek-list").innerHTML = hits.length ? (flat(q) ? "" : `<h4 role="presentation">Ga naar</h4>`) + hits.map((x, i) =>
+      `<div role="option" id="zoek-${i}" data-i="${i}">${x.html || Icon.svg(x.icon)}<b>${lit(x.title, q)}</b><small>${esc(x.where)}</small></div>`).join("")
+      : `<p>Niets gevonden voor “${esc(q.trim())}”. Probeer een ander woord, zoals wifi of geluid.</p>`;
+    $("zoek-list").scrollTop = 0;
+    mark(0);
+  }
+  function open() {
+    if (!state || document.querySelector("#tour.open, #src.open, #wizard.open, #news.open, #zoek.open")) return;
+    if ($("more").classList.contains("open")) openMore(false);
+    build();
+    back = document.activeElement;
+    $("zoek-in").value = "";
+    $("zoek").classList.add("open");
+    draw();
+    $("zoek-in").focus({ preventScroll: true });
+  }
+  function close(keep) {
+    $("zoek").classList.remove("open");
+    $("zoek-in").blur();
+    if (!keep && back && back.focus) back.focus({ preventScroll: true });
+  }
+  function pick(i) {
+    const x = hits[i];
+    if (!x) return;
+    close(true);
+    if (x.run) return x.run();
+    for (let d = x.el.closest("details"); d; d = d.parentElement.closest("details")) if (x.el.tagName !== "SUMMARY" || d !== x.el.parentElement) d.open = true;
+    setPage(x.el.closest("[data-page]").dataset.page, { scroll: false });
+    requestAnimationFrame(() => {
+      let el = x.el;   // an option that only shows with another setting: then the card it is in
+      if (!el.getClientRects().length) el = el.closest("section, article");
+      goTo(el, el.matches("section, article") ? "start" : "center");
+      el.classList.remove("gevonden"); void el.offsetWidth; el.classList.add("gevonden");
+      setTimeout(() => el.classList.remove("gevonden"), 2500);
+      const f = el.htmlFor ? $(el.htmlFor) : el.querySelector("input[type=checkbox]") || (el.matches("button, summary") ? el : null);
+      if (f && !f.matches("input:not([type=checkbox], [type=range]), textarea")) f.focus({ preventScroll: true });
+    });
+  }
+  $("zoek-open").onclick = $("zoek-tel").onclick = open;
+  $("zoek-x").onclick = () => close();
+  $("zoek").onclick = e => { const o = e.target.closest("[data-i]"); if (o) pick(+o.dataset.i); else if (e.target === $("zoek")) close(); };
+  $("zoek-list").onmousemove = e => { const o = e.target.closest("[data-i]"); if (o && +o.dataset.i !== at) mark(+o.dataset.i); };
+  $("zoek-in").oninput = draw;
+  $("zoek-in").onkeydown = e => {
+    if (e.isComposing) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (hits.length) mark((at + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length); }
+    else if (e.key === "Enter") { e.preventDefault(); pick(at); }
+  };
+  addEventListener("keydown", e => {
+    const on = $("zoek").classList.contains("open");
+    if (on && e.key === "Escape") { e.preventDefault(); close(); }
+    else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); on ? close() : open(); }
+    else if (!on && e.key === "/" && !e.metaKey && !e.ctrlKey && !e.target.closest("input, textarea, select, [contenteditable]")) { e.preventDefault(); open(); }
+    else if (on && e.key === "Tab") { e.preventDefault(); (document.activeElement === $("zoek-in") ? $("zoek-x") : $("zoek-in")).focus(); }
+  });
+  return { open, find: q => { build(); return find(q).map(x => [x.title, x.where]); } };
+})();
 
 // ---------- Overzicht: the evening in charts (guests and songs per minute, top artists, points) ----------
 let chartKey = "", chartsDrawn = false;

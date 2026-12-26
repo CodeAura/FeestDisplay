@@ -1,8 +1,31 @@
 {
-  "version": "6.1.6",
-  "title": "Druk nu!",
-  "lead": "In de snelle ronde komt de buzzer pas in beeld als je mag drukken.",
+  "version": "6.1.7",
+  "title": "Zoek maar op",
+  "lead": "Het dashboard heeft een zoekbalk: vind elke instelling, elk spel en elke knop.",
   "releases": [
+    {
+      "version": "6.1.7",
+      "items": [
+        [
+          "search",
+          "Zoeken in het dashboard",
+          "Typ een letter en je ziet al resultaten. Kies er een en je springt meteen naar die instelling, dat spel of die knop.",
+          "overzicht"
+        ],
+        [
+          "smartphone",
+          "Vergrootglas onder je duim",
+          "Op je telefoon zit het zoeken in een rond glazen knopje naast de balk onderaan.",
+          "overzicht"
+        ],
+        [
+          "sparkles",
+          "Snapt wat je bedoelt",
+          "Zoek op internet en je vindt de gasten-wifi. Ook met een kleine typefout kom je er.",
+          "overzicht"
+        ]
+      ]
+    },
     {
       "version": "6.1.6",
       "items": [
