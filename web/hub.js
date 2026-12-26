@@ -205,20 +205,19 @@ const Hub = (() => {
     el.hidden = left <= 0;
     if (left <= 0) return;
     ycTimer = setTimeout(ycTick, ms - (left - 1) * 1000 + 15);   // right on the next second
-    const parts = [[Math.floor(left / 86400), "dag", "dagen"], [Math.floor(left / 3600) % 24, "uur", "uur"],
-      [Math.floor(left / 60) % 60, "minuut", "minuten"], [left % 60, "seconde", "seconden"]];
+    const parts = [[Math.floor(left / 86400), left < 172800 ? "dag" : "dagen"], [Math.floor(left / 3600) % 24, "uur"], [Math.floor(left / 60) % 60, "min"], [left % 60, "sec"]];
     while (parts.length > 2 && !parts[0][0]) parts.shift();   // no "0 dagen" on the last day
     const t = el.querySelector(".t"), title = `Aftellen naar ${yc.year}`, small = el.querySelector("small");
     if (small.textContent !== title) small.textContent = title;
     if (t.children.length !== parts.length) t.innerHTML = parts.map(() => `<div class="u"><b></b><span></span></div>`).join("");   // the last one: the seconds, see index.html
     el.style.setProperty("--run", (60 - left % 60) % 60 / 60);   // the line underneath: how far this minute is
     const still = document.body.classList.contains("lite");
-    parts.forEach(([n, one, more], i) => {
-      const b = t.children[i].firstChild, s = more === "dagen" ? String(n) : String(n).padStart(2, "0");   // 8 : 04 : 09 : 31
+    parts.forEach(([n, unit], i) => {
+      const b = t.children[i].firstChild, s = unit[0] === "d" ? String(n) : String(n).padStart(2, "0");   // 8 : 04 : 09 : 31
       if (b.dataset.n === s) return;
       const was = b.dataset.n || "";
       b.dataset.n = s;
-      t.children[i].lastChild.textContent = n === 1 ? one : more;
+      if (t.children[i].lastChild.textContent !== unit) t.children[i].lastChild.textContent = unit;
       if (was.length !== s.length) b.innerHTML = [...s].map(c => `<i><u>${c}</u></i>`).join("");
       else [...s].forEach((c, k) => {   // only the figures that change roll on: the old one up and out, the new one in from below
         if (c !== was[k]) b.children[k].innerHTML = still ? `<u>${c}</u>` : `<u class="out">${was[k]}</u><u class="in">${c}</u>`;

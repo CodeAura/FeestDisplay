@@ -1,8 +1,37 @@
 {
-  "version": "6.1.4",
-  "title": "De draaitafel",
-  "lead": "DJ Mode heeft een nieuwe look op het scherm, en de grote nummerwissel speelt nu bij elk nummer.",
+  "version": "6.1.5",
+  "title": "Boven de stad",
+  "lead": "Oud & nieuw heeft een nieuwe look: een stad bij nacht, echter vuurwerk en een nieuwe aftelklok.",
   "releases": [
+    {
+      "version": "6.1.5",
+      "items": [
+        [
+          "sparkles",
+          "Stad en vuurwerk",
+          "De lampjes zijn weg. Onderin staat nu een stad aan het water, en het vuurwerk ontploft er echter achter. In de 999-stand is alles paars.",
+          "sfeer"
+        ],
+        [
+          "timer",
+          "Nieuwe aftelklok",
+          "De cijfers zijn groter, rollen rustig door en haperen niet meer. Eronder staat voluit: dagen, uur, min en sec.",
+          "sfeer"
+        ],
+        [
+          "party-popper",
+          "Middernacht vernieuwd",
+          "De cijfers, het nieuwe jaar en het bericht van de Maker staan nu groot en leesbaar voor de stad.",
+          "sfeer"
+        ],
+        [
+          "rocket",
+          "Namen vrij in de lucht",
+          "Steken gasten siervuurwerk af? Dan maakt het scherm even plaats, zodat hun namen goed te lezen zijn.",
+          "gasten"
+        ]
+      ]
+    },
     {
       "version": "6.1.4",
       "items": [

@@ -42,7 +42,7 @@ In het dashboard, onder **Decoratie** (een eigen onderdeel, ook in de kop), kies
   - **oud & nieuw**: van 28 december tot en met 2 januari.
 - **Sinterklaas**: daken met een volle maan, Sinterklaas te paard en pepernoten op de schermen.
 - **Kerst**: sneeuw op de kaarten en een kerstman die overvliegt op de schermen.
-- **Oud & nieuw**: vuurwerk en gouden lampjes.
+- **Oud & nieuw**: vuurwerk boven een stad aan het water, met een brug en verlichte ramen.
 - **Koningsdag**: oranje vlaggetjes, confetti en de koning zelf.
 - **Carnaval**: rood-geel-groene vlaggetjes en confetti.
 - **Halloween**: mist en vleermuizen.

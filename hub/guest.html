@@ -486,7 +486,7 @@
   .wheel :is(path, text) { transition: opacity .5s, fill .4s; } .wheel.landed :is(path.nm, path.oc, text):not(.hit) { opacity: .5; } .wheel.landed path.hit { fill: #fff; } .wheel.landed text.hit { fill: #0c0d10; }
   #greveal .wheel { width: min(300px, 40vh); height: min(300px, 40vh); margin: 0; }
   :root { --m1: var(--c-1, #5f8a66); --m2: var(--c-2, #3c6246); } :root.nine { --m1: #8a4af5; --m2: #b47bff; } .eiland { cursor: pointer; }
-  body:is([data-thema=oudnieuw], [data-thema=koningsdag], [data-thema=carnaval], [data-thema=verjaardag], [data-thema=halloween]):has(#sier svg) header { margin-top: max(0px, calc(8vh - 8px)); }
+  body:is([data-thema=koningsdag], [data-thema=carnaval], [data-thema=verjaardag], [data-thema=halloween]):has(#sier svg) header { margin-top: max(0px, calc(8vh - 8px)); }
   :root:root section:not(.vol, .djcall) :is(textarea, input:not([type=checkbox], [type=range], [type=file])) { background: #00000047; border: 0; box-shadow: inset 0 0 0 1px #ffffff24; border-radius: 18px; }
   .golf { position: fixed; z-index: 20; width: 200px; height: 200px; margin: -100px; border-radius: 50%; border: 4px solid var(--accent); pointer-events: none; }
   #opkomst { position: fixed; inset: 0; z-index: 44; display: grid; place-items: center; padding: 24px; pointer-events: none; background: color-mix(in srgb, var(--accent) 20%, #0b0c0f); }
