@@ -76,6 +76,8 @@ Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten
 
 Voor het feest begint vraagt het dashboard welke bron de schermen volgen: **Spotify**, **VirtualDJ** of [**juicewrld.io**](juicewrld.md) (de muziek speelt dan op een Windows-pc). De vraag komt de eerste keer, en opnieuw na **Nieuw feest**. Wisselen kan altijd met **Wijzigen** bij **Muziek bedienen**. Hoe je een DJ koppelt, staat in [DJ Mode](dj-mode.md).
 
+Wissel je tijdens het feest van bron, dan laten de schermen dat groot zien: de 999 voor juicewrld.io, een draaiende plaat voor VirtualDJ en alleen de naam voor Spotify. Tijdens een spel, pauze of afsluiting blijft dat weg.
+
 ## De eerste keer: de startwizard, uitleg en "Aan de slag"
 
 * **Startwizard:** de eerste keer dat je het dashboard opent, helpt de wizard je in drie stappen: Spotify koppelen, een scherm koppelen en de gastenpagina proberen met je eigen telefoon. Elke stap wordt vanzelf groen zodra hij werkt. Ga je vanuit de wizard naar Spotify, dan komt hij terug als het koppelen gelukt is. Daarna volgt de rondleiding.

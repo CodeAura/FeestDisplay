@@ -171,6 +171,7 @@ const Hub = (() => {
     answered = n;
   }
   // Sounds only for what happens while the screen is on: not for a bingo or a notice already there when it opens.
+  let bronWas = "";   // the music source of the last answer
   let heard = false, soundTest = null, decorWas = null;
   const sound = name => { if (heard && typeof Sound !== "undefined") Sound.play(name); };
   const soundDo = (fn, ...a) => { if (heard && typeof Sound !== "undefined") Sound[fn](...a); };   // count, ladder
@@ -1008,6 +1009,11 @@ const Hub = (() => {
     $("djmode").hidden = !dj;
     $("djmode").querySelector("span").textContent = dj && dj.name || "";
     if (!!dj !== wasDj) showJam();
+    if (d) {   // another music source than a moment ago: the screen says so in a big way (glas.js); not on the first answer
+      const bron = dj ? "virtualdj" : d.site ? "juicewrld" : "spotify";
+      if (bronWas && bronWas !== bron) dispatchEvent(new CustomEvent("fd-bron", { detail: { bron, dj: dj && dj.name || "" } }));
+      bronWas = bron;
+    }
     // What the empty screen says: Spotify is linked at the Hub only.
     if (source !== "ha") {
       $("idle").textContent = !d ? "Hub niet gevonden"

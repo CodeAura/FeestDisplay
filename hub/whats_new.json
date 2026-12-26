@@ -1,8 +1,31 @@
 {
-  "version": "6.1.7",
-  "title": "Zoek maar op",
-  "lead": "Het dashboard heeft een zoekbalk: vind elke instelling, elk spel en elke knop.",
+  "version": "6.1.8",
+  "title": "Wissel van bron",
+  "lead": "Kies je andere muziek, dan maken de schermen er een groot moment van.",
   "releases": [
+    {
+      "version": "6.1.8",
+      "items": [
+        [
+          "disc-3",
+          "Van bron wisselen",
+          "Wissel je van muziekbron, dan laten alle schermen dat groot zien, in de kleuren van de hoes.",
+          "sfeer"
+        ],
+        [
+          "headphones",
+          "De draaitafel van VirtualDJ",
+          "De plaat valt, de naald gaat erop en na een scratch begint de beat, met de naam van de DJ.",
+          "sfeer"
+        ],
+        [
+          "sparkles",
+          "999 voor juicewrld.io",
+          "Drie negens knallen één voor één in beeld. Bij Spotify zie je de naam, groot en rustig.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.1.7",
       "items": [

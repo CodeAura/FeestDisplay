@@ -334,6 +334,11 @@ const Sound = (() => {
     wisselvol: (c, k) => { boem(c, 0, 1.2); k.hit(c, 0.05, 0.5); nt(c, k, 0, 0.02, 0.8, 0.18, -0.4); nt(c, k, 2, 0.12, 0.8, 0.18, 0.4); },
     wisseluit: c => sweep(c, 0, 0.8, 0.34, 3000, 260),
     wisselland: (c, k) => { noise(c, 0, 0.06, 0.6, 420); thud(c, 160, 80, 0, 0.14, 0.25); nt(c, k, 3, 0.01, 0.4, 0.17); },
+    // Another music source: a record scratched back and forth, and the needle that drops on it.
+    scratch: c => { [[0, 0.13, 420, 2900], [0.13, 0.1, 2700, 520], [0.23, 0.09, 520, 3300], [0.32, 0.08, 3000, 700], [0.4, 0.09, 600, 3700], [0.49, 0.21, 3300, 300]].forEach(([t, l, a, b], i) => { sweep(c, t, l, 0.75, a, b); if (i % 2) noise(c, t, 0.02, 0.5, 1800); }); },
+    // Four beats of a kick and a hat, as the record starts to play.
+    djbeat: c => { [0, 1, 2, 3].forEach(i => { thud(c, 150, 46, i * 0.46, 0.22, 0.6); noise(c, i * 0.46 + 0.23, 0.035, 0.32, 6500); if (i % 2) noise(c, i * 0.46, 0.09, 0.5, 1900, 0.7); }); },
+    naald: (c, k) => { thud(c, 150, 70, 0, 0.12, 0.35); [0.04, 0.11, 0.23, 0.31, 0.46].forEach(t => noise(c, t, 0.012, 0.4, 3200)); k.hit(c, 0, 0.4); chord(c, k, 0.06, 0.9, 0.13); },
     // A photo: the shutter and the picture; it leaves; a slide of the slideshow; a bar; a sheet of paper.
     foto: (c, k) => { noise(c, 0, 0.022, 1.1, 3600); noise(c, 0.07, 0.035, 0.9, 1900); thud(c, 240, 120, 0.07, 0.05, 0.25); nt(c, k, 1, 0.12, 0.1, 0.17, -0.2); nt(c, k, 2, 0.22, 0.5, 0.17, 0.2); },
     fotoweg: c => sweep(c, 0, 0.4, 0.24, 2200, 480),
