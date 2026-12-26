@@ -364,7 +364,7 @@ function parseLrc(stored) {
 
 const lyricEls = [...document.querySelectorAll("#lyrics p")];
 
-/** Where there are no lyrics: soft waves in the colour of the cover, so the screen never looks
+/** Where there are no lyrics: soft rings in the colour of the cover, like sound from a speaker, so the screen never looks
  *  empty. It does not hear the music (Spotify plays elsewhere): it just breathes slowly. Still with "reduce motion". */
 const viz = (() => {
   const box = $("lyrics"), cv = document.createElement("canvas"), g = cv.getContext("2d");
@@ -372,7 +372,7 @@ const viz = (() => {
   cv.id = "viz";
   box.prepend(cv);
   let on = false, raf = 0, W = 0, H = 0, D = 1, color = "", colorAt = -1e9, drawn = 0, lite = false, wait = 0;
-  // Something fills the screen over the waves: a game, a notice, the break, the slideshow, the reveal.
+  // Something fills the screen over the rings: a game, a notice, the break, the slideshow, the reveal.
   const covered = () => !!document.getElementById("reveal") || ["quiz", "notice", "pause", "slides", "ending"].some((id) => $(id) && !$(id).hidden);
   const fit = () => {
     D = lite ? 1 : Math.min(devicePixelRatio || 1, 2);
@@ -386,7 +386,7 @@ const viz = (() => {
     // Once a second, not every frame: asking for the size makes the browser lay out the page there and then.
     if (t - colorAt > 1000 || !color) {
       if (!calm && covered()) { colorAt = -1e9; if (on) wait = setTimeout(() => { raf = requestAnimationFrame(draw); }, 500); return; }
-      lite = document.body.classList.contains("lite");   // a slow screen: half as sharp, fewer waves, 30 a second
+      lite = document.body.classList.contains("lite");   // a slow screen: half as sharp, fewer rings, 30 a second
       fit();
       // the accent follows the cover
       color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#a1cca5";
@@ -396,20 +396,20 @@ const viz = (() => {
     if (W && H) {
       g.globalCompositeOperation = "lighter";
       g.strokeStyle = g.fillStyle = color;
-      // Waves: thin at the ends, each with its own speed and swell.
-      for (let k = 0; k < (lite ? 4 : 6); k++) {
-        const amp = H * .22 * (.5 + .5 * Math.sin(t * .0007 + k * 1.7)), f = (1.1 + k * .33) * 6.283 / W;
-        const v = (.0005 + k * .00013) * (k % 2 ? -1 : 1);
-        g.globalAlpha = k === 0 ? .7 : .38 - k * .04;
-        g.lineWidth = (k === 0 ? 3 : 1.6) * D;
+      // A speaker: a soft heart that breathes, and wide rings that run out from it, thinner and fainter until they are gone.
+      const x = W / 2, y = H / 2, beat = Math.pow(.5 + .5 * Math.sin(t * .0042), 3), r0 = H * .085, n = lite ? 4 : 6;
+      for (let k = 0; k < n; k++) {
+        const f = (t * .000095 + k / n) % 1, out = 1 - Math.pow(1 - f, 1.7);
+        g.globalAlpha = Math.min(1, f * 7) * Math.pow(1 - f, 1.5) * .5;
+        g.lineWidth = Math.max(D, H * .042 * (1 - f));
         g.beginPath();
-        for (let x = 0; x <= W; x += (lite ? 10 : 6) * D) {
-          const env = Math.pow(Math.sin(Math.PI * x / W), 1.6);
-          const y = H / 2 + env * amp * (Math.sin(x * f + t * v + k) + .35 * Math.sin(x * f * 2.3 - t * v * 1.6 + k * 2));
-          x ? g.lineTo(x, y) : g.moveTo(x, y);
-        }
+        g.arc(x, y, r0 + (H * .485 - r0) * out, 0, 6.2832);
         g.stroke();
       }
+      g.globalAlpha = .16;
+      g.beginPath(); g.arc(x, y, r0 * (1.5 + .22 * beat), 0, 6.2832); g.fill();
+      g.globalAlpha = .85;
+      g.beginPath(); g.arc(x, y, r0 * (.78 + .13 * beat), 0, 6.2832); g.fill();
       g.globalAlpha = 1;
       g.globalCompositeOperation = "source-over";
     }
@@ -429,7 +429,7 @@ const viz = (() => {
 function showLines(index, note) {
   const box = $("lyrics");
   box.classList.toggle("note", note !== undefined);
-  viz(note !== undefined);   // no lyrics (or lyrics off): moving waves in the colour of the cover instead
+  viz(note !== undefined);   // no lyrics (or lyrics off): moving rings in the colour of the cover instead
   if (note !== undefined) {
     lyricEls.forEach((el, i) => (el.textContent = i === 1 ? note : ""));
     return;
@@ -1118,26 +1118,6 @@ addEventListener("storage", e => {
   }
 });
 store.del("jam");   // a Jam link this screen kept itself (before 5.1.1); the Jam now comes from the dashboard only
-
-/** The intro with GSAP: the logo spins in, the S and the dot pop up, the name rises letter by letter from behind a
- *  mask, then everything lifts away. Without GSAP the CSS animations play instead. */
-function splashIntro(gs, el, logo, hold, done) {
-  el.classList.add("g");
-  const name = el.querySelector(".name");
-  name.replaceChildren(...[...name.textContent].map(c => {
-    const s = document.createElement("span"); s.textContent = c; s.style.display = "inline-block"; return s;
-  }));
-  const c = { transformOrigin: "50% 50%" };
-  gs.timeline({ onComplete: done })
-    .from(logo, { scale: 0, rotation: -30, duration: 1, ease: "back.out(1.6)" })
-    .from(logo.querySelector("path"), { ...c, scale: .3, opacity: 0, duration: .6, ease: "back.out(2.2)" }, .35)
-    .from(logo.querySelector(".px"), { ...c, scale: 0, rotation: -140, duration: .9, ease: "elastic.out(1, .35)" }, .7)
-    .from(name.children, { yPercent: 115, rotation: 6, duration: .75, ease: "power4.out", stagger: .04 }, .4)
-    .from(el.querySelector(".by"), { y: 14, opacity: 0, duration: .6, ease: "power3.out" }, .95)
-    .to(logo, { scale: 1.06, duration: .3, ease: "power1.inOut", yoyo: true, repeat: 1 }, 1.45)
-    .to(el.firstElementChild, { scale: 1.08, opacity: 0, duration: .5, ease: "power2.in" }, hold)
-    .to(el, { opacity: 0, duration: .5, ease: "power1.out" }, hold + .2);
-}
 
 /** The logo above "Zet muziek aan": it pops in and then floats gently, only while nothing plays. */
 const idleFloat = Motion && Motion.timeline({ repeat: -1, yoyo: true, paused: true })

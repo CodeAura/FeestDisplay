@@ -666,8 +666,9 @@
   @media (prefers-reduced-motion: reduce) { #news .card { animation: none; } }
   /* The intro, like on the screens and the guest page: once per visit, and again with Decoratie > Voorbeeld. */
   #splash { position: fixed; inset: 0; z-index: 8990; display: grid; place-items: center; text-align: center;
-    background: radial-gradient(60% 60% at 50% 42%, #18241a 0%, var(--bg) 100%);
+    background: #16241a;
     transition: opacity .7s ease, visibility 0s .7s; cursor: pointer; }
+  #splash .mark { overflow: visible; } #splash.voor .decor-host > :not(.mark) { opacity: 0; } #splash.open { pointer-events: none; }
   #splash.gone { opacity: 0; visibility: hidden; }
   #splash.g * { animation: none !important; }   /* GSAP plays the intro */
   #splash.g .name { overflow: hidden; padding: 0 .05em .08em; }
@@ -1405,10 +1406,11 @@
   <section id="s-decor">
     <div class="show" aria-hidden="true"><div class="tv" data-tv="decor"></div></div>
     <h2><i data-icon="sparkles"></i>Decoratie <small id="d-live"></small></h2>
-    <p>Een slinger, iets in de lucht en een hoedje op het logo, op de schermen en de gastenpagina. De geluiden klinken mee: met kerst hoor je arrenbellen en Jingle Bells.</p>
+    <p>De schermen en de gastenpagina in de stijl van de feestdag, van Sinterklaas tot Koningsdag. De geluiden klinken mee: met kerst hoor je arrenbellen en Jingle Bells.</p>
     <label for="p-decor">Welke decoratie?</label>
     <select id="p-decor">
-      <option value="auto">Automatisch (op de feestdagen)</option><option value="kerst">Kerst</option>
+      <option value="auto">Automatisch (op de feestdagen)</option><option value="sint">Sinterklaas</option>
+      <option value="kerst">Kerst</option>
       <option value="oudnieuw">Oud &amp; nieuw</option><option value="koningsdag">Koningsdag</option>
       <option value="carnaval">Carnaval</option><option value="halloween">Halloween</option>
       <option value="verjaardag">Verjaardag</option><option value="off">Geen</option>
@@ -1654,6 +1656,7 @@
 <script src="/gsap.js"></script>
 <script src="/lenis.js"></script>
 <script src="decor.js"></script>
+<script src="splash.js"></script>
 <script src="sound.js"></script>
 <script>
 /** The intro of the screens and the guest page, here too: logo, name and maker. Once per visit (a reload skips it),
@@ -1678,20 +1681,8 @@ const Splash = (() => {
     el.onclick = end;
     if (typeof Decor !== "undefined") { Decor.set(""); if (theme) Decor.set(theme); }
     const hold = theme ? 3.2 : 1.9, me = el;
-    if (window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.classList.add("g");
-      const logo = el.querySelector(".mark"), name = el.querySelector(".name"), c = { transformOrigin: "50% 50%" };
-      name.replaceChildren(...[...name.textContent].map(ch => {
-        const sp = document.createElement("span"); sp.textContent = ch; sp.style.display = "inline-block"; return sp;
-      }));
-      gsap.timeline({ onComplete: () => { if (el === me) end(); } })
-        .from(logo, { scale: 0, rotation: -30, duration: 1, ease: "back.out(1.6)" })
-        .from(logo.querySelector("path"), { ...c, scale: .3, opacity: 0, duration: .6, ease: "back.out(2.2)" }, .35)
-        .from(logo.querySelector(".px"), { ...c, scale: 0, rotation: -140, duration: .9, ease: "elastic.out(1, .35)" }, .7)
-        .from(name.children, { yPercent: 115, rotation: 6, duration: .75, ease: "power4.out", stagger: .04 }, .4)
-        .from(el.querySelector(".by"), { y: 14, opacity: 0, duration: .6, ease: "power3.out" }, .95)
-        .to(logo, { scale: 1.06, duration: .3, ease: "power1.inOut", yoyo: true, repeat: 1 }, 1.45)
-        .to(el.firstElementChild, { scale: 1.08, opacity: 0, duration: .5, ease: "power2.in" }, hold);
+    if (window.gsap && typeof splashIntro === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      splashIntro(gsap, el, el.querySelector(".mark"), hold, () => { if (el === me) end(); });
     } else setTimeout(() => { if (el === me) end(); }, hold * 1000 + 300);
   }
   let seen = false;
@@ -3035,7 +3026,7 @@ $("sc-show").onclick = async () => {
   try { await api("winner", {}); msg("sc-msg", "De winnaar staat 30 seconden op alle schermen."); refresh(); }
   catch (e) { msg("sc-msg", e.message, true); }
 };
-const DECOR_NAMES = { kerst: "kerst", oudnieuw: "oud & nieuw", koningsdag: "Koningsdag", carnaval: "carnaval",
+const DECOR_NAMES = { sint: "Sinterklaas", kerst: "kerst", oudnieuw: "oud & nieuw", koningsdag: "Koningsdag", carnaval: "carnaval",
   halloween: "Halloween", verjaardag: "verjaardag" };
 // Geluid: the screens' sounds, which screen plays them, the music softer for a moment, the guests' tap.
 function fillSoundScreens() {

@@ -326,6 +326,64 @@ const Sound = (() => {
     s.start(at);
   }
 
+
+  // The island opens and closes, a small line of news in it
+  SOUNDS.eiland = c => { sweep(c, 0, 0.3, 0.3, 500, 2600); tone(c, N.G5, 0.05, 0.3, 0.2); tone(c, N.C6, 0.15, 0.7, 0.24); };
+  SOUNDS.eilanddicht = c => { tone(c, N.C6, 0, 0.16, 0.1, "soft"); tone(c, N.G5, 0.09, 0.3, 0.1, "soft"); };
+  SOUNDS.pil = c => { tone(c, N.E6, 0, 0.12, 0.12, "soft"); tone(c, N.A5, 0.07, 0.3, 0.12, "soft"); };
+  // The title of a game: two halves that slam together, and apart again
+  SOUNDS.titelin = c => { noise(c, 0, 0.28, 1.1, 110); tone(c, 62, 0, 0.5, 0.42, "soft"); noise(c, 0, 0.05, 0.5, 1500); };
+  SOUNDS.titeluit = c => { sweep(c, 0, 0.55, 0.42, 300, 3400); };
+  // A name lands
+  SOUNDS.naam = c => { noise(c, 0, 0.2, 0.9, 150); tone(c, 78, 0, 0.4, 0.36, "soft"); [N.C6, N.E6, N.G6].forEach((f, i) => tone(c, f, 0.04 + i * 0.05, 0.9, 0.2)); };
+  SOUNDS.kaart = c => { noise(c, 0, 0.06, 0.55, 750); tone(c, 330, 0, 0.12, 0.16, "soft"); };
+  SOUNDS.rij = c => { noise(c, 0, 0.035, 0.35, 1900); tone(c, N.E5, 0, 0.12, 0.1, "soft"); };
+  SOUNDS.druk = c => { noise(c, 0, 0.05, 1.1, 420); tone(c, 105, 0, 0.18, 0.4, "soft"); noise(c, 0.13, 0.04, 0.5, 1100); };
+  // The next song: air that rises, the cover fills the screen, flies off and lands in its place
+  SOUNDS.wisselin = c => sweep(c, 0, 0.56, 0.45, 220, 3600);
+  SOUNDS.wisselvol = c => { noise(c, 0, 0.4, 1.2, 100); tone(c, 55, 0, 0.7, 0.45, "soft"); tone(c, N.G5, 0.02, 0.9, 0.14); };
+  SOUNDS.wisseluit = c => sweep(c, 0, 0.8, 0.34, 3000, 260);
+  SOUNDS.wisselland = c => { noise(c, 0, 0.08, 0.6, 380); tone(c, N.C6, 0.01, 0.5, 0.16); };
+  // A photo: the shutter, then the picture is there
+  SOUNDS.foto = c => { noise(c, 0, 0.03, 1, 3400); noise(c, 0.075, 0.045, 0.8, 2100); tone(c, N.G5, 0.12, 0.6, 0.16); };
+  SOUNDS.fotoweg = c => sweep(c, 0, 0.4, 0.22, 2200, 500);
+  SOUNDS.dia = c => sweep(c, 0, 0.9, 0.12, 500, 1700);
+  SOUNDS.balk = c => { sweep(c, 0, 0.3, 0.4, 500, 3800); noise(c, 0.28, 0.12, 0.7, 240); };
+  SOUNDS.vel = c => { noise(c, 0, 0.16, 0.4, 2600); noise(c, 0.2, 0.09, 0.5, 500); };
+  SOUNDS.radstop = c => { noise(c, 0, 0.12, 1, 900); noise(c, 0, 0.3, 1, 120); tone(c, 70, 0, 0.6, 0.42, "soft"); tone(c, N.C6, 0.06, 0.9, 0.22); };
+  // Sinterklaas: a wooden flute and hooves on the roof ("Zie ginds komt de stoomboot", a folk tune from before 1850)
+  const hoef = (c, t, g = 1) => [0, 0.12, 0.3, 0.42].forEach((x, i) => { noise(c, t + x, 0.05, (i % 2 ? 0.6 : 0.95) * g, 560); tone(c, i % 2 ? 230 : 180, t + x, 0.07, 0.16 * g, "soft"); });
+  DAYS.sint = { v: (c, f, t, len, g) => { tone(c, f, t, len + 0.1, g, "soft", "triangle"); tone(c, f * 2, t, len, g * 0.35, "soft"); }, hit: hoef,
+    wifi: [[72, 0, 0.14], [76, 0.16, 0.14], [79, 0.32, 0.5]], up: [72, 76, 79, 84], down: [76, 72], beat: 0.2, motif: 4, call: 6,
+    tune: [[67, 0, 1], [72, 1, 1], [72, 2, 1], [72, 3, 1], [76, 4, 2], [72, 6, 1], [76, 7, 1], [79, 8, 3]] };
+  // The same moments on a holiday: the day's own instrument and drum on top of the hit
+  const plof = (c, g = 1) => { noise(c, 0, 0.24, g, 120); tone(c, 66, 0, 0.45, 0.4 * g, "soft"); };
+  DAY.eiland = (c, d) => { sweep(c, 0, 0.3, 0.22, 500, 2600); d.v(c, F(d.up[1]), 0.05, 0.14, 0.18); d.v(c, F(d.up[3]), 0.17, 0.4, 0.22); d.hit(c, 0.17, 0.3); };
+  DAY.eilanddicht = (c, d) => { d.v(c, F(d.up[2]), 0, 0.1, 0.09); d.v(c, F(d.up[0]), 0.1, 0.2, 0.09); };
+  DAY.pil = (c, d) => { d.v(c, F(d.up[2]), 0, 0.08, 0.12); d.v(c, F(d.up[1]), 0.09, 0.2, 0.12); };
+  DAY.titelin = (c, d) => { plof(c); d.hit(c, 0, 0.7); d.v(c, F(d.up[0]), 0, 0.5, 0.2); d.v(c, F(d.up[2]), 0, 0.5, 0.16); };
+  DAY.titeluit = (c, d) => { SOUNDS.titeluit(c); d.hit(c, 0.3, 0.3); };
+  DAY.naam = (c, d) => { plof(c, 0.8); d.hit(c, 0, 0.8); d.up.forEach((m, i) => d.v(c, F(m), 0.04 + i * 0.08, i === 3 ? 0.7 : 0.12, 0.24)); };
+  DAY.rij = (c, d) => { noise(c, 0, 0.035, 0.3, 1900); d.v(c, F(d.up[0]), 0, 0.09, 0.12); };
+  DAY.kaart = (c, d) => { noise(c, 0, 0.06, 0.5, 750); d.v(c, F(d.up[1]), 0, 0.1, 0.13); };
+  DAY.wisselvol = (c, d) => { plof(c, 1.1); d.hit(c, 0.05, 0.7); d.v(c, F(d.up[0]), 0.02, 0.5, 0.18); d.v(c, F(d.up[2]), 0.16, 0.5, 0.18); };
+  DAY.wisselland = (c, d) => { noise(c, 0, 0.08, 0.5, 380); d.v(c, F(d.up[3]), 0.01, 0.35, 0.16); };
+  DAY.foto = (c, d) => { noise(c, 0, 0.03, 1, 3400); noise(c, 0.075, 0.045, 0.8, 2100); d.v(c, F(d.up[1]), 0.12, 0.12, 0.16); d.v(c, F(d.up[2]), 0.24, 0.4, 0.16); };
+  DAY.balk = (c, d) => { SOUNDS.balk(c); d.hit(c, 0.28, 0.7); };
+  DAY.radstop = (c, d) => { noise(c, 0, 0.12, 1, 900); plof(c); d.hit(c, 0.05, 0.8); d.v(c, F(d.up[3]), 0.06, 0.6, 0.24); };
+  /** What guests do, heard: n steps up a scale that is never out of tune, in the day's own instrument. */
+  const TRAP = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+  function trap(n, g = 0.14) { if (!on) return; const c = ready(); if (!c) return; const d = DAYS[theme], f = F((d ? d.up[0] : 72) + TRAP[Math.min(n, TRAP.length - 1)]); if (d) d.v(c, f, 0, 0.12, g); else { tone(c, f, 0, 0.22, g); noise(c, 0, 0.02, 0.25, 3000); } }
+  /** The pen on the paper, as long as the stroke. */
+  function pen(n) { if (!on) return; const c = ready(); if (!c) return; for (let i = 0; i < Math.min(4, n); i++) sweep(c, i * 0.09 + Math.random() * 0.02, 0.08, 0.16, 2600 + Math.random() * 900, 3800 + Math.random() * 900); }
+  SOUNDS.inhaal = c => { sweep(c, 0, 0.28, 0.4, 700, 3200); sleigh(c, 0.06, 0.45, 3); tone(c, N.G5, 0.04, 0.12, 0.16); tone(c, N.C6, 0.14, 0.35, 0.18); };
+  // The startup: the dot falls, writes the f, the tile lands, the screen opens
+  SOUNDS.spval = c => { noise(c, 0, 0.06, 0.6, 500); tone(c, 190, 0, 0.16, 0.3, "soft"); tone(c, N.E5, 0.02, 0.25, 0.12); };
+  SOUNDS.spschrijf = c => { sweep(c, 0, 0.62, 0.32, 700, 3400); [N.C5, N.E5, N.G5].forEach((f, i) => tone(c, f, i * 0.17, 0.3, 0.12)); };
+  SOUNDS.spland = c => { noise(c, 0, 0.3, 1.1, 110); tone(c, 65, 0, 0.6, 0.45, "soft"); [N.C5, N.G5, N.C6, N.E6].forEach((f, i) => tone(c, f, 0.02 + i * 0.03, 1.2, 0.16)); };
+  DAY.spland = (c, d) => { noise(c, 0, 0.3, 1.1, 110); tone(c, 65, 0, 0.6, 0.45, "soft"); d.hit(c, 0.02, 0.8); d.up.forEach((m, i) => d.v(c, F(m), 0.04 + i * 0.07, i === 3 ? 0.8 : 0.12, 0.22)); };
+  SOUNDS.spopen = c => { sweep(c, 0, 0.58, 0.45, 250, 3600); noise(c, 0.58, 0.3, 0.9, 120); tone(c, N.C6, 0.6, 0.9, 0.16); tone(c, N.G5, 0.6, 0.9, 0.12); };
+  SOUNDS.ruil = c => { sweep(c, 0, 0.5, 0.35, 400, 3000); noise(c, 0.44, 0.09, 0.7, 300); };
   /** Play one sound by name, when sound is on here. */
   function play(name) {
     if (!on || !SOUNDS[name]) return;
@@ -897,5 +955,5 @@ const Sound = (() => {
     play("tap");
   }
 
-  return { hearth, log, configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, loud, whoosh, bang, word, sparkle, finale, climb, santa, gothic };
+  return { trap, pen, hearth, log, configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, loud, whoosh, bang, word, sparkle, finale, climb, santa, gothic };
 })();

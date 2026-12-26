@@ -18,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 DIST = ROOT / "dist"
 ZIP = ROOT / "desktop" / "dist" / "feestdisplay-homeassistant.zip"
-SCRIPTS = ["gsap.min.js", "Flip.min.js", "icons.js", "qr.js", "party.js", "hub.js", "decor.js", "flames.js", "haard.js", "reveal.js", "fireworks.js", "sound.js"]
+SCRIPTS = ["gsap.min.js", "Flip.min.js", "icons.js", "qr.js", "qrmooi.js", "splash.js", "thema.js", "party.js", "hub.js", "decor.js", "flames.js", "haard.js", "reveal.js", "fireworks.js", "sound.js", "symbols.js", "glas.js"]
 MARK = "/*FEESTDISPLAY_SRCDOC*/null"
 
 

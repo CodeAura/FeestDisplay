@@ -138,12 +138,12 @@ def wifi_qr(w) -> str:
     return out + ";"
 
 
-DECORS = ("auto", "kerst", "oudnieuw", "koningsdag", "carnaval", "halloween", "verjaardag", "off")
+DECORS = ("auto", "sint", "kerst", "oudnieuw", "koningsdag", "carnaval", "halloween", "verjaardag", "off")
 
 
 def holiday(d):
     """The decoration "auto" picks for date d (the Hub's own date), or "" for none: carnival (Saturday to Tuesday
-    before Ash Wednesday), King's Day and the evening before, Halloween (24 to 31 October), Christmas (19 to 27
+    before Ash Wednesday), Sinterklaas (1 to 5 December), King's Day and the evening before, Halloween (24 to 31 October), Christmas (19 to 27
     December) and New Year (28 December to 2 January). A birthday is never automatic."""
     y = d.year
     # Easter (Gregorian, anonymous algorithm): carnival is 50 to 47 days before it.
@@ -161,6 +161,8 @@ def holiday(d):
         return "koningsdag"
     if d.month == 10 and d.day >= 24:
         return "halloween"
+    if d.month == 12 and d.day <= 5:
+        return "sint"
     if d.month == 12 and 19 <= d.day <= 27:
         return "kerst"
     if (d.month == 12 and d.day >= 28) or (d.month == 1 and d.day <= 2):
@@ -901,7 +903,7 @@ class Hub:
             out = self.party.guest(voter)
             m = self.music()
             hidden = self.party.hides_song()
-            out["song"] = None if not m or hidden else {"title": m["title"], "artist": m["artist"], "id": m.get("id") or ""}
+            out["song"] = None if not m or hidden else {"title": m["title"], "artist": m["artist"], "id": m.get("id") or "", "art": m.get("art") or ""}
             out["jam"] = self.jam_now()
             out["dj"] = self.dj.on
             out["dj_calls"] = self.party.dj_calls(voter) if self.dj.on else []
@@ -2351,6 +2353,9 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
               "/icons.js": ("icons.js", "text/javascript; charset=utf-8"),
               "/gsap.js": ("gsap.min.js", "text/javascript; charset=utf-8"),   # animations: guest page, dashboard
               "/lenis.js": ("lenis.min.js", "text/javascript; charset=utf-8"),   # the dashboard's smooth scrolling
+              "/thema.js": ("thema.js", "text/javascript; charset=utf-8"),   # the themes and the wheel, shared with the screens
+              "/symbols.js": ("symbols.js", "text/javascript; charset=utf-8"),   # the guest page's symbols
+              "/splash.js": ("splash.js", "text/javascript; charset=utf-8"),   # the dashboard's startup animation
               "/sound.js": ("sound.js", "text/javascript; charset=utf-8"),   # the guest page's tap under a finger
               "/decor.js": ("decor.js", "text/javascript; charset=utf-8"),   # seasonal decoration: Christmas, New Year, King's Day and more
               "/apple-touch-icon.png": ("apple-touch-icon.png", "image/png"),   # the logo on a phone's home screen
@@ -2359,7 +2364,9 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                     "hub.js": "text/javascript; charset=utf-8", "qr.js": "text/javascript; charset=utf-8",
                     "icons.js": "text/javascript; charset=utf-8", "gsap.min.js": "text/javascript; charset=utf-8",
                     "Flip.min.js": "text/javascript; charset=utf-8", "decor.js": "text/javascript; charset=utf-8", "haard.js": "text/javascript; charset=utf-8", "flames.js": "text/javascript; charset=utf-8",
-                    "reveal.js": "text/javascript; charset=utf-8", "fireworks.js": "text/javascript; charset=utf-8", "sound.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
+                    "reveal.js": "text/javascript; charset=utf-8", "fireworks.js": "text/javascript; charset=utf-8", "sound.js": "text/javascript; charset=utf-8",
+                    "glas.js": "text/javascript; charset=utf-8", "splash.js": "text/javascript; charset=utf-8", "symbols.js": "text/javascript; charset=utf-8", "thema.js": "text/javascript; charset=utf-8",
+                    "qrmooi.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
 
     def __init__(self, hub, *a, **kw):
         self.hub = hub
@@ -2560,7 +2567,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                               headers={"Content-Disposition": f'attachment; filename="FeestDisplay-back-up-{day}.zip"'})
         if url.path in self.STATIC:
             name, ctype = self.STATIC[url.path]
-            path = (self.hub.web_dir if name in ("qr.js", "icons.js", "gsap.min.js", "lenis.min.js", "decor.js", "sound.js") else self.hub.static_dir) / name
+            path = (self.hub.web_dir if name in ("qr.js", "icons.js", "gsap.min.js", "lenis.min.js", "decor.js", "sound.js", "splash.js", "symbols.js", "thema.js") else self.hub.static_dir) / name
             try:
                 return self._send(200, raw=path.read_bytes(), ctype=ctype, cache=name in self.LIBS)
             except OSError:

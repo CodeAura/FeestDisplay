@@ -347,7 +347,7 @@ const Hub = (() => {
         const d = await (await fetch(`${base()}/api/ink?id=${mine}&from=${n}`, { cache: "no-store", signal: ctl.signal })).json();
         clearTimeout(stop);
         if (id !== mine) return;
-        if (d.id === mine) { d.ink.forEach(take); n = d.n; }
+        if (d.id === mine) { if (n && d.ink.length) window.__pen?.(d.ink.length); d.ink.forEach(take); n = d.n; }
       } catch { /* the Hub is away for a moment: the same part comes next time */ }
       const now = party && party.tek;
       // Until the Hub says it is over, and then until this screen has all of it.
@@ -369,10 +369,7 @@ const Hub = (() => {
   /** The Pakjesrace (only with Christmas, hub/sp_race.py): a lane with a sleigh for everyone. While it runs the screen asks the Hub about three times a second how far everyone is. */
   const Race = (() => {
     const COLORS = ["#e5484d", "#46a758", "#3b9eff", "#ffc53d", "#ab6bff", "#ff8b3e", "#ff6fb5", "#2ec4b6"];
-    const DEER = art.deer = nose => `<g fill="none" stroke="#7a4a28" stroke-width="5" stroke-linecap="round"><path class="leg" d="M131 54l-5 16"/><path class="leg b" d="M136 54l4 16"/><path class="leg" d="M154 54l-3 16"/><path class="leg b" d="M158 53l7 15"/></g>
-      <path d="M124 45c0-8 8-10 17-10h12c5 0 7-5 10-12l9 4c-1 12-5 30-16 30h-20c-8 0-12-4-12-12z" fill="#9a6236"/><path d="M125 40l-6-5" stroke="#f6f0e4" stroke-width="5" stroke-linecap="round"/>
-      <path d="M160 27c-2-9 5-14 12-12l11 6c4 3 2 9-3 9l-9 1z" fill="#9a6236"/><circle cx="184" cy="24" r="4.5" fill="${nose}"/><circle cx="172" cy="20" r="1.8" fill="#1b1f1c"/>
-      <path d="M165 15c-3-6-9-6-11-12M161 8l-7 2M168 14c0-6 5-7 5-13M169 7l6 1" fill="none" stroke="#6b4a2f" stroke-width="2.6" stroke-linecap="round"/><path d="M146 35v21" stroke="#c8323a" stroke-width="5"/>`;
+    const DEER = art.deer = themaDeer;
     const SLEIGH = art.sleigh = c => `<svg viewBox="0 0 190 80"><g class="puff" fill="#fff"><circle cx="4" cy="66" r="6"/><circle cx="-8" cy="60" r="4"/><circle cx="-16" cy="68" r="3"/></g>
       <path d="M10 68h84c12 0 17-6 17-15" fill="none" stroke="#8a5a34" stroke-width="5" stroke-linecap="round"/><path d="M30 55v12M80 55v12" stroke="#8a5a34" stroke-width="5"/>
       <rect x="24" y="10" width="24" height="29" rx="3" fill="#fff" stroke="#9fb3c4" stroke-width="1.5"/><path d="M36 10v29M24 22h24" stroke="${c}" stroke-width="5"/>
@@ -673,7 +670,7 @@ const Hub = (() => {
     } else if (q.phase.startsWith("rad-")) {
       // Rad van fortuin: the names on the outer ring, the outcomes inside; both land under the pointer at the top.
       add("q", "Rad van fortuin", "party-popper");
-      const spin = q.phase === "rad-spin", w = wheel(q, spin);
+      const spin = q.phase === "rad-spin", w = radWheel(q, spin);
       card.append(w);
       if (spin) {
         add("sub", "Wie is de klos?", "timer");
@@ -683,7 +680,7 @@ const Hub = (() => {
         if (out === "Iedereen" || out === "Regel") setTimeout(() => sound("special"), left + 350);
         requestAnimationFrame(() => requestAnimationFrame(() => {
           for (const g of w.querySelectorAll("[data-to]")) {
-            g.style.transition = `transform ${left}ms cubic-bezier(.15, .7, .1, 1)`;
+            g.style.transition = `transform ${left}ms cubic-bezier(.2, .6, .2, 1)`;
             g.style.transform = `rotate(${g.dataset.to}deg)`;
           }
         }));
@@ -885,52 +882,6 @@ const Hub = (() => {
     }
     tickQuiz();
   }
-  /** The wheel: two rings of segments and the pointer, each an SVG of its own on top of the other, so a turning ring is a
-   *  picture the video chip turns (as one drawing, a tv drew every segment and name again for each frame). spin: from 0
-   *  (the card turns them), else already landed. */
-  function wheel(q, spin) {
-    const NS = "http://www.w3.org/2000/svg", box = document.createElement("div");
-    box.className = "wheel " + (spin ? "spin" : "landed");
-    const layer = (...parts) => {
-      const svg = document.createElementNS(NS, "svg");
-      svg.setAttribute("viewBox", "-112 -112 224 224");
-      svg.append(...parts);
-      box.append(svg);
-      return svg;
-    };
-    const pt = (r, a) => [+(r * Math.sin(a * Math.PI / 180)).toFixed(2), +(-r * Math.cos(a * Math.PI / 180)).toFixed(2)];
-    const seed = parseInt(String(q.id).slice(0, 6), 16) || 0;   // the same on every screen
-    function ring(labels, target, ro, ri, cls, turns, max) {
-      const n = labels.length, step = 360 / n, g = layer();
-      labels.map(Icon.plain).forEach((label, i) => {
-        const a0 = i * step, a1 = a0 + step, am = a0 + step / 2, big = step > 180 ? 1 : 0;
-        const [x0, y0] = pt(ro, a0), [x1, y1] = pt(ro, a1), [x2, y2] = pt(ri, a1), [x3, y3] = pt(ri, a0);
-        const path = document.createElementNS(NS, "path");
-        path.setAttribute("d", `M${x0} ${y0}A${ro} ${ro} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 ${big} 0 ${x3} ${y3}Z`);
-        path.setAttribute("class", `${cls} s${i % 2}`);
-        const t = document.createElementNS(NS, "text");
-        t.setAttribute("transform", `rotate(${am}) translate(0 ${-(ro + ri) / 2}) rotate(-90)`);
-        t.textContent = label.length > max ? label.slice(0, max - 1) + "…" : label;
-        g.append(path, t);
-      });
-      const to = -(target + .5) * step + turns * 360;
-      g.dataset.to = to;
-      g.style.transform = `rotate(${spin ? 0 : to}deg)`;
-      return g;
-    }
-    // Few names: the ring repeats them, so the wheel looks full; the one picked lands in one of its copies.
-    const n = q.names.length, reps = Math.max(1, Math.ceil(8 / n)), names = [];
-    for (let r = 0; r < reps; r++) names.push(...q.names);
-    ring(names, q.pick + n * (seed % reps), 104, 62, "nm", 5, 10);
-    ring(q.outcomes, q.oi, 59, 24, "oc", -4, 10);
-    const hub = document.createElementNS(NS, "circle");
-    hub.setAttribute("r", "21"); hub.setAttribute("class", "hub");
-    const pin = document.createElementNS(NS, "path");
-    pin.setAttribute("d", "M-9 -112L9 -112L0 -92Z"); pin.setAttribute("class", "pin");
-    layer(hub, pin);
-    return box;
-  }
-
   function tickQuiz() {
     const z = party && party.buzz;
     if (z && z.phase === "wait") {

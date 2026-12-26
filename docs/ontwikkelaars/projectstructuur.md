@@ -15,7 +15,11 @@ FeestDisplay/
 │   ├── party.js      Spotify, Home Assistant, lrclib en de weergave
 │   ├── hub.js        Alles van de Hub: Spotify-nummer, Jam, meldingen, pauze, wifi, feestspellen
 │   ├── feestdisplay-card.js  De Home Assistant-kaart (ook volledig scherm)
-│   ├── qr.js         QR-codes zonder bibliotheek
+│   ├── glas.js       Het uiterlijk van de schermen sinds 6.0: achtergrond, eiland, nummerwissel, spellen, decoraties en de overgang van het oude naar het nieuwe scherm
+│   ├── qr.js         QR-codes zonder bibliotheek, qrmooi.js tekent ze ronder en in de kleur van de hoes
+│   ├── thema.js      De thema's en het rad, voor de schermen en de gastenpagina
+│   ├── symbols.js    De witte symbolen van de schermen en de gastenpagina
+│   ├── splash.js     De opstartanimatie van de schermen en het dashboard
 │   ├── icons.js      Iconen (Lucide, ISC-licentie), ook voor het dashboard en de gastenpagina
 │   ├── gsap.min.js   GSAP en Flip.min.js: animaties op het scherm en de gastenpagina
 │   ├── decor.js      Decoratie (kerst, oud & nieuw, Koningsdag, ...) op het scherm en de gastenpagina (keuze in het dashboard)

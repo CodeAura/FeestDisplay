@@ -1,11 +1,11 @@
 /* Seasonal decoration for the screen and the guest page: a garland along the top (lights or little flags), something
-   in the air (snow, fireworks, confetti, bats, balloons) and a hat on the logo. Themes: kerst, oudnieuw, koningsdag,
+   in the air (snow, fireworks, confetti, bats, balloons) and a hat on the logo. Themes: sint, kerst, oudnieuw, koningsdag,
    carnaval, halloween, verjaardag. The Hub decides which one (dashboard: Feest > Decoratie, or automatically on the
    holidays) and the pages call Decor.set(name); "" removes it again.
    ?kerst, ?halloween etc. in the address forces one, for a preview; ?aftellen previews the New Year countdown. */
 const Decor = (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const NAMES = "kerst|oudnieuw|koningsdag|carnaval|halloween|verjaardag";
+  const NAMES = "sint|kerst|oudnieuw|koningsdag|carnaval|halloween|verjaardag";
   const preview = /[?&]aftellen\b/.test(location.search);   // ?aftellen: the New Year countdown, the whole minute; ?aftellen=20 the last 20 s, ?aftellen=-55 the thank-you, ?aftellen=-90 its end
   const forced = preview ? "oudnieuw" : (location.search.match(new RegExp(`[?&](${NAMES})\\b`)) || [])[1] || null;
   let now = "", raf = 0, rush = 0, hush = 0, salvo = 0, soft = 0, heat = 0, tails = [], pops = [];   // rush: until when the fireworks go off one after the other (midnight); hush: until when
@@ -168,6 +168,12 @@ const Decor = (() => {
     oudnieuw: {
       garland: "bulbs", colors: ["#ffd166", "#f8f9fa", "#e9c46a", "#cdb4db"], sky: "fireworks",
       hat: partyHat("#ffd166", "#8338ec", "#ff006e"),
+    },
+    sint: {
+      garland: "flags", colors: ["#c8323a", "#e0a92e", "#ffffff", "#8a4f22"], sky: "confetti",
+      confetti: ["#8a4f22", "#b87436", "#6b3a16", "#e0a92e"],
+      hat: `<svg class="decor-hat" viewBox="0 0 100 100"><path d="M50 4C70 22 82 46 78 88H22C18 46 30 22 50 4Z" fill="#c8323a"/><path d="M22 76h56v14H22z" fill="#e0a92e"/>`
+        + `<path d="M50 20V70M36 42H64" stroke="#e0a92e" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`,
     },
     koningsdag: {
       garland: "flags", colors: ["#ff7b00", "#ae1c28", "#ffffff", "#21468b", "#ff9e2c"], sky: "confetti",

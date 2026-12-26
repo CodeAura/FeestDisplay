@@ -1,8 +1,61 @@
 {
-  "version": "5.19.6",
-  "title": "Songtekst uit het vuur",
-  "lead": "Bij Alleen de haard stijgt de songtekst op uit de vlammen, en je ziet er nu ook het stemmen en de spellen.",
+  "version": "6.0.0",
+  "title": "Een heel nieuw scherm",
+  "lead": "De grootste update ooit: alle schermen, spellen, meldingen en decoraties zijn opnieuw ontworpen, met eigen animaties en geluiden.",
   "releases": [
+    {
+      "version": "6.0.0",
+      "items": [
+        [
+          "sparkles",
+          "Alle schermen vernieuwd",
+          "De achtergrond beweegt mee in de kleuren van de hoes. Bovenaan staat een eiland met het logo en de klok, dat opengaat voor berichten en stemmen.",
+          "sfeer"
+        ],
+        [
+          "party-popper",
+          "Spellen over het hele scherm",
+          "Elk spel krijgt een grote titel en een eigen plek voor de QR-code. Het Rad van fortuin draait groot in beeld en tikt langs elke naam.",
+          "spellen"
+        ],
+        [
+          "list-music",
+          "Volgend nummer in stijl",
+          "De nieuwe hoes vult even het hele scherm en vliegt daarna op zijn plek. In de laatste seconden telt Hierna af.",
+          "sfeer"
+        ],
+        [
+          "message-square-text",
+          "Berichten en foto's",
+          "Berichten van gasten komen uit het eiland, foto's staan groot in het midden en de slideshow vult het hele scherm.",
+          "gasten"
+        ],
+        [
+          "sparkles",
+          "Nieuwe decoraties en Sinterklaas",
+          "Met kerst vliegt de kerstman over en met Halloween een heks. Sinterklaas is nieuw, vanzelf van 1 tot en met 5 december.",
+          "sfeer"
+        ],
+        [
+          "smartphone",
+          "Een nieuwe gastenpagina",
+          "Wie scant, vult eerst een naam in. De pagina kleurt mee met de hoes, en een ronde vult vanzelf de hele telefoon, met grote knoppen.",
+          "gasten"
+        ],
+        [
+          "mic-vocal",
+          "Karaoke per woord",
+          "Alleen het woord dat gezongen wordt, licht op in de kleur van de hoes.",
+          "sfeer"
+        ],
+        [
+          "volume-2",
+          "Geluid bij elke beweging",
+          "Nieuwe geluidjes lopen gelijk met het beeld en klinken op feestdagen in de stijl van die dag.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "5.19.6",
       "items": [

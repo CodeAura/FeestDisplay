@@ -7,7 +7,7 @@
 // ?reveal=1 always plays it, ?reveal=0 never (and not in the Home Assistant card).
 "use strict";
 const Reveal = (() => {
-  const VERSION = ["5.18", "5.19"];
+  const VERSION = ["5.19", "6.0"];
   // What guests can do: a short handy thing, then an epic one, and the best last. [demo, title, line, the words of an
   // epic one: two short sentences].
   const ITEMS = [
@@ -41,7 +41,9 @@ const Reveal = (() => {
   const unseen = list => { const s = params.get("reveal") === "1" ? [] : seen();   // ?reveal=1: always all of it
     return list.filter(([k]) => !s.includes(k)); };
   const fresh = () => unseen(ITEMS), all = () => [...fresh(), ...unseen(holiday())];
-  const ID = () => "games:" + [...ITEMS, ...holiday()].map(([k]) => k).join(",");   // what a screen remembers once it has shown them all
+  // The new look (glas.js): once, before everything else, on a screen that has shown an earlier version. A new screen never had the old one.
+  const look = () => typeof Reveal.omslag === "function" && (params.get("reveal") === "1" || (!!store.get("reveal_seen") && !seen().includes("glas")));
+  const ID = () => "games:glas," + [...ITEMS, ...holiday()].map(([k]) => k).join(",");   // what a screen remembers once it has shown them all
   const SHOW = 2.9, EPIC = 1.8;   // seconds per handy thing, and for the big words before an epic one (its demo gets longer)
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -56,21 +58,21 @@ const Reveal = (() => {
   // ---------- the live demos, each a small scene with its own timeline ----------
   const DEMOS = {
     wheel(gs) {
+      // The same wheel as in the game: lamps in the rim, the pointer on the right that ticks over every name, the name comes out big.
       const names = ["Lisa", "Daan", "Sanne", "Tom", "Noor", "Mila", "Ruben", "Sem"], step = 360 / names.length, pick = 2;
-      const segs = names.map((n, i) => {
-        const mid = i * step + step / 2;
-        return `<path d="${arc(18, 100, i * step, (i + 1) * step)}" fill="color-mix(in srgb, var(--accent) ${i % 2 ? 22 : 48}%, #0f1810)"/>` +
-          // Along the spoke, never upside down where the wheel stops: the right half reads outward, the left half inward.
-          `<text transform="rotate(${mid}) translate(0 -64) rotate(${(mid - pick * step - step / 2 + 360) % 360 < 180 ? -90 : 90})" text-anchor="middle" dominant-baseline="middle">${n}</text>`;
-      }).join("");
-      const box = el("div", "demo wheel", `<svg viewBox="-104 -112 208 216"><g class="spin">${segs}</g>` +
-        `<circle r="18" fill="var(--bg)"/><circle r="7" fill="var(--accent)"/><path class="pin" d="M-9 -112h18l-9 16z" fill="#fff"/></svg>` +
-        `<div class="out"><b>Sanne</b><span>Drink 2</span></div>`);
-      const turn = 3 * 360 + (360 - (pick * step + step / 2));
+      const segs = names.map((n, i) => { const mid = i * step + step / 2;
+        return `<path class="${i === pick ? "hit" : ""}" d="${arc(20, 102, i * step, (i + 1) * step)}" fill="color-mix(in oklab, var(--m1) ${i % 2 ? 34 : 72}%, #0c0d10)"/><text class="${i === pick ? "hit" : ""}" transform="rotate(${mid}) translate(0 -64) rotate(-90)" text-anchor="middle" dominant-baseline="central">${n}</text>`; }).join("");
+      const lamps = Array.from({ length: 24 }, (_, i) => { const a = i * 15 * Math.PI / 180; return `<circle class="lamp" cx="${107 * Math.sin(a)}" cy="${-107 * Math.cos(a)}" r="1.7"/>`; }).join("");
+      const box = el("div", "demo wheel nieuwrad", `<svg viewBox="-114 -114 242 228"><circle r="111" fill="#0c0d10"/><g class="spin">${segs}</g>${lamps}<circle r="19" fill="#fff"/><circle r="5.5" fill="#0c0d10"/><path class="pin" d="M124 -10L124 10L105 0Z" fill="#fff"/></svg><div class="out"><b>Lisa</b><span>Drink 2</span></div>`);
+      const spin = box.querySelector(".spin"), pin = box.querySelector(".pin"), naam = box.querySelector(".out b"), wat = box.querySelector(".out span"), L = [...box.querySelectorAll(".lamp")], turn = 3 * 360 + 90 - (pick * step + step / 2);
+      let was = -1, tik = 0; const draai = { v: 0 };
       const tl = gs.timeline()
-        .from(box.querySelector("svg"), { scale: .6, rotation: -40, opacity: 0, duration: .8, ease: "back.out(1.4)" })
-        .to(box.querySelector(".spin"), { rotation: turn, svgOrigin: "0 0", duration: 2.2, ease: "power4.out" }, .15)
-        .from(box.querySelector(".out"), { y: 20, opacity: 0, duration: .4, ease: "back.out(2)" }, 2.2);
+        .from(box.querySelector("svg"), { scale: .5, opacity: 0, duration: .7, ease: "back.out(1.4)" })
+        .to(draai, { v: turn, duration: 2.9, ease: "power3.out", onUpdate() { gs.set(spin, { rotation: draai.v, svgOrigin: "0 0" }); const k = Math.floor((((90 - draai.v) % 360) + 360) % 360 / step) % names.length, nu = performance.now(); L.forEach((c, i) => c.classList.toggle("aan", (i + Math.floor(nu / 90)) % 4 === 0)); if (k !== was) { was = k; naam.textContent = names[k]; if (nu - tik > 60) { tik = nu; sound("tick"); gs.fromTo(pin, { rotation: -16, svgOrigin: "124 0" }, { rotation: 0, duration: .3, ease: "elastic.out(1.3,.4)" }); } } } }, .15)
+        .set(wat, { opacity: 0 }, 0)
+        .call(() => { box.classList.add("raak"); L.forEach(c => c.classList.add("aan")); sound("radstop"); }, null, 3.05)
+        .fromTo(naam, { scale: 1 }, { scale: 1.45, duration: .5, ease: "back.out(2.4)", immediateRender: false }, 3.05)
+        .fromTo(wat, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .4, ease: "power3.out", immediateRender: false }, 3.3);
       return [box, tl];
     },
     nooit(gs) {
@@ -704,10 +706,16 @@ const Reveal = (() => {
   /** After the startup screen: plays it when this screen hasn't seen this version yet. */
   function maybe(gs) {
     const ask = params.get("reveal");
-    if (ask === "0" || (ask !== "1" && ((!all().length && !wish()) || params.get("splash") === "0"))) return;
+    if (ask === "0" || (ask !== "1" && ((!all().length && !wish() && !look()) || params.get("splash") === "0"))) return;
     if (typeof HA !== "undefined" && HA.embedded() && ask !== "1") return;   // a small card on a dashboard: not there
     if (!gs) return;   // reduced motion: the dashboard's "Wat is er nieuw" tells it too
-    const show = () => { if (ask === "1" || all().length) play(gs); }, go = () => wish() ? santa(gs, show) : show();
+    const show = () => { if (ask === "1" || all().length) play(gs); }, go = async () => {
+      if (look()) {
+        try { await Reveal.omslag(); } catch (e) { console.error(e); }
+        if (store.get("reveal_seen")) store.set("reveal_seen", store.get("reveal_seen") + ",glas");
+      }
+      if (wish()) santa(gs, show); else show();
+    };
     // The host can switch it off in the dashboard (Scherm & songtekst). Wait a moment for the Hub's first answer;
     // a screen without a Hub plays it. Switched off, it stays unseen: switched on again, it plays at the next start.
     const hub = typeof Hub !== "undefined" && Hub.revealOn, until = Date.now() + 3000;

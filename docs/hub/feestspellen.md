@@ -25,7 +25,7 @@ Wil je helemaal geen songteksten, zet dan **Songteksten op de schermen** uit. Da
 
 Wil je een rustig scherm, zet dan **Alleen de muziek** aan. De schermen tonen dan alleen het nummer, de songtekst en Hierna: geen QR-codes, geen berichten van gasten en geen pilletjes van spellen zoals bingo of stemmen. Wat je zelf op het scherm zet, zoals een mededeling, de pauze, een spelronde of het bedankscherm, komt er wel gewoon op. Gasten kunnen de gastenpagina nog openen, maar niet meer via een QR-code op het scherm.
 
-Zet je **Karaoke** aan, dan blijft de songtekst zoals hij is, maar licht elk woord even op in de kleur van de hoes op het moment dat het gezongen wordt. Songteksten geven alleen een tijd per regel, dus de woorden verdelen de tijd van hun regel naar hun lengte.
+Zet je **Karaoke** aan, dan blijft de songtekst zoals hij is, maar licht alleen het woord dat gezongen wordt op in de kleur van de hoes. Wat geweest is wordt wit, wat nog komt blijft gedimd. Songteksten geven alleen een tijd per regel, dus de woorden verdelen de tijd van hun regel naar hun lengte.
 
 Pauzeer je de muziek, dan tonen de schermen na een paar seconden een groot pauzeteken met **Muziek gepauzeerd**. Speelt de muziek weer, dan verdwijnt het vanzelf.
 
@@ -37,14 +37,20 @@ In het dashboard, onder **Decoratie** (een eigen onderdeel, ook in de kop), kies
   - **carnaval**: van zaterdag tot en met dinsdag voor Aswoensdag;
   - **Koningsdag**: de dag zelf en de avond ervoor;
   - **Halloween**: van 24 tot en met 31 oktober;
+  - **Sinterklaas**: van 1 tot en met 5 december;
   - **kerst**: van 19 tot en met 27 december;
   - **oud & nieuw**: van 28 december tot en met 2 januari.
-- **Kerst**: sneeuw, een snoer met lampjes en een kerstmuts op het logo.
-- **Oud & nieuw**: vuurwerk, gouden lampjes en een feesthoedje op het logo.
-- **Koningsdag**: oranje vlaggetjes, oranje confetti en een kroon op het logo.
-- **Carnaval**: rood-geel-groene vlaggetjes, confetti en een narrenkap op het logo.
-- **Halloween**: oranje en paarse lampjes, vleermuizen en een heksenhoed op het logo.
-- **Verjaardag**: gekleurde vlaggetjes, ballonnen en een feesthoedje op het logo. Deze kies je altijd zelf.
+- **Sinterklaas**: daken met een volle maan, Sinterklaas te paard en pepernoten op de schermen.
+- **Kerst**: sneeuw op de kaarten en een kerstman die overvliegt op de schermen.
+- **Oud & nieuw**: vuurwerk en gouden lampjes.
+- **Koningsdag**: oranje vlaggetjes, confetti en de koning zelf.
+- **Carnaval**: rood-geel-groene vlaggetjes en confetti.
+- **Halloween**: mist en vleermuizen.
+- **Verjaardag**: gekleurde vlaggetjes en ballonnen. Deze kies je altijd zelf.
+
+De gastenpagina krijgt een slinger en een hoedje op het logo in dezelfde stijl. Tikt een gast op het logo, dan komt er even iets van het thema langs, met het geluid van die dag.
+
+Een gast vult na het scannen eerst een naam in. Begint er een ronde, dan vult die vanzelf de hele telefoon. Met **Terug** gaat een gast terug naar de gewone pagina, en met **Spelen** onderin weer naar het spel.
 - **Geen**: nooit decoratie.
 
 Klik **Opslaan**: de schermen en de gastenpagina's volgen binnen een paar seconden. Met **Voorbeeld** speelt het dashboard de intro van de schermen af met de gekozen decoratie, zodat je ziet hoe het eruitziet zonder dat de schermen veranderen. Staat een apparaat op "minder beweging", dan staat alles stil.
