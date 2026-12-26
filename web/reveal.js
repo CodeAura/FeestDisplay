@@ -588,7 +588,7 @@ const Reveal = (() => {
   }
 
   // ---------- the whole show ----------
-  function play(gs, show) {
+  function play(gs, show, over) {
     show = show || { intro: `<div class="eyebrow">${fresh().length && fresh().length < ITEMS.length ? "Nieuw in FeestDisplay" : "Dit kun jij op het feest"}</div>` +
         `<div class="ver"><span class="old">${VERSION[0]}</span><span class="new">${VERSION[1]}</span></div>`,
       items: (all().length ? fresh() : ITEMS).map(([demo, title, line, epic]) => [DEMOS[demo] || null, title, line, epic, FULL[demo]]), show: SHOW, seen: ID(),
@@ -616,6 +616,7 @@ const Reveal = (() => {
     const end = () => {
       if (ended) return;
       ended = true;
+      if (over) over();
       if (show.seen) store.set("reveal_seen", show.seen);   // only once it was seen to the end: cut off, it plays again at the next start
       gs.to(root, { opacity: 0, duration: .7, ease: "power1.out", onComplete: () => { tl.kill(); if (big) big.kill(); root.remove(); } });
       document.body.classList.remove("blackout");
@@ -636,12 +637,12 @@ const Reveal = (() => {
     // The version rolls over: the old one slides up and away, the new one comes up from below.
     tl.from($(".eyebrow"), { y: "3cqh", opacity: 0, duration: .5, ease: "power3.out" }, 1.2)
       .from($(".ver"), { y: "4cqh", opacity: 0, duration: .5, ease: "power3.out" }, 1.25)
-      .from($(".ver .new"), { yPercent: 110, duration: .6, ease: "back.out(1.6)" }, 2.1);
+      .from($(".ver .new"), { yPercent: 110, duration: .6, ease: "back.out(1.6)" }, show.day ? 1.35 : 2.1);
     if ($(".ver .old")) tl.to($(".ver .old"), { yPercent: -110, duration: .45, ease: "power3.in" }, 1.8);
-    if ($(".lead")) tl.from($(".lead"), { opacity: 0, y: 16, duration: .6, ease: "power3.out" }, 2.4);
+    if ($(".lead")) tl.from($(".lead"), { opacity: 0, y: 16, duration: .6, ease: "power3.out" }, show.day ? 1.8 : 2.4);
     if ($(".helpers")) tl.from($(".helpers"), { opacity: 0, y: 16, duration: .6, ease: "power3.out" }, 2.2)
       .from(root.querySelectorAll(".helpers i"), { scale: 0, duration: .5, ease: "back.out(2.2)", stagger: .12 }, 2.3);
-    const go = $(".helpers") ? 5 : 3;   // names to read: the welcome stays two seconds longer
+    const go = $(".helpers") ? 6 : $(".lead") ? 5.4 : show.day ? 4.4 : 3;   // a name and a line of the host to read: the welcome stays longer
     tl
       // The logo goes to the corner, the intro leaves: the stage is free for the new things.
       .to($(".intro"), { y: "-6cqh", opacity: 0, duration: .5, ease: "power2.in" }, go)
@@ -709,7 +710,9 @@ const Reveal = (() => {
     if (ask === "0" || (ask !== "1" && ((!all().length && !wish() && !look()) || params.get("splash") === "0"))) return;
     if (typeof HA !== "undefined" && HA.embedded() && ask !== "1") return;   // a small card on a dashboard: not there
     if (!gs) return;   // reduced motion: the dashboard's "Wat is er nieuw" tells it too
-    const show = () => { if (ask === "1" || all().length) play(gs); }, go = async () => {
+    const klaar = () => document.body.classList.remove("straks");
+    document.body.classList.add("straks");   // a show is coming: the empty screen stays away until it is over
+    const show = () => { if (ask === "1" || all().length) play(gs, null, klaar); else klaar(); }, go = async () => {
       if (look()) {
         try { await Reveal.omslag(); } catch (e) { console.error(e); }
         if (store.get("reveal_seen")) store.set("reveal_seen", store.get("reveal_seen") + ",glas");
@@ -722,7 +725,7 @@ const Reveal = (() => {
     (function check() {
       const on = ask === "1" ? true : hub ? Hub.revealOn() : true;
       if (on === null && Date.now() < until) return setTimeout(check, 200);
-      if (on === false) return;
+      if (on === false) return klaar();
       // Not while the window is hidden or behind others (just after an update, say): then nobody sees it.
       if (document.visibilityState === "visible") return go();
       document.addEventListener("visibilitychange", function shown() {

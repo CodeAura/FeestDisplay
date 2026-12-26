@@ -1218,6 +1218,7 @@ const Hub = (() => {
     });
     const f = document.createElement("figure");
     f.className = "glass " + (Motion ? "g" : FLY[slideI % FLY.length]);
+    f.dataset.src = src;   // the light mode shows a canvas instead of the photo itself
     f.innerHTML = `<div class="ph"><img alt=""></div><figcaption><div><b></b><span></span></div><i></i></figcaption>`;
     // The light mode: one copy as big as it is shown. The photo itself is several times larger, and a tv makes it smaller
     // again for every step of the slow zoom.
@@ -1354,8 +1355,9 @@ const Hub = (() => {
     const sh = $("slidetop").querySelector(".held"), paused = !$("slides").hidden && !b && !!now && !now.playing;
     if (sh.hidden === paused) {
       sh.hidden = !paused;
+      const uur = new Date(Date.now() + offset).getHours();   // the photos of today, tonight or last night
+      sh.querySelector("span").textContent = `Ondertussen: de foto's van ${uur < 6 ? "vannacht" : uur < 18 ? "vandaag" : "vanavond"}`;
       $("slides").classList.toggle("paused", paused);
-      if (paused && Motion) Motion.from(sh, { y: "-12cqh", opacity: 0, duration: .8, ease: "back.out(1.4)" });
     }
     if (!sb.hidden) {
       const left = b.until - (Date.now() + offset);

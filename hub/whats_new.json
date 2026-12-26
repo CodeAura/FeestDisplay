@@ -1,8 +1,37 @@
 {
-  "version": "6.0.0",
-  "title": "Een heel nieuw scherm",
-  "lead": "De grootste update ooit: alle schermen, spellen, meldingen en decoraties zijn opnieuw ontworpen, met eigen animaties en geluiden.",
+  "version": "6.0.1",
+  "title": "De puntjes op de i",
+  "lead": "Het scherm zonder muziek, de welkomstshow en de slideshow zijn mooier, en alle teksten passen weer op het scherm.",
   "releases": [
+    {
+      "version": "6.0.1",
+      "items": [
+        [
+          "sparkles",
+          "Een mooier scherm zonder muziek",
+          "Speelt er niets, dan zie je alleen het logo en Zet muziek aan in Spotify, op een groene achtergrond die beweegt.",
+          "sfeer"
+        ],
+        [
+          "party-popper",
+          "Welkomstshow verbeterd",
+          "De teksten bij Welkom bij zijn terug, en lange namen passen op het scherm. De updateshow vertelt bij elke stap wat er nieuw is.",
+          "gasten"
+        ],
+        [
+          "images",
+          "Slideshow met een mooi einde",
+          "Speelt de muziek verder, dan vallen de foto's op een stapel en draait de bovenste om naar de hoes. Bij pauze staat er een nieuwe melding boven de foto's.",
+          "gasten"
+        ],
+        [
+          "list-music",
+          "Zo meteen zonder witte rand",
+          "Het blokje vult zich met de kleuren van de volgende hoes en valt niet meer over de afspeelbalk.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.0.0",
       "items": [

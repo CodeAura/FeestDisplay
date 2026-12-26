@@ -1119,22 +1119,6 @@ addEventListener("storage", e => {
 });
 store.del("jam");   // a Jam link this screen kept itself (before 5.1.1); the Jam now comes from the dashboard only
 
-/** The logo above "Zet muziek aan": it pops in and then floats gently, only while nothing plays. */
-const idleFloat = Motion && Motion.timeline({ repeat: -1, yoyo: true, paused: true })
-  .to("#idlemark", { y: "-2cqh", rotation: 3, duration: 2.4, ease: "sine.inOut" })
-  .to("#idlemark .px", { scale: 1.25, transformOrigin: "50% 50%", duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
-let idleShown = false;
-function idleMotion() {
-  const idle = document.body.classList.contains("idle");
-  if (!Motion || idle === idleShown) return;
-  idleShown = idle;
-  if (idle) {
-    Motion.fromTo("#idlemark", { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: .9, ease: "back.out(1.7)" });
-    idleFloat.play();
-  } else idleFloat.pause();
-}
-setInterval(idleMotion, 500);
-
 // ---------- start ----------
 (async () => {
   if (params.get("kiosk") === "1") document.body.classList.add("kiosk");
