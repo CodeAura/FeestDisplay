@@ -1866,7 +1866,7 @@ class Hub:
                 if "karaoke" in b:
                     self.cfg["karaoke"] = bool(b["karaoke"])
                 if "lyric_delay" in b:
-                    self.cfg["lyric_delay"] = max(0, min(5000, int(b["lyric_delay"])))
+                    self.cfg["lyric_delay"] = max(-3000, min(5000, int(b["lyric_delay"])))
                 if "vote_on" in b:
                     self.cfg["vote_on"] = bool(b["vote_on"])   # in DJ Mode the DJ page shows the votes
                 if "vote_needed" in b:

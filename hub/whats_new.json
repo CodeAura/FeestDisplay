@@ -1,8 +1,25 @@
 {
-  "version": "6.1.2",
-  "title": "Badges en hoeskleuren",
-  "lead": "Host en Hulp hebben een eigen badge, en de gastenpagina kleurt mee met de hoes.",
+  "version": "6.1.3",
+  "title": "Songtekst op tijd",
+  "lead": "Elke regel staat klaar voordat hij gezongen wordt, en je kunt de songtekst nu ook eerder zetten.",
   "releases": [
+    {
+      "version": "6.1.3",
+      "items": [
+        [
+          "mic-vocal",
+          "Regels komen eerder",
+          "Een nieuwe regel is leesbaar op het moment dat hij gezongen wordt. Bij karaoke lichten de woorden op de maat op.",
+          "sfeer"
+        ],
+        [
+          "sliders-horizontal",
+          "Songtekst eerder of later",
+          "Loopt de tekst niet gelijk met je speaker? Zet hem tot 2 seconden eerder of tot 3 seconden later.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.1.2",
       "items": [

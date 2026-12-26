@@ -1487,13 +1487,14 @@
     <label class="check"><input type="checkbox" id="p-lyrics"> Songteksten op de schermen</label>
     <label class="check"><input type="checkbox" id="p-karaoke"> Karaoke: elk woord licht op als het gezongen wordt</label>
     <label class="check"><input type="checkbox" id="p-clean"> Alleen de muziek: geen QR-codes, berichten of spellen in beeld</label>
-    <details class="more"><summary>Loopt de songtekst voor?</summary>
-    <label for="p-lyric">Songtekst later tonen</label>
+    <details class="more"><summary>Loopt de songtekst voor of achter?</summary>
+    <label for="p-lyric">Songtekst eerder of later</label>
     <select id="p-lyric">
-      <option value="0">Niet</option><option value="500">0,5 seconde</option><option value="1000">1 seconde</option>
-      <option value="1500">1,5 seconde</option><option value="2000">2 seconden</option><option value="3000">3 seconden</option>
+      <option value="-2000">2 seconden eerder</option><option value="-1500">1,5 seconde eerder</option><option value="-1000">1 seconde eerder</option><option value="-500">0,5 seconde eerder</option>
+      <option value="0">Gelijk met Spotify</option>
+      <option value="500">0,5 seconde later</option><option value="1000">1 seconde later</option><option value="1500">1,5 seconde later</option><option value="2000">2 seconden later</option><option value="3000">3 seconden later</option>
     </select>
-    <p class="hint">Loopt de tekst voor op wat je hoort? Spotify meldt de plek in het nummer iets eerder dan je speaker hem laat horen.</p>
+    <p class="hint">Komt de tekst te laat, kies dan <b>eerder</b>. Loopt hij voor op wat je hoort, kies dan <b>later</b>. Het verschilt per speaker en geldt voor alle schermen.</p>
     </details>
     <div class="row"><button class="go" id="p-save">Opslaan</button></div>
     <div class="msg" id="p-msg"></div>

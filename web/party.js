@@ -42,8 +42,10 @@ function position() {
 
 /** Until then the Hub's account decides what this screen shows (the account the music comes from). */
 let hubMusicUntil = 0;
-/** The Hub's "Songtekst later tonen", in ms: the speaker plays later than Spotify reports. */
+/** The Hub's "Songtekst eerder of later", in ms: above 0 the lyrics wait, below 0 they come sooner. */
 let lyricDelay = 0;
+/** A new line needs about a quarter of a second to glide in: it starts this much sooner, so it can be read when it is sung. */
+const LINE_LEAD = 300;
 /** The song from this screen's own source (its Spotify login, Home Assistant): only when the Hub has none. */
 function setOwn(track) {
   if (Date.now() < hubMusicUntil) return;
@@ -504,7 +506,7 @@ function sparksOff(line) {
 /** Karaoke (switched on in the dashboard): the line stays as it is, and each word lights up in the colour of the
  *  cover as it is sung. Lyrics only give a time per line, so the words share the line's time by their length; the
  *  last word comes a little before the next line. */
-function karaoke(index, ahead) {
+function karaoke(index, sungAt) {
   const cur = lyricEls[1], s = lyr.lines[index];
   if (!document.body.classList.contains("karaoke") || !s) return;
   if (!cur.querySelector(".w")) {   // showLines put the line in as plain text: once in words
@@ -517,7 +519,7 @@ function karaoke(index, ahead) {
     }));
   }
   const start = lyr.times[index], next = lyr.times[index + 1] ?? start + 4000;
-  const sung = (ahead - start) / (Math.min(next - start, 8000) * .85) * s.length;
+  const span = Math.min(next - start, 8000), sung = (sungAt - start) / Math.max(200, Math.min(span * .85, span - LINE_LEAD - 100)) * s.length;
   let at = 0;
   for (const w of cur.querySelectorAll(".w")) {
     at = s.indexOf(w.textContent, at);
@@ -540,14 +542,13 @@ setInterval(() => {
   const p = position();
   if (now.durationMs > 0) $("bar").firstElementChild.style.width = (p / now.durationMs) * 100 + "%";
   if (!lyr.synced || lyr.key !== now.key) return;
-  // No head start: the speaker already plays later than Spotify reports, a head start made every line early.
-  const ahead = p - lyricDelay;
+  const sungAt = p - lyricDelay, ahead = sungAt + LINE_LEAD;
   let index = -1;
   for (let i = 0; i < lyr.times.length && lyr.times[i] <= ahead; i++) index = i;
   // Back by less than a second is a correction, not a seek: the line stays instead of flicking back and forth.
   if (index < lyr.shown && lyr.times[lyr.shown] - ahead < 1000) return;
   if (index !== lyr.shown) { lyr.shown = index; showLines(index); }
-  karaoke(index, ahead);
+  karaoke(index, sungAt);   // the words light up on the beat, without the head start
 }, TICK_MS);
 
 // ---------- Spotify (Web API, authorization code with PKCE) ----------

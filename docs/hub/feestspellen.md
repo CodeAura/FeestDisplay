@@ -19,7 +19,7 @@ De feestspellen werken met het Spotify-account dat je aan de Hub hebt gekoppeld.
 
 Bij **Komende nummers op het scherm** kies je **Geen**, **1** (alleen "Hierna") of **3**. De schermen tonen dan zoveel nummers uit de wachtrij van je Spotify-account, elk met zijn hoes in een rondje.
 
-Loopt de songtekst voor op wat je hoort? Kies bij **Songtekst later tonen** 0,5 tot 3 seconden. Spotify meldt de plek in het nummer net iets eerder dan je speaker hem laat horen; met deze instelling wachten alle schermen even.
+Loopt de songtekst niet gelijk met wat je hoort? Open **Loopt de songtekst voor of achter?** en kies bij **Songtekst eerder of later** tot 2 seconden eerder of tot 3 seconden later. Het verschilt per speaker en geldt voor alle schermen.
 
 Wil je helemaal geen songteksten, zet dan **Songteksten op de schermen** uit. Dat geldt voor alle schermen; berichten van gasten blijven wel zichtbaar.
 

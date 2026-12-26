@@ -492,7 +492,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
     def __init__(self, cfg: dict):
         self.cfg = cfg
         cfg.setdefault("upnext", 3)          # how many upcoming songs the screens show
-        cfg.setdefault("lyric_delay", 0)     # ms the lyrics wait: what you hear comes later than Spotify reports
+        cfg.setdefault("lyric_delay", 0)     # ms the lyrics wait (below 0: come sooner) against what Spotify reports
         cfg.setdefault("vote_on", False)     # skip votes from the guests' phones
         cfg.setdefault("vote_needed", 3)
         cfg.setdefault("msg_on", False)      # guests may send messages
