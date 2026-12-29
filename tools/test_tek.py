@@ -77,6 +77,13 @@ assert p.tek_ink(other, i, 3, [["c"]]).get("over") and p.tek_ink(me, "zz", 3, [[
 r = p.tek_ink(me, i, 3, [["s", 0, 0, *([5] * P.TEK_INK_MAX)]])
 assert r == {"ok": False, "full": True, "n": 3}
 assert p.tek_ink_from(i, 2) == {"id": i, "n": 3, "ink": [["u"]]} and p.tek_ink_from("zz", 0)["n"] == 0
+# The phone, the screen and the Hub have the same pens.
+import re  # noqa: E402
+root = pathlib.Path(__file__).resolve().parents[1]
+pens = [re.search(r'\["#1b1f1c", "#d93a32"[^\]]*\]', (root / f).read_text("utf-8"))[0] for f in ("hub/guest.html", "web/hub.js")]
+assert pens[0] == pens[1] and len(json.loads(pens[0])) == P.TEK_COLORS == len(set(json.loads(pens[0])))
+order = json.loads(re.search(r"const ORDER = (\[[^\]]*\])", (root / "hub/guest.html").read_text("utf-8"))[1])
+assert sorted(order) == list(range(P.TEK_COLORS))
 print("ok  tekening")
 
 # Guessing: faster is more, never who draws, everyone has it: over at once.

@@ -1,8 +1,19 @@
 {
-  "version": "6.4.0",
-  "title": "Verrassing!",
-  "lead": "Verras een jarige, een bruidspaar of wie je maar wilt, op alle schermen tegelijk.",
+  "version": "6.4.1",
+  "title": "Meer kleur",
+  "lead": "Tekenen en raden heeft nu 23 kleuren.",
   "releases": [
+    {
+      "version": "6.4.1",
+      "items": [
+        [
+          "pencil",
+          "Meer kleuren bij Tekenen en raden",
+          "Je tekent nu met 23 kleuren in plaats van 8, zoals roze, turquoise, lichtblauw en huidskleur.",
+          "spellen"
+        ]
+      ]
+    },
     {
       "version": "6.4.0",
       "items": [

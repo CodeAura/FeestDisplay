@@ -346,7 +346,7 @@ const Hub = (() => {
   /** Tekenen en raden: the drawing, live. The Hub keeps a log of strokes; while someone draws the screen asks for what
    *  is new about three times a second. The guest page draws the same log (hub/guest.html: Draw): same pens there. */
   const Ink = (() => {
-    const COLORS = ["#1b1f1c", "#d93a32", "#f08a24", "#f3c623", "#3f9b52", "#2f7fd0", "#7b4fb8", "#8a5a34", "#f6f7f2"], WIDTHS = [6, 14, 34];
+    const COLORS = ["#1b1f1c", "#d93a32", "#f08a24", "#f3c623", "#3f9b52", "#2f7fd0", "#7b4fb8", "#8a5a34", "#f6f7f2", "#5d6460", "#b4bab5", "#8c1d2f", "#f58b7c", "#f49ac1", "#e2388f", "#f3c9a5", "#d9b98a", "#fae68a", "#a4cf3a", "#1f5c37", "#27b0a6", "#8ccdf0", "#1f3a7d", "#bca0e4"], WIDTHS = [6, 14, 34];
     let id = "", n = 0, strokes = [], canvas = null, timer = 0;
     function line(s, from = 0) {
       const g = canvas.getContext("2d");

@@ -226,7 +226,7 @@ Kiest de gast niet op tijd, of klik je na **2 minuten** nog niets, dan verdwijnt
 Eén gast tekent op de telefoon, de tekening verschijnt live op de tv, en de rest raadt wat het is. Klik bij **Tekenen en raden** op **Starten**. Wie ook wil tekenen, zet op de gastenpagina **Ik wil ook tekenen** aan. Raden mag iedereen.
 
 1. Klik op **Volgende tekenaar**. De Hub kiest iemand die mee wil tekenen en de gastenpagina nu open heeft. Wie het minst aan de beurt was, gaat eerst.
-2. Die gast kiest binnen **25 seconden** een van drie woorden, en tekent dan **80 seconden** met de vinger. Er zijn acht kleuren, drie diktes, een gum, en knoppen om terug te gaan of alles te wissen.
+2. Die gast kiest binnen **25 seconden** een van drie woorden, en tekent dan **80 seconden** met de vinger. Er zijn 23 kleuren, drie diktes, een gum, en knoppen om terug te gaan of alles te wissen.
 3. De anderen typen op hun telefoon wat ze zien. Een tikfout in een langer woord mag. Op het scherm staan streepjes voor de letters, en in de laatste **30 seconden** ook de eerste letter.
 4. Is de tijd om, of heeft iedereen met de gastenpagina open het goed, dan staan het woord en de snelste raders op het scherm.
 

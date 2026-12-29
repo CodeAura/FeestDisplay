@@ -226,7 +226,7 @@
   #tek .word.hint { white-space: pre-wrap; letter-spacing: .28em; margin: 6px 0; }
   #tek .status { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 4px 0 10px; }
   #tek .status small { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #tek-pens { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 10px 0 8px; }
+  #tek-pens { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px 4px; margin: 10px 0 8px; }
   #tek-pens button { display: grid; place-items: center; padding: 0; min-width: 0; height: 40px; background: transparent; border-radius: 8px; }
   #tek-pens i { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #ffffff59; }
   #tek-pens button[aria-pressed="true"] { background: #ffffff1f; }
@@ -1751,12 +1751,13 @@ $("wod-self").onclick = e => { const b = e.target.closest("button[data-c]"); if 
 // The paper of who draws. What the finger does goes into a log of strokes and undo's; the part the Hub hasn't got yet
 // follows it about three times a second, one request at a time, and the screens draw the same log (web/hub.js: Ink).
 const Draw = (() => {
-  const COLORS = ["#1b1f1c", "#d93a32", "#f08a24", "#f3c623", "#3f9b52", "#2f7fd0", "#7b4fb8", "#8a5a34", "#f6f7f2"];
-  const NAMES = ["Zwart", "Rood", "Oranje", "Geel", "Groen", "Blauw", "Paars", "Bruin", "Gum"];
+  const COLORS = ["#1b1f1c", "#d93a32", "#f08a24", "#f3c623", "#3f9b52", "#2f7fd0", "#7b4fb8", "#8a5a34", "#f6f7f2", "#5d6460", "#b4bab5", "#8c1d2f", "#f58b7c", "#f49ac1", "#e2388f", "#f3c9a5", "#d9b98a", "#fae68a", "#a4cf3a", "#1f5c37", "#27b0a6", "#8ccdf0", "#1f3a7d", "#bca0e4"];   // the same list as in web/hub.js; a new one goes at the end, 8 stays the eraser
+  const NAMES = ["Zwart", "Rood", "Oranje", "Geel", "Groen", "Blauw", "Paars", "Bruin", "Gum", "Donkergrijs", "Lichtgrijs", "Bordeaux", "Zalm", "Roze", "Felroze", "Huid", "Beige", "Lichtgeel", "Limoen", "Donkergroen", "Turquoise", "Lichtblauw", "Donkerblauw", "Lila"];
+  const ORDER = [0, 9, 10, 7, 16, 15, 17, 3, 11, 1, 12, 2, 13, 14, 23, 6, 19, 4, 18, 20, 21, 5, 22, 8];   // side by side by hue, the eraser last
   const WIDTHS = [6, 14, 34], c = $("tek-paper"), g = c.getContext("2d");
   let id = "", strokes = [], log = [], sent = 0, tried = 0, busy = false, down = false, at = null, color = 0, width = 1, part = null;
-  $("tek-pens").innerHTML = COLORS.map((x, i) => `<button data-c="${i}" aria-label="${NAMES[i]}" title="${NAMES[i]}"><i style="background:${i === 8
-    ? "linear-gradient(135deg, #f6f7f2 42%, #d93a32 43% 57%, #f6f7f2 58%)" : x}"></i></button>`).join("");
+  $("tek-pens").innerHTML = ORDER.map(i => `<button data-c="${i}" aria-label="${NAMES[i]}" title="${NAMES[i]}"><i style="background:${i === 8
+    ? "linear-gradient(135deg, #f6f7f2 42%, #d93a32 43% 57%, #f6f7f2 58%)" : COLORS[i]}"></i></button>`).join("");
   const pens = () => {
     $("tek-pens").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.c === color)));
     document.querySelectorAll("#tek [data-w]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.w === width)));
