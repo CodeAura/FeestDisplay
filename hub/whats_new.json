@@ -1,8 +1,19 @@
 {
-  "version": "6.1.14",
-  "title": "Alles bij elkaar",
-  "lead": "Het stemmen en de afspeellijst staan in het dashboard bij elkaar.",
+  "version": "6.1.15",
+  "title": "Altijd verbonden",
+  "lead": "Het scherm op een Mac blijft verbonden met de Hub.",
   "releases": [
+    {
+      "version": "6.1.15",
+      "items": [
+        [
+          "wifi",
+          "Mac vindt de Hub",
+          "Op een Mac zei het scherm soms dat de Hub niet antwoordt, omdat macOS Chrome tegenhield. Het scherm haalt nu alles op via de FeestDisplay-app.",
+          "overzicht"
+        ]
+      ]
+    },
     {
       "version": "6.1.14",
       "items": [

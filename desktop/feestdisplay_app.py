@@ -11,6 +11,7 @@ http://127.0.0.1:8769/index.html), and it listens on this computer only.
 """
 import concurrent.futures
 import functools
+import http.client
 import http.server
 import json
 import os
@@ -24,6 +25,7 @@ import sys
 import threading
 import time
 import tkinter as tk
+import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
@@ -31,6 +33,7 @@ import webbrowser
 PORT = 8769
 URL = f"http://127.0.0.1:{PORT}/index.html"
 APP = "FeestDisplay"
+OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # the home network: never through a proxy
 
 
 def use_trusted_certificates():
@@ -91,16 +94,49 @@ def flatpak_profile(app: str) -> pathlib.Path:
     return base / "spotiparty" if (base / "spotiparty").exists() else base / "feestdisplay"
 
 
+# On a Mac the screen's window is Chrome, and macOS only lets a program onto the home network once it is allowed to
+# (Privacy, Local Network). Chrome often is not, and then the screen says the Hub doesn't answer while this app reaches it
+# fine. So there the window asks this app, and the app passes it on: only what a screen reads.
+VIA_APP = platform.system() == "Darwin"
+SCREEN_PATHS = ("/api/screen", "/api/cover", "/api/ink", "/api/race", "/api/pijl")
+
+
+def hub_for_window() -> str:
+    """The address the screen's window uses for the Hub elsewhere."""
+    return "" if not REMOTE else f"127.0.0.1:{PORT}" if VIA_APP else REMOTE.addr
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
-        if self.path.split("?")[0] != "/hub-address":
+        path = self.path.split("?")[0]
+        if VIA_APP and REMOTE and (path in SCREEN_PATHS or re.fullmatch(r"/foto/[0-9a-f]{16}\.jpg", path)):
+            return self.pass_on()
+        if path != "/hub-address":
             return super().do_GET()
-        body = json.dumps({"hub": REMOTE.addr if REMOTE else ""}).encode()
+        body = json.dumps({"hub": hub_for_window(), "at": REMOTE.addr if REMOTE else ""}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def pass_on(self):
+        """Ask the Hub elsewhere the same, and give its answer. No answer: 502."""
+        try:
+            with OPENER.open(f"http://{REMOTE.addr}{self.path}", timeout=4) as r:
+                code, kind, body = r.status, r.headers.get("Content-Type", ""), r.read()
+        except urllib.error.HTTPError as e:
+            code, kind, body = e.code, e.headers.get("Content-Type", ""), e.read()
+        except (OSError, ValueError, http.client.HTTPException):
+            code, kind, body = 502, "application/json", b"{}"
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", kind or "application/octet-stream")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        except OSError:
+            pass   # the window was closed meanwhile
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
@@ -248,7 +284,7 @@ SCREEN_URL = URL + "?fs=1"   # with &hub=... when this PC is a screen of another
 def open_window():
     global SCREEN_URL
     if REMOTE:   # where the Hub is now
-        SCREEN_URL = f"{URL}?" + urllib.parse.urlencode({"fs": "1", "hub": REMOTE.addr, "name": platform.node() or "PC"})
+        SCREEN_URL = f"{URL}?" + urllib.parse.urlencode({"fs": "1", "hub": hub_for_window(), "name": platform.node() or "PC"})
     browser = find_browser()
     if browser:
         # A profile of its own: the Spotify login and settings stay with FeestDisplay, apart from your normal browser.
@@ -475,7 +511,7 @@ def main():
     remote = REMOTE.addr if REMOTE else None   # "ip:port" of the Hub this computer is a screen of
     hub, hub_busy = None, None
     if remote:
-        SCREEN_URL = f"{URL}?" + urllib.parse.urlencode({"fs": "1", "hub": remote, "name": platform.node() or "PC"})
+        SCREEN_URL = f"{URL}?" + urllib.parse.urlencode({"fs": "1", "hub": hub_for_window(), "name": platform.node() or "PC"})
     else:
         # Right after an update the old FeestDisplay may still be letting go of port 8770: try a few seconds.
         for _ in range(12):

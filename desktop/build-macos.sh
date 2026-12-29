@@ -63,6 +63,9 @@ if [ -n "$VERSION" ]; then
   echo "→ Versie $VERSION"
 fi
 
+# What macOS shows when it asks whether FeestDisplay may use the home network.
+/usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string FeestDisplay zoekt de Hub en de schermen op je eigen netwerk." "$OUT/FeestDisplay.app/Contents/Info.plist"
+
 # Ad-hoc signature over the whole bundle: macOS then remembers "allow incoming connections" (the Hub on :8770)
 # instead of asking at every start. Not an Apple Developer ID: the first start still needs "Open anyway".
 codesign --force --deep --sign - "$OUT/FeestDisplay.app"

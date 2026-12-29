@@ -29,6 +29,7 @@ const Hub = (() => {
   }
   function name() { return params.get("name") || store.get("screen_name") || defaultName(); }
 
+  let hubAt = "";   // where the Hub really is, when the desktop app passes everything on
   let moved = "";   // the desktop app found the Hub at another address, or the host picked another one there
   function base() {
     let u = moved || params.get("hub") || store.get("hub_url");
@@ -81,8 +82,8 @@ const Hub = (() => {
 
   let polls = 0;
   async function poll() {
-    if (location.port === "8769" && params.get("hub") && polls++ % 5 === 4) {   // the desktop app knows where the Hub is now
-      try { moved = (await (await fetch("/hub-address", { cache: "no-store" })).json()).hub || moved; } catch {}
+    if (location.port === "8769" && params.get("hub") && (polls++ % 5 === 4 || polls === 1)) {   // the desktop app knows where the Hub is now
+      try { const a = await (await fetch("/hub-address", { cache: "no-store" })).json(); moved = a.hub || moved; hubAt = a.at || ""; } catch {}
     }
     const b = base();
     if (!b) { apply(null); status = ""; hubDown("Geen Hub-adres ingesteld: druk op S (of het tandwiel) en vul het in bij Hub."); return; }
@@ -99,6 +100,7 @@ const Hub = (() => {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000), sent = Date.now();
       const r = await fetch(`${b}/api/screen?${q}`, { cache: "no-store", signal: ctl.signal });
       clearTimeout(t);
+      if (r.status === 502) throw 0;   // the desktop app could not reach the Hub
       const got = Date.now(), d = await r.json();
       offset = d.now - (sent + got) / 2;   // the Hub's clock read halfway the round trip, not when the answer came in
       fails = 0;
@@ -116,8 +118,9 @@ const Hub = (() => {
     } catch {
       if (++fails >= 3) {
         apply(null);
-        status = `Geen Hub gevonden op ${b}.`;
-        hubDown(`${b.replace(/^https?:\/\//, "")} antwoordt niet. We zoeken door. Staat de Hub aan?`);
+        const where = (b === location.origin && hubAt) || b.replace(/^https?:\/\//, "");
+        status = `Geen Hub gevonden op ${where}.`;
+        hubDown(`${where} antwoordt niet. We zoeken door. Staat de Hub aan?`);
       }
     }
   }
@@ -1432,7 +1435,7 @@ const Hub = (() => {
   }
 
   function fillSettings() {
-    $("hub-url").value = params.get("hub") || store.get("hub_url");
+    $("hub-url").value = hubAt || params.get("hub") || store.get("hub_url");
     $("screen-name").value = store.get("screen_name");
     $("screen-name").placeholder = defaultName();
     msg("hub-msg", status, /Geen|blokkeert/.test(status));

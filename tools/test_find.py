@@ -102,6 +102,41 @@ with tempfile.TemporaryDirectory() as d:
     assert App.own_pin()
 print("ok  verhuizen")
 
+# On a Mac the screen's window asks the app, which passes only a screen's own questions on to the Hub.
+import http.server  # noqa: E402
+import urllib.error  # noqa: E402
+asked = []
+class Far(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        asked.append((self.path, self.headers["Host"]))
+        self.send_response(404 if "weg" in self.path else 200); self.send_header("Content-Type", "application/x"); self.end_headers(); self.wfile.write(b"hoi")
+    def log_message(self, *a): pass
+far = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Far)
+app = http.server.ThreadingHTTPServer(("127.0.0.1", 0), App.functools.partial(App.Handler, directory=str(App.web_root())))
+for s in (far, app):
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+def get(path):
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{app.server_port}{path}", timeout=8) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+at = f"127.0.0.1:{far.server_port}"
+App.REMOTE, App.VIA_APP = App.Remote(at, "Server"), True
+assert json.loads(get("/hub-address")[1]) == {"hub": f"127.0.0.1:{App.PORT}", "at": at}
+assert get("/api/screen?id=a&name=b%20c") == (200, b"hoi") and asked[-1] == ("/api/screen?id=a&name=b%20c", at)
+assert get("/foto/0123456789abcdef.jpg") == (200, b"hoi") and get("/api/cover?n=weg")[0] == 404
+n = len(asked)
+assert get("/api/admin/state")[0] == 404 and get("/foto/../hub.json")[0] == 404 and get("/index.html")[0] == 200 and len(asked) == n   # nothing else
+far.shutdown(); far.server_close()
+assert get("/api/race")[0] == 502                  # the Hub is off: the screen says so
+App.VIA_APP = False
+assert json.loads(get("/hub-address")[1])["hub"] == at and get("/api/screen")[0] == 404   # Windows and Linux: straight to the Hub
+App.REMOTE = None
+assert json.loads(get("/hub-address")[1]) == {"hub": "", "at": ""}
+app.shutdown(); app.server_close()
+print("ok  via de app")
+
 # No other Hub on the network: the whole of it is knocked on less and less; one found: every five minutes again.
 scans, found = [], {}
 F.scan, F.broadcast = lambda: scans.append(1) or dict(found), lambda: {}
