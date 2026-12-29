@@ -1,8 +1,19 @@
 {
-  "version": "6.1.13",
-  "title": "Scherp gestemd",
-  "lead": "Stemmen op het volgende nummer loopt soepel, met scherpe hoezen.",
+  "version": "6.1.14",
+  "title": "Alles bij elkaar",
+  "lead": "Het stemmen en de afspeellijst staan in het dashboard bij elkaar.",
   "releases": [
+    {
+      "version": "6.1.14",
+      "items": [
+        [
+          "list-music",
+          "Stemmen en afspeellijst bij elkaar",
+          "De afspeellijst voor de spellen staat nu op de pagina Muziek, in dezelfde kaart als \"Stem het volgende nummer\". Muziekbingo gebruikt dezelfde lijst.",
+          "muziek"
+        ]
+      ]
+    },
     {
       "version": "6.1.13",
       "items": [

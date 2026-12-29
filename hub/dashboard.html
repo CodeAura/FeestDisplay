@@ -618,6 +618,7 @@
     background: #a1cca51f; color: #e3f1e4; font-size: 14px; }
   .jam-alert .ic { flex: none; margin-top: 2px; }
   .gm[hidden] { display: none; }
+  .nx-list { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; } .nx-list h3 { margin: 0 0 4px; } body.djmode .nx-list { margin-top: 0; }
   .jam-alert[hidden] { display: none; }   /* display: flex above would otherwise win over the hidden attribute */
   /* Wat is er nieuw: once after an update, in this browser */
   /* Updates: only when a newer version is ready, as an overlay like "Wat is er nieuw". */
@@ -1101,7 +1102,7 @@
         <div class="msg" id="bg-msg"></div>
       </div>
       <details name="game"><summary>Uitleg</summary>
-        <p>Op elke kaart staan 16 titels uit de afspeellijst hieronder. Een volle rij, kolom of diagonaal is bingo: 150 punten voor
+        <p>Op elke kaart staan 16 titels uit de <a href="#muziek" class="naar-lijst" style="color:var(--accent)">afspeellijst voor de spellen</a>, die je op de pagina Muziek kiest. Een volle rij, kolom of diagonaal is bingo: 150 punten voor
           de eerste, 100 voor de tweede, daarna 50. Speel de lijst in Spotify op shuffle, dan komen de nummers langs.</p>
       </details>
     </article>
@@ -1113,15 +1114,6 @@
       <div id="sc-board"></div>
       <div class="row"><button id="sc-stand">Tussenstand tonen</button><button class="go" id="sc-show">Winnaar tonen</button><button id="q-reset">Nieuw feest</button></div>
       <div class="msg" id="sc-msg"></div>
-    </div>
-    <div class="gm">
-      <h2><i data-icon="list-music"></i>Afspeellijst voor de spellen <small id="pl-now"></small></h2>
-      <p>Muziekbingo en Stem het volgende nummer kiezen hun nummers uit deze lijst.</p>
-      <div class="row"><select id="pl-list"><option value="">Kies een van je afspeellijsten…</option></select>
-        <button id="pl-load">Ophalen</button></div>
-      <input id="pl-link" autocomplete="off" spellcheck="false" placeholder="Of plak een link: https://open.spotify.com/playlist/...">
-      <div class="row"><button class="go" id="pl-use">Deze afspeellijst gebruiken</button></div>
-      <div class="msg" id="pl-msg"></div>
     </div>
     </div>
   </section>
@@ -1422,17 +1414,27 @@
         In DJ Mode gaan verzoeken naar de DJ-pagina; hier kun je dan ook kiezen.</p>
     </details>
   </section>
-  <section id="s-next" class="no-dj">
-    <div class="show flat" aria-hidden="true"><div class="scene" data-demo="next" aria-hidden="true"></div></div>
-    <h2><i data-icon="vote"></i>Stem het volgende nummer</h2>
-    <p>Gasten kiezen uit drie nummers. De winnaar komt in de wachtrij.</p>
-    <div class="live-box" id="nx-live"></div>
-    <div class="row"><button class="go" id="nx-toggle">Starten</button></div>
-    <div class="msg" id="nx-msg"></div>
-    <details class="more"><summary>Uitleg</summary>
-      <p>De stemming vult het hele scherm en duurt 15 seconden. Wie op de winnaar stemde, krijgt 10 punten. De nummers komen uit de
-        <a href="#spellen" data-p="spellen" style="color:var(--accent)">afspeellijst voor de spellen</a>.</p>
-    </details>
+  <section id="s-next">
+    <div class="no-dj">
+      <div class="show flat" aria-hidden="true"><div class="scene" data-demo="next" aria-hidden="true"></div></div>
+      <h2><i data-icon="vote"></i>Stem het volgende nummer</h2>
+      <p>Gasten kiezen uit drie nummers van je afspeellijst. De winnaar komt in de wachtrij.</p>
+      <div class="live-box" id="nx-live"></div>
+      <div class="row"><button class="go" id="nx-toggle">Starten</button></div>
+      <div class="msg" id="nx-msg"></div>
+      <details class="more"><summary>Uitleg</summary>
+        <p>De stemming vult het hele scherm en duurt 15 seconden. Wie op de winnaar stemde, krijgt 10 punten.</p>
+      </details>
+    </div>
+    <div class="nx-list">
+      <h3>Afspeellijst voor de spellen</h3>
+      <p id="pl-now"></p>
+      <div class="row"><select id="pl-list" aria-label="Afspeellijst"><option value="">Kies een van je afspeellijsten…</option></select>
+        <button id="pl-load">Ophalen</button></div>
+      <input id="pl-link" autocomplete="off" spellcheck="false" placeholder="Of plak een link: https://open.spotify.com/playlist/...">
+      <div class="row"><button class="go" id="pl-use">Deze afspeellijst gebruiken</button></div>
+      <div class="msg" id="pl-msg"></div>
+    </div>
   </section>
   <section id="s-skip">
     <h2><i data-icon="thumbs-down"></i>Skip-stemmen <small id="v-live"></small></h2>
@@ -2223,7 +2225,7 @@ const Search = (() => {
   const WORDS = {
     "s-screens": "tv televisie beeldscherm koppelen offline lichte stand", "p-charts": "statistieken grafiek cijfers", "do": "snelkoppeling",
     "s-music": "spotify account volume liedje afspelen virtualdj dj bron inloggen koppelen", "s-jam": "wachtrij samen luisteren link qr",
-    "s-requests": "aanvragen verzoekje liedje wachtrij goedkeuren", "s-next": "kiezen poll wachtrij", "s-skip": "overslaan volgende",
+    "s-requests": "aanvragen verzoekje liedje wachtrij goedkeuren", "s-next": "kiezen poll wachtrij playlist lijst nummers", "s-skip": "overslaan volgende",
     "s-guestpage": "qr code telefoon link meedoen", "s-msgs": "chat reactie emoji goedkeuren blokkeren", "s-photos": "camera plaatjes diashow afbeelding",
     "s-wifi": "internet netwerk wachtwoord", "s-rules": "afspraken schoenen", "s-welcome": "begroeting intro start gastheer", "s-screen": "lyrics karaoke tekst uitlijning",
     "s-notice": "bericht omroep tekst waarschuwing", "s-decor": "thema versiering feestdag kerst sinterklaas halloween carnaval koningsdag verjaardag sneeuw vuurwerk haard aftellen", "s-sound": "audio volume hard zacht stil muziekje",
@@ -3163,7 +3165,7 @@ function renderParty() {
   }
 
   const pool = pa.pool || {};
-  $("pl-now").textContent = pool.size ? `${pool.name} · ${pool.size} nummers` : "";
+  $("pl-now").textContent = (pool.size ? `Nu gekozen: ${pool.name} · ${pool.size} nummers.` : "Nog geen lijst gekozen.") + (document.body.classList.contains("djmode") ? " Voor Muziekbingo." : " Voor het stemmen en Muziekbingo.");
 
   $("nx-toggle").textContent = pa.next_on ? "Stoppen" : "Starten";
   $("nx-toggle").className = pa.next_on ? "bad" : "go";
@@ -3248,6 +3250,7 @@ $("pl-use").onclick = async () => {
     refresh();
   } catch (e) { msg("pl-msg", e.message, true); }
 };
+document.querySelector(".naar-lijst").onclick = e => { e.preventDefault(); goTo(document.querySelector(".nx-list"), "center"); };
 $("nx-toggle").onclick = async () => {
   const on = !(state.party && state.party.next_on);
   try { await api("next", { on }); msg("nx-msg", on ? "Gasten kunnen stemmen. De QR-code op de schermen leidt naar de gastenpagina." : "Gestopt."); refresh(); }

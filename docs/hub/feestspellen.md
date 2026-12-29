@@ -226,7 +226,7 @@ Jij ziet het woord niet in het dashboard, dus je kunt gewoon meeraden. Tekent ie
 
 ## Afspeellijst voor de spellen
 
-**Stem het volgende nummer** en **Muziekbingo** kiezen hun nummers uit één afspeellijst. Kies hem bij **Afspeellijst voor de spellen**: klik **Ophalen** en kies een van je eigen afspeellijsten, of plak een link (`https://open.spotify.com/playlist/...`), en klik **Deze afspeellijst gebruiken**.
+**Stem het volgende nummer** en **Muziekbingo** kiezen hun nummers uit één afspeellijst. Kies hem op de pagina **Muziek**, onder **Stem het volgende nummer**: klik **Ophalen** en kies een van je eigen afspeellijsten, of plak een link (`https://open.spotify.com/playlist/...`), en klik **Deze afspeellijst gebruiken**.
 
 {% hint style="info" %}
 De Hub heeft daarvoor toestemming nodig om je afspeellijsten te lezen. Accounts die je vóór versie 2.11 koppelde, hebben die nog niet: log dan één keer opnieuw in bij **Muziek bedienen** (**+ Account**, met hetzelfde account). Spotify-apps in *Development Mode* mogen alleen je eigen afspeellijsten lezen.

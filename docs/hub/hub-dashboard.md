@@ -45,7 +45,7 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 | Pagina | Wat erop staat |
 | --- | --- |
 | **Overzicht** | **Wacht op jou** (verzoeknummers en berichten om goed te keuren); wat er speelt, met vorige, afspelen/pauze, volgende en **Hierna**; **Nu bezig** (het spel, de pauze of de melding van dit moment, met de knop die je dan nodig hebt); **Snel doen** (een melding, de welkomstshow, een pauze van 10 minuten en de tussenstand); de **Schermen**; **De avond in cijfers** (grafieken van de gasten en de gedraaide nummers per minuut, de meest gedraaide artiesten en de punten per gast) en **Aan de slag** |
-| **Muziek** | Muziek bedienen, Spotify Jam, Verzoeknummers, Stem het volgende nummer en Skip-stemmen |
+| **Muziek** | Muziek bedienen, Spotify Jam, Verzoeknummers, Stem het volgende nummer (met de afspeellijst voor de spellen) en Skip-stemmen |
 | **Spellen** | Alle feestspellen, bingo en de stand van de avond |
 | **Gasten** | De gastenpagina (met de QR-code), Berichten, Foto's en slideshow, Gasten-wifi en Huisregels |
 | **Scherm & sfeer** | Welkomstshow, Scherm & songtekst, Melding op het scherm, Decoratie, Geluid, Lampen en Home Assistant |
