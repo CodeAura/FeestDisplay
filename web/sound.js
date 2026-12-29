@@ -360,6 +360,20 @@ const Sound = (() => {
     brband: c => { [[41, [65, 69, 72]], [43, [67, 71, 74]], [48, [67, 72, 76]], [48, [72, 76, 79]]].forEach(([b, ms], i) => { const t = i * 0.46; thud(c, 150, 46, t, 0.22, 0.65); [0, 0.115, 0.23, 0.345].forEach(x => noise(c, t + x, 0.025, x === 0.23 ? 0.4 : 0.2, 7800)); if (i % 2) snaar(c, t, 0.45);
       osc(c, env(c, t, 0.4, 0.3, { a: 0.008, hold: 0.5, wet: 0 }), F(b - 12), t, 0.4, "triangle"); ms.forEach((m, n) => keys(c, F(m), t, i === 3 ? 0.9 : 0.3, 0.15, n * 0.5 - 0.5)); pluck(c, F(ms[2] + 12), t + 0.23, 0.2, 0.2, i % 2 ? 0.5 : -0.5); }); },
     brweg: c => { sweep(c, 0, 0.5, 0.35, 3000, 240); thud(c, 90, 40, 0.42, 0.4, 0.5); },
+    // Verrassing: Happy Birthday (1893), whole, a line at a time so a show that is stopped stops singing. On the birthday kit.
+    ...Object.fromEntries([[67, 67, 69, 67, 72, 71], [67, 67, 69, 67, 74, 72], [67, 67, 79, 76, 72, 71, 69], [77, 77, 76, 72, 74, 72]].map((ms, r) => ["jarig" + r, c => {
+      const k = DAYS.verjaardag, lang = ms.length === 7 ? [0.75, 0.25, 1, 1, 1, 1, 2] : [0.75, 0.25, 1, 1, 1, 2]; let t = 0;
+      ms.forEach((m, i) => { k.v(c, F(m), t * 0.36, lang[i] * 0.33, 0.26, i % 2 ? 0.25 : -0.25); if (i > 1) { keys(c, F([48, 43, 48, 41][r] + (i % 2 ? 7 : 0)), t * 0.36, 0.3, 0.16); if (i === 2) thud(c, 120, 52, t * 0.36, 0.25, 0.35); } t += lang[i]; });
+      if (r === 3) { const e = (t - 2) * 0.36; boem(c, e, 0.7); [60, 64, 67, 76].forEach((m, i) => keys(c, F(m), e, 1.4, 0.16, i * 0.4 - 0.6)); k.hit(c, e); } }])),
+    // The other surprises, each on the instrument that suits it: the Bridal Chorus (Wagner), Pomp and Circumstance (Elgar),
+    // the Cradle Song (Brahms) and Auld Lang Syne. Notes with their length in beats; all free of rights.
+    ...Object.fromEntries(Object.entries({
+      bruid0: ["oudnieuw", 0.36, [[72, 1.5], [77, 0.75], [77, 0.25], [77, 3]]], bruid1: ["oudnieuw", 0.36, [[72, 1.5], [79, 0.75], [76, 0.25], [77, 4]], [65, 69, 72]],
+      slaag0: ["koningsdag", 0.4, [[72, 2], [71, 0.5], [72, 0.5], [74, 1], [69, 2], [67, 2]]], slaag1: ["koningsdag", 0.4, [[65, 2], [64, 0.5], [65, 0.5], [67, 1], [62, 3]], [62, 67, 71]],
+      wieg0: ["kerst", 0.42, [[76, 0.5], [76, 0.5], [79, 2], [76, 0.5], [76, 0.5], [79, 2]]], wieg1: ["kerst", 0.42, [[76, 0.5], [79, 0.5], [84, 1], [83, 1], [81, 1], [81, 1], [79, 2]], [72, 76, 79]],
+      vaarwel: ["oudnieuw", 0.42, [[72, 1], [77, 1.5], [77, 0.5], [77, 1], [81, 1], [79, 1.5], [77, 0.5], [79, 1], [81, 3]], [65, 69, 72]],
+    }).map(([naam, [set, tel, ms, slot]]) => [naam, c => { const k = DAYS[set]; let t = 0; ms.forEach(([m, l], i) => { k.v(c, F(m), t * tel, l * tel * 0.94, 0.27, i % 2 ? 0.25 : -0.25); if (l >= 1) keys(c, F(m - 24), t * tel, 0.5, 0.12); t += l; });
+      if (slot) { const e = (t - ms[ms.length - 1][1]) * tel; slot.forEach((m, i) => keys(c, F(m), e, 1.3, 0.13, i * 0.5 - 0.5)); } }])),
     // Four beats of a kick and a hat, as the record starts to play.
     djbeat: c => { [0, 1, 2, 3].forEach(i => { thud(c, 150, 46, i * 0.46, 0.22, 0.6); noise(c, i * 0.46 + 0.23, 0.035, 0.32, 6500); if (i % 2) noise(c, i * 0.46, 0.09, 0.5, 1900, 0.7); }); },
     naald: (c, k) => { thud(c, 150, 70, 0, 0.12, 0.35); [0.04, 0.11, 0.23, 0.31, 0.46].forEach(t => noise(c, t, 0.012, 0.4, 3200)); k.hit(c, 0, 0.4); chord(c, k, 0.06, 0.9, 0.13); },

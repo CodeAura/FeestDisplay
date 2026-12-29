@@ -121,6 +121,9 @@ class FakeSpotify:
     def queue(self, uri):
         print("FakeSpotify.queue", uri, flush=True)   # proof for verzoeknummers and "Stem het volgende nummer"
 
+    def queue_ahead(self, uri):
+        return []
+
     def search(self, text, n=8):
         words = text.lower().split()
         return [dict(t, art="") for t in pool_tracks()

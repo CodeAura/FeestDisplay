@@ -27,6 +27,15 @@ with tempfile.TemporaryDirectory() as d:
     assert pick(id="bestaat-niet", lite=True) == 404
     assert pick(id="pc-een", name="Bar") == 200 and shown("pc-een") is True                      # a new name keeps it
     assert json.loads((pathlib.Path(d) / "hub.json").read_text())["lite"] == {"tv-een": False, "pc-een": True}
+    # Off for more than a minute: out of the dashboard by itself, and back with its own name and choice.
+    hub.screens["pc-een"]["seen"] -= H.GONE_S + 1
+    adm = hub.admin_state()
+    assert [x["id"] for x in adm["screens"] if x["id"] == "pc-een"] == [] and adm["had_screens"] is True
+    poll("pc-een", lite="0")
+    back = next(x for x in hub.admin_state()["screens"] if x["id"] == "pc-een")
+    assert back["name"] == "Bar" and back["lite"] is True, back
+    for v in (None, -1, 101, "50", True, 5.5):   # the volume slider: only a whole number from 0 to 100 reaches Spotify
+        assert hub.admin("media", {"cmd": "volume", "vol": v})[0] == 400, v
     assert pick(id="pc-een", forget=True) == 200 and poll("pc-een", lite="0")["lite"] is None
 print("ok  lichte stand", flush=True)
 os._exit(0)   # the Hub's own look on the internet may still be busy: Python crashes when it ends in the middle of that

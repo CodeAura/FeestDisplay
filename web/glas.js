@@ -279,6 +279,91 @@ Reveal.bronnen = (gs, root, titel, regel, vonken, duur) => {
   const pauze = tl.pause.bind(tl), weg = tl.kill.bind(tl); tl.pause = (...a) => { leeft.pause(); return pauze(...a); }; tl.kill = () => { leeft.kill(); return weg(); };   /* a click ends the show: everything here stops with it */
   return tl;
 };
+/* ---------- Verrassing: the lights go out on every screen, two lines build it up, and then the name, the photo and the wish the host set ready ---------- */
+css.textContent += ` #reveal.verras.verras { z-index: 9700; background: #050607; color: #fff; container-type: size; cursor: none; } #reveal.verras > * { position: absolute; } #reveal.verras > .veeg { display: none; } #reveal.verras :is(small, p) { text-shadow: 0 .2cqmin 1.6cqmin #000a; } #reveal.verras .vlak { inset: 0; opacity: 0; } #reveal.verras .vlak canvas { position: absolute; inset: -6%; width: 112%; height: 112%; } #reveal.verras .vlak i { position: absolute; width: 90cqmax; height: 90cqmax; border-radius: 50%; } #reveal.verras .vlak::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #050607cc, #05060766 60%, #05060733); }
+ #reveal.verras .roep { inset: 0; display: grid; place-items: center; text-align: center; padding: 0 5cqw; font-size: min(17cqh, 11cqw); font-weight: 780; letter-spacing: -.05em; line-height: .98; text-wrap: balance; opacity: 0; }
+ #reveal.verras .in { inset: 0; display: flex; align-items: center; justify-content: center; gap: 5cqw; padding: 7cqh 6cqw; box-sizing: border-box; visibility: hidden; } #reveal.verras .tekst { min-width: 0; flex: 0 1 auto; text-align: left; } #reveal.verras.kaal .tekst { text-align: center; } #reveal.verras.kaal .vlak::after { background: #05060766; }
+ #reveal.verras small { display: block; font-size: min(5cqh, 3.4cqw); font-weight: 600; color: #ffffffd9; } #reveal.verras h1 { margin: .06em 0 0; font-size: calc(var(--maat) * 1cqmin); font-weight: 800; letter-spacing: -.055em; line-height: .94; color: #fff; } #reveal.verras h1 span { display: inline-block; white-space: nowrap; } #reveal.verras h1 i { display: inline-block; font-style: normal; } #reveal.verras p { margin: 3cqh 0 0; font-size: min(5.6cqh, 3.8cqw); font-weight: 500; line-height: 1.22; text-wrap: balance; overflow-wrap: anywhere; } #reveal.verras.kaal p { max-width: 76cqw; margin-inline: auto; }
+ #reveal.verras .foto { flex: none; border-radius: 4cqmin; overflow: hidden; box-shadow: 0 3cqmin 9cqmin #000b; } #reveal.verras .foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+ #reveal.verras .ding { left: 0; top: 0; } #reveal.verras .flits { inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+ @media (max-aspect-ratio: 1/1) { #reveal.verras .vlak::after { background: linear-gradient(#05060740 30%, #050607b8 62%); } #reveal.verras .in { flex-direction: column; gap: 4cqh; } #reveal.verras .tekst { text-align: center; } #reveal.verras .roep { font-size: 14cqw; } #reveal.verras small { font-size: 5cqw; } #reveal.verras p { font-size: 5.6cqw; } }`;
+/* what a surprise is about: the line before the name, the line above it, its colours, what goes through the picture (and how), and its tune */
+const ONDERWERP = (() => {
+  const s = (vb, d) => `<svg viewBox="${vb}" width="100%" height="100%">${d}</svg>`, ster = k => s("0 0 60 60", `<path d="M30 3l8 17 19 2-14 13 4 19-17-9-17 9 4-19L3 22l19-2z" fill="${k}" stroke="${k}" stroke-width="4" stroke-linejoin="round"/>`);
+  return {
+    jarig: { zin: "Er is iemand jarig.", kop: "Gefeliciteerd", ks: ["#e4576b", "#ffd166", "#5aa9e6", "#a1cca5", "#f78c4b", "#b48be8"], gaat: "op", b: 13, h: 34, lied: ["jarig0", "jarig1", "jarig2", "jarig3"], op: [0, 2.16, 4.32, 6.84],
+      ding: k => s("0 0 60 156", `<path d="M30 74C22 96 40 112 29 154" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/><path d="M30 2C47 2 57 15 57 32C57 52 41 68 30 70C19 68 3 52 3 32C3 15 13 2 30 2Z" fill="${k}"/><path d="M30 69l-5 7h10z" fill="${k}"/><path d="M15 25C16 16 21 11 28 10" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>`) },
+    liefde: { zin: "Er hangt liefde in de lucht.", kop: "Van harte", ks: ["#f2728c", "#ffb3c1", "#e4576b", "#ffd9a0", "#fff"], gaat: "op", b: 13, h: 12, lied: ["bruid0", "bruid1"], op: [0, 2.6],
+      ding: k => s("0 0 60 56", `<path d="M30 53C10 38 3 28 3 17C3 8 10 3 17 3C23 3 28 7 30 12C32 7 37 3 43 3C50 3 57 8 57 17C57 28 50 38 30 53Z" fill="${k}"/>`) },
+    geslaagd: { zin: "De vlag kan uit.", kop: "Geslaagd", ks: ["#ffd166", "#5aa9e6", "#fff", "#e4576b"], gaat: "gooi", b: 17, h: 13, lied: ["slaag0", "slaag1"], op: [0, 3.2],
+      ding: k => s("0 0 80 60", `<path d="M20 28V44Q40 54 60 44V28L40 37Z" fill="#23262d"/><path d="M40 5L78 22L40 39L2 22Z" fill="#363a44"/><path d="M40 22L66 26V46" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/><circle cx="66" cy="49" r="4.5" fill="${k}"/>`) },
+    baby: { zin: "Er is klein nieuws.", kop: "Welkom, kleintje", ks: ["#9fd3f2", "#ffd9a0", "#c9e7c7", "#f9c6d3", "#fff"], gaat: "op", b: 12, h: 14, lied: ["wieg0", "wieg1"], op: [0, 3],
+      ding: (k, i) => i % 2 ? ster(k) : s("0 0 60 70", `<circle cx="30" cy="53" r="12" fill="none" stroke="${k}" stroke-width="6"/><rect x="6" y="28" width="48" height="15" rx="7.5" fill="${k}"/><path d="M22 28C20 20 20 5 30 5S40 20 38 28Z" fill="#fff" fill-opacity=".85"/>`) },
+    nieuw: { zin: "Er is goed nieuws.", kop: "Een nieuw begin", ks: ["#ffd166", "#a1cca5", "#fff", "#f7b267"], gaat: "op", b: 9, h: 18, lied: ["brband"], op: [0],
+      ding: (k, i) => i % 3 === 2 ? ster(k) : s("0 0 50 110", `<circle cx="25" cy="25" r="17" fill="none" stroke="${k}" stroke-width="9"/><path d="M25 44V104M25 84H42M25 100H38" fill="none" stroke="${k}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) },
+    afscheid: { zin: "Iemand gaan we missen.", kop: "Het ga je goed", ks: ["#fff", "#9fd3f2", "#ffd9a0", "#d9d2f2"], gaat: "vlieg", b: 17, h: 13, lied: ["vaarwel"], op: [0],
+      ding: k => s("0 0 80 60", `<path d="M3 30L77 4L52 56L36 38Z" fill="${k}"/><path d="M36 38L77 4L33 34Z" fill="#000" fill-opacity=".22"/><path d="M36 38L35 55L43 46Z" fill="${k}" fill-opacity=".8"/>`) },
+    feest: { zin: "Deze is voor", kop: "In het zonnetje", ks: ["#ffd166", "#ffe29a", "#f7b267", "#fff"], gaat: "op", b: 14, h: 14, lied: ["brband"], op: [0],
+      ding: k => s("0 0 60 60", `<circle cx="30" cy="30" r="13" fill="${k}"/><path d="${[...Array(8)].map((_, i) => { const a = i * Math.PI / 4; return `M${30 + 19 * Math.cos(a)} ${30 + 19 * Math.sin(a)}L${30 + 26 * Math.cos(a)} ${30 + 26 * Math.sin(a)}`; }).join("")}" stroke="${k}" stroke-width="5" stroke-linecap="round"/>`) },
+  };
+})();
+/* one the host made: own lines, and what flies, the colours and the tune picked from what there is */
+const eigenOnderwerp = o => {
+  const ding = { ballon: "jarig", hart: "liefde", ster: "baby", hoed: "geslaagd", sleutel: "nieuw", vliegtuig: "afscheid", zon: "feest" }[o.ding], lied = { feest: "feest", jarig: "jarig", bruid: "liefde", slaag: "geslaagd", wieg: "baby", vaarwel: "afscheid" }[o.lied];
+  const ks = { feest: ONDERWERP.jarig.ks, goud: ["#ffd166", "#ffe29a", "#f7b267", "#fff"], roze: ONDERWERP.liefde.ks, blauw: ["#5aa9e6", "#9fd3f2", "#fff", "#7fb7ff"], groen: ["#7cc782", "#a1cca5", "#fff", "#d6efb0"], oranje: ["#ff8a1f", "#ffb45e", "#fff", "#ffd166"], wit: ["#fff", "#dfe7ee", "#c4cfda"] }[o.kleur] || ONDERWERP.feest.ks;
+  const van = ONDERWERP[ding] || { gaat: "op", b: 1, h: 1, ding: null };
+  return { zin: o.zin || "Deze is voor", kop: o.kop || "Speciaal voor jou", ks, gaat: van.gaat, b: van.b, h: van.h, ding: o.ding === "ster" ? k => van.ding(k, 1) : van.ding, lied: lied ? ONDERWERP[lied].lied : [], op: lied ? ONDERWERP[lied].op : [] };
+};
+let verras = null;   /* what stops the one that plays, or that is about to */
+/* v: name, text, kind (one of ONDERWERP), photo (an address), song (true: Spotify starts one as the name lands). over: in how many ms. null: stop. klaar: when it is over */
+Reveal.verrassing = (gs, v, over = 0, klaar) => {
+  verras?.(); verras = null; gs = gs || window.gsap; if (!v || !gs) return;
+  const licht = document.body.classList.contains("lite"), ond = v.kind === "eigen" ? eigenOnderwerp(v.own || {}) : ONDERWERP[v.kind] || ONDERWERP.feest, V = () => Math.min(innerWidth, innerHeight) / 100, begin = performance.now() + over, foto = new Image();
+  let root = null, tl = null, leeft = null, weg = false, wek = 0, beeld = false; const los = [];
+  foto.onload = () => { beeld = true; }; if (v.photo) foto.src = v.photo;
+  const stop = verras = () => { if (weg) return; weg = true; clearTimeout(wek); if (verras === stop) verras = null; const r = root; if (r) { document.body.classList.remove("blackout"); tl?.pause(); gs.to(r, { opacity: 0, duration: .7, ease: "power1.out", onComplete: () => { tl?.kill(); leeft?.kill(); los.forEach(t => t.kill()); r.remove(); } }); } klaar?.(); };
+  const speel = () => {
+    if (weg) return;
+    $("#splash")?.remove(); const ander = $("#reveal"); if (ander) { ander.click(); ander.id = "reveal-weg"; ander.style.display = "none"; setTimeout(() => ander.remove(), 1500); } $("#omslag")?.style.setProperty("display", "none");   /* over everything, another show too */
+    const woorden = v.name.split(" "), met = beeld && foto.naturalWidth > 0, staand = innerWidth < innerHeight; root = document.createElement("div"); root.id = "reveal"; root.className = "verras" + (met ? "" : " kaal");
+    root.innerHTML = `<div class="vlak"></div><div class="in"><div class="tekst"><small></small><h1></h1><p></p></div></div><div class="roep"></div><div class="roep"></div><div class="flits"></div>`;
+    const q = s => root.querySelector(s), qa = s => [...root.querySelectorAll(s)], [r1, r2] = qa(".roep"), h1 = q("h1"), p = q("p"), vlak = q(".vlak"), in_ = q(".in");
+    r1.textContent = "Even opletten."; r2.textContent = ond.zin; q("small").textContent = ond.kop; p.textContent = v.text || ""; if (!v.text) p.remove();
+    woorden.forEach((w, i) => { if (i) h1.append(" "); const s = document.createElement("span"); for (const c of new Intl.Segmenter("nl").segment(w)) { const x = document.createElement("i"); x.textContent = c.segment; s.append(x); } h1.append(s); });
+    let doos = null;
+    if (met) { const ar = Math.max(.6, Math.min(1.7, foto.naturalWidth / foto.naturalHeight)), hoog = staand ? Math.min(52, 84 * innerWidth / innerHeight / ar) : Math.min(78, 46 * innerWidth / innerHeight / ar); doos = document.createElement("div"); doos.className = "foto"; doos.style.cssText = `height:${hoog}cqh;width:${hoog * ar * innerHeight / innerWidth}cqw`; foto.alt = ""; doos.append(foto); staand ? in_.prepend(doos) : in_.append(doos);
+      const c = document.createElement("canvas"); c.width = 16; c.height = 9; const g = c.getContext("2d"), k = Math.max(16 / foto.naturalWidth, 9 / foto.naturalHeight); g.imageSmoothingQuality = "high"; g.drawImage(foto, 8 - foto.naturalWidth * k / 2, 4.5 - foto.naturalHeight * k / 2, foto.naturalWidth * k, foto.naturalHeight * k); const c2 = document.createElement("canvas"); c2.width = 160; c2.height = 90; const g2 = c2.getContext("2d"); g2.imageSmoothingQuality = "high"; g2.drawImage(c, 0, 0, 160, 90); vlak.append(c2); }   /* the photo's own colours, soft, without a costly blur */
+    else [[ond.ks[0], "-20cqmax", "-30cqmax"], [ond.ks[1], "38cqmax", "8cqmax"]].forEach(([k, x, y]) => { const b = document.createElement("i"); b.style.cssText = `left:${x};top:${y};background:radial-gradient(closest-side, color-mix(in oklab, ${k} 62%, #0000), #0000)`; vlak.append(b); });
+    document.body.append(root); document.body.classList.add("blackout"); root.onclick = stop;
+    /* the name as large as it fits, next to the photo and with the wish under it */
+    const past = () => { const t = q(".tekst"), ruim = innerWidth * (met && !staand ? .88 - .05 : .88) - (met && !staand ? doos.offsetWidth : 0), hoog = innerHeight * .86 - (met && staand ? doos.offsetHeight + innerHeight * .04 : 0); let m = met ? 26 : 36; for (; m > 6; m -= 1) { root.style.setProperty("--maat", m); t.style.maxWidth = ruim + "px"; if (qa("h1 span").every(s => s.offsetWidth <= ruim) && t.offsetHeight <= hoog) break; } };
+    past();
+    const snip = (n, x, y, omhoog) => { if (licht) n = n / 4 | 0; const u = V(), ks = ond.ks; for (let i = 0; i < n; i++) { const e = document.createElement("i"); e.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${1 + Math.random() * 1.3}cqmin;height:${.7 + Math.random() * 1.6}cqmin;border-radius:${i % 3 ? .2 : 9}cqmin;background:${ks[i % ks.length]}` ; omhoog ? root.insertBefore(e, in_) : root.append(e);
+      const h = omhoog ? -Math.PI / 2 + (Math.random() - .5) * 1.3 : Math.random() * 6.3, kr = (35 + Math.random() * 75) * u, dx = Math.cos(h) * kr, dy = Math.sin(h) * kr; los.push(gs.timeline({ onComplete: () => e.remove() }).to(e, { x: dx, y: dy, rotation: Math.random() * 900 - 450, duration: .9 + Math.random() * .4, ease: "power3.out" }).to(e, { x: dx + (Math.random() - .5) * 26 * u, y: dy + (60 + Math.random() * 60) * u, rotation: "+=500", duration: 2.4 + Math.random() * 1.6, ease: "power1.in" }, "-=.25").to(e, { opacity: 0, duration: .5 }, "-=.5")); } };
+    const B = 4.6, eind = 20.6, letters = qa("h1 i"), klap = (at, k) => { if (!licht) tl.fromTo(root, { x: -k * V(), y: k * .7 * V() }, { x: 0, y: 0, duration: .5, ease: "elastic.out(1.6,.25)", immediateRender: false }, at); };
+    tl = gs.timeline({ onComplete: stop }); leeft = gs.timeline();
+    tl.call(klink, ["brdonker"], 0).fromTo(root, { opacity: 0 }, { opacity: 1, duration: .45 }, 0);
+    [[r1, .95, 1.05], [r2, 2.5, 1.15]].forEach(([r, at, blijft], i) => { tl.fromTo(r, { scale: licht ? 1.3 : 3.2, opacity: 0 }, { scale: 1, opacity: 1, duration: .26, ease: "power4.in" }, at - .26).call(klink, [i ? "brwoord2" : "brwoord"], at).to(r, { scale: 1.05, duration: blijft, ease: "none" }, at).to(r, { scale: licht ? 1 : .6, opacity: 0, duration: .22, ease: "power2.in" }, at + blijft); klap(at, 1); });
+    tl.call(klink, ["brzuig"], B - .62)
+      .set(in_, { visibility: "visible" }, B).fromTo(vlak, { opacity: 0 }, { opacity: 1, duration: .8, ease: "power2.out" }, B).fromTo(q(".flits"), { opacity: licht ? .5 : .9 }, { opacity: 0, duration: .6, ease: "power2.out", immediateRender: false }, B)
+      .fromTo(letters, { y: licht ? 0 : () => 40 * V(), scale: licht ? 1 : 2.2, opacity: 0, rotation: licht ? 0 : i => i % 2 ? 16 : -16 }, { y: 0, scale: 1, opacity: 1, rotation: 0, duration: licht ? .4 : .7, ease: licht ? "power2.out" : "back.out(1.5)", stagger: Math.min(.05, .5 / letters.length) }, B)
+      .call(() => { klink("brsamen"); snip(120, .5, .55); }, null, B + .04).fromTo(q("small"), { y: 2 * V(), opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: "expo.out" }, B + .6);
+    klap(B + .04, 1.8);
+    if (doos) tl.fromTo(doos, licht ? { opacity: 0 } : { y: () => innerHeight, rotation: 18, scale: .7, opacity: 1 }, licht ? { opacity: 1, duration: .6 } : { y: 0, rotation: 2, scale: 1, duration: .95, ease: "back.out(1.2)" }, B + .3).fromTo(foto, { scale: 1.02 }, { scale: 1.12, duration: eind - B, ease: "none" }, B + .3);
+    if (v.text) tl.fromTo(p, { y: 4 * V(), opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "expo.out" }, B + 1.35);
+    if (!v.song) ond.lied.forEach((n, i) => tl.call(klink, [n], B + 1.6 + ond.op[i]));   /* with a song of the host's own, that one is the music */
+    [[B + 2.2, .06, 1], [B + 2.5, .94, 1], [B + 6, .06, 1], [B + 6.3, .94, 1], [B + 10, .5, 1]].forEach(([at, x, y], i) => tl.call(() => { snip(46, x, y, true); if (!v.song || i < 2) klink("wisselland"); }, null, at));
+    for (let i = 0, n = !ond.ding ? 0 : licht ? 5 : 11; i < n; i++) { const b = document.createElement("div"), z = .7 + (i * 29 % 50) / 100, r = ((i * 37 + 9) % 100) / 100, x = v.photo || ond.gaat !== "op" ? r : r < .5 ? r * .44 : 1 - (1 - r) * .44, at = B + .4 + (i * 13 % n) * .75; b.className = "ding"; b.style.cssText = `width:${ond.b}cqmin;height:${ond.h}cqmin${v.photo && ond.gaat === "op" && x < .56 ? ";opacity:.5" : ""}`; b.innerHTML = ond.ding(ond.ks[i % ond.ks.length], i); root.insertBefore(b, in_);
+      const bx = x * (innerWidth - ond.b * V()); gs.set(b, { x: bx, y: innerHeight + 4 * V(), scale: z });
+      if (ond.gaat === "gooi") for (let k = 0; k < 2; k++) { const t = B + .1 + i * .07 + k * (5 + i * .3); tl.fromTo(b, { x: bx, y: innerHeight + 4 * V(), rotation: 0 }, { y: innerHeight * (.06 + (i * 17 % 40) / 100), rotation: (i % 2 ? 1 : -1) * 300, duration: 1.15, ease: "power2.out", immediateRender: false }, t).to(b, { y: innerHeight + 8 * V(), x: bx + (i % 2 ? 9 : -9) * V(), rotation: (i % 2 ? 1 : -1) * 640, duration: 1.5, ease: "power2.in" }, t + 1.15); }
+      else if (ond.gaat === "vlieg") { const y = innerHeight * (.12 + (i * 23 % 75) / 100); tl.fromTo(b, { x: -ond.b * 1.6 * V(), y: y + 9 * V(), rotation: 6 }, { x: innerWidth + ond.b * V(), y: y - 22 * V(), rotation: -8, duration: 6.5 / z, ease: "sine.inOut", immediateRender: false }, at); }
+      else { tl.to(b, { y: -(ond.h * 1.5 + 6) * V(), duration: 8 / z, ease: "none" }, at); if (!licht) leeft.to(b, { x: "+=" + 5 * V(), rotation: 7, duration: 1.7 + i % 3 * .3, yoyo: true, repeat: 11, ease: "sine.inOut" }, 0); } }
+    tl.call(stop, null, eind);
+  };
+  (function wacht() { if (weg) return; const rest = begin - performance.now(); if (rest <= 0) return speel(); wek = setTimeout(wacht, Math.min(rest, 250)); })();
+};
+/* the try-out in the dashboard (an iframe on ?proef=1): the same show, only there */
+if (params.get("proef")) window.proefShow = v => { if (typeof Sound !== "undefined") Sound.configure({ on: true, vol: 50 }); Reveal.verrassing(typeof Motion !== "undefined" ? Motion : null, v, 700); };
 /* a song without a cover (a DJ's record, some of juicewrld.io) gets one of ours: a record, or the 999 in its purple */
 function eigenHoes() { const nine = document.body.classList.contains("nine"), d = $("#nine-one")?.getAttribute("d");
   const vlak = (a, b) => `<defs><radialGradient id="a" cx=".25" cy=".1" r="1.15"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect width="400" height="400" fill="url(#a)"/>`;

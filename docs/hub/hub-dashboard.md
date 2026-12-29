@@ -48,7 +48,7 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 | **Muziek** | Muziek bedienen, Spotify Jam, Verzoeknummers, Stem het volgende nummer (met de afspeellijst voor de spellen) en Skip-stemmen |
 | **Spellen** | Alle feestspellen, bingo en de stand van de avond |
 | **Gasten** | De gastenpagina (met de QR-code), Berichten, Foto's en slideshow, Gasten-wifi en Huisregels |
-| **Scherm & sfeer** | Welkomstshow, Scherm & songtekst, Melding op het scherm, Decoratie, Geluid, Lampen en Home Assistant |
+| **Scherm & sfeer** | Welkomstshow, Verrassing, Scherm & songtekst, Melding op het scherm, Decoratie, Geluid, Lampen en Home Assistant |
 | **Pauze & afsluiten** | Korte pauze, Afsluiten en Party Break; wat er loopt, staat bovenaan |
 | **Instellingen** | De naam van de hub, de [host en wie er meehelpt](#wie-helpt-er-mee) (gasten zien "Feest bij" met de naam van de host), PIN, updates, of de schermen na een update één keer laten zien wat gasten kunnen doen, en de back-up |
 
@@ -59,6 +59,13 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 Het **statuslampje** rechtsboven zegt of alles werkt: groen is **Alles werkt**, oranje of rood als Spotify niet gekoppeld is of niet reageert, of als een scherm offline is gegaan. Klik erop: per probleem staat er wat je moet doen, met een knop naar de goede plek.
 
 De **welkomstshow** (Scherm & sfeer) is een korte show van ongeveer 25 seconden op alle schermen, voor het begin van het feest. Eerst "Welkom bij" met de naam van de host, je eigen welkomsttekst en [wie er meehelpt](#wie-helpt-er-mee), dan **Zo doe je mee** met een grote QR-code naar de gastenpagina, **Vanavond** met wat er aanstaat, **Geen wifi?** als je de gasten-wifi op de schermen laat zien, en je **Huisregels** (pagina Gasten, vijf tegelijk). Wat je niet hebt ingevuld, slaat de show over. Start hem met **Nu tonen op de schermen**, of laat hem vanzelf starten: bij het eerste nummer van de dag en zodra een Party Break voorbij is. Met het schuifje **Ook op een vast moment** komt hij daarnaast per 10 minuten in te stellen terug, van elke 10 minuten tot elke 3 uur, voor wie later binnenkomt. De show start vanzelf alleen als er muziek speelt, en nooit tijdens een spel, een melding of een pauze: dan wacht hij tot dat voorbij is. Dat geldt ook voor het eerste nummer en na een Party Break. Met "Alleen de muziek" aan speelt hij niet.
+
+Met **Verrassing** (Scherm & sfeer) zet je iets klaar voor een jarige, een bruidspaar of iemand anders:
+
+* Vul in **voor wie** hij is en kies **waarvoor**: verjaardag, huwelijk of jubileum, geslaagd, baby, nieuwe baan of nieuw huis, afscheid of zomaar in het zonnetje. Elk onderwerp heeft eigen woorden, kleuren, versiering en een eigen wijsje. Bij **Eigen verrassing** kies je dat allemaal zelf.
+* Een wens, een foto en een nummer mogen erbij, maar hoeven niet. Het nummer begint op het moment dat de naam in beeld komt. Daarvoor moet Spotify al spelen. Zonder nummer klinkt het wijsje.
+* **Proef bekijken** speelt hem alleen in jouw dashboard. Gasten en schermen merken er niets van, en de foto komt niet in het album.
+* **Nu op alle schermen** start hem, na een tweede tik om een vergissing te voorkomen. Of vul een tijd in, dan start hij vanzelf. Is er dan een spel, melding of pauze, dan wacht hij tot dat voorbij is, tot een half uur. Met **Stop** haal je hem meteen weg.
 
 De **huisregels** (pagina Gasten) staan ook op de gastenpagina: als blok onder Vanavond aan, en als laatste stap van "Dit kun jij vanavond" wanneer een gast de pagina opent.
 
@@ -76,7 +83,7 @@ Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten
 
 Voor het feest begint vraagt het dashboard welke bron de schermen volgen: **Spotify**, **VirtualDJ** of [**juicewrld.io**](juicewrld.md) (de muziek speelt dan op een Windows-pc). De vraag komt de eerste keer, en opnieuw na **Nieuw feest**. Wisselen kan altijd met **Wijzigen** bij **Muziek bedienen**. Hoe je een DJ koppelt, staat in [DJ Mode](dj-mode.md).
 
-Standaard geldt de bron voor **alle schermen**. Bij **Bron per scherm**, in dezelfde kaart, geef je een scherm een eigen bron (het kan ook via **Wijzigen**, met **Per scherm kiezen**), bijvoorbeeld Spotify in de woonkamer en VirtualDJ op het scherm bij de DJ. Dat scherm laat dan die muziek zien, met de songtekst en het uiterlijk dat erbij hoort. De bron bovenaan blijft die van het feest: spellen over nummers, stemmen, verzoeknummers, de pauze en de lampen horen daarbij. Raad het nummer en Stem het volgende nummer staan daarom niet op een scherm met een eigen bron; de andere spellen en de meldingen wel.
+Standaard geldt de bron voor **alle schermen**. Staan er twee of meer schermen aan, klik dan op **Wijzigen** en op **Per scherm kiezen** om een scherm een eigen bron te geven, bijvoorbeeld Spotify in de woonkamer en VirtualDJ op het scherm bij de DJ. Dat scherm laat dan die muziek zien, met de songtekst en het uiterlijk dat erbij hoort. De bron bovenaan blijft die van het feest: spellen over nummers, stemmen, verzoeknummers, de pauze en de lampen horen daarbij. Raad het nummer en Stem het volgende nummer staan daarom niet op een scherm met een eigen bron; de andere spellen en de meldingen wel.
 
 Wissel je tijdens het feest van bron, dan laten de schermen dat groot zien: de 999 voor juicewrld.io, een draaiende plaat voor VirtualDJ en alleen de naam voor Spotify. Tijdens een spel, pauze of afsluiting blijft dat weg.
 
@@ -128,7 +135,7 @@ Een scherm dat via **https://** draait (bijvoorbeeld Home Assistant via Nabu Cas
 
 ## In het dashboard
 
-* **📺 Schermen**: groen = online. **Aanwijzen** zet de naam groot op dat scherm, zodat je weet welke het is. **Naam** geeft het een eigen naam. Heeft een nieuw scherm nog een standaardnaam, zoals "PC" of "Android TV", dan kies je er met één klik een, zoals **Woonkamer** of **Keuken**. **Vergeten** haalt één scherm weg; **Offline vergeten** (rechtsboven, als er schermen offline zijn) haalt alle schermen weg die niet meer aan staan. Gaat zo'n scherm later weer aan, dan meldt het zich vanzelf weer.
+* **📺 Schermen**: groen = online. **Aanwijzen** zet de naam groot op dat scherm, zodat je weet welke het is. **Naam** geeft het een eigen naam. Heeft een nieuw scherm nog een standaardnaam, zoals "PC" of "Android TV", dan kies je er met één klik een, zoals **Woonkamer** of **Keuken**. Een scherm dat uitgaat, verdwijnt na een minuut vanzelf uit de lijst. Gaat het weer aan, dan staat het er weer, met zijn eigen naam en instellingen.
 * **🎵 Muziek bedienen**: wat er speelt en op welk apparaat, met 🔉 ⏮ ⏯ ⏭ 🔊. Werkt op welk apparaat je account ook speelt. Met **Dit account ontkoppelen** haal je het actieve account weg.
 
 ## Meerdere Spotify-accounts
@@ -156,7 +163,7 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 * **📶 Gasten-wifi**: netwerknaam en wachtwoord, en **QR-code op de schermen tonen**. Gebruik een apart gastennetwerk: iedereen die het scherm ziet, kan het wachtwoord lezen. Met **Groot in beeld** (ook als **Wifi groot in beeld** op het Overzicht) staat de wifi 5 minuten over het hele scherm, op alle schermen, of tot je hem weghaalt.
 * **⚙️ Instellingen**: de Hub op je telefoon, de host en wie er meehelpt, de naam van de Hub, je PIN, updates en een [back-up](#back-up).
 
-Op de kaarten voor een melding, de welkomstshow, de songtekst, de decoratie en de pauzes staat een klein tv-scherm. Dat laat meteen zien wat de schermen tonen met wat je invult. De volledige uitleg van een kaart zit achter **Uitleg**.
+Op de kaarten voor een melding, de welkomstshow, de verrassing, de songtekst, de decoratie, berichten, foto's, de pauzes en het afsluiten staat een klein tv-scherm. Dat laat meteen zien wat de schermen tonen met wat je invult. De volledige uitleg van een kaart zit achter **Uitleg**.
 
 
 ### Wie helpt er mee?

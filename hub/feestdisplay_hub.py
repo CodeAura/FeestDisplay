@@ -42,6 +42,7 @@ import sp_dj  # noqa: E402
 import sp_juice  # noqa: E402
 import sp_key  # noqa: E402
 import sp_spotify  # noqa: E402
+import sp_surprise  # noqa: E402
 import sp_party  # noqa: E402
 import sp_pijl  # noqa: E402
 import sp_race  # noqa: E402
@@ -54,6 +55,7 @@ PORT = 8770
 DISCOVERY_PORT = 8771
 HERE = pathlib.Path(__file__).resolve().parent
 ONLINE_S = 8            # a screen that polled in the last 8 s is online
+GONE_S = 60             # longer away: out of the dashboard by itself; its name and settings are kept for when it comes back
 PAUSE_PILL_S = 15 * 60  # the screens show "Party Break om 21:30" only in the last 15 minutes before it
 PAUSE_SET_S = 15        # before that, once set (or the time changed): "Party Break ingesteld om 21:30" this long
 AFTER_BREAK_S = 15      # "we gaan weer verder" stays this long after a break
@@ -246,6 +248,7 @@ class Hub:
         self.welcome_at = 0     # the welcome show: when the host, the first song or the time last started it, in ms
         self.welcome_base = time.time()   # "every so many minutes" counts from here when it hasn't played yet
         self.welcome_due = False
+        self.sur = sp_surprise.Surprise(self)   # Verrassing: set ready by the host, nobody else sees it
         self.loop_err = None    # the last error in the every-second loop: {at, text}, for the status light          # the first song or a Party Break asked for it: it plays once no game is on
         self.queue = {}         # screen id -> [{id, cmd, at}]: media commands waiting for that screen's next poll
         self.fails = {}         # ip -> [count, blocked_until]
@@ -497,12 +500,12 @@ class Hub:
                     # Rad, Ik heb nog nooit, PubQuiz, Waarheid of durven, "Automatisch": not over a notice, a break or the end.
                     n = self.notice
                     busy = bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
-                        bool(self.brk and not self.brk.get("resumed")) or bool(self.end)
+                        bool(self.brk and not self.brk.get("resumed")) or bool(self.end) or self.sur.active()
                     # A Party Break planned for later: the games go on until a few minutes before it.
                     e, played = self.end, self.src.player
                     later = bool(e and e.get("kind") == "pause" and e.get("phase") == "soon" and e["until"] - time.time() > 240)
                     full = busy if not later else bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
-                        bool(self.brk and not self.brk.get("resumed"))
+                        bool(self.brk and not self.brk.get("resumed")) or self.sur.active()
                     self.party.games_auto(full)
                     self.party.miles_tick(len(self.album), not full and bool(played and played.get("title") and played.get("playing"))
                                           and not self.cfg.get("clean") and not self._near_midnight())
@@ -518,9 +521,11 @@ class Hub:
                     every, pl, pa = int(self.cfg.get("welcome_every", 0) or 0), self.src.player, self.party
                     due = self.welcome_due or (every and time.time() - max(self.welcome_at / 1000, self.welcome_base) >= every * 60)
                     game = (pa.quiz_on or pa.year_on or pa.buzz_on or pa.nooit_on or pa.trivia_on or pa.wod_on or pa.rad_on or pa.tek_on or pa.race_on or pa.pijl_on
-                            or pa.bingo or (self.party.screen(self.now_ms()) or {}).get("winner")) if due else True
+                            or pa.bingo or (self.party.screen(self.now_ms()) or {}).get("winner")) if due or self.sur.c.get("when") else True
+                    self.sur.tick(busy or bool(game))   # at the time the host set
+                    busy = busy or self.sur.active()
                     # Without a screen on nobody would see it: then it waits for the first one.
-                    seen = any(time.time() - s["seen"] < ONLINE_S for s in self.screens.values())
+                    seen = self.screens_on()
                     if due and not busy and not game and seen and pl and pl.get("playing"):
                         self.welcome_at, self.welcome_due = self.now_ms(), False
                         self.cfg["welcome_day"] = time.strftime("%Y-%m-%d")
@@ -531,6 +536,9 @@ class Hub:
                 self.loop_err = {"at": time.time(), "text": f"{type(e).__name__}: {e}"[:200]}
                 traceback.print_exc()
             time.sleep(1)
+
+    def screens_on(self):
+        return any(time.time() - s["seen"] < ONLINE_S for s in self.screens.values())
 
     def _show_rule(self, rule):
         """A house rule as a notice on every screen, for 20 seconds."""
@@ -1569,6 +1577,7 @@ class Hub:
             out["welcome"] = {"at": self.welcome_at, "text": self.cfg.get("welcome_text", ""), "host": sp_hosts.host(self.cfg),
                               "hosts": sp_hosts.marks(self.cfg),
                               **sp_rules.lines(sp_rules.clean(self.cfg.get("house_rules")))} if self.now_ms() - self.welcome_at < 90000 else None
+            out["surprise"] = self.sur.screen()
             e = self.end
             warm = bool(e and e["phase"] in ("on", "thanks") and not e.get("done"))
             moment = self._moment(out["newyear"])
@@ -1613,7 +1622,7 @@ class Hub:
 
     def _duck_for(self, moment):
         """Under the lock, on every screen's poll: a new moment turns the music down for its sound (once)."""
-        if not moment or moment == self.duck_key:
+        if not moment or moment == self.duck_key or moment.startswith("surprise"):   # that one turns it down before its name lands
             return
         self.duck_key = moment
         if not self.cfg.get("duck_on", True) or not self.acct():
@@ -1657,6 +1666,8 @@ class Hub:
     def _moment(self, ny):
         """A moment for the lights to flash: a bingo, the winner of the evening, midnight, a new notice. "" otherwise."""
         t, p = time.time(), self.party
+        if self.sur.active() and self.now_ms() >= self.sur.now["at"] + sp_surprise.SONG_S * 1000:
+            return f"surprise{self.sur.now['at']}"
         show = p.bingo and p.bingo.get("show")
         if show and t < show["until"]:
             return f"bingo{show['until']}"
@@ -1759,9 +1770,9 @@ class Hub:
             return {"now": self.now_ms(), "name": self.cfg["name"], "host": self.cfg.get("host", ""), "spotify": spotify,
                     "dj": {**self.dj.admin(), "page": self.dj_url()},
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),
-                    "party": self.party.admin(), "decor_now": self.decor(), "lights": {**self.lights.admin(), "yaml": self.ha_yaml()}, "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
+                    "surprise": self.sur.admin_state(), "party": self.party.admin(), "decor_now": self.decor(), "lights": {**self.lights.admin(), "yaml": self.ha_yaml()}, "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
                     "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"],
-                    "wifi_big": self.wifi_big if self.wifi_big > self.now_ms() else 0, "screens": screens,
+                    "wifi_big": self.wifi_big if self.wifi_big > self.now_ms() else 0, "screens": [x for x in screens if x["ago"] < GONE_S], "had_screens": bool(screens),
                     "end": {k: v for k, v in self.end.items() if k != "paused"} if self.end else None,
                     "end_cfg": {"profile": self.cfg.get("end_profile", "rustig"), "delay": self.cfg.get("end_delay", 10),
                                 "at": self.cfg.get("end_at", ""),
@@ -1835,6 +1846,8 @@ class Hub:
             if action == "source":
                 err = self.set_source(b)
                 return (400, {"error": err}) if err else (200, {"dj": self.dj.admin()})
+            if action == "surprise":
+                return self.sur.admin(b)
             if action == "dj-link":   # a new link: the old one stops working
                 with self.lock:
                     self.cfg["dj_key"] = secrets.token_urlsafe(12)
@@ -1897,11 +1910,18 @@ class Hub:
                 with self.lock:
                     return 200, self.party.admin()
             if action == "media":
-                cmd = str(b.get("cmd", ""))
-                if cmd not in MEDIA_CMDS:
+                cmd, vol = str(b.get("cmd", "")), b.get("vol")
+                if cmd not in MEDIA_CMDS and (cmd != "volume" or type(vol) is not int or not 0 <= vol <= 100):
                     return 400, {"error": "Onbekende opdracht."}
                 if self.dj.on:
                     return 400, {"error": "In DJ Mode bedient de DJ de muziek."}
+                if cmd == "volume":
+                    p = self.spotify.player or {}
+                    if p.get("volume") is None:
+                        return 400, {"error": "Dit apparaat laat zijn volume niet regelen."}
+                    self.spotify.set_volume(vol)
+                    p["volume"] = vol
+                    return 200, {}
                 self.spotify.control(cmd)
                 return 200, {}
         except sp_spotify.SpotifyError as e:
@@ -2578,7 +2598,8 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", "*")
             self.send_header("Access-Control-Allow-Private-Network", "true")
         else:
-            self.send_header("X-Frame-Options", "DENY")
+            # The screen page may stand in our own dashboard (the try-out of a Verrassing); nothing in somebody else's page.
+            self.send_header("X-Frame-Options", "SAMEORIGIN" if self.path.startswith("/scherm/") else "DENY")
         self.end_headers()
         self.wfile.write(body)
 
@@ -2818,7 +2839,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             if not n.isdigit() or int(n) > self.hub.BACKUP_MAX:
                 return self._send(413, {"error": "De back-up is te groot."})
             return self._send(*self.hub.restore_zip(self.rfile.read(int(n))))
-        cap = 5 * 1024 * 1024 if url.path == "/api/admin/photo-add" else 64 * 1024   # a photo from the dashboard
+        cap = 5 * 1024 * 1024 if url.path in ("/api/admin/photo-add", "/api/admin/surprise") else 64 * 1024   # a photo from the dashboard
         body = self._body(cap)
         if body is None:
             return self._send(400, {"error": "json"})

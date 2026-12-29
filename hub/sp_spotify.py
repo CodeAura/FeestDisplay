@@ -443,6 +443,12 @@ class Spotify:
                 raise SpotifyError("Er speelt nu geen Spotify op dit account, dus er is geen wachtrij.")
             raise self._error(st, body, "De wachtrij")
 
+    def queue_ahead(self, uri: str):
+        """The songs that play before this one in the queue: their uris, or None when it isn't in there (yet)."""
+        st, q = self._call("GET", "/me/player/queue")
+        uris = [i.get("uri") or "" for i in (q or {}).get("queue") or [] if i] if st == 200 else []
+        return uris[:uris.index(uri)] if uri in uris else None
+
     def _hold(self):
         """No fresh answer from Spotify: the last song stays (its position runs on) so the screens keep it,
         until it would have ended."""

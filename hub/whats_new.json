@@ -1,8 +1,43 @@
 {
-  "version": "6.3.1",
-  "title": "Bron binnen handbereik",
-  "lead": "De bron per scherm kies je nu direct bij Muziek bedienen.",
+  "version": "6.4.0",
+  "title": "Verrassing!",
+  "lead": "Verras een jarige, een bruidspaar of wie je maar wilt, op alle schermen tegelijk.",
   "releases": [
+    {
+      "version": "6.4.0",
+      "items": [
+        [
+          "gift",
+          "Verrassing klaarzetten",
+          "Zet een naam, wens, foto en nummer klaar en laat ze op jouw moment op alle schermen tegelijk los. Er zijn zeven onderwerpen, van verjaardag tot afscheid, of je maakt er zelf een.",
+          "sfeer"
+        ],
+        [
+          "music",
+          "Muziek bedienen vernieuwd",
+          "Met een grote hoes, tijdbalk, volumeschuif en het nummer dat hierna komt.",
+          "muziek"
+        ],
+        [
+          "tv",
+          "Schermen ruimen zichzelf op",
+          "Een scherm dat uitgaat, verdwijnt na een minuut uit de lijst. Gaat het weer aan, dan komt het terug met zijn eigen naam en instellingen.",
+          "overzicht"
+        ],
+        [
+          "sparkles",
+          "Bron per scherm bij Wijzigen",
+          "Met twee of meer schermen kies je per scherm een bron via Wijzigen en dan Per scherm kiezen.",
+          "muziek"
+        ],
+        [
+          "monitor",
+          "Nieuwe voorbeelden",
+          "De plaatjes in het dashboard lijken weer op de echte schermen, en er zijn er vijf bij gekomen.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.3.1",
       "items": [

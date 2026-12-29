@@ -1150,6 +1150,7 @@ store.del("jam");   // a Jam link this screen kept itself (before 5.1.1); the Ja
   });
   else setTimeout(() => { splash.classList.add("gone"); setTimeout(() => splash.remove(), 1000); }, 2500);
   Icon.fill(document.body);
+  if (params.get("proef")) return;   // a try-out in the dashboard (Verrassing): only the show
   const login = await Spotify.finishLogin();
   if (login === true) return;   // the login window closes itself
   showJam();

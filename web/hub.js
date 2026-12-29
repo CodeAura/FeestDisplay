@@ -1000,6 +1000,19 @@ const Hub = (() => {
     try { return welcomeAt || sessionStorage.getItem("party.welcome_seen"); } catch { return welcomeAt; }
   };
 
+  let surAt = 0;
+  /** It starts at the Hub's time s.at, a few seconds ahead: time to get the photo. Gone from the answer before its end: the
+   *  host stopped it. A screen that comes in halfway leaves it alone. */
+  function surprise(s) {
+    if (!s) { if (surAt) { surAt = 0; Reveal.verrassing(null); } return; }
+    let had = 0;
+    try { had = +sessionStorage.getItem("party.surprise_seen") || 0; } catch {}
+    if (s.at === surAt || s.at === had || Date.now() + offset > s.at + 3000) return;
+    surAt = s.at;
+    try { sessionStorage.setItem("party.surprise_seen", s.at); } catch {}
+    Reveal.verrassing(typeof Motion !== "undefined" ? Motion : null, { ...s, photo: /^[0-9a-f]{16}$/.test(s.photo) ? `${base()}/foto/${s.photo}.jpg` : "" }, s.at - Date.now() - offset);
+  }
+
   let newest = null;   // the Hub's last answer
   function apply(d) {
     newest = d;
@@ -1012,6 +1025,8 @@ const Hub = (() => {
       welcomeSeen(String(wel.at));
       Reveal.welcome(typeof Motion !== "undefined" ? Motion : null, wel, d);
     }
+    // A surprise the host set ready (hub/sp_surprise.py): over everything, on every screen at the same moment.
+    if (typeof Reveal !== "undefined" && Reveal.verrassing) surprise(d && d.surprise);
     // The 999-stand, not before the startup screen has gone: that one always keeps FeestDisplay's own look
     const splash = document.getElementById("splash"), nine = !!(d && d.nine) && !(splash && !splash.classList.contains("gone"));
     if (d) document.body.classList.toggle("nine", nine);
@@ -1432,6 +1447,7 @@ const Hub = (() => {
 
   function start() {
     clearInterval(timer);
+    if (params.get("proef")) return;   // a try-out in the dashboard: not a screen of the party
     poll();
     timer = setInterval(poll, POLL_MS);
   }

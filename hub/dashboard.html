@@ -243,8 +243,16 @@
   .tv .isl svg { width: 2.2cqw; height: 2.2cqw; } .tv .isl b { margin-left: 5cqw; font-size: 2.2cqw; font-weight: 800; font-variant-numeric: tabular-nums; }
   .tv .ly { position: absolute; left: 36cqw; right: 4cqw; top: 13cqw; font-size: 4.6cqw; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
   .tv .ly p { margin: 0 0 2cqw; color: #ffffff57; font-size: .8em; } .tv .ly .cur { color: #fff; font-size: 1em; } .tv .ly .sung { color: #9fe0a6; }
-  .tv .rings { position: absolute; left: 47cqw; top: 9cqw; width: 34cqw; height: 34cqw; } .tv .rings circle { fill: none; stroke: #7cc782; transform-origin: 50px 50px; animation: tv-ring 3s ease-in-out infinite alternate; } .tv .rings .kern { fill: #7fd487; stroke: none; }
-  @keyframes tv-ring { to { transform: scale(1.05); } }
+  .tv .dots { position: absolute; left: 45cqw; top: 8cqw; width: 36cqw; height: 36cqw; } .tv .dots circle { fill: #dff1df; transform-box: fill-box; transform-origin: center; animation: tv-dot 1.6s ease-in-out infinite alternate; }
+  @keyframes tv-dot { to { transform: scale(.55); } }
+  .tv .hoes { flex: none; width: 5.4cqw; height: 5.4cqw; border-radius: .7cqw; }
+  .tv .bubbel { position: absolute; left: 60%; top: 2.2cqw; translate: -50% 0; display: flex; align-items: center; gap: 1.6cqw; width: 50cqw; height: 11cqw; padding: 0 2cqw; border-radius: 6cqw; background: #16211aee; border: .2cqw solid #ffffff1f; } .tv .bubbel i { flex: none; width: 7.4cqw; height: 7.4cqw; display: grid; place-items: center; border-radius: 50%; background: #5f9469; font: 800 3.4cqw/1 inherit; font-style: normal; font-weight: 800; }
+  .tv .bubbel b { display: block; font-size: 2.6cqw; font-weight: 800; } .tv .bubbel span { font-size: 2.3cqw; white-space: nowrap; }
+  .tv .foto { position: absolute; inset: 0; width: 100%; height: 100%; } .tv .bijfoto { position: absolute; left: 4cqw; right: 30cqw; bottom: 4cqw; text-shadow: 0 .3cqw 1.4cqw #000a; } .tv .bijfoto b { display: block; font-size: 5cqw; font-weight: 800; letter-spacing: -.04em; line-height: 1.05; } .tv .bijfoto span { font-size: 2.4cqw; }
+  .tv .stop .qrk { position: absolute; right: -32cqw; top: 0; width: 15cqw; padding: 1cqw; border-radius: 1.6cqw; background: #fff; } .tv .stop .qrk svg { display: block; width: 100%; }
+  .tv .sv { position: absolute; left: 5cqw; top: 0; bottom: 0; width: 90cqw; display: flex; flex-direction: column; justify-content: center; text-align: center; text-shadow: 0 .3cqw 1.4cqw #0008; } .tv .sv.met { width: 50cqw; text-align: left; } .tv .sv small { font-size: 2.8cqw; font-weight: 650; } .tv .sv b { font-size: 13cqw; font-weight: 800; letter-spacing: -.055em; line-height: 1; margin: .8cqw 0 1.4cqw; overflow-wrap: anywhere; } .tv .sv b.long { font-size: 7.4cqw; } .tv .sv span { font-size: 3cqw; font-weight: 550; line-height: 1.25; }
+  .tv .svf { position: absolute; right: 5cqw; top: 50%; translate: 0 -50%; rotate: 2deg; width: 32cqw; height: 44cqw; border-radius: 2cqw; object-fit: cover; box-shadow: 0 1cqw 4cqw #0008; } .tv .op { animation: tv-op 7s linear infinite; } @keyframes tv-op { from { transform: translateY(70px); } to { transform: translateY(-120px); } }
+  .tv.drie[hidden] { display: none; } .tv.drie { aspect-ratio: auto; height: auto; margin: 4px 0 12px; border: 0; background: none; overflow: visible; } .tv.drie > div { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 12px; } .tv.drie .s { aspect-ratio: 16 / 9; display: grid; place-content: center; justify-items: center; gap: 1.4cqw; border-radius: 8px; border: 1px solid #ffffff2b; } .tv.drie .s :is(svg, img) { width: 9cqw; height: 9cqw; object-fit: contain; } .tv.drie > div > div { min-width: 0; } .tv.drie p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 6px 0 0; text-align: center; color: var(--muted); }
   .tv .qr { position: absolute; right: 3.4cqw; bottom: 4cqw; display: flex; align-items: center; width: 34cqw; height: 11.6cqw; border-radius: 1.6cqw; overflow: hidden; background: #ffffff26; border: .2cqw solid #ffffff1f; }
   .tv .qr > svg { height: 100%; aspect-ratio: 1; padding: 1cqw; background: #fff; } .tv .qr div { padding: 0 1.6cqw; min-width: 0; } .tv .qr b { display: block; font-size: 2.6cqw; font-weight: 800; letter-spacing: -.03em; } .tv .qr span { font-size: 1.6cqw; color: #ffffffd1; }
   /* A notice floods the screen, with its own words behind it. */
@@ -426,7 +434,7 @@
   .minitv { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 9; margin-bottom: 8px; border: 3px solid #26352a; border-radius: 10px;
     background: #0a110b; display: grid; grid-template-columns: 30% minmax(0, 1fr); gap: 8%; align-items: center; padding: 0 8%; }
   .minitv::before { content: ""; position: absolute; inset: -20px; z-index: -1; background: var(--art, none) center / cover; filter: blur(14px) brightness(.5); }
-  .minitv::after { content: ""; position: absolute; right: 13%; top: 50%; height: 74%; aspect-ratio: 1; translate: 0 -50%; border-radius: 50%; background: radial-gradient(circle, #ffffffd9 0 16%, transparent 17% 27%, #ffffff66 28% 33%, transparent 34% 43%, #ffffff40 44% 48%, transparent 49% 59%, #ffffff24 60% 63%, transparent 64%); }
+  .minitv::after { content: ""; position: absolute; right: 13%; top: 50%; height: 74%; aspect-ratio: 1; translate: 0 -50%; background: radial-gradient(circle, #fff 32%, transparent 38%) 0 0 / 10% 10%; -webkit-mask: radial-gradient(circle, #000 12%, #0006 38%, transparent 66%); mask: radial-gradient(circle, #000 12%, #0006 38%, transparent 66%); }
   .screen.off .minitv::after { display: none; }
   .minitv > div { width: 58%; }
   .minitv img { width: 100%; aspect-ratio: 1; border-radius: 6px; object-fit: cover; display: block; }
@@ -499,9 +507,18 @@
   #login.open { display: flex; }
   #login form { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; width: 100%; max-width: 360px; }
   #login input { font-size: 24px; letter-spacing: .3em; text-align: center; }
-  .player { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 14px 0 6px; }
-  .player button { width: 56px; height: 56px; border-radius: 50%; font-size: 22px; padding: 0; }
-  .player button.big { width: 72px; height: 72px; font-size: 30px; background: var(--accent); color: #000; }
+  /* The player: the cover's own colours behind it, everything you use often big and together. */
+  .speler[hidden], .speler [hidden] { display: none !important; } .speler { position: relative; isolation: isolate; overflow: hidden; margin: 14px 0; padding: 18px; border-radius: 14px; border: 1px solid #ffffff1f; background: #101a13; }
+  .speler::before { content: ""; position: absolute; inset: -60px; z-index: -2; background: var(--art, none) center / cover; filter: blur(40px) saturate(1.3); } .speler::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #0a110b8c, #0a110bd9); }
+  .speler .wat { display: flex; align-items: center; gap: 18px; } .speler .wat img { flex: none; width: 116px; height: 116px; border-radius: 10px; object-fit: cover; box-shadow: 0 10px 28px #0007; } .speler .wat > div { min-width: 0; } .speler .wat :is(b, span, small) { display: block; }
+  .speler .wat b { margin: 2px 0; font-size: 23px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .speler .wat span { color: #ffffffd9; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .speler small { color: #ffffffb0; font-size: 13px; } .speler #m-device { margin-top: 6px; }
+  .speler .tijd { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 12px; color: #ffffffc2; font-variant-numeric: tabular-nums; } .speler .tijd > div { flex: 1; height: 5px; border-radius: 3px; background: #ffffff33; overflow: hidden; } .speler .tijd i { display: block; height: 100%; width: 0; border-radius: 3px; background: #fff; }
+  .player { display: flex; gap: 18px; align-items: center; justify-content: center; margin: 14px 0 12px; }
+  .player button { width: 52px; height: 52px; border-radius: 50%; font-size: 22px; padding: 0; background: #ffffff1f; } .player button:hover { background: #ffffff33; }
+  .player button.big, .player button.big:hover { width: 68px; height: 68px; font-size: 30px; background: #fff; color: #0a110b; }
+  .speler .vol { display: flex; align-items: center; gap: 12px; margin: 0; color: #ffffffd9; } .speler .vol input { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; background: none; accent-color: #fff; } .speler .vol b { width: 3em; text-align: right; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .speler .straks { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #ffffff1f; font-size: 14px; } .speler .straks img { width: 34px; height: 34px; border-radius: 5px; object-fit: cover; } .speler .straks div { min-width: 0; } .speler .straks :is(b, small) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .speler .straks b { font-weight: 600; }
+  @media (max-width: 420px) { .speler { padding: 14px; } .speler .wat { gap: 14px; } .speler .wat img { width: 92px; height: 92px; } .speler .wat b { font-size: 20px; } .player button { width: 56px; height: 56px; } }
   @media (max-width: 420px) { .player { gap: 8px; } .player button { width: 48px; height: 48px; } .player button.big { width: 64px; height: 64px; } }
   .nowplaying { text-align: center; color: #fff; min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: #a1cca522; color: var(--accent); }
@@ -560,6 +577,8 @@
   #src .opts label:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
   #src h4 { margin: 18px 0 8px; font-size: 14px; font-weight: 500; } #src-all { grid-template-columns: 1fr 1fr; } #src-all button { padding: 11px 8px; }
   .srcrows { display: grid; gap: 6px; margin-top: 10px; } .srcrows label { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 12px; color: #fff; font-size: 14px; } .srcrows label span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .srcrows label .off { color: var(--muted); } .srcrows select { flex: 0 0 min(200px, 52%); width: auto; margin: 0; } .srcrows label.eigen { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); } #m-where h4 { margin: 14px 0 0; font-size: 14px; font-weight: 500; } #m-where .hint { margin: 8px 0 0; } #m-where { margin-bottom: 14px; }
+  .sv-foto { align-items: center; } #sv-song[hidden], #sv-img[hidden] { display: none; } #sv-img { flex: none !important; width: 76px; height: 76px; object-fit: cover; border-radius: 12px; } .sv-song img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; } #sv-hits { display: grid; gap: 6px; margin-top: 8px; } #sv-hits:empty { display: none; } #sv-hits button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 12px 7px 7px; text-align: left; } #sv-hits img { width: 40px; height: 40px; flex: none; border-radius: 7px; background: #ffffff14; } #sv-hits span { min-width: 0; } #sv-hits b, #sv-hits small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; } #sv-hits small { color: var(--muted); font-weight: 400; } #sv-play.zeker { background: #e4576b; color: #fff; border-color: #0000; }
+  #proef { position: fixed; inset: 0; z-index: 400; display: none; place-content: center; gap: 14px; padding: 16px; background: #000000d9; } #proef.open { display: grid; } #proef iframe { display: block; width: min(94vw, 150vh); aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #050607; } #proef .row { justify-content: center; margin: 0; }
   #src .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
   @media (max-width: 480px) { #src .opts { grid-template-columns: 1fr; } }
   .djpage { display: flex; gap: 16px; align-items: flex-start; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -598,8 +617,6 @@
   #s-wait h2 label { margin: 0 0 0 auto; display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; font-weight: 400; }
   #wait-list .m .ic { flex: none; width: 18px; height: 18px; color: var(--muted); }
   #wait-list .m .kind { display: block; color: var(--muted); font-size: 12px; }
-  #forget-off { background: none; color: var(--muted); padding: 4px 8px; font-size: 13px; }
-  #forget-off:hover { color: #fff; }
   #start .x { margin-left: auto; background: none; color: var(--muted); padding: 4px 8px; font-size: 13px; }
 
   /* The tour: the card it explains lights up, the rest goes dark; a card with the explanation next to it */
@@ -895,8 +912,7 @@
   </div>
 
   <section class="wide" id="s-screens">
-    <h2><i data-icon="monitor"></i>Schermen <small id="count"></small>
-      <button class="x" id="forget-off" hidden title="Haal alle schermen weg die nu offline zijn">Offline vergeten</button></h2>
+    <h2><i data-icon="monitor"></i>Schermen <small id="count"></small></h2>
     <div id="screens"><p class="empty">Nog geen schermen. Open FeestDisplay op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p></div>
   </section>
   <section class="wide" id="p-charts">
@@ -1149,9 +1165,20 @@
   <section id="s-music">
     <h2><i data-icon="music"></i>Muziek bedienen <small id="m-acct"></small></h2>
     <div class="live" id="m-src"><span id="m-src-logo"></span><div><b></b><span></span></div><button id="m-src-change">Wijzigen</button></div>
-    <div id="m-where"><h4>Bron per scherm</h4><div id="m-rows" class="srcrows"></div><p class="hint" id="m-where-hint" hidden>Open FeestDisplay eerst op een scherm. Daarna kies je hier welke muziek het laat zien.</p><div class="msg" id="m-where-msg"></div></div>
+    <div class="speler" id="m-speler" hidden>
+      <div class="wat"><img id="m-art" alt="" hidden><div><small id="m-label"></small><b id="m-song"></b><span id="m-artist"></span><small id="m-device"></small></div></div>
+      <div class="tijd" id="m-tijd" hidden><span id="m-at"></span><div><i></i></div><span id="m-len"></span></div>
+      <div id="m-knoppen">
+        <div class="player">
+          <button data-cmd="previous" title="Vorige"><i data-icon="skip-back"></i></button>
+          <button data-cmd="toggle" class="big" id="m-toggle" title="Afspelen of pauzeren"><i data-icon="play"></i></button>
+          <button data-cmd="next" title="Volgende"><i data-icon="skip-forward"></i></button>
+        </div>
+        <label class="vol" id="m-vol-row"><i data-icon="volume-1"></i><input type="range" id="m-vol" min="0" max="100" step="5" aria-label="Volume van de muziek"><i data-icon="volume-2"></i><b id="m-vol-v"></b></label>
+      </div>
+      <div class="straks" id="m-next" hidden></div>
+    </div>
     <div id="m-dj" hidden>
-      <div class="nowplaying" id="m-dj-song"></div>
       <p id="m-dj-text"></p>
       <div class="msg" id="m-dj-msg"></div>
       <div id="m-nine" hidden>
@@ -1169,16 +1196,8 @@
       </div>
     </div>
     <div id="m-linked" hidden>
-      <div class="accts" id="m-accts" aria-label="Spotify-accounts"></div>
-      <div class="np"><img id="m-art" alt="" hidden><div><b id="m-song"></b><span id="m-artist"></span><small id="m-device"></small></div></div>
-      <div class="player">
-        <button data-cmd="volume_down" title="Zachter"><i data-icon="volume-1"></i></button>
-        <button data-cmd="previous" title="Vorige"><i data-icon="skip-back"></i></button>
-        <button data-cmd="toggle" class="big" id="m-toggle" title="Afspelen of pauzeren"><i data-icon="play"></i></button>
-        <button data-cmd="next" title="Volgende"><i data-icon="skip-forward"></i></button>
-        <button data-cmd="volume_up" title="Harder"><i data-icon="volume-2"></i></button>
-      </div>
       <div class="msg" id="m-msg"></div>
+      <div class="accts" id="m-accts" aria-label="Spotify-accounts"></div>
       <details class="more"><summary>Over dit account</summary>
         <p>De knoppen bedienen je Spotify-account, op welk apparaat het ook speelt.</p>
         <p><a href="#" id="sp-unlink" style="color:var(--accent)">Dit account ontkoppelen</a></p>
@@ -1290,6 +1309,42 @@
     <div class="row"><button class="go" id="wl-play">Nu tonen op de schermen</button><button id="wl-save">Opslaan</button></div>
     <div class="msg" id="wl-msg"></div>
   </section>
+  <section id="s-surprise">
+    <div class="show" aria-hidden="true"><div class="tv" data-tv="surprise"></div></div>
+    <h2><i data-icon="gift"></i>Verrassing <small id="sv-state"></small></h2>
+    <p>Zet hem vooraf klaar en laat hem op jouw moment op alle schermen tegelijk los. Tot die tijd ziet niemand hem, alleen jij hier.</p>
+    <label for="sv-name">Voor wie?</label>
+    <input id="sv-name" maxlength="40" autocomplete="off" placeholder="Bijv. Sanne">
+    <label for="sv-kind">Waarvoor?</label>
+    <select id="sv-kind"><option value="jarig">Verjaardag</option><option value="liefde">Huwelijk of jubileum</option><option value="geslaagd">Geslaagd</option><option value="baby">Baby</option><option value="nieuw">Nieuwe baan of nieuw huis</option><option value="afscheid">Afscheid</option><option value="feest">Zomaar in het zonnetje</option><option value="eigen">Eigen verrassing</option></select>
+    <div id="sv-own" hidden>
+      <label for="sv-zin">Aankondiging, vlak voor de naam</label>
+      <input id="sv-zin" maxlength="40" autocomplete="off" placeholder="Bijv. Wie wordt de nieuwe kampioen?">
+      <label for="sv-kop">Regel boven de naam</label>
+      <input id="sv-kop" maxlength="40" autocomplete="off" placeholder="Bijv. Kampioen van de avond">
+      <div class="two">
+        <div><label for="sv-ding">Vliegt door het beeld</label><select id="sv-ding"><option value="ballon">Ballonnen</option><option value="hart">Hartjes</option><option value="ster">Sterren</option><option value="hoed">Afstudeerhoeden</option><option value="sleutel">Sleutels</option><option value="vliegtuig">Papieren vliegtuigjes</option><option value="zon">Zonnetjes</option><option value="geen">Alleen confetti</option></select></div>
+        <div><label for="sv-kleur">Kleuren</label><select id="sv-kleur"><option value="feest">Bont</option><option value="goud">Goud</option><option value="roze">Roze</option><option value="blauw">Blauw</option><option value="groen">Groen</option><option value="oranje">Oranje</option><option value="wit">Wit</option></select></div>
+      </div>
+      <label for="sv-lied">Wijsje, als je geen nummer kiest</label>
+      <select id="sv-lied"><option value="feest">Feestelijk</option><option value="jarig">Happy Birthday</option><option value="bruid">Bruidsmars</option><option value="slaag">Diplomamars</option><option value="wieg">Wiegelied</option><option value="vaarwel">Afscheidslied (Auld Lang Syne)</option><option value="geen">Geen wijsje</option></select>
+    </div>
+    <label for="sv-text">Jouw wens (mag leeg)</label>
+    <input id="sv-text" maxlength="140" autocomplete="off" placeholder="Bijv. Gefeliciteerd met je 30e, van ons allemaal!">
+    <label>Foto (mag leeg)</label>
+    <div class="row sv-foto"><img id="sv-img" alt="De gekozen foto" hidden><button type="button" id="sv-pick"><i data-icon="camera"></i> Foto kiezen</button><button type="button" id="sv-nophoto" hidden>Weghalen</button>
+      <input type="file" id="sv-file" accept="image/*" hidden></div>
+    <div id="sv-songbox"><label for="sv-q">Nummer dat dan begint (mag leeg)</label>
+      <div class="live sv-song" id="sv-song" hidden><img alt=""><div><b></b><span></span></div><button type="button" id="sv-nosong">Weghalen</button></div>
+      <input id="sv-q" type="search" maxlength="80" autocomplete="off" placeholder="Zoek een nummer op Spotify">
+      <div id="sv-hits"></div>
+      <p class="hint">Spotify moet dan al spelen. Zonder nummer klinkt er een wijsje dat bij het onderwerp past.</p></div>
+    <label for="sv-time">Vanzelf starten om (mag leeg)</label>
+    <input id="sv-time" type="time">
+    <p class="hint">Is er dan net een spel, een melding of een pauze? Dan wacht hij tot dat voorbij is, tot een half uur.</p>
+    <div class="row"><button type="button" class="go" id="sv-save">Opslaan</button><button type="button" id="sv-try">Proef bekijken</button><button type="button" id="sv-play" hidden><i data-icon="play"></i> <span>Nu op alle schermen</span></button><button type="button" id="sv-clear" hidden>Wissen</button></div>
+    <div class="msg" id="sv-msg" role="status"></div>
+  </section>
   <section id="s-sound">
     <h2><i data-icon="volume-2"></i>Geluid</h2>
     <p>Korte geluidjes op het scherm bij meldingen, spellen en de winnaar.</p>
@@ -1370,6 +1425,7 @@
     <div class="msg" id="b-msg"></div>
   </section>
   <section id="s-end">
+    <div class="show" aria-hidden="true"><div class="tv" data-tv="end"></div></div>
     <h2><i data-icon="hourglass"></i>Afsluiten</h2>
     <p>Rond het feest af met een bedankscherm op alle schermen.</p>
     <label>Hoe eindigt het?</label>
@@ -1486,6 +1542,7 @@
     </details>
   </section>
   <section id="s-msgs">
+    <div class="show" aria-hidden="true"><div class="tv" data-tv="msgs"></div></div>
     <h2><i data-icon="message-square-text"></i>Berichten</h2>
     <p>Berichtjes van gasten staan 10 seconden op het scherm, boven de songtekst.</p>
     <label class="check"><input type="checkbox" id="ms-on"> Gasten mogen een berichtje sturen</label>
@@ -1503,6 +1560,7 @@
     </details>
   </section>
   <section id="s-photos">
+    <div class="show" aria-hidden="true"><div class="tv" data-tv="photos"></div></div>
     <h2><i data-icon="camera"></i>Foto's en slideshow</h2>
     <p><span id="ms-count"></span> <a href="/album" target="_blank" style="color:var(--accent)">Fotoalbum openen</a></p>
     <label class="check"><input type="checkbox" id="ms-photos"> Gasten mogen een foto meesturen</label>
@@ -1745,6 +1803,8 @@
   </div>
 </div>
 
+<div id="proef" role="dialog" aria-modal="true" aria-label="Proef van de verrassing"><div id="proef-in"></div><div class="row"><button type="button" class="go" id="proef-again">Nog een keer</button><button type="button" id="proef-close">Sluiten</button></div></div>
+
 <div id="src" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="src-title">
   <form class="card">
     <h3 id="src-title">Waar komt de muziek vandaan?</h3>
@@ -1754,10 +1814,11 @@
       <label><input type="radio" name="src" value="virtualdj"><i data-icon="logo-virtualdj"></i><b>VirtualDJ</b><span>DJ Mode</span></label>
       <label><input type="radio" name="src" value="juicewrld"><i data-icon="logo-juicewrld"></i><b>juicewrld.io</b><span>Via een Windows-pc</span></label>
     </div>
+    <p class="hint" id="src-one" hidden>Meer bronnen tegelijk? Sluit een tweede scherm aan, dan kies je hier per scherm een andere.</p>
     <div id="src-where" hidden>
       <h4>Op welk scherm?</h4>
       <div class="am-level" id="src-all" role="group" aria-label="Op welk scherm"><button type="button" data-all="1"><b>Alle schermen</b></button><button type="button" data-all=""><b>Per scherm kiezen</b></button></div>
-      <div id="src-per" hidden><div id="src-rows" class="srcrows"></div>
+      <div id="src-per" hidden><div class="tv drie" data-tv="src" aria-hidden="true"></div><div id="src-rows" class="srcrows"></div>
         <p class="hint">Een scherm met een eigen bron laat die muziek zien. Spellen over nummers, stemmen en verzoeknummers horen bij de bron hierboven.</p></div>
     </div>
     <div id="src-vdj" hidden>
@@ -2176,7 +2237,7 @@ const PAGES = [
   { id: "gasten", title: "Gasten", icon: "smartphone", text: "Berichten, foto's en wifi",
     els: ["s-guestpage", "s-msgs", "s-photos", "s-wifi", "s-rules"] },
   { id: "sfeer", title: "Scherm & sfeer", icon: "tv", text: "Meldingen, versiering, geluid",
-    els: ["s-welcome", "s-screen", "s-notice", "s-decor", "s-sound", "s-lights", "s-ha"] },
+    els: ["s-welcome", "s-surprise", "s-screen", "s-notice", "s-decor", "s-sound", "s-lights", "s-ha"] },
   { id: "pauze", title: "Pauze & afsluiten", icon: "coffee", text: "Korte pauze en bedankscherm",
     els: ["end-live", "s-break", "s-end", "s-pb"] },
   { id: "hub", title: "Instellingen", icon: "settings", text: "App, naam, PIN en back-up", els: ["s-phone", "s-hosts", "s-hub", "s-update", "s-backup"] },
@@ -2273,7 +2334,7 @@ const Search = (() => {
     "s-music": "bron per scherm spotify account volume liedje afspelen virtualdj dj bron inloggen koppelen", "s-jam": "wachtrij samen luisteren link qr",
     "s-party": "automatisch automodus piloot vanzelf", "s-requests": "automatisch vanzelf thema aanvragen verzoekje liedje wachtrij goedkeuren", "s-next": "kiezen poll wachtrij playlist lijst nummers", "s-skip": "overslaan volgende",
     "s-guestpage": "qr code telefoon link meedoen", "s-msgs": "chat reactie emoji goedkeuren blokkeren", "s-photos": "camera plaatjes diashow afbeelding",
-    "s-wifi": "internet netwerk wachtwoord", "s-rules": "afspraken schoenen", "s-welcome": "begroeting intro start gastheer", "s-screen": "mijlpaal aantal nummers melding lyrics karaoke tekst uitlijning",
+    "s-wifi": "internet netwerk wachtwoord", "s-rules": "afspraken schoenen", "s-welcome": "begroeting intro start gastheer", "s-surprise": "verjaardag jarig feliciteren huwelijk trouwen jubileum geslaagd diploma baby zwanger baan huis afscheid zonnetje cadeau foto speech klaarzetten", "s-screen": "mijlpaal aantal nummers melding lyrics karaoke tekst uitlijning",
     "s-notice": "bericht omroep tekst waarschuwing", "s-decor": "thema versiering feestdag kerst sinterklaas halloween carnaval koningsdag verjaardag sneeuw vuurwerk haard aftellen", "s-sound": "audio volume hard zacht stil muziekje",
     "s-lights": "hue licht verlichting kleur", "s-ha": "automatisering yaml events slim huis", "s-break": "pauzeren eten", "s-end": "stoppen einde slotscherm bedanken klaar",
     "s-pb": "pauze rust automatisch", "s-phone": "app installeren android iphone apk", "s-hosts": "hulp helper badge gastheer cohost", "s-hub": "pincode wachtwoord beveiliging inloggen hernoemen",
@@ -2535,8 +2596,7 @@ function render() {
   }
   $("urls").innerHTML = s.urls.map(u => `<code>${esc(u)}</code>`).join(" ");
   const on = s.screens.filter(x => x.online).length;
-  $("count").textContent = s.screens.length ? `${on} van ${s.screens.length} online` : "";
-  $("forget-off").hidden = on === s.screens.length;
+  $("count").textContent = s.screens.length ? `${on} online` : "";
 
   // A screen that plays what the Hub plays doesn't say so again: only one that differs does.
   const pl = playerOf(s), sameSong = x => pl && pl.title ? (x.song || "").startsWith(pl.title) : !x.song;
@@ -2552,9 +2612,9 @@ function render() {
       ${x.online && x.lite !== null && x.lite !== undefined ? `<label class="lite" title="Zuinigere effecten, voor een tv of scherm dat hapert"><input type="checkbox" data-lite="${esc(x.id)}" ${x.lite ? "checked" : ""}> Lichte stand</label>` : ""}
       ${x.named ? "" : `<div class="chips" aria-label="Geef dit scherm een naam">${SCREEN_NAMES.filter(n => !s.screens.some(y => y.name === n))
         .slice(0, 5).map(n => `<button data-act="name" data-id="${esc(x.id)}" data-name="${n}">${n}</button>`).join("")}</div>`}
-      <div class="acts">${x.online ? `<button data-act="ident" data-id="${esc(x.id)}">Aanwijzen</button>` : `<button data-act="forget" data-id="${esc(x.id)}">Vergeten</button>`}
+      <div class="acts">${x.online ? `<button data-act="ident" data-id="${esc(x.id)}">Aanwijzen</button>` : ""}
         <button data-act="rename" data-id="${esc(x.id)}">Naam</button></div>
-    </div>`).join("") : `<p class="empty">Nog geen schermen. Open FeestDisplay op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p>`;
+    </div>`).join("") : `<p class="empty">${s.had_screens ? "Er staat nu geen scherm aan." : "Nog geen schermen."} Open FeestDisplay op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p>`;
   if (shown !== $("screens").dataset.html) { $("screens").dataset.html = shown; $("screens").innerHTML = shown; }
 
   const n = s.notice;
@@ -2671,8 +2731,8 @@ const Demo = (() => {
       <g class="t-fly"><path d="M190 96v40" stroke="#c8a06a" stroke-width="2.500"/><path d="M185 97c-2 9 3 13 5 22c2-9 7-13 5-22z" fill="#ffb02e"/><rect x="182.500" y="66" width="15" height="31" rx="2" fill="#c8323a"/><path d="M182.500 80l15-7v7l-15 7zM182.500 94l15-7v7l-9 3h-6z" fill="#ffe19a"/><path d="M190 46l11 21h-22z" fill="#ffe19a"/></g>
       <g class="t-boom">${[...Array(28)].map((_, i) => { const a = i * 360 / 14 + (i > 13 ? 12 : 0), d = i > 13 ? 21 : 38; return `<circle cx="${pol(a, d, 190, 66).replace(" ", '" cy="')}" r="${i > 13 ? 1.7 : 2.1}" fill="${["#ffe19a", "#ff8f6b", "#fff"][i % 3]}"/>`; }).join("")}</g>
       <path d="M0 180v-18h20l12-9l12 9h14v-7h26v7h16l13-11l13 11h22v-6h30v6h18l12-9l12 9h16v-9h22v9h20l12-10l12 10h28v18z" fill="#0b1420"/><path d="M28 168h5v5h-5zM66 164h5v5h-5zM116 167h5v5h-5zM154 166h5v5h-5zM246 162h5v5h-5zM284 167h5v5h-5z" fill="#ffd98a"/>${qr(256, 96, 42)}`,
-    bingo: () => { const hit = { 1: 1, 3: 1, 4: 1, 6: 2, 8: 2, 9: 2, 10: 2, 11: 3, 15: 3 }; return `${top("grid-3x3", "Songbingo")}${[...Array(16)].map((_, i) => { const x = 16 + i % 4 * 35, y = 34 + (i >> 2) * 35, l = c => `<path d="M${x + 6} ${y + 14}h19M${x + 6} ${y + 20}h12" class="ln" stroke="${c}" stroke-width="2.200"/>`; return box(x, y, 31, 31) + l("#ffffff70") + (hit[i] ? `<g class="t-${hit[i]}">${box(x, y, 31, 31, "acc")}${l("#0c120d")}</g>` : ""); }).join("")}<rect class="ln t-4" x="12.500" y="100.500" width="143" height="38" rx="7" stroke="#fff" stroke-width="2.500"/><g class="t-4">${t(174, 92, "Bingo!", 38, "big")}${t(175, 111, "Lisa heeft een volle rij", 11, "m")}</g>${qr(175, 128, 38, 1)}`; },
-    next: () => `${top("vote", "Stem op het volgende")}${[["Zomeravond", 232, "58%", "#6d9272", "#f1efe2"], ["Neonlicht", 116, "29%", "#4a2f86", "#f07fb8"], ["Laatste trein", 52, "13%", "#e8924a", "#ffe19a"]].map(([n, w, pct, a, b], i) => { const y = 36 + i * 45; return `${box(16, y, 288, 38, "box", 7)}<rect class="t-fill" x="16" y="${y}" width="${w}" height="38" rx="7" fill="#ffffff${i ? "24" : "40"}"/>${cover(21, y + 5, 28, a, b)}${t(58, y + 23.500, n, 13.500)}${t(294, y + 24, pct, 14, "e big")}`; }).join("")}<g class="t-4">${box(188, 46, 50, 18, "acc", 9)}${t(213, 58.500, "Wint", 9.500, "c k")}</g>`,
+    bingo: () => { const hit = { 1: 1, 3: 1, 4: 1, 6: 2, 8: 2, 9: 2, 10: 2, 11: 3, 15: 3 }; return `${top("grid-3x3", "Muziekbingo")}${[...Array(16)].map((_, i) => { const x = 16 + i % 4 * 35, y = 34 + (i >> 2) * 35, k = [["#6d9272", "#f1efe2"], ["#4a2f86", "#f07fb8"], ["#e8924a", "#ffe19a"], ["#8f2436", "#f6c9b0"], ["#1f5f7a", "#a7e0e0"]][(i * 7 + (i >> 2)) % 5]; return cover(x, y, 31, ...k) + (hit[i] ? `<g class="t-${hit[i]}"><rect x="${x}" y="${y}" width="31" height="31" rx="4" fill="#0c120dA0"/><circle cx="${x + 15.500}" cy="${y + 15.500}" r="8.500" fill="#fff"/><path d="M${x + 11.500} ${y + 15.800}l2.800 2.800l5.200-5.600" class="ln" stroke="#0c120d" stroke-width="2.200"/></g>` : ""); }).join("")}<rect class="ln t-4" x="12.500" y="100.500" width="143" height="38" rx="7" stroke="#fff" stroke-width="2.500"/><g class="t-4">${t(174, 92, "Bingo!", 38, "big")}${t(175, 111, "Lisa heeft een volle rij", 11, "m")}</g>${qr(175, 128, 38, 1)}`; },
+    next: () => `<g opacity=".5">${[...Array(60)].map((_, i) => `<circle cx="${12 + i % 12 * 27}" cy="${10 + (i / 12 | 0) * 40}" r="1" fill="#ffffff50"/>`).join("")}</g>${island}${t(16, 42, "Stem het volgende nummer", 15, "big")}${t(304, 44, "7", 24, "e big")}${[[36, 56, 82, "Zomeravond", "4", "#6d9272", "#f1efe2"], [124, 60, 74, "Neonlicht", "2", "#4a2f86", "#f07fb8"], [204, 64, 66, "Laatste trein", "1", "#e8924a", "#ffe19a"]].map(([x, y, w, n, st, a, b], i) => `<g>${cover(x, y, w, a, b)}<path d="M${x} ${y + w * .62}h${w}v${w * .38 - 6}q0 6-6 6h-${w - 12}q-6 0-6-6z" fill="#0000006b"/>${t(x + 6, y + w - 7, n, 9)}<circle cx="${x + 11}" cy="${y + 11}" r="8" fill="${i ? "#0c120dcc" : "#fff"}"/>${t(x + 11, y + 14.500, st, 10, i ? "c" : "c k")}</g>`).join("")}<rect class="ln t-4" x="33" y="53" width="88" height="88" rx="8" stroke="#fff" stroke-width="2.500"/><g class="t-4">${box(52, 146, 50, 18, "acc", 9)}${t(77, 158.500, "Wint", 9.500, "c k")}</g>${qr(279, 122, 30)}`,
   };
   document.querySelectorAll(".scene[data-demo]").forEach(el => { el.innerHTML = `<svg viewBox="0 0 320 180">${D[el.dataset.demo]()}</svg>`; });
 })();
@@ -2681,7 +2741,8 @@ const Demo = (() => {
 const TV = (() => {
   const val = id => $(id).value.trim(), on = id => $(id).checked;
   const code = `<svg viewBox="0 0 21 21">${QRP}</svg>`;
-  const rings = `<svg class="rings" viewBox="0 0 100 100"><circle class="kern" cx="50" cy="50" r="7"/>${[[14, 2.6, .85], [21, 2.3, .62], [28, 2, .44], [35, 1.6, .28], [42, 1, .16]].map(([q, w, o], i) => `<circle cx="50" cy="50" r="${q}" stroke-width="${w}" stroke-opacity="${o}" style="animation-delay:-${i * .5}s"/>`).join("")}</svg>`;
+  const rings = `<svg class="dots" viewBox="0 0 100 100">${[...Array(289)].map((_, i) => { const x = i % 17 * 6 + 2, y = (i / 17 | 0) * 6 + 2, d = Math.hypot(x - 50, y - 50) / 50; return d > 1 ? "" : `<circle cx="${x}" cy="${y}" r="${(2.7 * (1 - d * .82)).toFixed(2)}" opacity="${(1 - d * .8).toFixed(2)}" style="animation-delay:-${(d * 2 + x / 60).toFixed(2)}s"/>`; }).join("")}</svg>`;
+  const hoes = (a, b, c = "") => `<svg class="hoes ${c}" viewBox="0 0 20 20" preserveAspectRatio="xMidYMid slice"><path fill="${a}" d="M0 0h20v20H0z"/><circle cx="13" cy="8" r="4" fill="${b}"/><path d="M0 14q5-3 10-1t10-1v8H0z" fill="#0005"/></svg>`;
   const COVER = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#86a88a" d="M0 0h100v100H0z"/><circle cx="66" cy="46" r="19" fill="#eaf2e6"/><path fill="#3a5a40" d="M0 62Q25 52 50 64T100 60V100H0z"/><path fill="#1c2c20" d="M0 80Q30 68 56 82T100 78V100H0z"/></svg>')}")`;
   const art = () => { const p = (state && playerOf(state)) || {}; return /^https:\/\/[^"'()\\\s]+$/.test(p.art || "") ? `url('${esc(p.art)}')` : COVER.replace(/"/g, "&quot;"); };
   const root = html => `<div style="--art:${art()}"><div class="bgd"></div>${html}</div>`;
@@ -2689,7 +2750,7 @@ const TV = (() => {
   function song({ n = 3, lyrics = false, karaoke = false, clean = false, back = "", front = "", time = "" } = {}) {
     const p = (state && playerOf(state)) || {};
     return root(`${back}<div class="art"></div><div class="tvnu"><b>${esc(p.title || "Zomeravond")}</b><span>${esc(p.artist || "De Voorbeelden")}</span><div class="pb"></div></div>
-      ${n ? `<div class="next">Hierna<div><i></i><b>Neonlicht</b></div>${n > 1 ? "<p>Laatste trein</p><p>Nog één dans</p>" : ""}</div>` : ""}
+      ${n ? `<div class="next">Hierna<div>${hoes("#3b2a78", "#f07fb8")}<b>Neonlicht</b></div>${n > 1 ? "<p>Laatste trein</p><p>Nog één dans</p>" : ""}</div>` : ""}
       ${lyrics ? `<div class="ly"><p>De regel van net</p><p class="cur">${karaoke ? 'Deze regel <span class="sung">zing</span> je nu' : "Deze regel zing je nu"}</p><p>En deze komt zo</p></div>` : rings}
       ${clean ? "" : `<div class="qr">${code}<div><b>Doe mee</b><span>Scan en speel mee</span></div></div>`}${front}<div class="isl"><svg viewBox="0 0 256 256">${MARK}</svg>FeestDisplay<b>${time || clock()}</b></div>`);
   }
@@ -2729,6 +2790,18 @@ const TV = (() => {
     ].filter(Boolean);
     return slides.map((h, i) => `<div class="slide${i ? "" : " on"}">${h}</div>`).join("");
   }
+  /** The surprise that is being filled in: its colours, what flies, the lines and the photo. */
+  function surprise() {
+    const BONT = ["#e4576b", "#ffd166", "#5aa9e6", "#a1cca5"], ROZE = ["#f2728c", "#ffb3c1", "#e4576b", "#fff"], GOUD = ["#ffd166", "#ffe29a", "#f7b267", "#fff"];
+    const K = { jarig: ["Gefeliciteerd", "ballon", BONT], liefde: ["Van harte", "hart", ROZE], geslaagd: ["Geslaagd", "hoed", ["#ffd166", "#5aa9e6", "#fff", "#e4576b"]], baby: ["Welkom, kleintje", "ster", ["#9fd3f2", "#ffd9a0", "#c9e7c7", "#f9c6d3"]], nieuw: ["Een nieuw begin", "sleutel", ["#ffd166", "#a1cca5", "#fff", "#f7b267"]], afscheid: ["Het ga je goed", "vliegtuig", ["#fff", "#9fd3f2", "#ffd9a0", "#d9d2f2"]], feest: ["In het zonnetje", "zon", GOUD] };
+    const kl = { feest: BONT, goud: GOUD, roze: ROZE, blauw: ["#5aa9e6", "#9fd3f2", "#fff", "#7fb7ff"], groen: ["#7cc782", "#a1cca5", "#fff", "#d6efb0"], oranje: ["#ff8a1f", "#ffb45e", "#fff", "#ffd166"], wit: ["#fff", "#dfe7ee", "#c4cfda", "#fff"] };
+    const [kop, ding, ks] = $("sv-kind").value === "eigen" ? [val("sv-kop") || "Speciaal voor jou", $("sv-ding").value, kl[$("sv-kleur").value]] : K[$("sv-kind").value] || K.jarig;
+    const D = { ballon: c => `<path d="M0 6q-2 5 0 11" stroke="#ffffff80" stroke-width=".4" fill="none"/><ellipse rx="4.600" ry="5.600" fill="${c}"/>`, hart: c => `<path d="M0 5C-5 1-6-1-6-3C-6-6-1.500-7 0-3.500C1.500-7 6-6 6-3C6-1 5 1 0 5z" fill="${c}"/>`, hoed: c => `<path d="M-4 0v3q4 2 8 0v-3z" fill="#1c2027"/><path d="M0-5L8-1.500L0 2L-8-1.500z" fill="#3d424d"/><path d="M0-1.500l5.500 1v4" fill="none" stroke="${c}" stroke-width=".9"/>`,
+      ster: c => `<path d="M0-6l1.800 3.800 4.200.5-3.100 2.900.8 4.200L0 3.300-3.700 5.400l.8-4.200L-6-1.700l4.200-.5z" fill="${c}"/>`, sleutel: c => `<g fill="none" stroke="${c}" stroke-width="1.900" stroke-linecap="round"><circle cy="-5" r="3"/><path d="M0-2v10M0 4.500h3M0 8h2.300"/></g>`, vliegtuig: c => `<path d="M-8 1L8-5L3 6L-1.500 2.500z" fill="${c}"/><path d="M-1.500 2.500L8-5L-2 1.500z" fill="#0004"/>`, zon: c => `<circle r="3" fill="${c}"/><circle r="5.200" fill="none" stroke="${c}" stroke-width="1.700" stroke-dasharray="1.200 2.880"/>`, geen: () => "" }[ding];
+    const foto = $("sv-img").hidden ? "" : $("sv-img").getAttribute("src") || "", name = val("sv-name") || "Sanne", spat = [...Array(26)].map((_, i) => `<path d="M${(i * 61 + 9) % 158} ${(i * 37 + 5) % 88}h2v1.200h-2z" fill="${ks[i % 4]}" transform="rotate(${i * 40} ${(i * 61 + 9) % 158} ${(i * 37 + 5) % 88})"/>`).join("");
+    return `<div style="background:radial-gradient(70% 90% at 12% 10%, color-mix(in oklab, ${ks[0]} 42%, #0a100b), transparent 75%), radial-gradient(60% 80% at 92% 95%, color-mix(in oklab, ${ks[1]} 34%, #0a100b), transparent 75%), #0a100b"><svg class="sky" viewBox="0 0 160 90">${spat}${[[12, 60, .9], [30, 82, 1.200], [144, 74, 1.100], [128, 96, .8], [20, 112, 1]].map(([x, y, m], i) => `<g class="op" style="animation-delay:-${i * 1.300}s"><g transform="translate(${x} ${y}) scale(${m})">${D(ks[i % 4])}</g></g>`).join("")}</svg>
+      <div class="sv${foto ? " met" : ""}"><small>${esc(kop)}</small><b class="${name.length > (foto ? 8 : 12) ? "long" : ""}">${esc(name)}</b><span>${esc(val("sv-text"))}</span></div>${foto ? `<img class="svf" src="${esc(foto)}" alt="">` : ""}</div>`;
+  }
   const DRAW = {
     song: () => song({ n: +$("p-upnext").value, lyrics: on("p-lyrics"), karaoke: on("p-karaoke"), clean: on("p-clean") }),
     notice: () => { const st = $("n-style").value, tx = val("n-text") || "De pizza's zijn er!", plain = Icon.plain(tx), row = `<div>${`${esc(plain.replace(/:[a-z0-9-]+:/g, "").trim().slice(0, 60).toUpperCase())} `.repeat(6)}</div>`;
@@ -2736,7 +2809,12 @@ const TV = (() => {
     break: () => root(`<div class="mid"><h6>${Icon.svg("coffee")}<span style="all:unset">${Icon.rich(val("b-title") || "Pauze")}</span></h6><b class="clock">${esc(String(+$("b-min").value || 0))}:00</b><div class="line"></div><span>De muziek gaat zo weer verder</span></div>`),
     pb: () => root(`<div class="lp"></div><div class="stop"><small>Party Break</small><b class="${val("g-title").length > 24 ? "long" : ""}">${Icon.rich(val("g-title") || "We zijn zo terug")}</b>${val("g-text") ? `<span>${Icon.rich(val("g-text"))}</span>` : ""}${$("g-resume").value ? `<span class="om">Feest gaat verder om</span><span class="uur">${esc($("g-resume").value)}</span>` : ""}</div>
       <div class="cijfers"><div><b>87</b>nummers gespeeld</div><div><b>18</b>gasten tegelijk</div><div><b>412</b>emoji's verstuurd</div><div><b>23</b>berichten</div></div>`),
-    decor, welcome,
+    decor, welcome, surprise,
+    src: () => `<div>${[...$("src-rows").querySelectorAll("select")].slice(0, 6).map(x => { const k = x.value || (document.querySelector("#src [name=src]:checked") || {}).value || "spotify"; return [k, esc(x.dataset.name), { virtualdj: "#3a1a1c", juicewrld: "#2a1c44" }[k] || "#17321f"]; }).map(([k, n, c]) => `<div><div class="s" style="background:radial-gradient(90% 120% at 20% 0, ${c}, #0a0f0b)">${Icon.svg("logo-" + k)}</div><p>${n}</p></div>`).join("")}</div>`,
+    msgs: () => song({ lyrics: true }).replace(/<div class="isl">.*?<\/b><\/div>/s, `<div class="bubbel"><i>L</i><div><b>Lisa</b><span>Zet hem harder, wat een nummer!</span></div></div>`),
+    photos: () => root(`<svg class="foto" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><path fill="#1b2140" d="M0 0h160v90H0z"/>${[[34, "#f07fb8", 16], [70, "#ffd166", 4], [100, "#8ec5ff", -6], [132, "#f7a35c", -18]].map(([x, c, d]) => `<path d="M${x} 0l${d - 22} 90h44z" fill="${c}" opacity=".2"/><circle cx="${x}" cy="2" r="3" fill="${c}"/>`).join("")}<path d="M0 90V62${[10, 27, 45, 62, 80, 97, 115, 132, 150].map((x, i) => { const y = 58 + i * 5 % 9; return `L${x - 7} ${y + 9}q1-4 4-5a5 5.500 0 1 1 6 0q3 1 4 5`; }).join("")}L160 64V90z" fill="#0b0e1c"/><path d="M36 68L30 46M54 68L60 44M106 68L101 45M124 68L131 47" stroke="#0b0e1c" stroke-width="3.400" stroke-linecap="round"/></svg><div class="bijfoto"><b>Wat een avond!</b><span>Foto van Mila</span></div>`),
+    end: () => root(`<div class="stop"><small>Bedankt voor een geweldige avond</small><b>We gaan langzaam afronden.</b><span>${val("h-host") ? `Bedankt namens ${esc(val("h-host"))}` : "Wat was het gezellig"}</span></div>
+      <div class="cijfers"><div><b>Sanne</b>winnaar van de avond</div><div><b>87</b>nummers gespeeld</div><div><b>5u 12m</b>feest gevierd</div><div><b>412</b>emoji's verstuurd</div></div>`),
   };
   const last = {};
   function paint() {
@@ -2907,7 +2985,9 @@ const playerOf = s => djOn(s) || siteOf(s) ? s.dj.player : s.spotify && s.spotif
 const SRC_NAME = { spotify: "Spotify", virtualdj: "VirtualDJ", juicewrld: "juicewrld.io" }, mainSrc = s => s.dj && s.dj.source || "spotify";
 const ownSrc = (s, x) => x.src && x.src !== mainSrc(s) ? x.src : "";   // a screen with another source than the party
 /** One row for each screen: its name and the source it shows. */
-const srcRows = (list, main) => list.map(x => `<label><span class="${x.online ? "" : "off"}">${esc(x.name)}${x.online ? "" : " (uit)"}</span><select data-id="${esc(x.id)}" aria-label="Bron voor ${esc(x.name)}"><option value="">Zelfde (${SRC_NAME[main]})</option>${Object.entries(SRC_NAME).map(([k, n]) => `<option value="${k}"${x.src === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>`).join("");
+const srcRows = (list, main) => list.map(x => `<label><span class="${x.online ? "" : "off"}">${esc(x.name)}${x.online ? "" : " (uit)"}</span><select data-id="${esc(x.id)}" data-name="${esc(x.name)}" aria-label="Bron voor ${esc(x.name)}"><option value="">Zelfde (${SRC_NAME[main]})</option>${Object.entries(SRC_NAME).map(([k, n]) => `<option value="${k}"${x.src === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>`).join("");
+/** Per screen only makes sense with two of them on. A screen that has its own already stays in sight, or you couldn't undo it. */
+const perScreen = list => list.filter(x => x.online).length > 1 || list.some(x => x.src);
 const Source = (() => {
   const box = $("src"), form = box.querySelector("form"), pick = () => (form.querySelector("[name=src]:checked") || {}).value;
   let after = null;
@@ -2924,15 +3004,14 @@ const Source = (() => {
     $("src-name").hidden = !used("virtualdj");
   }
   /** then: what to do once it is chosen. Without a choice yet there is nothing to cancel. */
-  function open(then, want) {   // want: one screen with a source that still has to be set up
+  function open(then) {
     const d = state.dj || {};
     after = then || null;
     form.querySelector(`[value=${d.source || "spotify"}]`).checked = true;
     const list = state.screens || [];
     every = !list.some(x => x.src);
-    $("src-where").hidden = !list.length;
+    $("src-where").hidden = !perScreen(list); $("src-one").hidden = perScreen(list);
     $("src-rows").innerHTML = srcRows(list, mainSrc(state));
-    if (want) { every = false; for (const x of rows()) if (x.dataset.id === want.id) x.value = want.src; }
     $("src-address").value = d.address || "";
     $("src-password").value = "";
     $("src-password").placeholder = d.has_password ? "Opgeslagen" : "Leeg als er geen is";
@@ -2967,15 +3046,6 @@ const Source = (() => {
   addEventListener("keydown", e => { if (e.key === "Escape" && box.classList.contains("open") && (state.dj || {}).source) close(); });
   $("m-src-change").onclick = () => open();
   // Muziek bedienen: the same choice, one screen at a time and saved at once.
-  $("m-rows").onchange = async e => {
-    const x = e.target, d = state.dj || {}, k = x.value, list = state.screens || [], inUse = mainSrc(state) === k || list.some(y => y.src === k);
-    if (k === "juicewrld" && !inUse || k === "virtualdj" && !inUse && !d.address) { x.value = (list.find(y => y.id === x.dataset.id) || {}).src || ""; return open(null, { id: x.dataset.id, src: k }); }
-    msg("m-where-msg", "Opslaan…");
-    try {
-      await api("source", { source: mainSrc(state), address: d.address || "", screens: Object.fromEntries([...$("m-rows").querySelectorAll("select")].map(y => [y.dataset.id, y.value])) });
-      msg("m-where-msg", "Opgeslagen."); x.blur(); await refresh().catch(() => {});
-    } catch (err) { msg("m-where-msg", err.message, true); x.blur(); $("m-rows").dataset.is = ""; renderSource(); }
-  };
   return { open, isOpen: () => box.classList.contains("open") };
 })();
 
@@ -2988,9 +3058,7 @@ function renderSource() {
   const logo = Icon.svg(on ? "logo-virtualdj" : site ? "logo-juicewrld" : "logo-spotify");
   if ($("m-src-logo").innerHTML !== logo) $("m-src-logo").innerHTML = logo;
   b.querySelector(":scope > div span").textContent = on ? (d.dj || "De DJ bedient de muziek") : site ? (d.pc ? "Speelt op " + d.via : "Speelt op je Windows-pc") : "Je account, op elk apparaat";
-  const list = state.screens || [], html = srcRows(list, mainSrc(state)), rij = $("m-rows");
-  if (rij.dataset.is !== html && !rij.contains(document.activeElement)) { rij.innerHTML = html; rij.dataset.is = html; for (const x of rij.querySelectorAll("select")) x.closest("label").classList.toggle("eigen", !!x.value); }   // not under an open list
-  $("m-where-hint").hidden = !!list.length;
+  const list = state.screens || [];
   const eigen = list.filter(x => ownSrc(state, x));
   if (eigen.length) b.querySelector(":scope > div span").textContent = eigen.map(x => `${x.name}: ${SRC_NAME[x.src]}`).join(" · ");
   $("m-dj").hidden = !on && !site;
@@ -2999,12 +3067,101 @@ function renderSource() {
   $("m-nine-on").checked = (state.party || {}).nine_on !== false;
   if (!on && !site) return;
   if (on && $("dj-open").getAttribute("href") !== d.page) { $("dj-open").href = d.page; Qr.paint($("dj-qr"), d.page); }
-  $("m-dj-song").textContent = p && p.title ? p.title + (p.artist ? " – " + p.artist : "") : "Er speelt niets";
   $("m-dj-text").textContent = d.error ? "" : d.via === "network" ? "Verbonden met VirtualDJ. De schermen volgen de plaat die op de master staat."
     : d.via === "tracklist" ? "De Hub leest de tracklist van VirtualDJ op deze computer. Een nieuw nummer komt ongeveer 45 seconden later op het scherm."
     : site ? "De schermen volgen wat je op juicewrld.io afspeelt. Pauze en volgende bedien je daar." : "";
   msg("m-dj-msg", d.error || "", !!d.error);
 }
+
+// ---------- Verrassing: set ready by the host, on every screen at once (hub/sp_surprise.py) ----------
+const Sur = (() => {
+  let photo, song, dirty = false, sig = "", sure = 0, zoek = 0, beeld = "";   // photo and song: undefined is "not changed here"
+  const now = () => state.surprise || {}, hm = t => new Date(t * 1000).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+  const src = () => photo !== undefined ? photo : now().photo ? `/foto/${now().photo}.jpg` : "", lied = () => song !== undefined ? song : now().song;
+  const WENS = { jarig: "Gefeliciteerd met je 30e, van ons allemaal!", liefde: "Op nog heel veel mooie jaren samen!", geslaagd: "Wat zijn we trots op je!", baby: "Wat een geluk, van harte!", nieuw: "Heel veel plezier op je nieuwe plek!", afscheid: "Bedankt voor alles, we gaan je missen!", feest: "Omdat je er altijd voor iedereen bent.", eigen: "Drie keer op rij, niemand houdt je bij!" };
+  const EIGEN = ["zin", "kop", "ding", "kleur", "lied"], own = () => Object.fromEntries(EIGEN.map(k => [k, $("sv-" + k).value]));
+  function paint() {
+    $("sv-own").hidden = $("sv-kind").value !== "eigen";
+    $("sv-text").placeholder = "Bijv. " + (WENS[$("sv-kind").value] || "");
+    const s = now(), p = src(), l = lied(), klaar = !!s.name;
+    if (p !== beeld) { beeld = p; if (p) $("sv-img").src = p; else $("sv-img").removeAttribute("src"); }
+    $("sv-img").hidden = $("sv-nophoto").hidden = !p;
+    $("sv-song").hidden = !l; $("sv-q").hidden = !!l;
+    if (l) { const b = $("sv-song"); b.querySelector("b").textContent = l.title; b.querySelector("span").textContent = l.artist; b.querySelector("img").hidden = !l.art; if (l.art && b.querySelector("img").src !== l.art) b.querySelector("img").src = l.art; }
+    $("sv-songbox").hidden = !s.can_song;
+    $("sv-state").textContent = s.running ? "speelt nu" : s.when ? "om " + hm(s.when) : klaar ? "staat klaar" : "";
+    $("sv-play").hidden = !klaar || !s.running && dirty; $("sv-clear").hidden = !klaar || s.running;
+    const zeker = !s.running && Date.now() < sure; $("sv-play").classList.toggle("zeker", zeker || !!s.running);
+    $("sv-play").querySelector("span").textContent = s.running ? "Stop" : zeker ? "Zeker weten? Tik nog een keer" : "Nu op alle schermen";
+    $("sv-save").disabled = $("sv-try").disabled = !!s.running;
+  }
+  /** What the Hub has goes into the fields, never over something you are filling in. */
+  function render() {
+    const s = now(), is = JSON.stringify([s.name, s.text, s.kind, s.own, s.photo, s.song, s.when]);
+    if (is !== sig && !dirty) { sig = is; $("sv-name").value = s.name || ""; $("sv-text").value = s.text || ""; $("sv-kind").value = s.kind || "jarig"; for (const k of EIGEN) { const e = $("sv-" + k); e.value = (s.own || {})[k] || (e.options ? e.options[0].value : ""); } $("sv-time").value = s.when ? hm(s.when) : ""; }
+    if (s.err && $("sv-msg").textContent !== s.err) msg("sv-msg", s.err, true);
+    paint();
+  }
+  const raak = () => { dirty = true; sure = 0; paint(); };
+  for (const x of ["sv-name", "sv-text", "sv-kind", "sv-time", ...EIGEN.map(k => "sv-" + k)]) $(x).addEventListener("input", raak);
+  async function save() {
+    const b = { name: $("sv-name").value, text: $("sv-text").value, kind: $("sv-kind").value, own: own(), time: $("sv-time").value };
+    if (photo !== undefined) b.photo = photo;
+    if (song !== undefined) b.song = song;
+    const a = await api("surprise", b);
+    photo = song = undefined; dirty = false; sig = ""; state.surprise = a.surprise; render();
+    return a.surprise;
+  }
+  const doe = f => async () => { try { await f(); } catch (e) { msg("sv-msg", e.message, true); } };
+  $("sv-save").onclick = doe(async () => { const s = await save(); msg("sv-msg", s.when ? `Staat klaar. Hij start vanzelf om ${hm(s.when)}.` : "Staat klaar. Niemand ziet hem tot jij hem start."); });
+  $("sv-pick").onclick = () => $("sv-file").click();
+  $("sv-file").onchange = async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    try {
+      const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(f); });
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+      photo = c.toDataURL("image/jpeg", .86); msg("sv-msg", ""); raak();
+    } catch { msg("sv-msg", "Die foto kan deze browser niet openen. Probeer een andere.", true); }
+  };
+  $("sv-nophoto").onclick = () => { photo = ""; raak(); };
+  $("sv-nosong").onclick = () => { song = null; raak(); };
+  $("sv-q").oninput = () => {
+    clearTimeout(zoek); const q = $("sv-q").value.trim(), hits = $("sv-hits");
+    if (q.length < 2) { hits.replaceChildren(); return; }
+    zoek = setTimeout(async () => {
+      try {
+        const r = (await api("surprise", { q })).songs;
+        if ($("sv-q").value.trim() !== q) return;
+        hits.innerHTML = r.length ? r.map((t, i) => `<button type="button" data-i="${i}">${t.art ? `<img src="${esc(t.art)}" alt="">` : ""}<span><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></span></button>`).join("") : `<p class="hint">Niets gevonden.</p>`;
+        hits.onclick = e => { const b = e.target.closest("button"); if (!b) return; song = r[+b.dataset.i]; $("sv-q").value = ""; hits.replaceChildren(); raak(); };
+      } catch (e) { msg("sv-msg", e.message, true); }
+    }, 350);
+  };
+  $("sv-play").onclick = doe(async () => {
+    if (now().running) { state.surprise = (await api("surprise", { stop: true })).surprise; msg("sv-msg", "Gestopt. Hij staat nog klaar."); return render(); }
+    if (Date.now() >= sure) { sure = Date.now() + 5000; paint(); setTimeout(paint, 5100); return; }   // once is once: ask first
+    sure = 0; state.surprise = (await api("surprise", { play: true })).surprise; sig = ""; msg("sv-msg", "Daar gaat hij! Over een paar tellen op alle schermen."); render();
+  });
+  let weg = 0;
+  $("sv-clear").onclick = doe(async () => {
+    if (Date.now() >= weg) { weg = Date.now() + 5000; $("sv-clear").textContent = "Echt wissen?"; setTimeout(() => { $("sv-clear").textContent = "Wissen"; }, 5000); return; }
+    weg = 0; $("sv-clear").textContent = "Wissen"; state.surprise = (await api("surprise", { clear: true })).surprise; photo = song = undefined; dirty = false; sig = ""; msg("sv-msg", "Gewist, ook de foto."); render();
+  });
+  // The try-out: the real show in a small window here. Nothing is sent to the Hub or the screens.
+  const dicht = () => { $("proef").classList.remove("open"); $("proef-in").replaceChildren(); };
+  function proef() {
+    const v = { name: $("sv-name").value.trim().replace(/\s+/g, " "), text: $("sv-text").value.trim(), kind: $("sv-kind").value, own: own(), photo: src(), song: false };
+    if (!v.name) return msg("sv-msg", "Vul in voor wie de verrassing is.", true);
+    const f = document.createElement("iframe"); f.allow = "autoplay"; f.title = "Proef"; f.src = "/scherm/?proef=1&splash=0&reveal=0";
+    f.onload = () => { try { f.contentWindow.proefShow(v); } catch { dicht(); msg("sv-msg", "De proef kan hier niet openen. Probeer het in het dashboard in je browser.", true); } };
+    $("proef-in").replaceChildren(f); $("proef").classList.add("open"); $("proef-close").focus();
+  }
+  $("sv-try").onclick = $("proef-again").onclick = proef; $("proef-close").onclick = dicht;
+  addEventListener("keydown", e => { if (e.key === "Escape" && $("proef").classList.contains("open")) dicht(); });
+  return { render };
+})();
 
 $("m-nine-on").onchange = async e => {
   try { await api("party", { nine_on: e.target.checked }); msg("m-nine-msg", e.target.checked ? "De 999-stand staat aan." : "De schermen zien er weer gewoon uit."); }
@@ -3021,9 +3178,35 @@ $("dj-renew").onclick = async () => {
   catch (err) { msg("dj-page-msg", err.message, true); }
 };
 
+/** The song in Muziek bedienen, whatever the source; the buttons only for Spotify. */
+let volBezig = 0;
+function renderSpeler() {
+  const sp = state.spotify || {}, dj = !!(djOn(state) || siteOf(state)), p = playerOf(state), has = !!(p && p.title), geheim = has && (state.party || {}).secret;
+  const foto = x => x && /^(https:\/\/|data:image\/)/.test(x.art || "") ? x.art : "", mm = t => `${Math.floor(t / 6e4)}:${String(Math.floor(t / 1e3) % 60).padStart(2, "0")}`;
+  $("m-speler").hidden = !dj && !sp.linked;
+  $("m-label").textContent = !has ? "Muziek" : p.playing ? "Nu speelt" : "Gepauzeerd";
+  $("m-song").textContent = geheim ? "Geheim" : has ? p.title : !p && !dj ? "…" : "Er speelt niets";
+  $("m-artist").textContent = geheim ? "Raad mee op je telefoon" : has && p.artist || "";
+  const art = has && !geheim ? foto(p) : "";
+  if (($("m-art").getAttribute("src") || "") !== art) art ? $("m-art").src = art : $("m-art").removeAttribute("src");
+  $("m-art").hidden = !art;
+  $("m-device").textContent = !dj && p && p.device ? "Op " + p.device : "";
+  const at = has && p.duration > 0 && p.progress_at ? Math.max(0, Math.min(p.duration, p.progress + (p.playing ? Date.now() + offset - p.progress_at : 0))) : -1;
+  $("m-tijd").hidden = at < 0;
+  if (at >= 0) { $("m-at").textContent = mm(at); $("m-len").textContent = mm(p.duration); $("m-tijd").querySelector("i").style.width = (at / p.duration * 100).toFixed(1) + "%"; }
+  $("m-knoppen").hidden = dj;
+  $("m-toggle").innerHTML = Icon.svg(p && p.playing ? "pause" : "play");
+  $("m-vol-row").hidden = dj || !p || p.volume == null;
+  if (p && p.volume != null && Date.now() > volBezig) { $("m-vol").value = p.volume; $("m-vol-v").textContent = p.volume + "%"; }
+  const n = has && !geheim && (p.upnext || [])[0], html = n ? `${foto(n) ? `<img src="${esc(foto(n))}" alt="">` : ""}<div><small>Hierna${n.by ? `, aangevraagd door ${esc(n.by)}` : ""}</small><b>${esc(n.title)}${n.artist ? " – " + esc(n.artist) : ""}</b></div>` : "";
+  $("m-next").hidden = !n;
+  if ($("m-next").dataset.html !== html) { $("m-next").dataset.html = html; $("m-next").innerHTML = html; }
+}
 function renderPlayer() {
   const sp = state.spotify || {};
   renderSource();
+  Sur.render();
+  renderSpeler();
   if (djOn(state) || siteOf(state)) {
     $("m-linked").hidden = $("m-unlinked").hidden = $("k-player").hidden = true;
     $("m-acct").textContent = state.dj.name || siteOf(state);
@@ -3041,13 +3224,7 @@ function renderPlayer() {
   $("snd-now").textContent = p && p.volume != null ? `(nu ${p.volume}%)` : "";
   const act = (sp.accounts || []).find(a => a.active);
   $("m-acct").textContent = sp.linked ? (act && act.name ? act.name : "Spotify-account") : "";
-  $("m-song").textContent = !p ? "…" : p.title || "Er speelt niets";
-  $("m-artist").textContent = (p && p.title && p.artist) || "";
-  const art = p && p.title && /^https:\/\//.test(p.art || "") ? p.art : "";
-  if ($("m-art").getAttribute("src") !== art) $("m-art").src = art;
-  $("m-art").hidden = !art;
-  $("m-device").textContent = p && p.device ? "op " + p.device + (p.volume != null ? ` · volume ${p.volume}%` : "") : "";
-  $("m-toggle").innerHTML = $("k-toggle").innerHTML = Icon.svg(p && p.playing ? "pause" : "play");
+  $("k-toggle").innerHTML = Icon.svg(p && p.playing ? "pause" : "play");
   $("k-player").hidden = !sp.linked;
   if (sp.error && !$("m-msg").dataset.sent) msg("m-msg", sp.error, true);
 }
@@ -3068,6 +3245,11 @@ const onPlayer = async e => {
   setTimeout(() => { delete $("m-msg").dataset.sent; }, 4000);
 };
 document.querySelector(".player").onclick = onPlayer;
+$("m-vol").oninput = () => { volBezig = Date.now() + 6e4; $("m-vol-v").textContent = $("m-vol").value + "%"; };
+$("m-vol").onchange = async () => {
+  volBezig = Date.now() + 4000;   // Spotify tells the new volume a moment later
+  try { await api("media", { cmd: "volume", vol: +$("m-vol").value }); msg("m-msg", ""); } catch (err) { volBezig = 0; msg("m-msg", err.message, true); }
+};
 $("k-player").onclick = onPlayer;
 const remote = () => !/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
 $("sp-login").onclick = async () => {
@@ -4316,8 +4498,8 @@ const Status = (() => {
     }
     const on = screens.filter(x => x.online);
     if (!on.length) {
-      out.push({ lv: "bad", title: screens.length ? "Geen scherm online" : "Nog geen scherm",
-        text: screens.length ? "Zet FeestDisplay aan op je tv of pc, of koppel een ander scherm." : "Koppel een tv, pc of tablet als scherm.",
+      out.push({ lv: "bad", title: screens.length || s.had_screens ? "Geen scherm online" : "Nog geen scherm",
+        text: screens.length || s.had_screens ? "Zet FeestDisplay aan op je tv of pc, of koppel een ander scherm." : "Koppel een tv, pc of tablet als scherm.",
         go: "s-screens", btn: "Naar Schermen" });
     } else {
       for (const x of screens) if (!x.online && x.ago < RECENT_S) out.push({ lv: "warn", title: `Scherm ${x.name} is offline`,
@@ -4465,6 +4647,8 @@ const Tour = (() => {
       text: `<p>Tik regels aan of typ ze zelf. Gasten zien ze op hun telefoon en in de welkomstshow. Met een tijd erbij komt een regel vanzelf op de tv, zoals "Ramen dicht" om 23:00.</p>` },
     { el: "s-welcome", title: "Welkomstshow", icon: "hand",
       text: `<p>Een korte show op alle schermen die laat zien hoe je meedoet. Hij kan vanzelf starten bij het eerste nummer en later nog eens terugkomen voor wie later binnenkomt.</p>` },
+    { el: "s-surprise", title: "Verrassing", icon: "gift",
+      text: `<p>Voor een jarige, een bruidspaar of wie je maar wilt: zet een naam, wens, foto en nummer klaar en laat ze op jouw moment op alle schermen tegelijk los. Met <b>Proef bekijken</b> zie je hem eerst zelf.</p>` },
     { el: "s-notice", title: "Melding op het scherm", icon: "message-square-text",
       text: `<p>Zet een bericht groot in beeld, zoals <i>"De pizza's zijn er!"</i>. Kies een stijl, hoe lang en op welke schermen.</p>` },
     { el: "s-screen", title: "Scherm & songtekst", icon: "tv",
@@ -4589,13 +4773,6 @@ $("screens").addEventListener("change", async e => {   // the light mode of one 
   refresh();
 });
 
-$("forget-off").onclick = async () => {
-  const off = state.screens.filter(x => !x.online);
-  if (!off.length || !confirm(`${off.length} offline ${off.length === 1 ? "scherm" : "schermen"} vergeten? Staat een scherm later weer aan, dan meldt het zich vanzelf weer.`)) return;
-  try { for (const x of off) await api("screen", { id: x.id, forget: true }); }
-  catch (err) { alert(err.message); }
-  refresh();
-};
 $("n-send").onclick = async () => {
   try {
     await api("notice", { text: $("n-text").value, style: $("n-style").value, seconds: +$("n-secs").value, targets: targets("n-targets") });
