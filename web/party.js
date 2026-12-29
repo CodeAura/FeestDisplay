@@ -391,7 +391,7 @@ const viz = (() => {
     return out;
   };
   // Something fills the screen over the rings: a game, a notice, the break, the slideshow, the reveal.
-  const covered = () => !!document.getElementById("reveal") || ["quiz", "notice", "pause", "slides", "ending"].some((id) => $(id) && !$(id).hidden);
+  const covered = () => !!document.getElementById("reveal") || $("song").classList.contains("voting") || !!document.querySelector("#gekozen:not(.weg)") || ["quiz", "notice", "pause", "slides", "ending"].some((id) => $(id) && !$(id).hidden);
   const fit = () => {
     D = lite ? 1 : Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(cv.clientWidth * D), h = Math.round(cv.clientHeight * D);

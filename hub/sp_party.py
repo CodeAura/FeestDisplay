@@ -1729,6 +1729,9 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                 art = str(t.get("art") or "")   # for the screens' vote card; only a picture on the web
                 if art.startswith("https://") and len(art) <= 300:
                     pool[-1]["art"] = art
+                    big = str(t.get("big") or "")   # the vote shows it large on the screens
+                    if big.startswith("https://") and len(big) <= 300:
+                        pool[-1]["big"] = big
         self.pool, self.pool_name = pool, _clean(name, 80)
         self.next_recent = []
         if self.next_on:
@@ -2000,7 +2003,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         if self.next_on and n and now >= n.get("start", 0):
             out["next"] = {"id": n["id"], "queued": n["queued"], "closed": bool(n.get("closed")),
                            "until": int(n.get("until", 0) * 1000),
-                           "options": [{"title": t["title"], "artist": t["artist"], "art": t.get("art", ""), "votes": c}
+                           "options": [{"title": t["title"], "artist": t["artist"], "art": t.get("big") or t.get("art", ""), "votes": c}
                                        for t, c in zip(n["options"], self._counts())]}
         b = self.bingo
         if b:

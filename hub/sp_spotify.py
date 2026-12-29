@@ -408,9 +408,10 @@ class Spotify:
                 t = (it or {}).get("item") or (it or {}).get("track") or {}
                 if t.get("type", "track") != "track" or not t.get("id") or t.get("is_local"):
                     continue
+                imgs = [i.get("url", "") for i in (t.get("album") or {}).get("images") or [] if i.get("url")]   # large, medium, small
                 tracks.append({"id": t["id"], "uri": t.get("uri") or f"spotify:track:{t['id']}", "title": t.get("name", ""),
                                "artist": ", ".join(a.get("name", "") for a in t.get("artists") or []),
-                               "art": ((t.get("album") or {}).get("images") or [{}])[-1].get("url", "")})   # the smallest
+                               "art": imgs[-2 if len(imgs) > 1 else -1] if imgs else "", "big": imgs[0] if imgs else ""})   # medium for the bingo cards, large for the vote
             if not body.get("next") or not items:
                 break
             st, body = self._call("GET", f"{path}?limit=100&offset={offset}")
@@ -525,7 +526,7 @@ class Spotify:
                     who = ", ".join(a.get("name", "") for a in item.get("artists", [])) or (item.get("show") or {}).get("name", "")
                     imgs = (item.get("album") or {}).get("images") or item.get("images") or []
                     up.append({"id": item.get("id") or "", "title": item.get("name", ""), "artist": who,
-                               "art": imgs[-1]["url"] if imgs else ""})   # the smallest cover: a round thumb
+                               "art": imgs[-2 if len(imgs) > 1 else -1]["url"] if imgs else ""})   # the medium cover: Hierna shows it larger than 64 pixels
                 self.player["upnext"] = up
                 self.player["next"] = (up[0]["title"] + (" · " + up[0]["artist"] if up[0]["artist"] else "")) if up else ""
             except SpotifyError:

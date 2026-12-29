@@ -1,8 +1,31 @@
 {
-  "version": "6.1.12",
-  "title": "Klein maar fijn",
-  "lead": "De korte meldingen bovenaan het scherm zijn kleiner.",
+  "version": "6.1.13",
+  "title": "Scherp gestemd",
+  "lead": "Stemmen op het volgende nummer loopt soepel, met scherpe hoezen.",
   "releases": [
+    {
+      "version": "6.1.13",
+      "items": [
+        [
+          "vote",
+          "Stemmen loopt soepel",
+          "\"Stem het volgende nummer\" en de winnaar bewegen nu ook vloeiend op computers zonder snelle videokaart.",
+          "overzicht"
+        ],
+        [
+          "sparkles",
+          "Scherpe hoezen",
+          "De hoezen bij het stemmen, bij bingo en onder Hierna zijn scherp. Kies je afspeellijst voor de spellen opnieuw om ze op te halen.",
+          "overzicht"
+        ],
+        [
+          "sparkles",
+          "Geen zwevende versiering",
+          "Tijdens het stemmen blijven er geen sneeuw of pepernoten meer hangen waar de hoes stond.",
+          "overzicht"
+        ]
+      ]
+    },
     {
       "version": "6.1.12",
       "items": [
