@@ -487,6 +487,14 @@ const Reveal = (() => {
     const n = new Date();
     return params.get("kerst") === "1" || (n.getMonth() === 11 && n.getDate() >= 24 && n.getDate() <= 26);
   }
+  /** A wish for the new year (glas.js), at every start: "alvast" on New Year's Eve until the big countdown is near, "nu" on New
+   *  Year's Day once the countdown and its thank-you are over. */
+  function year() {
+    const n = new Date(), ask = params.get("jaarwens"), at = n.getHours() * 60 + n.getMinutes();
+    if (ask) return ask === "2" ? "nu" : "alvast";
+    if (n.getMonth() === 11 && n.getDate() === 31) return at < 23 * 60 + 55 ? "alvast" : "";
+    return n.getMonth() === 0 && n.getDate() === 1 && at >= 3 ? "nu" : "";
+  }
   const MARK = `<path fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><circle cx="202" cy="44" r="21" fill="#ffd166"/>`;
   /** Presents on a rope, the sleigh with Father Christmas, and three reindeer with Rudolph in front. */
   function team(deer) {
@@ -536,7 +544,7 @@ const Reveal = (() => {
       document.body.classList.remove("blackout");
       tl.pause();
       if (e && S) S.santa("stop");
-      root.style.zIndex = 8991;   // fades out over what comes next
+      root.style.setProperty("z-index", 9601, "important");   // fades out over what comes next
       then();
       gs.to(root, { opacity: 0, duration: .8, onComplete: () => { tl.kill(); loops.forEach(l => l.kill()); root.remove(); } });
     };
@@ -707,7 +715,7 @@ const Reveal = (() => {
   /** After the startup screen: plays it when this screen hasn't seen this version yet. */
   function maybe(gs) {
     const ask = params.get("reveal");
-    if (ask === "0" || (ask !== "1" && ((!all().length && !wish() && !look()) || params.get("splash") === "0"))) return;
+    if (ask === "0" || (ask !== "1" && ((!all().length && !wish() && !year() && !look()) || params.get("splash") === "0"))) return;
     if (typeof HA !== "undefined" && HA.embedded() && ask !== "1") return;   // a small card on a dashboard: not there
     if (!gs) return;   // reduced motion: the dashboard's "Wat is er nieuw" tells it too
     const klaar = () => document.body.classList.remove("straks");
@@ -717,6 +725,7 @@ const Reveal = (() => {
         try { await Reveal.omslag(); } catch (e) { console.error(e); }
         if (store.get("reveal_seen")) store.set("reveal_seen", store.get("reveal_seen") + ",glas");
       }
+      if (year()) try { await Reveal.year(year()); } catch (e) { console.error(e); }
       if (wish()) santa(gs, show); else show();
     };
     // The host can switch it off in the dashboard (Scherm & songtekst). Wait a moment for the Hub's first answer;

@@ -100,6 +100,8 @@ Met diezelfde decoratie telt om **23:59** op 31 december elk scherm af naar het 
 
 Op **24, 25 en 26 december** komt meteen na het opstartscherm de kerstman langs, met een slee vol cadeautjes en een kerstwens van de maker. Dat gebeurt op die drie dagen elke keer dat een scherm opstart, daarna niet meer. Is er na een update iets nieuws te onthullen, dan komt dat erna. Een klik of tik sluit het, en je zet het samen met de onthulling uit bij **Instellingen → Updates**.
 
+Op **31 december** komt op datzelfde moment een nieuwjaarswens, de hele dag bij elke start: boven de stad gaat een vuurpijl de lucht in, uit de knal komt **FeestDisplay wenst jou alvast een gelukkig nieuwjaar**, en de vonken vormen samen de stip van het logo. Vanaf 23:55 speelt hij niet meer, want dan begint het aftellen. Op **1 januari** komt hij terug, zonder het woord **alvast** en met een bedankje van de maker erbij. Vooraf bekijken kan met `?jaarwens=1` achter het adres, of `?jaarwens=2` voor 1 januari.
+
 Wil je het vooraf zien? Open een scherm met `?aftellen` achter het adres (bijvoorbeeld `http://<hub>:8770/scherm/?aftellen`): dan zie je meteen de hele minuut. Met `?aftellen=20` begin je bij de laatste 20 seconden.
 
 ## 👎 Stemmen om over te slaan

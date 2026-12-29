@@ -37,7 +37,7 @@ Zoek hieronder de melding of het probleem dat je ziet.
 
 | Probleem                                               | Oplossing                                                                                                                                                       |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| _Geen songtekst voor dit nummer_                       | [lrclib.net](https://lrclib.net) heeft dit nummer niet. Bij heel nieuwe of onbekende nummers komt dat voor.                                                     |
+| _Geen lyrics voor dit nummer._                       | [lrclib.net](https://lrclib.net) heeft dit nummer niet. Bij heel nieuwe of onbekende nummers komt dat voor.                                                     |
 | **Tv:** blijft op _De FeestDisplay Hub zoeken_ | Draait de Hub, in hetzelfde netwerk? Vul anders het adres uit het dashboard in op de tv (bijv. `192.168.1.20:8770`) en kies **Verbinden**. |
 
 ## Android TV

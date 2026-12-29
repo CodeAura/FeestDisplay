@@ -48,6 +48,9 @@ const Hub = (() => {
     if (why !== null) el.querySelector("small").textContent = why;
   }
 
+  /** Text that may change every frame: the browser lays the page out again even when the same text is written. */
+  const zeg = (el, t) => { if (el.textContent !== String(t)) el.textContent = t; };
+
   // The light mode: the same screen with cheaper effects (body.lite). The host's choice for this screen; without one a tv
   // always has it, and another screen when it turns out to draw fewer than 24 frames a second three times in a row (kept
   // for a week: a wall tablet opens its dashboard often). The Home Assistant card can say it too (lite: true or false).
@@ -181,10 +184,12 @@ const Hub = (() => {
   let yc = null, ycTimer = 0;
   // The fireplace behind the music (haard.js) burns and crackles only while a song plays; a few seconds of silence, between
   // two songs or while the host skips, don't put it out.
+  /** The update show or the welcome show plays, or is about to: nothing else then draws on the screen. */
+  const showing = () => document.body.classList.contains("straks") || !!document.querySelector("#reveal, #omslag");
   let fireSays = null, fireNine = false, firePlayed = -1e9, fireBurns = false;
   function hearth(news) {
     if (now && now.playing) firePlayed = performance.now();
-    const burns = !!fireSays && performance.now() - firePlayed < 4000;
+    const burns = !!fireSays && !showing() && performance.now() - firePlayed < 4000;
     if (!news && burns === fireBurns) return;
     fireBurns = burns;
     if (typeof Haard !== "undefined") Haard.set(burns ? fireSays : null, fireNine);
@@ -440,8 +445,8 @@ const Hub = (() => {
         c.style.animation = "none"; void c.offsetWidth; c.style.animation = "";
         if (big) sound(big === "Go!" ? "racego" : big === "1" ? "tockLast" : "tock");
       }
-      box.querySelector(".left").textContent = go > 0 ? "" : left;
-      box.querySelector(".hint").textContent = go > 0 ? `Meedoen? Scan de QR-code. Start over ${go}` : "Tik zo snel je kunt!";
+      zeg(box.querySelector(".left"), go > 0 ? "" : left);
+      zeg(box.querySelector(".hint"), go > 0 ? `Meedoen? Scan de QR-code. Start over ${go}` : "Tik zo snel je kunt!");
       if (go > 0) return;
       clockSound(left);
       // Hooves and bells as long as someone runs, quicker towards the end.
@@ -512,6 +517,7 @@ const Hub = (() => {
     function draw(at) {
       if (!d || !box.isConnected) return stop();
       frame = requestAnimationFrame(draw);
+      if (document.body.classList.contains("lite") && at - last < (Date.now() + offset < d.go ? 90 : 30)) return;   // half the pictures, and few while it waits: nothing moves yet
       const dt = Math.min(.05, (at - last) / 1000 || 0), now = Date.now() + offset, t = (now - d.go) / 1000, cv = box.querySelector("canvas"), g = cv.getContext("2d");
       last = at;
       const W = cv.width, H = cv.height, sky = box.querySelector(".sky"), body = box.querySelector(".pijl-rocket"), big = box.querySelector(".pts"), lite = document.body.classList.contains("lite");
@@ -524,7 +530,7 @@ const Hub = (() => {
       }
       big.classList.toggle("wait", t < 0);
       big.classList.toggle("bang", !!boom);
-      box.querySelector(".hint").textContent = t < 0 ? "Meedoen? Scan de QR-code" : boom ? "" : "Druk op Stop voordat hij knalt!";
+      zeg(box.querySelector(".hint"), t < 0 ? "Meedoen? Scan de QR-code" : boom ? "" : "Druk op Stop voordat hij knalt!");
       if (flying && !up) { up = true; soundDo("rocket", 2.4, 1); beat = now + 700; }
       if (flying && now >= beat) { const k = Math.min(1, t / 20); beat = now + 620 - 380 * k; soundDo("climb", k); }
       // It climbs quickly to its place, and then the sky moves past.
@@ -571,7 +577,7 @@ const Hub = (() => {
         setTimeout(() => {
           if (!d) return;
           const c = box.querySelector("canvas");
-          c.width = Math.min(1280, c.clientWidth); c.height = Math.round(c.width * c.clientHeight / Math.max(1, c.clientWidth));
+          c.width = Math.min(document.body.classList.contains("lite") ? 640 : 1280, c.clientWidth); c.height = Math.round(c.width * c.clientHeight / Math.max(1, c.clientWidth));
           list(); look(); frame = requestAnimationFrame(draw);
         }, 0);
         return box;
@@ -1025,7 +1031,7 @@ const Hub = (() => {
         decorWas = d.decor || "";
       }
       Decor.newyear(d && d.newyear || null);
-      Decor.rockets(d && d.rockets || null);   // the guests' own, with their name
+      Decor.rockets(d && !showing() && d.rockets || null);   // the guests' own, with their name
     }
     fireSays = d && d.fire || null; fireNine = nine; hearth(true);
     yearclock(d && d.yearclock || null);

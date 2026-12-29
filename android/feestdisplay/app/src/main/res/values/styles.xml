@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The night green of the start page, so nothing flashes black or grey while the app opens. -->
+    <style name="Scherm" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">#FF0F1D14</item>
+    </style>
+</resources>

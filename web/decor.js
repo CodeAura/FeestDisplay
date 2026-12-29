@@ -320,7 +320,9 @@ const Decor = (() => {
       return it;
     };
     const size = () => {
-      W = cv.width = innerWidth; H = cv.height = innerHeight; U = Math.min(W, H) / 700;
+      W = innerWidth; H = innerHeight; U = Math.min(W, H) / 700;
+      const fine = light ? .6 : 1;   // a slow screen draws on a smaller canvas
+      cv.width = Math.round(W * fine); cv.height = Math.round(H * fine); cv.style.width = W + "px"; cv.style.height = H + "px"; g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
       const count = kind === "snow" ? Math.round(Math.min(140, W * H / 14000))
         : kind === "confetti" ? Math.round(Math.min(90, W * H / 22000))
         : kind === "balloons" ? Math.round(Math.min(10, 3 + W * H / 300000)) : 0;
@@ -517,8 +519,18 @@ const Decor = (() => {
           g.moveTo(x0, y0); g.lineTo(x, y);
         }
         g.stroke();
-        for (const o of r.pts) {
-          const [x, y] = at(o, s), z = o[2], life = Math.min(1, Math.max(0, (3.6 + more + .9 * o[3] - s) / .9));
+        // A slow screen: hanging still, the whole name is one picture (three, in turn, for the twinkling); flying and falling, every other spark.
+        if (light && s > .9 && s < 2.7 + more) {
+          if (!r.still) r.still = [0, 1, 2].map((v) => {
+            const c = document.createElement("canvas"), pad = size * 2, q = c.getContext("2d"), f = cv.width / W;
+            c.width = Math.ceil((r.w + pad * 2) * f); c.height = Math.ceil((r.px * 1.7 + pad * 2) * f); q.scale(f, f); q.globalCompositeOperation = "lighter";
+            for (const [px, py, z] of r.pts) { const d = size * (.75 + .6 * z) * (Math.random() < .04 ? 1.7 : 1); q.globalAlpha = .62 + .38 * Math.sin(v * 2.1 + z * 90); q.drawImage(r.dot, px + r.w / 2 + pad - d / 2, py + r.px * .85 + pad - d / 2, d, d); }
+            return [c, pad];
+          });
+          const [c, pad] = r.still[(t / 130 | 0) % 3], w = r.w + pad * 2, h = r.px * 1.7 + pad * 2;
+          g.globalAlpha = 1; g.drawImage(c, r.x - w / 2, r.y - h / 2 + 3 * U * Math.min(s, 4) * s, w, h);
+        } else for (let i = 0; i < r.pts.length; i += k) {
+          const o = r.pts[i], [x, y] = at(o, s), z = o[2], life = Math.min(1, Math.max(0, (3.6 + more + .9 * o[3] - s) / .9));
           if (!life) continue;
           const flash = Math.random() < .035, d = size * (.75 + .6 * z) * (flash ? 1.7 : 1) * (.5 + .5 * life);
           g.globalAlpha = life * (flash ? 1 : .62 + .38 * Math.sin(t / (45 + 70 * z) + z * 90));
@@ -628,14 +640,26 @@ const Decor = (() => {
           g.fillStyle = l; g.fillRect(f.x - f.r, f.y - f.r, 2 * f.r, 2 * f.r);
           return true;
         });
-        g.lineCap = "round";
+        g.lineCap = light ? "butt" : "round";
+        const groups = new Map();   // a slow screen draws sparks of about the same colour and age in one go, and never more than it can take
+        if (light && sparks.length > 650) sparks = sparks.filter((s, i) => i % Math.ceil(sparks.length / 650) === 0 || s.life > .9);
         for (const s of sparks) {
           for (let i = 0; i < k; i++) { s.x += s.vx; s.y += s.vy; s.vy += s.fall || .03 * U; s.vx *= s.drag || .985; s.vy *= s.drag || .985; s.life -= s.fade || .009; }
           if (s.life <= 0) continue;
           const hot = s.fade && s.life > .82, flick = s.crack && s.life < .42 ? (Math.random() < .35 ? 1 : .08) : 1, a = Math.min(1, s.life * 1.5) * flick;
+          if (light) {
+            const l = s.tail ? s.tail * Math.min(1, Math.hypot(s.vx, s.vy) / (2.2 * U)) : 1.2, age = hot ? 4 : Math.ceil(s.life * 3), key = Math.round(s.hue / 24) * 24 * 10 + age;
+            let path = groups.get(key); if (!path) groups.set(key, path = new Path2D());
+            path.moveTo(s.x, s.y); path.lineTo(s.x - s.vx * l, s.y - s.vy * l + 1);
+            continue;
+          }
           g.strokeStyle = `hsl(${s.hue} ${s.crack && s.life < .42 ? 20 : 100}% ${hot ? 92 : 58 + 16 * s.life}% / ${a})`;
           g.lineWidth = (1.1 + 1.7 * s.life) * U; const l = s.tail ? s.tail * Math.min(1, Math.hypot(s.vx, s.vy) / (2.2 * U)) : 1.2;
           g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * l, s.y - s.vy * l + .01); g.stroke();
+        }
+        for (const [key, path] of groups) {
+          const age = key % 10, hue = (key - age) / 10;
+          g.strokeStyle = `hsl(${hue} 100% ${age === 4 ? 92 : 56 + 5 * age}% / ${Math.min(1, age / 2.4)})`; g.lineWidth = (1.2 + .5 * age) * U; g.stroke(path);
         }
         g.globalCompositeOperation = "source-over";
         sparks = sparks.filter((s) => s.life > 0);

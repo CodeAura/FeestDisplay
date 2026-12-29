@@ -250,10 +250,12 @@ function coverColor(data) {
   for (const k of [(best + 23) % 24, best, (best + 1) % 24]) for (let j = 0; j < 3; j++) rgb[j] += sum[k][j];
   return rgb.map(v => v / bestW);   // 0..1
 }
+let vizArt = null;   // the cover, for the wall of dots when a song has no lyrics
 function accentFrom(url) {
   const img = new Image();
   img.crossOrigin = "anonymous";
   img.onload = () => {
+    vizArt = img;
     try {
       const c = document.createElement("canvas");
       c.width = c.height = 24;
@@ -297,7 +299,7 @@ async function loadLyrics(t) {
     if (found) { if (t.durationMs > 0) cacheLyrics(cacheKey, found); lyricMiss.delete(cacheKey); } else lyricMiss.set(cacheKey, Date.now());
   }
   if (lyr.key !== key) return;
-  if (!found) { showLines(-1, "Geen songtekst voor dit nummer"); return; }
+  if (!found) { showLines(-1, "Geen lyrics voor dit nummer."); return; }
   const rows = parseLrc(found);
   lyr.times = rows.map(r => r[0]);
   lyr.lines = rows.map(r => r[1]);
@@ -366,14 +368,28 @@ function parseLrc(stored) {
 
 const lyricEls = [...document.querySelectorAll("#lyrics p")];
 
-/** Where there are no lyrics: soft rings in the colour of the cover, like sound from a speaker, so the screen never looks
- *  empty. It does not hear the music (Spotify plays elsewhere): it just breathes slowly. Still with "reduce motion". */
+/** Where there are no lyrics: the cover as a wall of lights. Every dot is a spot of the cover; waves run through it from
+ *  the middle, and a new song turns the wall over, dot by dot. It does not hear the music (Spotify plays elsewhere).
+ *  Still with "reduce motion". */
 const viz = (() => {
   const box = $("lyrics"), cv = document.createElement("canvas"), g = cv.getContext("2d");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   cv.id = "viz";
   box.prepend(cv);
   let on = false, raf = 0, W = 0, H = 0, D = 1, color = "", colorAt = -1e9, drawn = 0, lite = false, wait = 0;
+  let N = 0, was = null, now = null, art = null, turn = -1e9;   // the dots of the last cover and of this one
+  const read = (img) => {   // [r, g, b, size] of every dot
+    const c = document.createElement("canvas"), q = c.getContext("2d"), out = [];
+    c.width = c.height = N;
+    let d = null;
+    try { q.drawImage(img, 0, 0, N, N); d = q.getImageData(0, 0, N, N).data; } catch { /* no cover, or one we may not read: the accent colour */ }
+    if (!d || !d[3]) { q.clearRect(0, 0, N, N); q.fillStyle = color; q.fillRect(0, 0, N, N); d = q.getImageData(0, 0, N, N).data; }
+    for (let k = 0; k < N * N; k++) {
+      const v = [d[k * 4], d[k * 4 + 1], d[k * 4 + 2]], top = Math.max(...v, 1), up = Math.max(1, 92 / top);   // dark spots stay visible
+      out.push([...v.map((x) => Math.round(Math.min(255, x * up + (up > 1 ? 10 : 0)))), .42 + .58 * Math.min(1, (v[0] * .3 + v[1] * .59 + v[2] * .11) / 190)]);
+    }
+    return out;
+  };
   // Something fills the screen over the rings: a game, a notice, the break, the slideshow, the reveal.
   const covered = () => !!document.getElementById("reveal") || ["quiz", "notice", "pause", "slides", "ending"].some((id) => $(id) && !$(id).hidden);
   const fit = () => {
@@ -388,32 +404,34 @@ const viz = (() => {
     // Once a second, not every frame: asking for the size makes the browser lay out the page there and then.
     if (t - colorAt > 1000 || !color) {
       if (!calm && covered()) { colorAt = -1e9; if (on) wait = setTimeout(() => { raf = requestAnimationFrame(draw); }, 500); return; }
-      lite = document.body.classList.contains("lite");   // a slow screen: half as sharp, fewer rings, 30 a second
+      lite = document.body.classList.contains("lite");   // a slow screen: half as sharp, fewer dots, 30 a second
       fit();
       // the accent follows the cover
       color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#a1cca5";
       colorAt = t;
+      const n = lite ? 15 : 23;
+      if (n !== N || art !== vizArt || !now) {
+        was = n === N ? now : null; N = n; art = vizArt; now = read(art); turn = t;
+      }
     }
     g.clearRect(0, 0, W, H);
     if (W && H) {
-      g.globalCompositeOperation = "lighter";
-      g.strokeStyle = g.fillStyle = color;
-      // A speaker: a soft heart that breathes, and wide rings that run out from it, thinner and fainter until they are gone.
-      const x = W / 2, y = H / 2, beat = Math.pow(.5 + .5 * Math.sin(t * .0042), 3), r0 = H * .085, n = lite ? 4 : 6;
-      for (let k = 0; k < n; k++) {
-        const f = (t * .000095 + k / n) % 1, out = 1 - Math.pow(1 - f, 1.7);
-        g.globalAlpha = Math.min(1, f * 7) * Math.pow(1 - f, 1.5) * .5;
-        g.lineWidth = Math.max(D, H * .042 * (1 - f));
-        g.beginPath();
-        g.arc(x, y, r0 + (H * .485 - r0) * out, 0, 6.2832);
-        g.stroke();
+      const side = Math.min(W, H) * .94, gap = side / N, x0 = (W - side) / 2 + gap / 2, y0 = (H - side) / 2 + gap / 2, mid = (N - 1) / 2;
+      const front = calm ? 9 : (t - turn) / 1100;   // the turn runs from the middle outwards
+      for (let k = 0; k < N * N; k++) {
+        const cx = k % N - mid, cy = Math.floor(k / N) - mid, far = Math.hypot(cx, cy) / mid;
+        const edge = Math.min(1, Math.max(0, (1.12 - far) * 2.6));
+        if (!edge) continue;
+        const at = Math.min(1, Math.max(0, (front - far * .75) * 2)), c = at < .5 && was ? was[k] : now[k];
+        const flip = was ? Math.abs(1 - 2 * at) : at;
+        const wave = Math.pow(.5 + .5 * Math.sin(far * 5.2 - t * .0021 + Math.sin(t * .0004 + cx * .22) * .7), 2);
+        const size = gap * .47 * c[3] * (.62 + .5 * wave) * edge * flip, push = 1 + .035 * wave;
+        if (size < .3) continue;
+        g.globalAlpha = .55 + .45 * wave;
+        g.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
+        g.beginPath(); g.arc(x0 + (cx * push + mid) * gap, y0 + (cy * push + mid) * gap, size, 0, 6.2832); g.fill();
       }
-      g.globalAlpha = .16;
-      g.beginPath(); g.arc(x, y, r0 * (1.5 + .22 * beat), 0, 6.2832); g.fill();
-      g.globalAlpha = .85;
-      g.beginPath(); g.arc(x, y, r0 * (.78 + .13 * beat), 0, 6.2832); g.fill();
       g.globalAlpha = 1;
-      g.globalCompositeOperation = "source-over";
     }
     if (on && !calm) raf = requestAnimationFrame(draw);
   };
@@ -431,7 +449,7 @@ const viz = (() => {
 function showLines(index, note) {
   const box = $("lyrics");
   box.classList.toggle("note", note !== undefined);
-  viz(note !== undefined);   // no lyrics (or lyrics off): moving rings in the colour of the cover instead
+  viz(note !== undefined);   // no lyrics (or lyrics off): the cover as a wall of lights instead
   if (note !== undefined) {
     lyricEls.forEach((el, i) => (el.textContent = i === 1 ? note : ""));
     return;

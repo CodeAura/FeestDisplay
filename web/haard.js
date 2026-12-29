@@ -196,8 +196,8 @@ const Haard = (() => {
     return {
       /** The frame the video is at. False: it can't be read. */
       show(video) {
-        if (sized) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGB, gl.UNSIGNED_BYTE, video);
-        else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
+        if (sized) { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGB, gl.UNSIGNED_BYTE, video); return true; }   // no getError here: it waits for the graphics chip, every frame
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
         return sized = !gl.getError();
       },
       draw(w, h, o) {
@@ -208,6 +208,14 @@ const Haard = (() => {
         if (strips < 2) return void gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.SCISSOR_TEST);   // a big drawing in pieces: a chip that is busy with one thing too long gets reset
         for (let i = 0; i < strips; i++) { gl.scissor(0, Math.floor(h * i / strips), w, Math.ceil(h / strips) + 1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush(); }
+      },
+      /** One of the pieces of the drawing. */
+      strip(w, h, o, i, n) {
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        gl.viewport(0, 0, w, h); gl.uniform2f(us, w, h);
+        for (const k in un) gl.uniform1f(un[k], o[k] || 0);
+        for (const k in uv) gl.uniform2fv(uv[k], o[k]);
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.floor(h * i / n), w, Math.ceil(h / n) + 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
       },
       end() { const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); },
     };
@@ -222,6 +230,7 @@ const Haard = (() => {
     Object.assign(film, { muted: true, loop: true, playsInline: true, src: filmUrl });
     film.setAttribute("muted", ""); film.setAttribute("playsinline", "");
     film.style.cssText = "position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none";   // Safari only plays what is on the page
+    if (tv || light) film.style.display = "none";   // on the page it costs a television a third of its pictures
     box.append(film); filmAt = -1; filmOk = false;
     if (calm()) film.addEventListener("loadeddata", () => still(), { once: true });
     else film.play().catch(() => { /* not allowed or not possible: the drawn flames */ });
@@ -239,12 +248,47 @@ const Haard = (() => {
   // The mantelpiece, in parts of the height from the bottom; index.html hangs the stockings at the same place. Standing up it only fits without the music.
   const beam = () => !names || (!full && !wide()) ? [0, 0] : full ? [0.845, 0.045] : [0.885, 0.032];
 
+  /** A slow screen stood still for seconds while the hearth was drawn. There it is laid in rows, one between two frames: first
+      small and soft, so it is there at once, then sharp. That one is kept, for the next time. */
+  let laid = 0;
+  const KEEP = "haard_muur";
+  function bricks(cv, pen, w, h) {
+    const to = room, my = ++laid, o = { nine: +purple, spot: spot(), beam: beam() }, key = JSON.stringify([1, w, h, o]);
+    const show = pic => {
+      const first = !to.dataset.laid; if (first) to.style.opacity = 0;
+      to.width = w; to.height = h; to.getContext("2d").drawImage(pic, 0, 0, w, h); to.dataset.laid = 1;
+      if (first) { void to.offsetWidth; to.style.transition = "opacity 1s"; to.style.opacity = 1; }
+    };
+    const lay = (W, H, n, done) => {
+      const pic = document.createElement("canvas"), g = pic.getContext("2d"); pic.width = W; pic.height = H; let i = 0;
+      (function row() {
+        if (my !== laid || room !== to) return pen.end();
+        if (cv.getContext("webgl").isContextLost()) { if (!again) retry(60000); return; }
+        pen.strip(W, H, o, i, n);
+        const y = Math.max(0, H - Math.floor(H * i / n) - Math.ceil(H / n) - 1), k = Math.min(H - y, Math.ceil(H / n) + 1);   // webgl counts from the bottom
+        g.drawImage(cv, 0, y, W, k, 0, y, W, k);
+        if (++i < n) setTimeout(row, 60); else done(pic);
+      })();
+    };
+    const fresh = () => lay(Math.round(w / 4), Math.round(h / 4), 3, small => {
+      show(small);
+      lay(w, h, 40, pic => {
+        pen.end(); show(pic);
+        try { localStorage.setItem(KEEP, JSON.stringify([key, pic.toDataURL("image/jpeg", .85)])); } catch { /* no room: it is laid again next time */ }
+      });
+    });
+    let kept = null; try { kept = JSON.parse(localStorage.getItem(KEEP)); } catch { /* nothing kept */ }
+    if (!kept || kept[0] !== key) fresh();
+    else { const im = new Image(); im.onload = () => { if (my === laid && room === to) show(im); pen.end(); }; im.onerror = fresh; im.src = kept[1]; }
+    return true;
+  }
   function hearth() {
     if (!room || !box) return false;
-    const k = Math.min(1, (easy() || tv ? 720 : 1080) / innerHeight), w = Math.max(1, Math.round(innerWidth * k)), h = Math.max(1, Math.round(innerHeight * k));
+    const k = Math.min(1, (easy() || tv ? 440 : 1080) / innerHeight), w = Math.max(1, Math.round(innerWidth * k)), h = Math.max(1, Math.round(innerHeight * k));
     // Drawn on the graphics chip once and kept as an ordinary picture: that can't be taken away, and the chip only has the flames left
-    const cv = document.createElement("canvas"), pen = painter(cv, ROOM, 5, 0, 0, 12);
+    const cv = document.createElement("canvas"), pen = painter(cv, ROOM, easy() || tv ? 4 : 5, 0, 0, 12);
     if (!pen) return false;
+    if (easy() || tv) return bricks(cv, pen, w, h);
     pen.draw(w, h, { nine: +purple, spot: spot(), beam: beam() });
     const ok = !cv.getContext("webgl").isContextLost();
     if (ok) { room.width = w; room.height = h; room.getContext("2d").drawImage(cv, 0, 0); }
@@ -257,12 +301,12 @@ const Haard = (() => {
       try { filmOk = fire.show(film); } catch { filmOk = false; }
       if (!filmOk) { film.remove(); film = null; }
     }
-    const h = filmOk ? (easy() ? 300 : tv ? 400 : 540) : easy() || tv ? 180 : 360, w = Math.max(1, Math.round(h * innerWidth / innerHeight)), s = Math.max(0, (now - landed) / 1000);
+    const h = filmOk ? (easy() || tv ? 210 : 540) : easy() || tv ? 180 : 360, w = Math.max(1, Math.round(h * innerWidth / innerHeight)), s = Math.max(0, (now - landed) / 1000);
     fire.draw(w, h, { t: 40 + (now - start) / 1000 % 3600, nine: +purple, spot: spot(), beam: [0, 0], real: +filmOk, boom: s, gust: Math.min(1, s * 5) * Math.exp(-s / 2.2) });
   }
   function tick(now) {
     raf = requestAnimationFrame(tick);
-    if (now - drawn < (easy() ? 48 : 31) || covered()) return;
+    if (now - drawn < (easy() || tv ? 62 : 31) || covered()) return;
     drawn = now; flames(now);
   }
   /** The two canvases, the hearth and the flames over it, and the video. still() draws them. */
@@ -271,7 +315,7 @@ const Haard = (() => {
     b.addEventListener("webglcontextlost", lost);
     a.addEventListener("contextrestored", () => { if (box && room === a) hearth(); });
     box.prepend(a, b);
-    room = a; fire = painter(b, FLAMES, easy() || tv ? 3 : 4, easy() || tv ? 6 : 16, easy() || tv ? 12 : 30);
+    room = a; fire = painter(b, FLAMES, easy() || tv ? 3 : 4, easy() || tv ? 3 : 16, easy() || tv ? 8 : 30);
     if (fire) roll(); else { b.style.visibility = "hidden"; retry(60000); }   // no flames for now, just the hearth
   }
   /** A busy graphics chip, or a computer that slept: the browser takes the drawing away and shows a white page with a broken
@@ -339,6 +383,7 @@ const Haard = (() => {
   function sock(name, i) {
     const key = sort(name, i);
     if (!made.has(key)) { if (made.size > 40) made.clear(); made.set(key, knit(name, i)); }
+    if (light || tv) { const im = new Image(), from = made.get(key); im.src = from.url ??= from.toDataURL(); return im; }   // a picture: every canvas over the fire is one more layer for the graphics chip
     const from = made.get(key), cv = document.createElement("canvas"); cv.width = from.width; cv.height = from.height; cv.getContext("2d").drawImage(from, 0, 0);
     return cv;
   }
@@ -564,7 +609,7 @@ const Haard = (() => {
   }
   /** Throw it: from beside the screen's foot, close by and big, in an arc into the fire. It lands, bounces, settles and burns. */
   function toss(x, z, land) {
-    const H = innerHeight, size = H * .36 * z, N = Math.round(Math.min(easy() || tv ? 190 : 400, size * 1.15 * Math.min(2, devicePixelRatio || 1))), from = Math.random() < .5 ? -1 : 1;
+    const H = innerHeight, size = H * .36 * z, N = Math.round(Math.min(easy() || tv ? 104 : 400, size * 1.15 * Math.min(2, devicePixelRatio || 1))), from = Math.random() < .5 ? -1 : 1;
     const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = cv.height = N; cv.className = "blok";
     cv.style.cssText = `width:${size * 1.15}px;height:${size * 1.15}px;left:${x * innerWidth - size * .575}px;top:${H * (1 - .158 * z) - size * .575}px;visibility:hidden`;
     box.append(cv);
@@ -575,7 +620,7 @@ const Haard = (() => {
       const t = (now - t0) / 1000, burnt = t - FLY - HOP - REST;
       if (burnt > BURN || (covered() && t > .1)) { cv.remove(); if (!down) land(); return; }
       requestAnimationFrame(go);
-      if (t - last < (burnt > 0 ? .08 : easy() || tv ? .03 : 0)) return;   // lying still it needs few pictures
+      if (t - last < (easy() || tv ? (burnt > 0 ? .16 : .045) : burnt > 0 ? .08 : 0)) return;   // lying still it needs few pictures
       last = t;
       const flick = .85 + .3 * blur(t * 7, 3);
       let dx = 0, dy = 0, big = 1, pose = { ...rest }, light = [0, -.8, .55, 1.5 * flick];
@@ -601,7 +646,7 @@ const Haard = (() => {
   /** The flame the words come out of: heat starts in the shape of the letters, rises, sways and cools, and gets the colours of fire. */
   function blaze(say) {
     const b = say.querySelector("b"), em = parseFloat(getComputedStyle(b).fontSize), wide = say.offsetWidth, tall = say.offsetHeight, side = em * .5, up = em * .9;
-    const k = (easy() || tv ? 24 : 40) / em, W = Math.min(480, Math.ceil((wide + side * 2) * k)), H = Math.ceil((tall + up + em * .1) * k), cv = document.createElement("canvas"), g = cv.getContext("2d", { willReadFrequently: true });
+    const k = (easy() || tv ? 17 : 40) / em, W = Math.min(480, Math.ceil((wide + side * 2) * k)), H = Math.ceil((tall + up + em * .1) * k), cv = document.createElement("canvas"), g = cv.getContext("2d", { willReadFrequently: true });
     cv.width = W; cv.height = H; cv.style.cssText = `left:${-side}px;top:${-up}px;width:${wide + side * 2}px;height:${tall + up + em * .1}px`;
     for (const line of [b, say.querySelector("em")]) {
       const css = getComputedStyle(line);
@@ -616,7 +661,7 @@ const Haard = (() => {
     const go = now => {
       if (!cv.isConnected) return;
       requestAnimationFrame(go);
-      if (now - last < (easy() || tv ? 48 : 30)) return;
+      if (now - last < (easy() || tv ? 85 : 30)) return;
       last = now; t0 = t0 || now;
       const t = (now - t0) / 1000, dying = say.classList.contains("weg"), rest = step(.75, 1.7, t), chill = cool * step1 * mix(1, 3.4, rest);   // high at first, then low
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {

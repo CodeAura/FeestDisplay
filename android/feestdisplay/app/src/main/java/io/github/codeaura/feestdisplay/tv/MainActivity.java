@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("party", MODE_PRIVATE);
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(10, 17, 11));   // the brand's night green, like the screen (#0a110b)
+        web.setBackgroundColor(Color.rgb(15, 29, 20));   // the night green of the start page (#0f1d14)
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         WebSettings s = web.getSettings();

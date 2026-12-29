@@ -1,8 +1,43 @@
 {
-  "version": "6.1.9",
-  "title": "Jullie kiezen",
-  "lead": "Stemmen vult nu het hele scherm, en de spellen spelen vanzelf door.",
+  "version": "6.1.10",
+  "title": "Gelukkig nieuwjaar",
+  "lead": "Een nieuwjaarswens op je scherm, en alles loopt soepeler op Android TV.",
   "releases": [
+    {
+      "version": "6.1.10",
+      "items": [
+        [
+          "rocket",
+          "Een nieuwjaarswens",
+          "Op 31 december en 1 januari begint je scherm met vuurwerk en een wens van de maker.",
+          "sfeer"
+        ],
+        [
+          "tv",
+          "Soepeler op Android TV",
+          "De hele lichte stand is nagelopen op een Chromecast: spellen, thema's en shows haperen veel minder.",
+          "overzicht"
+        ],
+        [
+          "sparkles",
+          "Shows staan overal bovenop",
+          "Tijdens de welkomstshow en het nieuws schijnt er niets meer doorheen.",
+          "sfeer"
+        ],
+        [
+          "mic-vocal",
+          "Geen lyrics voor dit nummer",
+          "Heeft een nummer geen songtekst, dan zie je een muur van stippen en kort een melding bovenaan.",
+          "muziek"
+        ],
+        [
+          "monitor",
+          "Nieuw koppelscherm op de tv",
+          "De tv-app zoekt je Hub nu in dezelfde stijl als de rest.",
+          "hub"
+        ]
+      ]
+    },
     {
       "version": "6.1.9",
       "items": [
