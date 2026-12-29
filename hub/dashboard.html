@@ -559,7 +559,7 @@
   #src .opts label:has(:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
   #src .opts label:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
   #src h4 { margin: 18px 0 8px; font-size: 14px; font-weight: 500; } #src-all { grid-template-columns: 1fr 1fr; } #src-all button { padding: 11px 8px; }
-  #src-rows { display: grid; gap: 6px; margin-top: 10px; } #src-rows label { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 12px; color: #fff; font-size: 14px; } #src-rows label span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #src-rows label .off { color: var(--muted); } #src-rows select { flex: 0 0 min(200px, 52%); width: auto; margin: 0; } #src-rows label.eigen { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .srcrows { display: grid; gap: 6px; margin-top: 10px; } .srcrows label { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 12px; color: #fff; font-size: 14px; } .srcrows label span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .srcrows label .off { color: var(--muted); } .srcrows select { flex: 0 0 min(200px, 52%); width: auto; margin: 0; } .srcrows label.eigen { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); } #m-where h4 { margin: 14px 0 0; font-size: 14px; font-weight: 500; } #m-where .hint { margin: 8px 0 0; } #m-where { margin-bottom: 14px; }
   #src .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
   @media (max-width: 480px) { #src .opts { grid-template-columns: 1fr; } }
   .djpage { display: flex; gap: 16px; align-items: flex-start; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -1149,6 +1149,7 @@
   <section id="s-music">
     <h2><i data-icon="music"></i>Muziek bedienen <small id="m-acct"></small></h2>
     <div class="live" id="m-src"><span id="m-src-logo"></span><div><b></b><span></span></div><button id="m-src-change">Wijzigen</button></div>
+    <div id="m-where"><h4>Bron per scherm</h4><div id="m-rows" class="srcrows"></div><p class="hint" id="m-where-hint" hidden>Open FeestDisplay eerst op een scherm. Daarna kies je hier welke muziek het laat zien.</p><div class="msg" id="m-where-msg"></div></div>
     <div id="m-dj" hidden>
       <div class="nowplaying" id="m-dj-song"></div>
       <p id="m-dj-text"></p>
@@ -1756,7 +1757,7 @@
     <div id="src-where" hidden>
       <h4>Op welk scherm?</h4>
       <div class="am-level" id="src-all" role="group" aria-label="Op welk scherm"><button type="button" data-all="1"><b>Alle schermen</b></button><button type="button" data-all=""><b>Per scherm kiezen</b></button></div>
-      <div id="src-per" hidden><div id="src-rows"></div>
+      <div id="src-per" hidden><div id="src-rows" class="srcrows"></div>
         <p class="hint">Een scherm met een eigen bron laat die muziek zien. Spellen over nummers, stemmen en verzoeknummers horen bij de bron hierboven.</p></div>
     </div>
     <div id="src-vdj" hidden>
@@ -2905,6 +2906,8 @@ const siteOf = s => s.dj && s.dj.site || "";   // juicewrld.io: the Hub follows 
 const playerOf = s => djOn(s) || siteOf(s) ? s.dj.player : s.spotify && s.spotify.player;
 const SRC_NAME = { spotify: "Spotify", virtualdj: "VirtualDJ", juicewrld: "juicewrld.io" }, mainSrc = s => s.dj && s.dj.source || "spotify";
 const ownSrc = (s, x) => x.src && x.src !== mainSrc(s) ? x.src : "";   // a screen with another source than the party
+/** One row for each screen: its name and the source it shows. */
+const srcRows = (list, main) => list.map(x => `<label><span class="${x.online ? "" : "off"}">${esc(x.name)}${x.online ? "" : " (uit)"}</span><select data-id="${esc(x.id)}" aria-label="Bron voor ${esc(x.name)}"><option value="">Zelfde (${SRC_NAME[main]})</option>${Object.entries(SRC_NAME).map(([k, n]) => `<option value="${k}"${x.src === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>`).join("");
 const Source = (() => {
   const box = $("src"), form = box.querySelector("form"), pick = () => (form.querySelector("[name=src]:checked") || {}).value;
   let after = null;
@@ -2921,14 +2924,15 @@ const Source = (() => {
     $("src-name").hidden = !used("virtualdj");
   }
   /** then: what to do once it is chosen. Without a choice yet there is nothing to cancel. */
-  function open(then) {
+  function open(then, want) {   // want: one screen with a source that still has to be set up
     const d = state.dj || {};
     after = then || null;
     form.querySelector(`[value=${d.source || "spotify"}]`).checked = true;
     const list = state.screens || [];
     every = !list.some(x => x.src);
-    $("src-where").hidden = list.length < 2 && every;
-    $("src-rows").innerHTML = list.map(x => `<label><span class="${x.online ? "" : "off"}">${esc(x.name)}${x.online ? "" : " (uit)"}</span><select data-id="${esc(x.id)}"><option value="">Zelfde</option>${Object.entries(SRC_NAME).map(([k, n]) => `<option value="${k}"${x.src === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>`).join("");
+    $("src-where").hidden = !list.length;
+    $("src-rows").innerHTML = srcRows(list, mainSrc(state));
+    if (want) { every = false; for (const x of rows()) if (x.dataset.id === want.id) x.value = want.src; }
     $("src-address").value = d.address || "";
     $("src-password").value = "";
     $("src-password").placeholder = d.has_password ? "Opgeslagen" : "Leeg als er geen is";
@@ -2962,6 +2966,16 @@ const Source = (() => {
   $("src-all").onclick = e => { const b = e.target.closest("button"); if (b) { every = !!b.dataset.all; show(); } };
   addEventListener("keydown", e => { if (e.key === "Escape" && box.classList.contains("open") && (state.dj || {}).source) close(); });
   $("m-src-change").onclick = () => open();
+  // Muziek bedienen: the same choice, one screen at a time and saved at once.
+  $("m-rows").onchange = async e => {
+    const x = e.target, d = state.dj || {}, k = x.value, list = state.screens || [], inUse = mainSrc(state) === k || list.some(y => y.src === k);
+    if (k === "juicewrld" && !inUse || k === "virtualdj" && !inUse && !d.address) { x.value = (list.find(y => y.id === x.dataset.id) || {}).src || ""; return open(null, { id: x.dataset.id, src: k }); }
+    msg("m-where-msg", "Opslaan…");
+    try {
+      await api("source", { source: mainSrc(state), address: d.address || "", screens: Object.fromEntries([...$("m-rows").querySelectorAll("select")].map(y => [y.dataset.id, y.value])) });
+      msg("m-where-msg", "Opgeslagen."); x.blur(); await refresh().catch(() => {});
+    } catch (err) { msg("m-where-msg", err.message, true); x.blur(); $("m-rows").dataset.is = ""; renderSource(); }
+  };
   return { open, isOpen: () => box.classList.contains("open") };
 })();
 
@@ -2974,7 +2988,10 @@ function renderSource() {
   const logo = Icon.svg(on ? "logo-virtualdj" : site ? "logo-juicewrld" : "logo-spotify");
   if ($("m-src-logo").innerHTML !== logo) $("m-src-logo").innerHTML = logo;
   b.querySelector(":scope > div span").textContent = on ? (d.dj || "De DJ bedient de muziek") : site ? (d.pc ? "Speelt op " + d.via : "Speelt op je Windows-pc") : "Je account, op elk apparaat";
-  const eigen = (state.screens || []).filter(x => ownSrc(state, x));
+  const list = state.screens || [], html = srcRows(list, mainSrc(state)), rij = $("m-rows");
+  if (rij.dataset.is !== html && !rij.contains(document.activeElement)) { rij.innerHTML = html; rij.dataset.is = html; for (const x of rij.querySelectorAll("select")) x.closest("label").classList.toggle("eigen", !!x.value); }   // not under an open list
+  $("m-where-hint").hidden = !!list.length;
+  const eigen = list.filter(x => ownSrc(state, x));
   if (eigen.length) b.querySelector(":scope > div span").textContent = eigen.map(x => `${x.name}: ${SRC_NAME[x.src]}`).join(" · ");
   $("m-dj").hidden = !on && !site;
   document.querySelector("#m-dj .djpage").hidden = !on;

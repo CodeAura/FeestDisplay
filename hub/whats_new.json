@@ -1,8 +1,25 @@
 {
-  "version": "6.3.0",
-  "title": "Elk scherm zijn eigen bron",
-  "lead": "Kies per scherm waar de muziek vandaan komt.",
+  "version": "6.3.1",
+  "title": "Bron binnen handbereik",
+  "lead": "De bron per scherm kies je nu direct bij Muziek bedienen.",
   "releases": [
+    {
+      "version": "6.3.1",
+      "items": [
+        [
+          "tv",
+          "Bron per scherm bij Muziek bedienen",
+          "Elk scherm staat nu met een eigen keuzelijst in de kaart. Wat je kiest, wordt meteen opgeslagen.",
+          "muziek"
+        ],
+        [
+          "music",
+          "Ook met één scherm",
+          "De keuze verdween als de Hub maar één scherm kende. Nu staat hij er altijd.",
+          "muziek"
+        ]
+      ]
+    },
     {
       "version": "6.3.0",
       "items": [
