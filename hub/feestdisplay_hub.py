@@ -1178,7 +1178,7 @@ class Hub:
                 out = self.party.message(voter, str(b.get("name", "")), str(b.get("text", ""))[:200], photo, only_dj)
                 if photo and out.get("ok"):
                     self.album.insert(0, {"id": photo, "voter": voter, "name": self.party.names.get(voter, "Gast"),
-                                          "text": sp_party._clean(b.get("text", ""), sp_party.MSG_MAX), "at": int(time.time())})
+                                          "text": sp_party.clean_lines(b.get("text", ""), sp_party.MSG_MAX), "at": int(time.time())})
                     self._save_album()
                 elif photo:
                     self.delete_photo(photo)
@@ -2046,9 +2046,11 @@ class Hub:
                 self.party.set_auto(b["game"], b.get("mins"))
                 self._save()
                 return 200, self.party.admin()
-            if action == "pilot":   # Automodus: on, level, games, now (don't wait), rest (minutes of quiet)
+            if action == "pilot":   # Automodus: on, level, games, rounds, endless, now (don't wait), rest (minutes of quiet)
                 pa = self.party
-                pa.pilot_choose(b.get("games"), b.get("level"))
+                pa.pilot_choose(b.get("games"), b.get("level"), b.get("rounds"), b.get("endless"))
+                if b.get("enough"):   # stop this game, the next one after the usual rest
+                    pa.pilot_enough()
                 if "on" in b:
                     pa.pilot_set(bool(b["on"]))
                 if b.get("now") and (err := pa.pilot_now()):
@@ -2229,7 +2231,7 @@ class Hub:
                 return 200, {"album": self.album}
             if action == "host-msg":
                 # The host's own message, without a photo: no approval, straight into the queue for the screens.
-                text = sp_party._clean(b.get("text", ""), sp_party.MSG_MAX)
+                text = sp_party.clean_lines(b.get("text", ""), sp_party.MSG_MAX)
                 if not text:
                     return 400, {"error": "Typ eerst een bericht."}
                 wait = len(self.party.shown) + (1 if self.party.msg_now else 0)
@@ -2244,7 +2246,7 @@ class Hub:
                 pid = self.save_photo(str(b.get("photo", "")))
                 if not pid:
                     return 400, {"error": "Die foto lukte niet. Probeer een andere."}
-                text = sp_party._clean(b.get("text", ""), sp_party.MSG_MAX)
+                text = sp_party.clean_lines(b.get("text", ""), sp_party.MSG_MAX)
                 # The host's name if set ("Mike (Host)"), else the hub's name ("Woonkamer-pc (Host)"). Not in notices.
                 name = f"{self.cfg.get('host') or self.cfg.get('name') or 'FeestDisplay'} (Host)"
                 self.album.insert(0, {"id": pid, "voter": "", "name": name, "text": text, "at": int(time.time())})

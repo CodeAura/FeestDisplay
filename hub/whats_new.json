@@ -1,8 +1,32 @@
 {
-  "version": "6.4.2",
-  "title": "Tekenvel",
-  "lead": "Tekenen op je telefoon voelt nu als tekenen op papier.",
+  "version": "6.5.0",
+  "title": "Laatste ronde!",
+  "lead": "Je gasten zien wat er komt, en jij kiest hoelang elk spel duurt.",
   "releases": [
+    {
+      "version": "6.5.0",
+      "items": [
+        [
+          "hourglass",
+          "Volgend spel op de gastenpagina",
+          "Staat de Automodus aan, dan zien gasten welk spel er straks komt en hoelang het nog duurt.",
+          "gasten"
+        ],
+        [
+          "automodus",
+          "Zelf rondes kiezen",
+          "Kies in de Automodus per spel 1 tot 10 rondes, of laat een spel doorspelen tot jij stopt.",
+          "spellen"
+        ],
+        [
+          "flag",
+          "Rondes op het scherm",
+          "Bij elke ronde van de Automodus zie je welke het is. De laatste ronde komt groot over het hele scherm.",
+          "spellen"
+        ],
+        ["message-square-text", "Tekst opmaken", "Typ dik, schuin, doorgestreept, een kop of een lijst in elke melding en elk bericht. Ook gasten kunnen dat.", "sfeer"]
+      ]
+    },
     {
       "version": "6.4.2",
       "items": [

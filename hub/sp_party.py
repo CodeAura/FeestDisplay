@@ -453,6 +453,12 @@ def _lines(n):
     return rows + cols + [[i * n + i for i in range(n)], [i * n + (n - 1 - i) for i in range(n)]]
 
 
+def clean_lines(text: str, n: int) -> str:
+    """Like _clean, but the line breaks stay (five lines at most): a list or a heading needs them."""
+    rows = [_clean(r, n) for r in str(text or "").replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+    return "\n".join([r for r in rows if r][:5])[:n].strip()
+
+
 def _clean(text: str, n: int) -> str:
     """One line of plain text: no control characters, collapsed spaces, at most n characters."""
     text = "".join(ch for ch in str(text or "") if ch.isprintable())
@@ -1581,7 +1587,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
         if not self.cfg.get("msg_on"):
             return {"ok": False, "msg": "Berichten sturen staat nu uit."}
         name = _clean(name, 24) or self.names.get(voter) or "Gast"
-        text = _clean(text, MSG_MAX)
+        text = clean_lines(text, MSG_MAX)
         if len(text) < 2 and not photo:
             return {"ok": False, "msg": "Typ eerst een berichtje."}
         now = time.time()
@@ -1610,7 +1616,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
     # ---------- the DJ writes to the host; urgent: also to the helpers on the guest page ----------
     def dj_say(self, text: str, urgent: bool) -> str:
         """Returns what is wrong, or ""."""
-        text = _clean(text, DJ_MSG_MAX)
+        text = clean_lines(text, DJ_MSG_MAX)
         if not text:
             return "Typ eerst een bericht."
         if sum(1 for m in self.dj_msgs if not m["answer"]) >= 10:
@@ -1624,7 +1630,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
         m = next((m for m in self.dj_msgs if m["id"] == msg_id and not m["answer"]), None)
         if m:
             m["answer"] = "ok" if ok else "no"
-            m["reply"] = _clean(text, DJ_MSG_MAX)
+            m["reply"] = clean_lines(text, DJ_MSG_MAX)
         return bool(m)
 
     def dj_coming(self, voter: str, msg_id: str) -> bool:
@@ -2035,6 +2041,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
         told = self.pilot_told
         if told and now - told["at"] < 60:   # the host just switched the Automodus: the screens say so
             out["auto"] = {"on": told["on"], "at": int(told["at"] * 1000)}
+        out.update(self.pilot_screen(now))   # "Ronde 2 van 4", "Laatste ronde"
         if self.cfg.get("emo_on"):
             out["emo"] = {"n": self.emo_n, "set": EMOJI, "items": [e[:2] for e in self.emo if now - e[2] < EMO_KEEP_S]}
         if self.mile and now - self.mile["at"] < self.MILE_SHOW_S:
@@ -2140,7 +2147,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
         sp_hosts.link(self.cfg, voter, self.names)   # a helper who joins gets their star
         r, now = self.round, time.time()
         g = (r or {}).get("guesses", {}).get(voter, {})
-        out = {"vote_on": bool(self.cfg.get("vote_on")), "voted": voter in self.voters,
+        out = {"soon": self.pilot_guest(), "vote_on": bool(self.cfg.get("vote_on")), "voted": voter in self.voters,
                "votes": [len(self.voters), self.need()],
                "quiz_on": self.quiz_on, "next_on": self.next_on, "name": self.names.get(voter, ""),
                "hosts": sp_hosts.marks(self.cfg), "co": sp_hosts.stars(self.cfg).get(voter, 0),

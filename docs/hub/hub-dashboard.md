@@ -71,7 +71,7 @@ De **huisregels** (pagina Gasten) staan ook op de gastenpagina: als blok onder V
 
 * Tik een kant-en-klare regel aan, zoals **Schoenen uit** of **Roken doen we buiten**, of typ er zelf een. Alles wordt meteen opgeslagen.
 * Elke regel krijgt een icoon dat bij de woorden past. Tik op het icoon om een ander te kiezen.
-* Zet twee sterretjes om een woord om het dik te maken (`**buiten**`), of één voor schuin (`*buiten*`). Dat werkt overal waar jij of een gast zelf tekst typt die anderen zien: meldingen, berichten, foto's, de welkomstshow, pauzes en eigen vragen.
+* Maak tekst op met markdown: `**dik**`, `_schuin_` of `*schuin*`, `~~doorgestreept~~`. Links en plaatjes werken bewust niet: een webadres blijft gewone tekst. Aan het begin van een regel maakt `# ` een kop, `- ` een lijst en `> ` een citaat. Wil je juist het teken zelf zien, zet er dan een `\` voor. Dat werkt overal waar jij of een gast zelf tekst typt die anderen zien: meldingen, berichten, foto's, de welkomstshow, pauzes en eigen vragen.
 * Versleep de puntjes om de volgorde te veranderen.
 * Er kunnen vijf regels tegelijk **aan** staan. In totaal bewaart de Hub er twaalf, ook voor een volgend feest.
 * Met **Nu tonen** staat een regel meteen 20 seconden groot op alle schermen.

@@ -107,6 +107,48 @@ p.pilot_set(True)
 assert p.pilot_now() == "" and evening(p, 3) and p.pilot_now()
 print("ok  de host gaat voor: stoppen, eigen spel, rust, uit en meteen")
 
+p = party(pilot_games=["trivia", "nooit"])
+p.pilot_choose(rounds={"trivia": 7, "nooit": 1, "quiz": 99, "onzin": 3, "rad": True})
+assert p.cfg["pilot_rounds"] == {"trivia": 7, "nooit": 1, "quiz": 10}
+said, seen = [], set()
+was_tick = p.pilot_tick
+def watch(*a):
+    before = p.pilot_guest()
+    was_tick(*a)
+    now, g = p.pilot_guest(), p.pilot_game
+    if g and before and before["game"]:
+        said.append((before["game"], g))
+        assert before["left"] <= 1 and now is None
+    if g:
+        assert now is None
+    elif before and now and before["game"] and now["game"]:
+        assert before["game"] == now["game"], "het volgende spel verandert onderweg"
+    r = (p.screen(int(clock[0] * 1000)) or {}).get("ronde")
+    if r:
+        assert r["game"] == g == "trivia" and r["n"] == p.pilot_n and r["of"] == 7
+        seen.add((r["id"], r["n"]))
+p.pilot_tick = watch
+ran = evening(p, 4 * 3600)
+log = [x for x in ran if x[1]]
+assert len(said) >= len(log) > 4 and all(a == b for a, b in said), said
+assert all(x[3] == {"trivia": 7, "nooit": 1}[x[2]] for x in log), log
+assert len(seen) == sum(x[3] for x in ran if x[2] == "trivia"), (seen, ran)                # every round once, never with a single round
+p.pilot_choose(rounds={"trivia": 0})
+assert p.pilot_admin()["rounds"]["trivia"] == 4 and p.pilot_admin()["own"] == ["nooit", "quiz"]
+p.pilot_set(False)
+assert p.pilot_guest() is None and p.guest("g-a")["soon"] is None
+p = party(pilot_games=["trivia"], pilot_endless=True)
+log = evening(p, 2 * 3600)
+assert len(log) == 1 and p.pilot_n > 40 and p.pilot_game == "trivia", log       # "tot ik stop zeg"
+assert p.pilot_admin()["of"] == 0 and p.pilot_admin()["endless"] and p.pilot_admin()["rounds"]["trivia"] == 4
+p.pilot_enough()
+assert not p.games_on() and not evening(p, 11 * 60) and evening(p, 120)       # the usual rest, then the next one
+p.pilot_choose(endless=False)
+n = p.pilot_n
+evening(p, 600)
+assert not p.pilot_game and p.pilot_n <= 5
+print("ok  eigen rondes, het volgende spel klopt, elke ronde wordt gemeld, en doorspelen tot de host stopt")
+
 p = party(pilot_games=["rad"])
 assert len(evening(p, 3600, join=False)) >= 3 and not p.rad     # nobody joins: it gives up and tries again later
 p = party(pilot_games=[])

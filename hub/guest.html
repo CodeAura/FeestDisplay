@@ -118,6 +118,10 @@
   #me .can span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 12px;
     border-radius: 99px; background: #ffffff0f; border: 1px solid var(--line); }
   #me .can .ic { width: 14px; height: 14px; }
+  /* The Automodus: which game comes next, and when */
+  .soonrow { display: flex; align-items: center; gap: 14px; margin-top: 12px; } .soonrow > i { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); } .soonrow > i svg { width: 24px; height: 24px; margin: 0; }
+  .soonrow > div { flex: 1; min-width: 0; } .soonrow b { display: block; font-size: 18px; font-weight: 600; line-height: 1.25; } .soonrow small { display: block; margin-top: 3px; font-size: 14px; line-height: 1.35; color: var(--muted); }
+  #soon-when { flex: none; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* Vanavond aan: everything the host switched on, as chips that take you there (no icons). */
   /* Host and helpers: who to ask, each with a round initial in their own colour; a small badge behind the name */
   .hosts { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
@@ -576,6 +580,7 @@
   :root .vol #next-opts#next-opts button { min-height: 110px; padding: 0; border-radius: 26px; overflow: hidden; background: none; box-shadow: 0 14px 30px #0007; } .vol #next-opts .hoes { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 26px; box-shadow: none; } .vol #next-opts .hoes::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 20%, #000000c2); }
   .vol #next-opts#next-opts .t { position: absolute; left: 18px; right: 18px; bottom: 15px; margin: 0; font-size: 25px; letter-spacing: -.02em; } .vol #next-opts#next-opts .t small { font-size: 16px; letter-spacing: 0; color: #ffffffe0; } .vol #next-opts .n { left: 14px; top: 14px; min-width: 42px; height: 42px; font-size: 21px; }
   .vol #next-opts u { place-items: start end; padding: 14px; background: #0000; } .vol #next-opts .mine .hoes { box-shadow: none; } :root .vol #next-opts#next-opts button.mine { outline: 4px solid #fff; outline-offset: -4px; }
+  #message .opmaak { margin: -1.3em 0 .9em; font-size: .8rem; opacity: .6; } #message .opmaak > * { margin-right: .7em; }
 </style>
 <script src="/gsap.js"></script>
 <script src="/splash.js"></script>
@@ -668,6 +673,11 @@
     <div class="eyebrow"><i data-icon="users"></i>Hulp nodig?</div>
     <p id="hosts-ask"></p>
     <div class="hosts" id="hosts-list"></div>
+  </section>
+
+  <section id="soon" hidden>
+    <div class="eyebrow">Volgend spel</div>
+    <div class="soonrow"><i id="soon-ic"></i><div><b id="soon-name"></b><small id="soon-how"></small></div><span id="soon-when"></span></div>
   </section>
 
   <section id="tonight" hidden>
@@ -859,6 +869,7 @@
     </div>
     <textarea id="msg-text" rows="2" maxlength="80" placeholder="Bijv. Gefeliciteerd Sanne!"></textarea>
     <div class="count" id="msg-count">0/80</div>
+    <p class="opmaak"><b>**dik**</b> <i>_schuin_</i> <s>~~weg~~</s></p>
     <label class="dj-only" id="msg-dj-row" hidden><input type="checkbox" id="msg-dj"> Alleen naar de DJ</label>
     <div class="photo" id="msg-photo" hidden><canvas id="msg-crop" aria-label="Je foto: sleep om te verschuiven"></canvas><button type="button" id="msg-photo-x" aria-label="Foto weghalen">×</button>
       <button type="button" id="msg-flip"><i data-icon="flip-horizontal-2"></i> Spiegelen</button>
@@ -1100,7 +1111,7 @@ const Show = (() => {
   }
   /* the glass bar: straight to the song, the game, joining in and the score. Only for what is on the page */
   const dok = document.getElementById("dok"), lens = dok.querySelector(".lens"), LIVE = "vote quiz year buzz nooit trivia rad wod tek race pijl";
-  const GROUPS = [["Nu", "music", "me now tonight hosts rules fire shoot emo jam"], ["Spelen", "party-popper", LIVE + " next bingo"], ["Meedoen", "message-square-text", "req message photos"], ["Stand", "trophy", "board"]]
+  const GROUPS = [["Nu", "music", "me now soon tonight hosts rules fire shoot emo jam"], ["Spelen", "party-popper", LIVE + " next bingo"], ["Meedoen", "message-square-text", "req message photos"], ["Stand", "trophy", "board"]]
     .map(([name, icon, ids]) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `${Icon.svg(icon)}<span>${name}</span>`; b.hidden = true; dok.append(b); const g = { b, ids: ids.split(" ") }; b.onclick = () => go(g); return g; });
   const first = g => g.ids.map(id => document.getElementById(id)).filter(x => x && !x.hidden).sort((a, b) => a.offsetTop - b.offsetTop)[0];
   let cur = null, lock = 0;
@@ -1388,10 +1399,10 @@ function render() {
     let h = !r ? "<p>Wacht op de eerste vraag.</p>" : `<div class="qtext"><small>De vraag</small>${Icon.rich(r.q)}</div>`;
     if (r && r.open) h += `<p>Nog ${r.left} ${r.left === 1 ? "seconde" : "seconden"} om te ${mc ? "kiezen" : "antwoorden"}.</p>`;
     else if (r && r.result) {
-      if (r.right) h += `<div class="pct"><b>${esc(r.right)}</b><span>${r.mine_ok === true ? (r.points ? `Goed, +${r.points} punten` : "Goed") : r.mine_ok === false ? "Helaas, fout" : "is het antwoord"}</span></div>`;
+      if (r.right) h += `<div class="pct"><b>${Icon.rich(r.right)}</b><span>${r.mine_ok === true ? (r.points ? `Goed, +${r.points} punten` : "Goed") : r.mine_ok === false ? "Helaas, fout" : "is het antwoord"}</span></div>`;
       h += !r.result.some(a => a.n) ? "<p>Niemand heeft geantwoord. Wacht op de volgende vraag.</p>"
         : `<ul class="tanswers">${r.result.map((a, k) => `<li class="${[has && (mc ? k === r.mine : tnorm(a.text) === tnorm(r.mine)) ? "mine" : "", a.ok ? "ok" : a.ok === false ? "wrong" : ""].join(" ").trim()}">` +
-          `<b>${a.ok ? Icon.svg("circle-check") + " " : ""}${esc(a.text)}</b><span>${a.n ? `${a.n}× · ${esc(a.names.join(", "))}` : "niemand"}</span></li>`).join("")}</ul>`;
+          `<b>${a.ok ? Icon.svg("circle-check") + " " : ""}${Icon.rich(a.text)}</b><span>${a.n ? `${a.n}× · ${esc(a.names.join(", "))}` : "niemand"}</span></li>`).join("")}</ul>`;
     }
     $("trivia-round").innerHTML = h;
     const open = !!(r && r.open);
@@ -1551,6 +1562,7 @@ function renderMe(s) {
   if (name) { $("me-name").textContent = name; if (s.co) $("me-name").insertAdjacentHTML("beforeend", rol(s.co)); $("me-av").textContent = name.trim().charAt(0).toUpperCase(); }
   renderRules(s);
   const tiles = renderTonight(s);
+  Soon.show(s.soon);
   $("me-intro").textContent = tiles ? "Hieronder zie je wat er vanavond aanstaat." : "Hier doe je mee met de muziek op het scherm.";
 }
 /** A round that is on fills the phone, by itself, and goes back to the page a moment after it ends. Terug, or the phone's own
@@ -1584,6 +1596,35 @@ const Big = (() => {
 })();
 /** Vanavond aan: a chip for everything the host switched on, with what it does right now; lit when it needs you. */
 let tileKeys = "";
+/** Volgend spel: the Automodus says which game comes and in how long; between two answers of the Hub it counts on by itself. */
+const Soon = {
+  GAMES: { quiz: ["mic-vocal", "Raad het nummer", "Wie herkent het nummer het snelst?"], year: ["hourglass", "Raad het jaar", "Uit welk jaar komt het nummer?"], buzz: ["rocket", "Snelle ronde", "Druk als eerste op de buzzer."],
+    nooit: ["hand", "Ik heb nog nooit…", "Geef eerlijk antwoord."], trivia: ["circle-help", "PubQuiz", "Vier antwoorden, één is goed."], wod: ["flame", "Waarheid of durven", "Doe mee als je durft."],
+    rad: ["party-popper", "Rad van fortuin", "Het rad kiest een naam en een opdracht."], tek: ["pencil", "Tekenen en raden", "Eén tekent, de rest raadt."], race: ["gift", "Pakjesrace", "Wie tikt het snelst?"],
+    pijl: ["rocket", "Vuurpijl op scherp", "Durf jij te wachten?"], next: ["vote", "Stem het volgende nummer", "Jullie kiezen wat er komt."] },
+  is: null, end: 0, was: "",
+  show(q) {
+    const g = q && (Soon.GAMES[q.game] || ["party-popper", "Straks een spel", ""]);
+    $("soon").hidden = !g; Soon.is = q;
+    if (!g) { Soon.was = ""; return; }
+    const end = Date.now() + q.left * 1000;
+    if (Math.abs(end - Soon.end) > 2500) Soon.end = end;   // the Hub counts in whole seconds: don't jump up and down
+    const how = q.why ? { music: "Begint zodra er muziek speelt.", guests: "Begint zodra er genoeg gasten meedoen.", busy: "Begint zodra het scherm vrij is.", host: "Begint na het spel van de host." }[q.why] || g[2] : g[2] + (q.rounds > 1 ? ` ${q.rounds} rondes.` : q.rounds === 0 ? " Tot de host stopt." : "");
+    const key = g[1] + how;
+    if (key !== Soon.was) {
+      const other = Soon.was && $("soon-name").textContent !== g[1];
+      Soon.was = key; $("soon-ic").innerHTML = Icon.svg(g[0]); $("soon-name").textContent = g[1]; $("soon-how").textContent = how;
+      if (other && motion) gsap.from(".soonrow > *", { y: 10, opacity: 0, duration: .5, ease: "power3.out", stagger: .05, clearProps: "all" });
+    }
+    Soon.tick();
+  },
+  tick() {
+    if (!Soon.is) return;
+    const s = Math.ceil((Soon.end - Date.now()) / 1000), t = Soon.is.why ? "" : s > 90 ? Math.round(s / 60) + " min" : s > 3 ? s + " s" : "Nu";
+    if ($("soon-when").textContent !== t) $("soon-when").textContent = t;
+  },
+};
+setInterval(() => Soon.tick(), 1000);
 /** The host's house rules, as a short list with icons under Vanavond aan. */
 let ruleIcons = [];
 const ruleItems = r => r.map((x, i) => `<li>${ruleIcons[i] ? `<i>${Icon.svg(ruleIcons[i])}</i>` : ""}<span>${Icon.rich(x)}</span></li>`).join("");
@@ -2277,6 +2318,7 @@ $("emos").addEventListener("click", e => {
 const TOUR = [
   ["me", "Je naam", "Vul je naam in en tik op Doe mee. Die naam zie je op het scherm, bij spellen, berichten en nummers die je aanvraagt.", () => !$("me-form").hidden],
   ["hosts", "Hulp nodig?", "Bij deze mensen kun je terecht als je iets wilt vragen.", shown("hosts")],
+  ["soon", "Volgend spel", "Dit spel komt er straks aan. Je ziet ook hoelang het nog duurt.", shown("soon")],
   ["tonight", "Vanavond aan", "Dit kun je nu doen. Tik op een tegel en je gaat er meteen heen. Licht er een op, dan ben jij aan zet.", shown("tonight")],
   ["rules", "Huisregels", "Even lezen: zo blijft het voor iedereen een leuk feest.", shown("rules")],
   ["now", "Nu speelt", () => $("song-save").hidden ? "Het nummer dat je nu hoort." : "Het nummer dat je nu hoort. Bevalt het? Bewaar het in je eigen Spotify.", shown("now")],

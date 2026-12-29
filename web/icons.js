@@ -122,12 +122,44 @@ const Icon = (() => {
   function fill(root = document) {
     root.querySelectorAll("i[data-icon]").forEach(el => { el.outerHTML = svg(el.dataset.icon, el.className); });
   }
-  /** The host's own words with **bold** and *italic* (or <b> and <i>) as safe HTML: everything is escaped first, so no
-      other tag ever works. plain() leaves only the words. */
-  const MARKS = [[/\*\*(\S(?:.*?\S)?)\*\*|&lt;b&gt;(.+?)&lt;\/b&gt;/gi, "strong"], [/\*([^\s*](?:[^*]*[^\s*])?)\*|&lt;i&gt;(.+?)&lt;\/i&gt;/gi, "em"]];
-  const rich = text => MARKS.reduce((s, [re, tag]) => s.replace(re, (_, a, b) => `<${tag}>${a || b}</${tag}>`),
-    String(text).replace(/[&<>"']/g, c => `&${{ "&": "amp", "<": "lt", ">": "gt", '"': "quot", "'": "#39" }[c]};`));
-  const plain = text => String(text).replace(/\*\*(\S(?:.*?\S)?)\*\*/g, "$1").replace(/\*([^\s*](?:[^*]*[^\s*])?)\*/g, "$1").replace(/<\/?[bi]>/gi, "");
+  /** Typed text with Markdown as safe HTML: **bold** or __bold__, *italic* or _italic_, ~~struck~~,
+      # headings, - lists, 1. lists, > quotes and ---. Everything is escaped first, so no tag anyone types ever works, and there are no links or pictures (but <b> and
+      <i> count as the marks). Only marks that really are marks: 2*3*4, snake_case, a lone * or - stay as they are typed.
+      Blocks are spans, so this fits inside any line of text. plain() leaves only the words (hub/sp_rules.py does the same). */
+  const esc = s => s.replace(/[&<>"']/g, c => `&${{ "&": "amp", "<": "lt", ">": "gt", '"': "quot", "'": "#39" }[c]};`);
+  const NIET = "[^\\p{L}\\p{N}_*]", rond = (m, tag, w = "") => [new RegExp(`(^|${NIET})${m}(?=[^\\s*_])((?:(?!${m}).)*?[^\\s])${m}(?=$|${NIET})`, "gu"), (_, v, t) => `${v}${tag.map(x => `<${x}>`).join("")}${t}${[...tag].reverse().map(x => `</${x}>`).join("")}`];
+  const MARKS = [[/&lt;(b|i)&gt;(.+?)&lt;\/\1&gt;/gi, (_, t, x) => t.toLowerCase() === "b" ? `<strong>${x}</strong>` : `<em>${x}</em>`],
+    rond("\\*\\*\\*", ["strong", "em"]), rond("___", ["strong", "em"]), rond("\\*\\*", ["strong"]), rond("__", ["strong"]), rond("~~", ["del"]), rond("\\*", ["em"]), rond("_", ["em"])];
+  const blok = (stijl, html) => `<span style="display:block;${stijl}">${html}<wbr></span>`;   // the <wbr>: where plain() starts a new line
+  const punt = (teken, html) => `<span style="display:flex;gap:.4em"><span style="flex:none">${teken}</span><span style="min-width:0">${html}<wbr></span></span>`;
+  function rich(text) {
+    const kluis = [], bewaar = html => `\uE000${kluis.push(html) - 1}\uE001`;   // what the marks must not touch
+    let s = esc(String(text ?? "").replace(/[\uE000\uE001]/g, "").replace(/\r\n?/g, "\n"));
+    s = s.replace(/(`+)[^`\n]+\1/g, m => bewaar(m))   // between backticks everything stays as typed
+      .replace(/\\([\\`*_{}[\]()#+\-.!~|]|&gt;)/g, (_, c) => bewaar(c))
+      .replace(/https?:\/\/[^\s()\uE000]*[^\s()\uE000*_~.,!?]/gi, m => bewaar(m));   // an address stays plain words: nobody is sent to another site
+    const veel = s.trim().includes("\n");
+    let uit = "", vorig = "";   // plain lines keep their line break, blocks bring their own
+    for (const r of s.split("\n")) {
+      let m, b = "";
+      if (vorig && vorig !== "regel" && !r.trim()) continue;
+      if (m = r.match(/^\s*(#{1,6})\s+(.+?)\s*#*$/)) b = blok(`font-size:${[1.3, 1.2, 1.1, 1, 1, 1][m[1].length - 1]}em;line-height:1.15`, `<strong>${m[2]}</strong>`);
+      else if (veel && /^\s*([-*_])(\s*\1){2,}\s*$/.test(r)) b = blok("height:.07em;margin:.45em 0;background:currentColor;opacity:.35", "");
+      else if (m = r.match((veel ? /^\s*[-*+]\s+(?:\[([ xX])\]\s+)?(\S.*)$/ : /^\s*[-*]\s+(?:\[([ xX])\]\s+)?(\S.*)$/))) b = punt(m[1] === undefined ? "•" : m[1] === " " ? "☐" : "☑", m[2]);
+      else if (veel && (m = r.match(/^\s*(\d{1,3}[.)])\s+(\S.*)$/))) b = punt(m[1], m[2]);
+      else if (m = r.match(/^\s*&gt;\s+(\S.*)$/)) b = blok("padding-left:.6em;border-left:.14em solid currentColor;opacity:.85", m[1]);
+      const soort = !b ? "regel" : b.includes("display:flex") ? "lijst" : "blok";
+      if (vorig === "lijst" && soort !== "lijst") uit += "</span>";
+      if (soort === "lijst" && vorig !== "lijst") uit += '<span class="lijst" style="display:block;width:fit-content;max-width:100%;text-align:left">';
+      uit += b || (vorig === "regel" ? "<br>" : "") + r; vorig = soort;
+    }
+    if (vorig === "lijst") uit += "</span>";
+    for (const [re, f] of MARKS) uit = uit.split(/(<span[^>]*>|<\/span>)/).map((x, k) => k % 2 ? x : x.replace(re, f)).join("");
+    for (let k = 0; k < 3; k++) uit = uit.replace(/\uE000(\d+)\uE001/g, (_, n) => kluis[+n]);
+    return uit;
+  }
+  const plain = text => rich(text).replace(/<span style="flex:none">([^<]*)<\/span>/g, "$1 ").replace(/([^>])(?=<span (?:class="lijst" )?style="display:block)/g, "$1\n").replace(/<w?br>/g, "\n").replace(/<[^>]+>/g, "")
+    .replace(/&(amp|lt|gt|quot|#39);/g, (_, c) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[c]).replace(/\n{2,}/g, "\n").trim();
   return { svg, emo, emoName, fill, rich, plain, names: Object.keys(P).concat(Object.keys(LOGO)) };
 })();
 if (typeof module !== "undefined") module.exports = Icon;

@@ -273,7 +273,7 @@ const Hub = (() => {
       }
     }
     if (m) {
-      const q = $("shout").querySelector("em"), n = +m.queue || 0, was = q.hidden ? null : +q.dataset.n;
+      const q = [...$("shout").querySelectorAll("em")].find(e => !e.closest(".say > span")), n = +m.queue || 0, was = q.hidden ? null : +q.dataset.n;
       q.hidden = !n;
       q.dataset.n = n;
       if (n) countTo(q, was, n, v => `nog ${v} in de wachtrij`);
@@ -613,6 +613,7 @@ const Hub = (() => {
     applyGames(p);
     party = p || null;
     document.body.dataset.mile = party?.mile ? JSON.stringify(party.mile) : "";   // ... and "50 nummers gedraaid"
+    document.body.dataset.ronde = party?.ronde ? JSON.stringify(party.ronde) : "";   // ... "Ronde 2 van 4" and "Laatste ronde" of the game the Automodus plays
     document.body.dataset.auto = party?.auto ? JSON.stringify(party.auto) : "";   // glas.js: "Automatische modus aan" (or "uit") in the island
     // A guest's request plays: "Aangevraagd door Lisa" under the artist, big with a sound when it starts.
     const rn = party && party.req_now, rb = $("reqby");
@@ -756,7 +757,7 @@ const Hub = (() => {
           q.options.forEach((o, k) => {
             const d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
             b.textContent = letter(k);
-            s.textContent = o;
+            s.innerHTML = Icon.rich(o);
             d.append(b, s);
             grid.append(d);
           });
@@ -767,7 +768,7 @@ const Hub = (() => {
         add("sub", mc ? "Kies je antwoord op je telefoon" : "Typ je antwoord op je telefoon", "scan-line");
         add("sub right", "");
       } else {
-        if (q.right) add("big", q.right);
+        if (q.right) addRich("big", q.right);
         const good = (q.answers || []).filter(a => a.ok).reduce((n, a) => n + a.n, 0);
         if (!q.n) add("sub", "Niemand heeft geantwoord", "users");
         else if (q.right) add("sub", good ? `${good} van de ${q.n} goed` + (q.points ? `, +${q.points} punten` : "") : "Niemand had het goed", "circle-check");
@@ -778,7 +779,7 @@ const Hub = (() => {
             const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("b");
             li.innerHTML = `<span class="n">${mc ? letter(k) : a.n}</span>`;
             li.className = a.ok ? "ok" : a.ok === false ? "wrong" : "";
-            s.textContent = a.text;
+            s.innerHTML = Icon.rich(a.text);
             b.textContent = !a.n ? "–" : (mc ? `${a.n} · ` : "") + a.names.join(", ") + (a.n > a.names.length ? " …" : "");
             li.append(s, b);
             if (a.ok) li.insertAdjacentHTML("beforeend", Icon.svg("circle-check", "okc"));

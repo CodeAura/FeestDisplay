@@ -84,9 +84,40 @@ def just_set(old, new, shown: dict, now, stamp: float):
         del shown[rid]
 
 
+_NOT = r"[^\W_]|[_*]"   # next to a mark: a letter, a digit, _ or * means it is no mark (2*3*4, snake_case)
+
+
+def _mark(m: str) -> re.Pattern:
+    return re.compile(rf"(?<!{_NOT.split('|')[0]})(?<![_*]){m}(?=[^\s*_])((?:(?!{m}).)*?[^\s]){m}(?!{_NOT.split('|')[0]})(?![_*])")
+
+
+_MARKS = [_mark(m) for m in (r"\*\*\*", "___", r"\*\*", "__", "~~", r"\*", "_")]
+
+
 def plain(text) -> str:
-    """Typed text without its **bold** and *italic*, for places that only show words: a phone's notification, Home
-    Assistant. The same marks as Icon.rich in web/icons.js."""
-    text = re.sub(r"\*\*(\S(?:.*?\S)?)\*\*", r"\1", str(text))
-    text = re.sub(r"\*([^\s*](?:[^*]*[^\s*])?)\*", r"\1", text)
-    return re.sub(r"</?[bi]>", "", text, flags=re.I)
+    """Typed text without its Markdown, for places that only show words: a phone's notification, Home Assistant. The
+    same marks as Icon.rich in web/icons.js."""
+    kept: list[str] = []
+
+    def keep(m) -> str:   # what the marks must not touch
+        kept.append(next(g for g in m.groups() if g is not None))
+        return f"\ue000{len(kept) - 1}\ue001"
+
+    s = re.sub("[\ue000\ue001]", "", str(text)).replace("\r\n", "\n").replace("\r", "\n")
+    s = re.sub(r"((?P<t>`+)[^`\n]+(?P=t))", keep, s)
+    s = re.sub(r"\\([\\`*_{}\[\]()#+\-.!~|>])", keep, s)
+    s = re.sub("(https?://[^\\s()\ue000]*[^\\s()\ue000*_~.,!?])", keep, s, flags=re.I)   # an address stays as typed
+    rows, many = [], "\n" in s.strip()
+    for r in s.split("\n"):
+        if many and re.fullmatch(r"\s*([-*_])(\s*\1){2,}\s*", r):
+            continue
+        r = re.sub(r"^\s*#{1,6}\s+(.+?)\s*#*$", r"\1", r)
+        r = re.sub(r"^\s*[-*+]\s+(?=\S)" if many else r"^\s*[-*]\s+(?=\S)", "• ", r)
+        r = re.sub(r"^• \[([ xX])\]\s+", lambda m: "☐ " if m[1] == " " else "☑ ", r)
+        rows.append(re.sub(r"^\s*>\s+(?=\S)", "", r))
+    s = re.sub(r"</?[bi]>", "", "\n".join(rows), flags=re.I)
+    for mark in _MARKS:
+        s = "\n".join(mark.sub(r"\1", r) for r in s.split("\n"))
+    for _ in range(3):
+        s = re.sub("\ue000(\\d+)\ue001", lambda m: kept[int(m[1])], s)
+    return re.sub(r"\n{2,}", "\n", s).strip()

@@ -25,6 +25,7 @@ const Reveal = (() => {
     ["teken", "Tekenen en raden", "Eén gast tekent op de telefoon, live op dit scherm. De rest raadt wat het is.", "Jij tekent. Iedereen raadt."],
     ["juice", "juicewrld.io", "De nieuwe muziekbron van FeestDisplay"],
     ["bronnen", "Elk scherm zijn eigen bron", "De host kiest per scherm welke muziek je ziet."],
+    ["automodus", "Automodus", "De spellen komen vanzelf. Op je telefoon zie je welk spel er hierna komt."],
   ];
   // The holiday games: the big reveal at the end, on a screen that went completely dark. Only while they are there or
   // coming up (hub/sp_race.py, hub/sp_pijl.py): the race from 19 to 27 December, the rocket from 19 December to 2 January.
@@ -416,7 +417,9 @@ const Reveal = (() => {
       .to(box, { clipPath: "circle(0% at 50% 50%)", duration: .45, ease: "power3.in" }, JUICE - .45);
   }
   const BRONNEN = 14.6;   // a source for every screen: glas.js
-  const FULL = { teken: [paint, PAINT], juice: [juice, JUICE], bronnen: [(gs, root, title, line) => Reveal.bronnen(gs, root, title, line, sparks, BRONNEN), BRONNEN] };   // these take the whole screen instead of the stage
+  const AUTOM = 14.5;   // the Automodus: glas.js
+  const FULL = { teken: [paint, PAINT], juice: [juice, JUICE], bronnen: [(gs, root, title, line) => Reveal.bronnen(gs, root, title, line, sparks, BRONNEN), BRONNEN],
+    automodus: [(gs, root, title, line) => Reveal.automodus(gs, root, title, line, sparks, AUTOM), AUTOM] };   // these take the whole screen instead of the stage
 
   /** The big reveal: everything goes black and quiet, a heartbeat, and then each holiday game crashes in.
    *  Returns [timeline, seconds]. */

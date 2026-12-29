@@ -31,9 +31,13 @@ Zet boven de spellen **Ik speel zelf mee** aan als je als host ook wilt meedoen.
 
 Wil je er tijdens het feest geen omkijken naar hebben, zet dan boven de spellen de schakelaar **Automodus** aan (standaard uit). Op de schermen staat dan 10 seconden **Automatische modus aan**. Zet je hem uit, dan staat er 5 seconden **Automatische modus uit**. De Hub start een spel, speelt een paar rondes, stopt het en wacht daarna even. Het volgende spel is altijd een ander. Na elke drie spellen staat de tussenstand op de schermen.
 
-- **Hoe vaak een spel**: 25, 12 of 5 minuten rust tussen twee spellen. Bij meer spellen duurt elk spel ook wat langer.
+- **Hoe vaak een spel**: 25, 12 of 5 minuten rust tussen twee spellen. Bij meer spellen krijgt elk spel ook wat meer rondes.
 - **Welke spellen mogen**: vink aan wat je leuk vindt. De snelle ronde en Waarheid of durven staan eerst uit. Stem het volgende nummer kan ook, met een afspeellijst. Muziekbingo start je zelf.
+- **Hoeveel rondes**: kies per spel met **−** en **+** 1 tot 10 rondes. Met **Rondes weer automatisch** gaan ze weer mee met Hoe vaak een spel.
+- **Doorspelen tot ik stop zeg**: een spel gaat door tot jij op **Stop dit spel** klikt. Daarna komt na de rust het volgende spel.
 - **Nu een spel** begint meteen. **Half uur rust** stopt het spel en houdt het stil, bijvoorbeeld voor een toespraak.
+
+Je gasten zien op de gastenpagina welk spel er straks komt en over hoeveel minuten. Bij elke ronde staat boven in het scherm kort welke het is, van **Ronde 1** tot en met **Laatste ronde**. De laatste ronde komt eerst ook groot over het hele scherm, met de naam van het spel.
 
 Een spel begint alleen als er muziek speelt en minstens twee gasten de gastenpagina open hebben. Tijdens een melding, een pauze, het afsluiten en rond middernacht met oud en nieuw wacht de Hub. Start of stop je zelf een spel, dan gaat dat voor. Na het bedankscherm gaat de automodus vanzelf uit.
 
