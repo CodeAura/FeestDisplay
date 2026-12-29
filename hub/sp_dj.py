@@ -224,6 +224,7 @@ class DJ:
         self.cfg = cfg
         self.player, self.player_err, self.reader = None, "", None
         self.known = {}      # song id -> {art, album, year}
+        self.nine_at = 0.0   # the last song from juicewrld.io: see the Hub's nine()
         self.retry = {}      # song id -> when to look again (no internet just now)
         self.online = sp_key.Online()
         self.setup()

@@ -1,8 +1,25 @@
 {
-  "version": "6.2.1",
-  "title": "Aan en uit",
-  "lead": "De melding van de Automodus blijft niet meer staan.",
+  "version": "6.3.0",
+  "title": "Elk scherm zijn eigen bron",
+  "lead": "Kies per scherm waar de muziek vandaan komt.",
   "releases": [
+    {
+      "version": "6.3.0",
+      "items": [
+        [
+          "tv",
+          "Elk scherm zijn eigen bron",
+          "Kies per scherm Spotify, VirtualDJ of juicewrld.io, bijvoorbeeld de DJ op één tv en Spotify in de rest van het huis. Standaard volgen alle schermen dezelfde bron.",
+          "muziek"
+        ],
+        [
+          "party-popper",
+          "Nieuwe onthulling",
+          "Na het bijwerken laat elk scherm één keer zien wat er nieuw is: drie schermen, drie bronnen.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.2.1",
       "items": [

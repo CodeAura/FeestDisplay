@@ -7,7 +7,7 @@
 // ?reveal=1 always plays it, ?reveal=0 never (and not in the Home Assistant card).
 "use strict";
 const Reveal = (() => {
-  const VERSION = ["5.19", "6.0"];
+  const VERSION = ["6.2", "6.3"];
   // What guests can do: a short handy thing, then an epic one, and the best last. [demo, title, line, the words of an
   // epic one: two short sentences].
   const ITEMS = [
@@ -24,6 +24,7 @@ const Reveal = (() => {
     ["req", "Vraag je nummer aan", "Zoek het op je telefoon. Is het goedgekeurd, dan staat je naam erbij onder Hierna.", "Jouw nummer. Jouw naam."],
     ["teken", "Tekenen en raden", "Eén gast tekent op de telefoon, live op dit scherm. De rest raadt wat het is.", "Jij tekent. Iedereen raadt."],
     ["juice", "juicewrld.io", "De nieuwe muziekbron van FeestDisplay"],
+    ["bronnen", "Elk scherm zijn eigen bron", "De host kiest per scherm welke muziek je ziet."],
   ];
   // The holiday games: the big reveal at the end, on a screen that went completely dark. Only while they are there or
   // coming up (hub/sp_race.py, hub/sp_pijl.py): the race from 19 to 27 December, the rocket from 19 December to 2 January.
@@ -40,7 +41,8 @@ const Reveal = (() => {
   const seen = () => (store.get("reveal_seen") || "").replace(/^games:/, "").split(",");
   const unseen = list => { const s = params.get("reveal") === "1" ? [] : seen();   // ?reveal=1: always all of it
     return list.filter(([k]) => !s.includes(k)); };
-  const fresh = () => unseen(ITEMS), all = () => [...fresh(), ...unseen(holiday())];
+  const one = ITEMS.filter(([k]) => k === params.get("reveal"));   // ?reveal=bronnen: only that one, as often as you like
+  const fresh = () => one.length ? one : unseen(ITEMS), all = () => one.length ? one : [...fresh(), ...unseen(holiday())];
   // The new look (glas.js): once, before everything else, on a screen that has shown an earlier version. A new screen never had the old one.
   const look = () => typeof Reveal.omslag === "function" && (params.get("reveal") === "1" || (!!store.get("reveal_seen") && !seen().includes("glas")));
   const ID = () => "games:glas," + [...ITEMS, ...holiday()].map(([k]) => k).join(",");   // what a screen remembers once it has shown them all
@@ -413,7 +415,8 @@ const Reveal = (() => {
     return tl.call(() => document.body.classList.remove("blackout"), null, JUICE - .45)
       .to(box, { clipPath: "circle(0% at 50% 50%)", duration: .45, ease: "power3.in" }, JUICE - .45);
   }
-  const FULL = { teken: [paint, PAINT], juice: [juice, JUICE] };   // these take the whole screen instead of the stage
+  const BRONNEN = 14.6;   // a source for every screen: glas.js
+  const FULL = { teken: [paint, PAINT], juice: [juice, JUICE], bronnen: [(gs, root, title, line) => Reveal.bronnen(gs, root, title, line, sparks, BRONNEN), BRONNEN] };   // these take the whole screen instead of the stage
 
   /** The big reveal: everything goes black and quiet, a heartbeat, and then each holiday game crashes in.
    *  Returns [timeline, seconds]. */
@@ -599,8 +602,8 @@ const Reveal = (() => {
   function play(gs, show, over) {
     show = show || { intro: `<div class="eyebrow">${fresh().length && fresh().length < ITEMS.length ? "Nieuw in FeestDisplay" : "Dit kun jij op het feest"}</div>` +
         `<div class="ver"><span class="old">${VERSION[0]}</span><span class="new">${VERSION[1]}</span></div>`,
-      items: (all().length ? fresh() : ITEMS).map(([demo, title, line, epic]) => [DEMOS[demo] || null, title, line, epic, FULL[demo]]), show: SHOW, seen: ID(),
-      big: all().length ? unseen(holiday()) : holiday(),
+      items: (all().length ? fresh() : ITEMS).map(([demo, title, line, epic]) => [DEMOS[demo] || null, title, line, epic, FULL[demo]]), show: SHOW, seen: one.length ? "" : ID(),
+      big: one.length ? [] : all().length ? unseen(holiday()) : holiday(),
       outro: ["Veel plezier vanavond", "Scan de QR-code en kijk wat er nu aanstaat"] };
     const items = show.items;
     const root = el("div", "", "");
@@ -716,13 +719,14 @@ const Reveal = (() => {
 
   /** After the startup screen: plays it when this screen hasn't seen this version yet. */
   function maybe(gs) {
-    const ask = params.get("reveal");
+    const ask = one.length ? "1" : params.get("reveal");
     if (ask === "0" || (ask !== "1" && ((!all().length && !wish() && !year() && !look()) || params.get("splash") === "0"))) return;
     if (typeof HA !== "undefined" && HA.embedded() && ask !== "1") return;   // a small card on a dashboard: not there
     if (!gs) return;   // reduced motion: the dashboard's "Wat is er nieuw" tells it too
     const klaar = () => document.body.classList.remove("straks");
     document.body.classList.add("straks");   // a show is coming: the empty screen stays away until it is over
     const show = () => { if (ask === "1" || all().length) play(gs, null, klaar); else klaar(); }, go = async () => {
+      if (one.length) return show();
       if (look()) {
         try { await Reveal.omslag(); } catch (e) { console.error(e); }
         if (store.get("reveal_seen")) store.set("reveal_seen", store.get("reveal_seen") + ",glas");

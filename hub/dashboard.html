@@ -558,6 +558,8 @@
   #src .opts span { color: var(--muted); font-size: 12px; }
   #src .opts label:has(:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
   #src .opts label:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+  #src h4 { margin: 18px 0 8px; font-size: 14px; font-weight: 500; } #src-all { grid-template-columns: 1fr 1fr; } #src-all button { padding: 11px 8px; }
+  #src-rows { display: grid; gap: 6px; margin-top: 10px; } #src-rows label { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 12px; color: #fff; font-size: 14px; } #src-rows label span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #src-rows label .off { color: var(--muted); } #src-rows select { flex: 0 0 min(200px, 52%); width: auto; margin: 0; } #src-rows label.eigen { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
   #src .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
   @media (max-width: 480px) { #src .opts { grid-template-columns: 1fr; } }
   .djpage { display: flex; gap: 16px; align-items: flex-start; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -1751,6 +1753,12 @@
       <label><input type="radio" name="src" value="virtualdj"><i data-icon="logo-virtualdj"></i><b>VirtualDJ</b><span>DJ Mode</span></label>
       <label><input type="radio" name="src" value="juicewrld"><i data-icon="logo-juicewrld"></i><b>juicewrld.io</b><span>Via een Windows-pc</span></label>
     </div>
+    <div id="src-where" hidden>
+      <h4>Op welk scherm?</h4>
+      <div class="am-level" id="src-all" role="group" aria-label="Op welk scherm"><button type="button" data-all="1"><b>Alle schermen</b></button><button type="button" data-all=""><b>Per scherm kiezen</b></button></div>
+      <div id="src-per" hidden><div id="src-rows"></div>
+        <p class="hint">Een scherm met een eigen bron laat die muziek zien. Spellen over nummers, stemmen en verzoeknummers horen bij de bron hierboven.</p></div>
+    </div>
     <div id="src-vdj" hidden>
       <p>Zet in VirtualDJ de plugin <b>Network Control</b> aan (bij Master Effects, met een Pro-licentie). Vul hier het adres
         van de DJ-computer in met de poort uit die plugin. Draait de Hub op dezelfde computer en heb je de plugin niet?
@@ -2261,7 +2269,7 @@ const Search = (() => {
   // Other words people use for a card. The page's own words are found without this list.
   const WORDS = {
     "s-screens": "tv televisie beeldscherm koppelen offline lichte stand", "p-charts": "statistieken grafiek cijfers", "do": "snelkoppeling",
-    "s-music": "spotify account volume liedje afspelen virtualdj dj bron inloggen koppelen", "s-jam": "wachtrij samen luisteren link qr",
+    "s-music": "bron per scherm spotify account volume liedje afspelen virtualdj dj bron inloggen koppelen", "s-jam": "wachtrij samen luisteren link qr",
     "s-party": "automatisch automodus piloot vanzelf", "s-requests": "automatisch vanzelf thema aanvragen verzoekje liedje wachtrij goedkeuren", "s-next": "kiezen poll wachtrij playlist lijst nummers", "s-skip": "overslaan volgende",
     "s-guestpage": "qr code telefoon link meedoen", "s-msgs": "chat reactie emoji goedkeuren blokkeren", "s-photos": "camera plaatjes diashow afbeelding",
     "s-wifi": "internet netwerk wachtwoord", "s-rules": "afspraken schoenen", "s-welcome": "begroeting intro start gastheer", "s-screen": "mijlpaal aantal nummers melding lyrics karaoke tekst uitlijning",
@@ -2536,6 +2544,7 @@ function render() {
       <div class="minitv" aria-hidden="true">${!x.online ? "Uit" : `${art ? `<img src="${esc(art)}" alt="">` : "<span></span>"}<div><i></i><i></i><i></i></div>`}</div>
       <div class="top"><span class="dot ${x.online ? "on" : ""}"></span><b title="${esc(x.name)}">${esc(x.name)}</b></div>
       <div class="meta" title="${esc(x.ip)}">${kindLabel(x.kind)}${x.online ? "" : ` · ${x.ago < 120 ? x.ago + " s" : x.ago < 7200 ? Math.round(x.ago / 60) + " min" : Math.round(x.ago / 3600) + " uur"} geleden`}</div>
+      ${ownSrc(s, x) ? `<div class="song">${Icon.svg("logo-" + x.src)} ${SRC_NAME[x.src]}</div>` : ""}${x.src_err ? `<div class="err">${esc(x.src_err)}</div>` : ""}
       ${x.online && !sameSong(x) ? `<div class="song">${x.song ? Icon.svg(x.playing ? "play" : "pause") + " " + esc(x.song) : "Geen muziek"}</div>` : ""}
       ${resText(x.res) ? `<div class="err">${esc(resText(x.res))}</div>` : ""}
       ${x.ph ? `<div class="err">${esc(photoErrText(x.ph))}</div>` : ""}
@@ -2894,20 +2903,32 @@ $("sp-cancel").onclick = e => { e.preventDefault(); addingAccount = false; rende
 const djOn = s => !!(s.dj && s.dj.name);
 const siteOf = s => s.dj && s.dj.site || "";   // juicewrld.io: the Hub follows what this PC plays, without a DJ
 const playerOf = s => djOn(s) || siteOf(s) ? s.dj.player : s.spotify && s.spotify.player;
+const SRC_NAME = { spotify: "Spotify", virtualdj: "VirtualDJ", juicewrld: "juicewrld.io" }, mainSrc = s => s.dj && s.dj.source || "spotify";
+const ownSrc = (s, x) => x.src && x.src !== mainSrc(s) ? x.src : "";   // a screen with another source than the party
 const Source = (() => {
   const box = $("src"), form = box.querySelector("form"), pick = () => (form.querySelector("[name=src]:checked") || {}).value;
   let after = null;
+  const rows = () => [...$("src-rows").querySelectorAll("select")];
+  let every = true;
+  /** Is this source used, by the party or by one screen? */
+  const used = k => pick() === k || !every && rows().some(x => x.value === k);
   function show() {
-    const k = pick();
-    $("src-vdj").hidden = k !== "virtualdj";
-    $("src-juice").hidden = k !== "juicewrld";
-    $("src-name").hidden = k !== "virtualdj";
+    for (const b of $("src-all").children) { b.classList.toggle("on", !!b.dataset.all === every); b.setAttribute("aria-pressed", !!b.dataset.all === every); }
+    $("src-per").hidden = every;
+    for (const x of rows()) { x.options[0].textContent = "Zelfde (" + SRC_NAME[pick()] + ")"; x.closest("label").classList.toggle("eigen", !!x.value); }
+    $("src-vdj").hidden = !used("virtualdj");
+    $("src-juice").hidden = !used("juicewrld");
+    $("src-name").hidden = !used("virtualdj");
   }
   /** then: what to do once it is chosen. Without a choice yet there is nothing to cancel. */
   function open(then) {
     const d = state.dj || {};
     after = then || null;
     form.querySelector(`[value=${d.source || "spotify"}]`).checked = true;
+    const list = state.screens || [];
+    every = !list.some(x => x.src);
+    $("src-where").hidden = list.length < 2 && every;
+    $("src-rows").innerHTML = list.map(x => `<label><span class="${x.online ? "" : "off"}">${esc(x.name)}${x.online ? "" : " (uit)"}</span><select data-id="${esc(x.id)}"><option value="">Zelfde</option>${Object.entries(SRC_NAME).map(([k, n]) => `<option value="${k}"${x.src === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>`).join("");
     $("src-address").value = d.address || "";
     $("src-password").value = "";
     $("src-password").placeholder = d.has_password ? "Opgeslagen" : "Leeg als er geen is";
@@ -2923,8 +2944,9 @@ const Source = (() => {
   form.onsubmit = async e => {
     e.preventDefault();
     const k = pick(), b = { source: k };
-    if (k === "virtualdj") b.dj = $("src-dj").value;
-    if (k === "virtualdj") {
+    if (every) b.every = true; else b.screens = Object.fromEntries(rows().map(x => [x.dataset.id, x.value]));
+    if (used("virtualdj")) b.dj = $("src-dj").value;
+    if (used("virtualdj")) {
       b.address = $("src-address").value;
       // An empty field keeps the stored password, unless the address changed: then it is another computer's.
       if ($("src-password").value || b.address.trim() !== ((state.dj || {}).address || "")) b.password = $("src-password").value;
@@ -2937,6 +2959,7 @@ const Source = (() => {
     if (then) then();
   };
   $("src-cancel").onclick = close;
+  $("src-all").onclick = e => { const b = e.target.closest("button"); if (b) { every = !!b.dataset.all; show(); } };
   addEventListener("keydown", e => { if (e.key === "Escape" && box.classList.contains("open") && (state.dj || {}).source) close(); });
   $("m-src-change").onclick = () => open();
   return { open, isOpen: () => box.classList.contains("open") };
@@ -2951,6 +2974,8 @@ function renderSource() {
   const logo = Icon.svg(on ? "logo-virtualdj" : site ? "logo-juicewrld" : "logo-spotify");
   if ($("m-src-logo").innerHTML !== logo) $("m-src-logo").innerHTML = logo;
   b.querySelector(":scope > div span").textContent = on ? (d.dj || "De DJ bedient de muziek") : site ? (d.pc ? "Speelt op " + d.via : "Speelt op je Windows-pc") : "Je account, op elk apparaat";
+  const eigen = (state.screens || []).filter(x => ownSrc(state, x));
+  if (eigen.length) b.querySelector(":scope > div span").textContent = eigen.map(x => `${x.name}: ${SRC_NAME[x.src]}`).join(" · ");
   $("m-dj").hidden = !on && !site;
   document.querySelector("#m-dj .djpage").hidden = !on;
   $("m-nine").hidden = !site;

@@ -76,6 +76,8 @@ Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten
 
 Voor het feest begint vraagt het dashboard welke bron de schermen volgen: **Spotify**, **VirtualDJ** of [**juicewrld.io**](juicewrld.md) (de muziek speelt dan op een Windows-pc). De vraag komt de eerste keer, en opnieuw na **Nieuw feest**. Wisselen kan altijd met **Wijzigen** bij **Muziek bedienen**. Hoe je een DJ koppelt, staat in [DJ Mode](dj-mode.md).
 
+Standaard geldt de bron voor **alle schermen**. Met **Per scherm kiezen** geef je een scherm een eigen bron, bijvoorbeeld Spotify in de woonkamer en VirtualDJ op het scherm bij de DJ. Dat scherm laat dan die muziek zien, met de songtekst en het uiterlijk dat erbij hoort. De bron bovenaan blijft die van het feest: spellen over nummers, stemmen, verzoeknummers, de pauze en de lampen horen daarbij. Raad het nummer en Stem het volgende nummer staan daarom niet op een scherm met een eigen bron; de andere spellen en de meldingen wel.
+
 Wissel je tijdens het feest van bron, dan laten de schermen dat groot zien: de 999 voor juicewrld.io, een draaiende plaat voor VirtualDJ en alleen de naam voor Spotify. Tijdens een spel, pauze of afsluiting blijft dat weg.
 
 ## De eerste keer: de startwizard, uitleg en "Aan de slag"

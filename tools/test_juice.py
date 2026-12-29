@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert see()["nine"] and see()["decor"] == "kerst"
     hub.dj.player = {**playing, "title": ""}
     assert see()["nine"], "between two songs"
-    hub.nine_at -= 31
+    hub.dj.nine_at -= 31
     assert not see()["nine"] and see()["decor"] == "kerst"
     hub.dj.player = playing
     # Every decoration goes over it, and with New Year the countdown and its fireworks.

@@ -192,7 +192,7 @@ class Hub:
         # The account's music: the Hub's own Spotify login controls whatever device the account plays on.
         self.spotify = sp_spotify.Spotify(self.cfg, self._save_locked, port)
         self.dj = sp_dj.DJ(self.cfg)   # DJ Mode: the music comes from VirtualDJ instead
-        self.nine_at = 0.0         # the last song from juicewrld.io: see nine()
+        self.extra, self.extra_run = {}, {}   # other sources for some of the screens: kind -> what follows it (see _extra_sync), and its turn
         self.admin_seen = 0.0   # the dashboard was open then: keep "now playing" fresh
         # Skip votes and the "Raad het nummer" quiz, played from the guests' phones (/gast).
         self.party = sp_party.Party(self.cfg)
@@ -296,10 +296,83 @@ class Hub:
         if not re.fullmatch(r"[0-9a-f]{32}", pc):
             return 400, {"error": "pc"}
         with self.lock:
-            want = self.dj.kind == "juicewrld"
+            dj = self.dj if self.dj.kind == "juicewrld" else self.extra.get("juicewrld")
+            want = dj is not None
             if want and "song" in body:
-                self.dj.reader.feed(pc, sp_party._clean(body.get("name", ""), 40) or "een Windows-pc", body["song"])
+                dj.reader.feed(pc, sp_party._clean(body.get("name", ""), 40) or "een Windows-pc", body["song"])
         return 200, {"want": want}
+
+    # ---------- another source for one screen ----------
+    # The source the host chose is for the whole party: games, votes, requests, the breaks and the lights go with it. A
+    # screen can be set to another one (cfg src_screens: screen id -> kind) and then shows that music, with its look.
+    def _main_kind(self):
+        return self.dj.kind or "spotify"
+
+    def own_kind(self, sid):
+        """The other source this screen is set to, or "" when it goes with the party."""
+        k = self.cfg.get("src_screens", {}).get(sid, "")
+        return k if k in sp_dj.SOURCES and k != self._main_kind() else ""
+
+    def _extra_sync(self, fresh=False):
+        """Under the lock: follow exactly the other sources that screens need now. fresh: the settings changed."""
+        t = time.time()
+        want = {k for sid, s in self.screens.items() if t - s["seen"] < 600 and (k := self.own_kind(sid))}
+        for k in [k for k in self.extra if fresh or k not in want]:
+            old = self.extra.pop(k)
+            self.extra_run.pop(k, None)
+            if old is not self.spotify:
+                old.stop()
+        for k in want - set(self.extra):
+            self.extra[k] = src = self.spotify if k == "spotify" else sp_dj.DJ(dict(self.cfg, source=k))
+            self.extra_run[k] = run = object()
+            threading.Thread(target=self._extra_loop, args=(k, src, run), daemon=True, name="hub-source-" + k).start()
+
+    def _extra_loop(self, kind, src, run):
+        """One source of its own thread: a DJ computer that doesn't answer never holds up the party's music."""
+        last_queue = 0.0
+        while self.httpd and self.extra_run.get(kind) is run:
+            try:
+                if kind == "spotify":
+                    if src.linked():
+                        queue = time.time() - last_queue >= 20
+                        src.refresh(with_queue=queue)
+                        last_queue = time.time() if queue else last_queue
+                else:
+                    src.refresh()
+            except Exception as e:   # noqa: BLE001  as in _spotify_loop: note it, and try again
+                src.player_err = str(e)[:160]
+            time.sleep(1 if kind in sp_dj.SITES else 4)
+
+    # What belongs to the song of the party, not to the music on a screen with its own source.
+    SONG_THINGS = ("votes", "req_now", "quiz", "year", "buzz", "next", "bingo")
+
+    def _own_music(self, sid):
+        """For a screen with its own source: the fields of screen_poll that are different there; {} for the others."""
+        kind = self.own_kind(sid)
+        if not kind:
+            return {}
+        src = self.extra.get(kind)
+        dj = src if kind != "spotify" else None
+        p = src.player if src else None
+        party = self.party.screen(self.now_ms())
+        if party:
+            party = {k: v for k, v in party.items() if k not in self.SONG_THINGS} or None
+        halted = bool(p and p.get("title") and not p.get("playing")) and kind not in sp_dj.NAMES
+        return {"music": self.music(p), "spotify": kind != "spotify" or self.spotify.linked(), "site": sp_dj.SITES.get(kind, ""),
+                "dj": {"app": sp_dj.NAMES[kind], "name": self.cfg.get("dj_name", "")} if kind in sp_dj.NAMES else None,
+                "jam": self.jam if kind == "spotify" else "", "nine": self.nine(dj) if dj else False,
+                "party": party, "album": self.slideshow(halted)}
+
+    def _set_src_screens(self, want, every=False):
+        """The host's choice per screen: {screen id: kind, or "" to go with the party}. A screen that isn't named keeps its own;
+        every: all of them go with the party."""
+        own = {} if every else dict(self.cfg.get("src_screens", {}))
+        for sid, k in want.items():
+            if sid in self.screens and k in sp_dj.SOURCES:
+                own[sid] = k
+            elif not k:
+                own.pop(sid, None)
+        self.cfg["src_screens"] = own
 
     def set_source(self, b):
         """"Waar komt de muziek vandaan?": chosen before the party, changeable any time. Returns what is wrong, or ""."""
@@ -309,18 +382,26 @@ class Hub:
         address = sp_dj.vdj_address(b.get("address", ""))
         if str(b.get("address", "")).strip() and not address:
             return "Dat is geen geldig adres. Bijvoorbeeld 192.168.1.20:8080."
+        per = b.get("screens") if isinstance(b.get("screens"), dict) else {}
         with self.lock:
+            changed = kind != self.cfg.get("source")
             self.cfg["source"] = kind
+            was = dict(self.cfg.get("src_screens", {}))
+            self._set_src_screens(per, bool(b.get("every")))
             if "dj" in b:
                 self.cfg["dj_name"] = sp_party._clean(b["dj"], 40)
-            if kind == "virtualdj":
+            if kind == "virtualdj" or "virtualdj" in per.values():
+                changed = changed or address != self.cfg.get("vdj_address", "") or b.get("password") is not None
                 self.cfg["vdj_address"] = address
                 if b.get("password") is not None:   # not sent: the stored one stays
                     self.cfg["vdj_password"] = str(b["password"])[:200]
             self._save()
-            self.dj.setup()
-            self.held = False
-            if self.dj.live:   # these work through Spotify's queue and buttons (skip votes: only when you switch them on again)
+            again = changed or was == self.cfg["src_screens"]   # only a screen got another source: the party's music just goes on
+            if again:
+                self.dj.setup()
+                self.held = False
+            self._extra_sync(fresh=True)
+            if again and self.dj.live:   # these work through Spotify's queue and buttons (skip votes: only when you switch them on again)
                 self.cfg["vote_on"] = False
                 self.party.set_next(False)
                 if not self.dj.on:   # a site has no queue and no DJ either
@@ -380,6 +461,8 @@ class Hub:
                     last_jam_test = t
                     threading.Thread(target=self._jam_test, daemon=True, name="hub-jam").start()
                 screens_on = any(t - s["seen"] < ONLINE_S for s in list(self.screens.values()))
+                with self.lock:
+                    self._extra_sync()
                 busy = t - self.admin_seen < 90 or bool(self.brk) or bool(self.end) or screens_on
                 p = self.src.player
                 if busy and (self.dj.live or self.spotify.linked()) and (not p or t - p["at"] >= (1 if self.dj.kind in sp_dj.SITES else 4)):
@@ -783,17 +866,18 @@ class Hub:
                     or self.cfg.get("req_on") or p.year_on or p.buzz_on or p.nooit_on or p.trivia_on or p.wod_on or p.rad_on or p.tek_on or p.race_on or p.pijl_on
                     or self.fire_logs() or self.rockets_on())
 
-    def music(self):
-        """The song for the screens (the account's, or the DJ's), or None (nothing playing, or not fresh)."""
-        p = self.src.player
+    def music(self, *own):
+        """The song for the screens (the account's, or the DJ's), or None (nothing playing, or not fresh).
+        own: the player of a screen's own source; that never counts for the games."""
+        p = own[0] if own else self.src.player
         if not p or not p.get("title") or time.time() - p["at"] > 15:
             return None
-        if p.get("id"):   # a new song starts its quiz round before any screen or phone sees it
+        if p.get("id") and not own:   # a new song starts its quiz round before any screen or phone sees it
             self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""), p.get("year", 0))
         out = {k: p.get(k) for k in ("title", "artist", "album", "art", "duration", "progress", "progress_at",
                                      "playing", "next", "device", "id", "lrc")}
         # During the quiz no "Hierna": it would give the next answer away.
-        n = 0 if self.party.quiz_on else max(0, min(3, int(self.cfg.get("upnext", 3))))
+        n = 0 if self.party.quiz_on and not own else max(0, min(3, int(self.cfg.get("upnext", 3))))
         out["upnext"] = self.party.name_requests((p.get("upnext") or [])[:n])
         out["lyric_delay"] = int(self.cfg.get("lyric_delay", 0))
         out["lyrics"] = bool(self.cfg.get("lyrics_on", True))   # the dashboard can switch lyrics off on every screen
@@ -959,14 +1043,15 @@ class Hub:
             out["tap"] = bool(self.cfg.get("tap_on", True))   # a soft tap and a buzz under the finger
             return out
 
-    def nine(self):
+    def nine(self, dj=None):
         """The 999-stand: the look for juicewrld.io, on unless the host switched it off. It comes in with the first song and
         stays for 30 seconds without one, so it doesn't blink between two songs."""
-        if self.dj.kind != "juicewrld" or not self.cfg.get("nine_on", True):
-            self.nine_at = 0.0
-        elif (self.dj.player or {}).get("title"):
-            self.nine_at = time.time()
-        return time.time() - self.nine_at < 30
+        dj = dj or self.dj
+        if dj.kind != "juicewrld" or not self.cfg.get("nine_on", True):
+            dj.nine_at = 0.0
+        elif (dj.player or {}).get("title"):
+            dj.nine_at = time.time()
+        return time.time() - dj.nine_at < 30
 
     def decor(self):
         """The decoration the screens and the guest page show: what the host chose, or "auto" (see holiday())."""
@@ -1309,7 +1394,7 @@ class Hub:
             days[d] = days.get(d, 0) + 1
         return [{"day": d, "n": n} for d, n in sorted(days.items(), reverse=True)]
 
-    def slideshow(self):
+    def slideshow(self, halted=None):
         """The album on the screens: by hand from the dashboard, or (when the dashboard says so) while the music is
         paused or a break runs. None otherwise."""
         # Photos switched off in the dashboard: no slideshow either (a pause shows the pause sign only).
@@ -1322,7 +1407,7 @@ class Hub:
         if not self.cfg.get("album_now"):
             if self.cfg.get("album_show", "off") != "pause":
                 return None
-            if not (self.music_paused() or (self.brk and not self.brk.get("resumed"))):
+            if not ((self.music_paused() if halted is None else halted) or (self.brk and not self.brk.get("resumed"))):
                 return None
         # One day chosen in the dashboard: that day's photos in a random order (the same order on every screen),
         # with the date on the screens. A day without photos (deleted since): all of them.
@@ -1489,6 +1574,7 @@ class Hub:
             moment = self._moment(out["newyear"])
             self.lights.tick(q.get("c", "")[:6].lower(), self._dim(), moment, warm)
             self._duck_for(moment)
+            out.update(self._own_music(sid))   # this screen has another source than the party
             for k in ("notice", "brk"):
                 if out[k]:
                     out[k] = {x: y for x, y in out[k].items() if x not in ("targets", "paused", "resumed", "music")}
@@ -1660,7 +1746,8 @@ class Hub:
                         "kind": s["kind"], "ip": s["ip"],
                         "online": t - s["seen"] < ONLINE_S, "ago": int(t - s["seen"]), "song": s["song"],
                         "ctl": s.get("ctl", False), "playing": s.get("playing", False), "res": s.get("res", ""),
-                        "ph": s.get("ph", ""), 
+                        "ph": s.get("ph", ""), "src": self.cfg.get("src_screens", {}).get(k, ""),
+                        "src_err": getattr(self.extra.get(self.own_kind(k)), "player_err", "") if self.own_kind(k) else "",
                         "lite": self.cfg.get("lite", {}).get(k, s.get("lite") == "1") if s.get("lite") else None, "welcome": web_level(s.get("v", "")) >= 4,
                         "wifi_big": web_level(s.get("v", "")) >= 5}
                        for k, s in sorted(self.screens.items(), key=lambda kv: kv[1]["name"].lower())]
@@ -1871,6 +1958,7 @@ class Hub:
                     self.screens.pop(sid, None)
                     self.cfg["names"].pop(sid, None)
                     self.cfg.get("lite", {}).pop(sid, None)
+                    self.cfg.get("src_screens", {}).pop(sid, None)
                 elif "lite" in b:   # the light mode on this screen, on or off
                     if sid not in self.screens:
                         return 404, {"error": "Dat scherm is er niet meer."}
@@ -2398,6 +2486,10 @@ class Hub:
 
     def stop(self):
         self.dj.stop()
+        for x in self.extra.values():
+            if x is not self.spotify:
+                x.stop()
+        self.extra, self.extra_run = {}, {}
         if self.httpd:
             self.httpd.shutdown()
             self.httpd.server_close()
