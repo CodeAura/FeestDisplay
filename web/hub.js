@@ -611,6 +611,8 @@ const Hub = (() => {
   function applyParty(p) {
     applyGames(p);
     party = p || null;
+    document.body.dataset.mile = party?.mile ? JSON.stringify(party.mile) : "";   // ... and "50 nummers gedraaid"
+    document.body.dataset.auto = party?.auto || "";   // glas.js: "Automatische modus aan" in the island
     // A guest's request plays: "Aangevraagd door Lisa" under the artist, big with a sound when it starts.
     const rn = party && party.req_now, rb = $("reqby");
     rb.hidden = !rn;

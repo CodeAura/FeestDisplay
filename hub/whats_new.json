@@ -1,8 +1,37 @@
 {
-  "version": "6.1.15",
-  "title": "Altijd verbonden",
-  "lead": "Het scherm op een Mac blijft verbonden met de Hub.",
+  "version": "6.2.0",
+  "title": "Automodus",
+  "lead": "Zet het aan en de Hub neemt je werk over: hij kiest de spellen en keurt verzoeknummers goed.",
   "releases": [
+    {
+      "version": "6.2.0",
+      "items": [
+        [
+          "automodus",
+          "Automodus",
+          "De Hub kiest zelf de spellen, met rust ertussen. Jij kiest hoe vaak en welke spellen mogen, en je kunt altijd zelf een spel starten of stoppen.",
+          "spellen"
+        ],
+        [
+          "music",
+          "Verzoeknummers vanzelf goedgekeurd",
+          "Past een nummer bij het thema van je feest, dan gaat het meteen in de wachtrij. Jij kiest het thema en hoeveel nummers een gast per uur mag aanvragen.",
+          "muziek"
+        ],
+        [
+          "party-popper",
+          "Mijlpalen",
+          "Boven in beeld staat kort een melding bij een rond getal, zoals al 50 nummers gedraaid. Uitzetten kan bij Scherm & songtekst.",
+          "sfeer"
+        ],
+        [
+          "laptop",
+          "Dashboard netter",
+          "Links hebben de kleur van FeestDisplay, en de pagina Spellen past nu ook in een kleiner venster.",
+          "spellen"
+        ]
+      ]
+    },
     {
       "version": "6.1.15",
       "items": [

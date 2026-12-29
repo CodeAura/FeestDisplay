@@ -17,6 +17,7 @@
   :root { --accent: #a1cca5; --bg: #0a110b; --card: #111a12; --line: #ffffff17; --muted: #9fb0a0; --err: #ff7b72; }
   /* brand-controls: checkboxes, radio buttons, selects, sliders, focus and selection in FeestDisplay's colours, not the browser's. */
   :root { color-scheme: dark; accent-color: var(--accent); caret-color: var(--accent); }
+  :where(a) { color: var(--accent); text-underline-offset: 2px; }   /* never the browser's blue and purple; anything more specific wins */
   ::selection { background: color-mix(in srgb, var(--accent) 45%, transparent); color: #fff; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   input[type="checkbox"], input[type="radio"] { -webkit-appearance: none; appearance: none; display: inline-block; flex: none;
@@ -58,7 +59,7 @@
 
   /* Schermen over the full width. On a PC: Muziek, Jam and Melding side by side, then Feest (two columns wide) next to
      Pauze, Wifi and Hub. Two columns on a tablet, one on a phone. */
-  main { max-width: 1440px; margin: 0 auto; padding: 16px; }
+  main { width: 100%; min-width: 0; max-width: 1440px; margin: 0 auto; padding: 16px; }
 
   /* The sidebar: the logo and one button per page. On a phone a bar of buttons under the header. */
   #side { position: fixed; inset: 0 auto 0 0; width: 236px; z-index: 3; display: flex; flex-direction: column; gap: 4px;
@@ -466,6 +467,16 @@
   .again { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; margin: 14px 0 2px; font-size: 14px; }
   .again label { margin: 0; color: var(--muted); } .again output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
   .again input[type="range"] { grid-column: 1 / -1; width: 100%; min-height: 32px; margin: 0; padding: 0; border: 0; background: none; }
+  .automodus { container-type: inline-size; margin: 14px 0 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: #ffffff08; transition: border-color .25s, background-color .25s; } .automodus.aan { border-color: color-mix(in srgb, var(--accent) 38%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .am-top { display: flex; align-items: center; gap: 14px; margin: 0; cursor: pointer; color: inherit; } .am-top > span:nth-child(2) { flex: 1; min-width: 0; } .am-top b { display: block; font-size: 18px; font-weight: 600; color: #fff; } .am-top small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .am-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #ffffff12; color: #fff; transition: background-color .25s, color .25s; } .am-ic svg { width: 24px; height: 24px; margin: 0; } .aan .am-ic { background: var(--accent); color: #0a110b; }
+  input[type="checkbox"].schuif { width: 52px; height: 30px; border: 0; border-radius: 99px; background: radial-gradient(circle at 15px 50%, #fff 0 11px, transparent 11.5px) #ffffff2e; transition: background-color .2s, background-position .2s; } input[type="checkbox"].schuif:checked { background: radial-gradient(circle at 37px 50%, #0a110b 0 11px, transparent 11.5px) var(--accent); }
+  .am-now { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 18px; padding: 16px; border-radius: 12px; background: #0000003d; } .am-now > div:first-child { flex: 1 1 220px; min-width: 0; } .am-now b { display: block; font-size: 20px; font-weight: 600; line-height: 1.25; color: #fff; } .am-now small { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); } .am-acts { display: flex; gap: 8px; } .am-acts button { margin: 0; }
+  #am-bar { flex: 1 0 100%; display: flex; gap: 6px; height: 6px; } #am-bar i { flex: 1; border-radius: 9px; background: linear-gradient(90deg, var(--accent) var(--v, 0%), #ffffff1f var(--v, 0%)); }
+  .automodus h4 { margin: 20px 0 8px; font-size: 14px; font-weight: 500; color: #fff; }
+  .am-level { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: #0000003d; } .am-level button { margin: 0; padding: 9px 6px; border: 0; border-radius: 10px; background: none; text-align: center; color: #fff; } .am-level b { display: block; font-size: 15px; font-weight: 600; } .am-level small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); } .am-level button:hover { background: #ffffff0d; } .am-level button.on { background: var(--accent); color: #0a110b; } .am-level button.on small { color: #0a110bcc; }
+  #am-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr)); gap: 8px; } #am-games label { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; padding: 7px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; color: var(--muted); cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; } #am-games label:hover { border-color: #ffffff3d; } #am-games svg { flex: none; width: 18px; height: 18px; margin: 0; } #am-games span { flex: 1; min-width: 0; line-height: 1.25; } #am-games small { display: block; margin-top: 1px; font-size: 12px; color: var(--muted); } #am-games label:has(:checked) { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: #fff; } #am-games label.nu-niet { opacity: .6; } #am-games label.bezig { border-color: var(--accent); }
+  @container (max-width: 480px) { .am-acts { flex: 1 0 100%; } .am-acts button { flex: 1; } #am-games { grid-template-columns: 1fr 1fr; } #am-games label { padding: 7px 10px; gap: 8px; font-size: 13px; } }
   .mee { margin: 4px 0 18px; } .mee .hint { margin: 2px 0 0; }
   .autorow { display: flex; align-items: center; gap: 12px; margin: 4px 0 0; }
   .autorow input[type="range"] { flex: 1; margin: 0; padding: 0; border: 0; background: none; }
@@ -894,6 +905,19 @@
     <h2><i data-icon="party-popper"></i>Spellen <small id="p-live"></small></h2>
     <p>Kies een spel en klik op Starten. Gasten spelen mee op hun telefoon met de <a href="#gasten" data-p="gasten" style="color:var(--accent)">QR-code</a>
       die op het scherm staat. Er loopt één spel tegelijk: start je een ander, dan stopt het vorige.</p>
+    <div class="automodus">
+      <label class="am-top"><span class="am-ic"><i data-icon="automodus"></i></span><span><b>Automodus</b><small>De Hub kiest zelf de spellen, met rust ertussen</small></span>
+        <input type="checkbox" class="schuif" id="am-on" aria-label="Automodus"></label>
+      <div id="am-more" hidden>
+        <div class="am-now"><div><b id="am-now"></b><small id="am-sub"></small></div><div class="am-acts"><button class="go" id="am-go">Nu een spel</button><button id="am-rest">Half uur rust</button></div>
+          <div id="am-bar" aria-hidden="true"></div></div>
+        <h4>Hoe vaak een spel</h4>
+        <div class="am-level" id="am-level" role="group" aria-label="Hoe vaak een spel"><button data-l="calm"><b>Rustig</b><small>25 min rust</small></button><button data-l="normal"><b>Gewoon</b><small>12 min rust</small></button><button data-l="busy"><b>Veel</b><small>5 min rust</small></button></div>
+        <h4>Welke spellen mogen</h4>
+        <div id="am-games"></div>
+        <details class="more"><summary>Uitleg</summary><p class="hint">Een spel begint als er muziek speelt en minstens twee gasten meedoen. Start of stop je zelf een spel, dan gaat dat voor. Bij de snelle ronde typt de gast de titel, en bij Waarheid of durven zegt de gast zelf of het gelukt is. Muziekbingo start je zelf: dat duurt vaak langer dan een uur.</p></details>
+      </div>
+      <div class="msg" id="am-msg"></div></div>
     <div class="mee"><label class="check"><input type="checkbox" id="host-plays"> Ik speel zelf mee</label>
       <p class="hint">De Hub kijkt alles na en het dashboard verklapt niets. Speel op je telefoon met de <a id="host-play" href="/gast" target="_blank" rel="noopener">gastenpagina</a>.</p>
       <div class="msg" id="host-msg"></div></div>
@@ -1406,6 +1430,16 @@
     <h2><i data-icon="list-music"></i>Verzoeknummers</h2>
     <p>Gasten zoeken op hun telefoon een nummer en vragen het aan. Jij keurt het goed of af.</p>
     <label class="check"><input type="checkbox" id="rq-on"> Gasten mogen een nummer aanvragen</label>
+    <div id="rq-set" class="no-dj" hidden>
+      <label class="check"><input type="checkbox" id="rq-auto"> Vanzelf goedkeuren als het bij het thema past</label>
+      <div id="rq-rules" hidden>
+        <label for="rq-theme">Thema</label><select id="rq-theme"></select>
+        <p class="hint" id="rq-hint"></p>
+        <label for="rq-max">Per gast</label><select id="rq-max"><option value="1">1 nummer per uur</option><option value="2">2 nummers per uur</option><option value="3">3 nummers per uur</option><option value="5">5 nummers per uur</option><option value="0">Zoveel als ze willen</option></select>
+        <label class="check"><input type="checkbox" id="rq-clean"> Geen nummers met grove taal</label>
+        <label class="check"><input type="checkbox" id="rq-refuse"> Past het niet bij het thema, dan meteen afwijzen</label>
+      </div>
+    </div>
     <div class="msgs" id="rq-list"></div>
     <div class="msg" id="rq-msg"></div>
     <details class="more"><summary>Uitleg</summary>
@@ -1517,6 +1551,7 @@
     </select>
     <label class="check"><input type="checkbox" id="p-lyrics"> Songteksten op de schermen</label>
     <label class="check"><input type="checkbox" id="p-karaoke"> Karaoke: elk woord licht op als het gezongen wordt</label>
+    <label class="check"><input type="checkbox" id="p-miles"> Mijlpalen: kort melden dat er bijvoorbeeld al 50 nummers gedraaid zijn</label>
     <label class="check"><input type="checkbox" id="p-clean"> Alleen de muziek: geen QR-codes, berichten of spellen in beeld</label>
     <details class="more"><summary>Loopt de songtekst voor of achter?</summary>
     <label for="p-lyric">Songtekst eerder of later</label>
@@ -2026,11 +2061,12 @@ const Overview = (() => {
     if (s.wifi_big) row("wifi", "Wifi groot in beeld", `Tot ${new Date(s.wifi_big - offset).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}`, btn("wifi", "Weghalen"));
     if (s.notice) row("megaphone", "Melding op het scherm", Icon.rich(s.notice.text), btn("clear", "Weghalen"));
     for (const k of Object.keys(GAMES)) if (pa[GAMES[k][2]]) {
-      const who = k === "buzz" && !pa.host_plays && pa.buzz && pa.buzz.who, auto = pa[k + "_auto"];
-      row(ICONS[k], GAMES[k][1], who ? `<b>${esc(who)} drukte als eerste. Is de titel goed?</b>` : auto || pa.host_plays && k === "buzz" ? Again.text(k, auto || 0)
+      const pil = pa.pilot && pa.pilot.game === k, who = k === "buzz" && !pa.self_judge && pa.buzz && pa.buzz.who, auto = pa[k + "_auto"];
+      row(ICONS[k], GAMES[k][1], who ? `<b>${esc(who)} drukte als eerste. Is de titel goed?</b>` : pil ? "Automodus" + (pa.pilot.n ? `, ronde ${Math.min(pa.pilot.n, pa.pilot.of)} van ${pa.pilot.of}` : "") : auto || pa.host_plays && k === "buzz" ? Again.text(k, auto || 0)
         : k === "bingo" ? count(pa.bingo.players || 0, "speler", "spelers") : ROUND[k] ? "Jij start elke ronde" : "Bij elk nieuw nummer",
-        (who ? btn("verdict", "Goed", "go", 1) + btn("verdict", "Fout", "bad", 0) : ROUND[k] ? btn("round", ROUND[k], "go", k) : "") + btn("stop", "Stoppen", "", k));
+        (who ? btn("verdict", "Goed", "go", 1) + btn("verdict", "Fout", "bad", 0) : ROUND[k] && !pil ? btn("round", ROUND[k], "go", k) : "") + btn("stop", "Stoppen", "", k));
     }
+    if (pa.pilot && pa.pilot.on && !pa.pilot.game) row("automodus", "Automodus", pilotText(pa.pilot), btn("pilot", "Nu een spel", "go", "now") + btn("pilot", "Half uur rust", "", "rest"));
     if (pa.next_on) row("vote", "Stem het volgende nummer", "Gasten kiezen uit drie nummers", btn("stop", "Stoppen", "", "next"));
     if (pa.msg_queue) row("message-square-text", count(pa.msg_queue, "bericht komt", "berichten komen") + " nog op het scherm", "", "");
     if (pa.clean) row("music", "Alleen de muziek", "Geen QR-codes, berichten of spellen in beeld", link("sfeer", "Wijzigen"));
@@ -2070,6 +2106,7 @@ const Overview = (() => {
     start: k => api(k, { on: true }).then(() => { startedHere = false; }),
     more: () => api("break-extend", { minutes: 5 }), resume: () => api("break-clear", {}), clear: () => api("notice-clear", {}), wifi: () => api("wifi-big", { on: false }),
     round: k => api(k, k === "nooit" || k === "trivia" ? { text: "" } : {}), verdict: ok => api("buzz-verdict", { ok: ok === "1" }),
+    pilot: k => api("pilot", k === "now" ? { now: true } : { rest: 30 }),
     stop: k => k === "bingo" && !confirm("Bingo stoppen? De kaarten van de gasten verdwijnen.") ? null : api(k, { on: false }),
   };
   const DO = {
@@ -2225,9 +2262,9 @@ const Search = (() => {
   const WORDS = {
     "s-screens": "tv televisie beeldscherm koppelen offline lichte stand", "p-charts": "statistieken grafiek cijfers", "do": "snelkoppeling",
     "s-music": "spotify account volume liedje afspelen virtualdj dj bron inloggen koppelen", "s-jam": "wachtrij samen luisteren link qr",
-    "s-requests": "aanvragen verzoekje liedje wachtrij goedkeuren", "s-next": "kiezen poll wachtrij playlist lijst nummers", "s-skip": "overslaan volgende",
+    "s-party": "automatisch automodus piloot vanzelf", "s-requests": "automatisch vanzelf thema aanvragen verzoekje liedje wachtrij goedkeuren", "s-next": "kiezen poll wachtrij playlist lijst nummers", "s-skip": "overslaan volgende",
     "s-guestpage": "qr code telefoon link meedoen", "s-msgs": "chat reactie emoji goedkeuren blokkeren", "s-photos": "camera plaatjes diashow afbeelding",
-    "s-wifi": "internet netwerk wachtwoord", "s-rules": "afspraken schoenen", "s-welcome": "begroeting intro start gastheer", "s-screen": "lyrics karaoke tekst uitlijning",
+    "s-wifi": "internet netwerk wachtwoord", "s-rules": "afspraken schoenen", "s-welcome": "begroeting intro start gastheer", "s-screen": "mijlpaal aantal nummers melding lyrics karaoke tekst uitlijning",
     "s-notice": "bericht omroep tekst waarschuwing", "s-decor": "thema versiering feestdag kerst sinterklaas halloween carnaval koningsdag verjaardag sneeuw vuurwerk haard aftellen", "s-sound": "audio volume hard zacht stil muziekje",
     "s-lights": "hue licht verlichting kleur", "s-ha": "automatisering yaml events slim huis", "s-break": "pauzeren eten", "s-end": "stoppen einde slotscherm bedanken klaar",
     "s-pb": "pauze rust automatisch", "s-phone": "app installeren android iphone apk", "s-hosts": "hulp helper badge gastheer cohost", "s-hub": "pincode wachtwoord beveiliging inloggen hernoemen",
@@ -2544,6 +2581,7 @@ function render() {
     $("wl-every-v").textContent = everyText(pa.welcome_every || 0);
     Rules.fill(pa.house_rules || []);
     $("p-clean").checked = !!pa.clean;
+    $("p-miles").checked = pa.miles_on !== false;
     $("snd-on").checked = pa.sound_on !== false;
     $("snd-loud").value = pa.sound_loud ? "1" : "";
     $("snd-vol").value = String(pa.sound_vol ?? 50);
@@ -3074,12 +3112,29 @@ function renderParty() {
   $("bz-toggle").textContent = pa.buzz_on ? "Stoppen" : "Starten";
   $("bz-toggle").className = pa.buzz_on ? "bad" : "go";
   const bz = pa.buzz;
-  $("bz-live").innerHTML = !bz ? "" : bz.who ? `<b>${esc(bz.who)}</b> drukte als eerste${pa.host_plays ? " en typt nu de titel." : ". Is de titel goed?"}`
+  $("bz-live").innerHTML = !bz ? "" : bz.who ? `<b>${esc(bz.who)}</b> drukte als eerste${pa.self_judge ? " en typt nu de titel." : ". Is de titel goed?"}`
     : bz.ok ? "Goed geraden. Bij het volgende nummer weer." : !bz.live ? "Niemand had hem. Bij het volgende nummer weer."
     : bz.open ? "De buzzer staat open." : "De buzzer gaat zo open.";
-  $("bz-ok").hidden = $("bz-no").hidden = !(bz && bz.who) || !!pa.host_plays;
+  $("bz-ok").hidden = $("bz-no").hidden = !(bz && bz.who) || !!pa.self_judge;
 
   Again.sync(pa);
+  const pi = pa.pilot || {};
+  if (document.activeElement !== $("am-on")) $("am-on").checked = !!pi.on;
+  $("am-more").hidden = !pi.on;
+  document.querySelector(".automodus").classList.toggle("aan", !!pi.on);
+  if (pi.on) {
+    const [now, sub, bar] = pilotLook(pi);
+    $("am-now").textContent = now; $("am-sub").textContent = sub;
+    $("am-bar").hidden = !bar.length;
+    $("am-bar").innerHTML = bar.map(v => `<i style="--v:${v}%"></i>`).join("");
+    $("am-go").disabled = !!pi.game;
+    for (const b of $("am-level").children) { b.classList.toggle("on", b.dataset.l === pi.level); b.setAttribute("aria-pressed", b.dataset.l === pi.level); }
+  }
+  const gkey = JSON.stringify([pi.games, pi.cannot, pi.game]);
+  if (pi.cannot && $("am-games").dataset.key !== gkey) {
+    $("am-games").dataset.key = gkey;
+    $("am-games").innerHTML = Object.keys(pi.cannot).map(g => `<label class="${pi.cannot[g] ? "nu-niet" : ""}${pi.game === g ? " bezig" : ""}">${Icon.svg(PILOT_ICON[g])}<span>${esc(pilotName(g))}${pi.cannot[g] ? `<small>${esc(pi.cannot[g])}</small>` : ""}</span><input type="checkbox" value="${g}"${pi.games.includes(g) ? " checked" : ""}></label>`).join("");
+  }
   if (document.activeElement !== $("host-plays")) $("host-plays").checked = !!pa.host_plays;
   if (state.guest) $("host-play").href = state.guest;
   document.querySelectorAll(".spicy").forEach(c => { if (document.activeElement !== c) c.checked = !!pa.spicy; });
@@ -3180,6 +3235,15 @@ function renderParty() {
     (bg.winners.length ? ` · bingo: ${bg.winners.map(esc).join(", ")}` : "");
 
   $("rq-on").checked = !!pa.req_on;
+  $("rq-set").hidden = !pa.req_on;
+  $("rq-auto").checked = !!pa.req_auto;
+  $("rq-rules").hidden = !pa.req_auto;
+  if (!$("rq-theme").options.length) $("rq-theme").innerHTML = (pa.req_themes || []).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join("");
+  if (document.activeElement !== $("rq-theme")) $("rq-theme").value = pa.req_theme;
+  if (document.activeElement !== $("rq-max")) $("rq-max").value = String(pa.req_max);
+  $("rq-clean").checked = !!pa.req_clean; $("rq-refuse").checked = !!pa.req_refuse;
+  $("rq-hint").textContent = !pa.req_theme ? "Elk nummer mag. Dubbele nummers en nummers van langer dan 10 minuten niet." : pa.req_theme === "list" && !(pa.pool || {}).size ? "Kies eerst een afspeellijst voor de spellen, hieronder. Tot die tijd beslis jij."
+    : "Artiesten uit je afspeellijst mogen altijd. " + (pa.req_refuse ? "" : "Wat niet past of wat de Hub niet kent, blijft hier voor jou staan.");
   const reqs = pa.reqs || [], rkey = JSON.stringify([djOn(state), reqs.map(r => r.id)]);
   if ($("rq-list").dataset.key !== rkey) {
     $("rq-list").dataset.key = rkey;
@@ -3305,6 +3369,10 @@ $("rq-on").onchange = async e => {
   try { await api("requests", { on: e.target.checked }); msg("rq-msg", e.target.checked ? "Gasten kunnen nu nummers aanvragen." : ""); refresh(); }
   catch (err) { msg("rq-msg", err.message, true); }
 };
+const rqSet = async body => { try { await api("requests", body); msg("rq-msg", ""); } catch (err) { msg("rq-msg", err.message, true); } refresh(); };
+for (const k of ["auto", "clean", "refuse"]) $("rq-" + k).onchange = e => rqSet({ [k]: e.target.checked });
+$("rq-theme").onchange = e => { e.target.blur(); rqSet({ theme: e.target.value }); };
+$("rq-max").onchange = e => { e.target.blur(); rqSet({ max: +e.target.value }); };
 $("rq-list").onclick = async e => {
   const b = e.target.closest("button[data-id]");
   if (!b) return;
@@ -3632,7 +3700,7 @@ $("h-reveal").onchange = async e => {   // for every screen, so it lives in the 
 $("p-save").onclick = async () => {
   try {
     await api("party", { upnext: +$("p-upnext").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked, karaoke: $("p-karaoke").checked,
-      clean: $("p-clean").checked });
+      clean: $("p-clean").checked, miles_on: $("p-miles").checked });
     msg("p-msg", "Opgeslagen.");
     refresh();
   } catch (e) { msg("p-msg", e.message, true); }
@@ -3730,6 +3798,29 @@ const Again = (() => {
   });
   return { text, sync: pa => { for (const g in row) if (document.activeElement !== $("again-" + g)) row[g](pa[g + "_auto"] || 0); } };
 })();
+// Automodus: the Hub picks the games (hub/sp_pilot.py).
+function pilotName(g) { return g === "next" ? "Stem het volgende nummer" : GAMES[g][1]; }
+function pilotText(p) {
+  if (p.game) return `Bezig: ${pilotName(p.game)}${p.n ? `, ronde ${Math.min(p.n, p.of)} van ${p.of}` : ""}.`;
+  const why = { music: "Wacht op muziek.", guests: "Wacht op gasten: minstens 2 met de gastenpagina open.", games: "Vink een spel aan dat nu kan.", host: "Jouw eigen spel gaat voor.", busy: "Wacht tot het scherm vrij is." }[p.why];
+  return why || (p.at > Date.now() + offset + 20000 ? `Volgend spel rond ${new Date(p.at - offset).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}.` : "Het volgende spel begint zo.");
+}
+const PILOT_ICON = { quiz: "mic-vocal", year: "hourglass", buzz: "rocket", nooit: "hand", trivia: "circle-help", wod: "flame", rad: "party-popper", tek: "pencil", race: "gift", pijl: "rocket", next: "vote" };
+/** [what goes on, a line about it, the bars: one per round, or one that fills until the next game] */
+function pilotLook(p) {
+  if (p.game) return [pilotName(p.game), p.n ? `Nu bezig, ronde ${Math.min(p.n, p.of)} van ${p.of}` : "Begint zo", Array.from({ length: p.of }, (_, i) => i < p.n ? 100 : 0)];
+  const left = p.at - Date.now() - offset, all = Math.max(left, p.mins[p.level] * 60000);
+  return [pilotText(p).replace(/\.$/, ""), p.why ? "Daarna gaat het vanzelf verder" : left > 90000 ? `Over ${Math.round(left / 60000)} minuten` : left > 20000 ? "Over een minuut" : "", p.why ? [] : [Math.max(0, Math.min(100, 100 - left / all * 100))]];
+}
+async function pilot(body, ok = "") {
+  try { await api("pilot", body); msg("am-msg", ok); } catch (e) { msg("am-msg", e.message, true); }
+  refresh();
+}
+$("am-on").onchange = e => { e.target.blur(); pilot({ on: e.target.checked }, e.target.checked ? "Aan. Over een minuut begint het eerste spel, als er genoeg gasten zijn." : "Uit. Je start de spellen weer zelf."); };
+$("am-level").onclick = e => { const b = e.target.closest("button"); if (b) pilot({ level: b.dataset.l }); };
+$("am-games").onchange = () => pilot({ games: [...$("am-games").querySelectorAll("input:checked")].map(x => x.value) });
+$("am-go").onclick = () => pilot({ now: true }, "Het volgende spel komt eraan.");
+$("am-rest").onclick = () => pilot({ rest: 30 }, "Een half uur geen spellen.");
 $("host-plays").onchange = async e => {
   const on = e.target.checked;
   try { await api("host-plays", { on }); refresh(); }

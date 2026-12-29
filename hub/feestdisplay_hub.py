@@ -196,6 +196,7 @@ class Hub:
         self.admin_seen = 0.0   # the dashboard was open then: keep "now playing" fresh
         # Skip votes and the "Raad het nummer" quiz, played from the guests' phones (/gast).
         self.party = sp_party.Party(self.cfg)
+        self.party.can_vote = lambda: not self.dj.live and self.spotify.linked()
         self.party.album_n = lambda: len(self.album)   # the dashboard shows how many photos the slideshow has
         self.party.album_days = self.album_days         # and which days, for the slideshow's day
         # The party lights, through Home Assistant (optional).
@@ -414,7 +415,19 @@ class Hub:
                     n = self.notice
                     busy = bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
                         bool(self.brk and not self.brk.get("resumed")) or bool(self.end)
-                    self.party.games_auto(busy)
+                    # A Party Break planned for later: the games go on until a few minutes before it.
+                    e, played = self.end, self.src.player
+                    later = bool(e and e.get("kind") == "pause" and e.get("phase") == "soon" and e["until"] - time.time() > 240)
+                    full = busy if not later else bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
+                        bool(self.brk and not self.brk.get("resumed"))
+                    self.party.games_auto(full)
+                    self.party.miles_tick(len(self.album), not full and bool(played and played.get("title") and played.get("playing"))
+                                          and not self.cfg.get("clean") and not self._near_midnight())
+                    if self.cfg.get("pilot_on"):
+                        if e and e.get("phase") == "thanks":   # the party is over
+                            self.party.pilot_set(False)
+                            self._save()
+                        self.party.pilot_tick(full or self._near_midnight(), bool(played and played.get("title") and played.get("playing")), self.party.can_vote())
                     self._rules_tick(busy)
                     # The welcome show by itself: asked for (first song, after a Party Break), or every so many minutes
                     # (per 10) for the guests who came later. Only with music on, and never during a game, a notice,
@@ -839,6 +852,29 @@ class Hub:
             self.found_uris.update((s["uri"], s) for s in songs)
         return 200, {"ok": True, "songs": songs}
 
+    def _request_auto(self, r):
+        """A guest's request without the host: in the queue when it suits the theme. Unsure, or Spotify says no: the host decides.
+        Outside the lock: it may ask the internet."""
+        theme = self.cfg.get("req_theme", "list")
+        good, name = sp_party.sp_wish.fits(theme, r, self.party.pool), sp_party.sp_wish.THEMES.get(theme, ("",))[0]
+        what = "de afspeellijst van dit feest" if theme == "list" else f"het thema {name}"
+        with self.lock:
+            if r["state"] != "wait":   # the host was quicker
+                return {"ok": True, "msg": "De host heeft ernaar gekeken."}
+            if good is False and self.cfg.get("req_refuse"):
+                r["state"] = "no"
+                return {"ok": False, "msg": f"Dit nummer past niet bij {what}. Kies een ander nummer."}
+            if not good:
+                return {"ok": True, "msg": f"Aangevraagd. Dit past misschien niet bij {what}, dus de host kijkt ernaar."}
+            r["state"] = "busy"
+        try:
+            self.spotify.queue(r["uri"])
+        except sp_spotify.SpotifyError:
+            r["state"] = "wait"
+            return {"ok": True, "msg": "Aangevraagd. De host kijkt ernaar."}
+        r["state"] = "ok"
+        return {"ok": True, "msg": "Goedgekeurd. Je nummer staat in de wachtrij."}
+
     # ---------- the DJ page (/dj) ----------
     @staticmethod
     def _same(song):
@@ -967,6 +1003,11 @@ class Hub:
         """The guests' rockets for the screens, and the names for the ones that go up by themselves at midnight. None: off."""
         return dict(self.party.rockets.view(), names=self.party.socks(), finale=self.party.finale()) if self.rockets_on() else None
 
+    def _near_midnight(self):
+        """New Year's Eve, a quarter of an hour either side of midnight: that belongs to the countdown and the fireworks."""
+        d = datetime.datetime.now()
+        return self.decor() == "oudnieuw" and ((d.month, d.day, d.hour) == (12, 31, 23) and d.minute >= 45 or (d.month, d.day, d.hour) == (1, 1, 0) and d.minute < 15)
+
     def newyear(self):
         """Around midnight on New Year's Eve (two minutes either side), with the New Year decoration on: the moment by
         the Hub's own clock and the Hub's time now, so every screen counts down to the same second whatever its own
@@ -1063,7 +1104,14 @@ class Hub:
                 song = self.found_uris.get(str(b.get("uri", "")))
                 if not song:
                     return 200, {"ok": False, "msg": "Zoek het nummer eerst opnieuw."}
-                return 200, self.party.request(voter, str(b.get("name", "")), song, self._same(song) if self.dj.on else None)
+                pl = self.src.player or {}
+                auto = bool(self.cfg.get("req_auto")) and not self.dj.on
+                got = self.party.request(voter, str(b.get("name", "")), song, self._same(song) if self.dj.on else None,
+                                         [pl, *(pl.get("upnext") or [])] if auto else None)
+                if not (auto and got["ok"]):
+                    return 200, got
+                r = self.party.reqs[-1]
+            return 200, self._request_auto(r)
         if action == "wish":
             with self.lock:
                 if not self.dj.on:
@@ -1840,7 +1888,7 @@ class Hub:
                     self.cfg["lyrics_on"] = bool(b["lyrics_on"])
                 if "clean" in b:
                     self.cfg["clean"] = bool(b["clean"])
-                for k in ("sound_on", "sound_loud", "sound_follow", "duck_on", "tap_on", "yearclock", "rockets", "fire_on", "fire_sound", "fire_socks", "fire_logs", "fire_full"):
+                for k in ("sound_on", "sound_loud", "sound_follow", "duck_on", "tap_on", "yearclock", "miles_on", "rockets", "fire_on", "fire_sound", "fire_socks", "fire_logs", "fire_full"):
                     if k in b:
                         self.cfg[k] = bool(b[k])
                 if "sound_vol" in b:
@@ -1890,6 +1938,17 @@ class Hub:
                 self.party.set_auto(b["game"], b.get("mins"))
                 self._save()
                 return 200, self.party.admin()
+            if action == "pilot":   # Automodus: on, level, games, now (don't wait), rest (minutes of quiet)
+                pa = self.party
+                pa.pilot_choose(b.get("games"), b.get("level"))
+                if "on" in b:
+                    pa.pilot_set(bool(b["on"]))
+                if b.get("now") and (err := pa.pilot_now()):
+                    return 400, {"error": err}
+                if b.get("rest"):
+                    pa.pilot_rest(int(b["rest"]))
+                self._save()
+                return 200, pa.admin()
             if action == "host-plays":   # "Ik speel mee": the Hub judges, and the dashboard gives nothing away
                 self.cfg["host_plays"] = bool(b.get("on"))
                 self._save()
@@ -2038,7 +2097,15 @@ class Hub:
                 self._save()
                 return 200, self.party.admin()
             if action == "requests":
-                self.party.set_requests(bool(b.get("on")))
+                if "on" in b:
+                    self.party.set_requests(bool(b["on"]))
+                for k in ("auto", "clean", "refuse"):
+                    if k in b:
+                        self.cfg["req_" + k] = bool(b[k])
+                if "max" in b:
+                    self.cfg["req_max"] = max(0, min(10, int(b["max"] or 0)))
+                if b.get("theme") in sp_party.sp_wish.THEMES:
+                    self.cfg["req_theme"] = b["theme"]
                 self._save()
                 return 200, self.party.admin()
             if action == "message":

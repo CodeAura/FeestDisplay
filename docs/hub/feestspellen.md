@@ -27,6 +27,16 @@ Staat er iets anders op het scherm, zoals een melding of een pauze, dan wacht he
 
 Zet boven de spellen **Ik speel zelf mee** aan als je als host ook wilt meedoen. Het dashboard verklapt dan geen antwoorden en titels meer.
 
+## Automodus: de Hub kiest de spellen
+
+Wil je er tijdens het feest geen omkijken naar hebben, zet dan boven de spellen de schakelaar **Automodus** aan (standaard uit). Op de schermen staat dan kort **Automatische modus aan**. De Hub start een spel, speelt een paar rondes, stopt het en wacht daarna even. Het volgende spel is altijd een ander. Na elke drie spellen staat de tussenstand op de schermen.
+
+- **Hoe vaak een spel**: 25, 12 of 5 minuten rust tussen twee spellen. Bij meer spellen duurt elk spel ook wat langer.
+- **Welke spellen mogen**: vink aan wat je leuk vindt. De snelle ronde en Waarheid of durven staan eerst uit. Stem het volgende nummer kan ook, met een afspeellijst. Muziekbingo start je zelf.
+- **Nu een spel** begint meteen. **Half uur rust** stopt het spel en houdt het stil, bijvoorbeeld voor een toespraak.
+
+Een spel begint alleen als er muziek speelt en minstens twee gasten de gastenpagina open hebben. Tijdens een melding, een pauze, het afsluiten en rond middernacht met oud en nieuw wacht de Hub. Start of stop je zelf een spel, dan gaat dat voor. Na het bedankscherm gaat de automodus vanzelf uit.
+
 ## Komende nummers
 
 Bij **Komende nummers op het scherm** kies je **Geen**, **1** (alleen "Hierna") of **3**. De schermen tonen dan zoveel nummers uit de wachtrij van je Spotify-account, elk met zijn hoes in een rondje.
@@ -258,6 +268,18 @@ Zet **Gasten mogen een nummer aanvragen** aan (bij **Muziek**, onder **Verzoeknu
 
 Gaat een aangevraagd nummer spelen, dan staat onder de artiest op de schermen **Aangevraagd door** met de naam van de gast. Eerst groot, met een kort geluid, daarna klein tot het volgende nummer. Op de telefoon van die gast staat **Jouw nummer speelt nu**, met een geluid en, op Android, een trilling. De andere gasten zien bij **Nu speelt** van wie het nummer is. In DJ Mode werkt het ook, zodra de DJ het verzoek draait.
 
+### Vanzelf goedkeuren
+
+Zet **Vanzelf goedkeuren als het bij het thema past** aan, dan hoef je niets meer te doen: een verzoek dat past, gaat meteen in de wachtrij. Je kiest zelf de grenzen:
+
+- **Thema**: artiesten uit je [afspeellijst voor de spellen](#afspeellijst-voor-de-spellen), kerst, de jaren 70, 80, 90 of 00, dance, hiphop en R&B, rock, latin, of alles. Artiesten uit je afspeellijst mogen altijd. Voor Nederlandstalig of carnaval kies je de afspeellijst: aan het genre kan de Hub dat niet zien.
+- **Per gast**: 1, 2, 3 of 5 nummers per uur, of zoveel als ze willen.
+- **Geen nummers met grove taal**: volgens het label van Spotify.
+
+Een nummer dat nu speelt, er al aan komt of in het laatste anderhalf uur al langskwam, gaat niet door. Nummers van langer dan 10 minuten ook niet. Past een nummer niet of kent de Hub het niet, dan blijft het voor jou staan. Met **dan meteen afwijzen** krijgt de gast te horen dat het niet past. In DJ Mode beslist de DJ.
+
+Voor het genre en het jaar zoekt de Hub de artiest en titel op in de openbare muziekzoeker van Apple. Verder gaat er niets mee.
+
 Een gast vraagt hoogstens één nummer per halve minuut aan en heeft er hoogstens drie tegelijk open staan. Het zoeken gaat via de Hub, met jouw Spotify-login: dezelfde zoekopdracht onthoudt de Hub 10 minuten, zodat drukke gasten Spotify niet overbelasten. Er speelt muziek nodig op het account; zonder afspeelapparaat is er geen wachtrij.
 
 Draait er een DJ ([DJ Mode](dj-mode.md)), dan gaan verzoeken naar de **DJ-pagina**. Gasten stemmen daar op elkaars verzoeken, en de DJ ziet bij elk nummer de toonsoort en het tempo.
@@ -311,6 +333,10 @@ Ook dit is een **tijdelijk spel**: het staat er van **28 december tot en met 2 j
 3. Wie op zijn telefoon op **Stop** drukt, houdt de punten van dat moment. Knalt de vuurpijl eerst, dan krijgt hij niets.
 
 De vuurpijl knalt ergens tussen 2,5 en 20 seconden, elke keer op een ander moment. Na 10 seconden is hij 35 punten waard, na 20 seconden 100. Op de schermen zie je wie er al gestopt is en hoeveel er nog in de lucht zijn. Heeft iedereen op Stop gedrukt, dan knalt hij meteen.
+
+## Mijlpalen
+
+Bij een rond getal staat er kort een melding boven in beeld, zoals **Al 50 nummers gedraaid**. Dat gebeurt voor nummers (25, 50, 100 en verder), gasten die meedoen, berichten, foto's in het album en emoji's. Elke mijlpaal komt één keer, met minstens 4 minuten ertussen. Tijdens een spel, een melding of een pauze wacht hij. Uitzetten kan bij **Scherm & sfeer → Scherm & songtekst**. Na **Nieuw feest** begint het tellen opnieuw; alleen de foto's tellen door, want die blijven in het album.
 
 ## Stand van de avond
 

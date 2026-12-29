@@ -431,7 +431,8 @@ class Spotify:
             imgs = (t.get("album") or {}).get("images") or []
             out.append({"uri": t["uri"], "title": t.get("name", ""),
                         "artist": ", ".join(a.get("name", "") for a in t.get("artists") or []),
-                        "art": imgs[-1]["url"] if imgs else ""})   # the smallest cover is last
+                        "art": imgs[-1]["url"] if imgs else "",   # the smallest cover is last
+                        "explicit": bool(t.get("explicit")), "secs": int(t.get("duration_ms") or 0) // 1000})
         return out
 
     def queue(self, uri: str) -> None:

@@ -59,9 +59,9 @@ def split_name(text):
 
 
 # ---------- cover, album and year ----------
-def itunes(term, n=8):
+def itunes(term, n=8, **more):
     url = "https://itunes.apple.com/search?" + urllib.parse.urlencode(
-        {"term": term, "entity": "song", "limit": n, "country": "NL"})
+        {"term": term, "entity": "song", "limit": n, "country": "NL", **more})
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "FeestDisplay"}), timeout=5) as r:
         return json.loads(r.read(2_000_000)).get("results") or []
 

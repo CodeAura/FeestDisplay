@@ -1290,8 +1290,9 @@ function render() {
 
   $("req").hidden = !s.req_on;
   const REQ_STATE = s.dj ? { wait: "wacht op de DJ", ok: "de DJ draait het straks", played: "gedraaid", no: "niet gekozen" }
-    : { wait: "wacht op de host", busy: "wacht op de host", ok: "in de wachtrij", no: "niet gekozen", err: "lukte niet" };
+    : { wait: "wacht op de host", busy: "wordt bekeken", ok: "in de wachtrij", no: "niet gekozen", err: "lukte niet" };
   $("req-how").textContent = s.dj ? "Zoek een nummer en vraag het aan. Je verzoek gaat naar de DJ."
+    : s.req_auto ? "Zoek een nummer en vraag het aan. Past het bij het feest, dan staat het meteen in de wachtrij."
     : "Zoek een nummer en vraag het aan. Keurt de host het goed, dan komt het in de wachtrij.";
   const wishes = s.wishes || [], wkey = JSON.stringify(wishes);
   $("wish").hidden = !wishes.length;

@@ -33,8 +33,10 @@ import unicodedata
 
 import sp_hosts
 import sp_pijl
+import sp_pilot
 import sp_race
 import sp_rules
+import sp_wish
 
 QUIZ_GUESS_S = 15      # title, cover and lyrics stay hidden this long after a song starts
 QUIZ_REVEAL_S = 8      # then the answer and the top 5, this long
@@ -43,6 +45,8 @@ MAX_TRIES = 3          # wrong guesses per round per phone
 MSG_SHOW_S = 10        # a message stays on the screens this long, then the next one
 MSG_MAX = 80           # characters
 REQ_EVERY_S = 30       # one song request per phone per this many seconds
+REQ_AGAIN_S = 5400     # approved by itself: not a song that played in the last hour and a half
+REQ_LONG_S = 600       # ... or that lasts longer than this
 REQ_WAIT_MAX = 3       # ... and at most this many waiting for the host
 WISH_SHOW = 12         # DJ Mode: the requests of everyone a guest sees (and votes for)
 DJ_MSG_MAX = 200       # characters in a message from the DJ to the host
@@ -491,7 +495,7 @@ class Toss:
         return {"n": self.n, "items": [x[:2] + x[3:] for x in self.items if now - x[2] < TOSS_KEEP_S]}
 
 
-class Party(sp_race.Race, sp_pijl.Pijl):
+class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
     def __init__(self, cfg: dict):
         self.cfg = cfg
         cfg.setdefault("upnext", 3)          # how many upcoming songs the screens show
@@ -503,6 +507,12 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         cfg.setdefault("msg_auto", False)    # ... straight onto the screens, without the host approving them
         cfg.setdefault("photos_on", True)    # ... with a photo
         cfg.setdefault("req_on", False)      # guests may ask for a song (verzoeknummers); the host approves each
+        cfg.setdefault("req_auto", False)    # ... or the Hub does, within the host's limits:
+        cfg.setdefault("req_max", 2)         # this many songs per guest per hour
+        cfg.setdefault("req_clean", False)   # no explicit ones
+        cfg.setdefault("req_theme", "list")  # they must suit the theme (sp_wish.THEMES)
+        cfg.setdefault("req_refuse", False)  # what doesn't suit it: no, instead of waiting for the host
+        self.heard = []                      # [(title, artist), when]: what played lately
         cfg.setdefault("trivia_own", [])     # the host's own PubQuiz questions: [{id, q, right, wrong: [3]}]
         cfg.setdefault("wod_own", [])        # the host's own: [{id, kind "truth" or "dare", text}]
         cfg.setdefault("rad_own", [])        # the host's own fields on the wheel: [{id, label, what}]
@@ -511,6 +521,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         if cfg["album_show"] not in ("off", "pause"):
             cfg["album_show"] = "pause"       # "Altijd" is gone: only during a pause, or by hand from the dashboard
         cfg["album_now"] = False             # the host put the slideshow on by hand (until they stop it; not kept)
+        self.can_vote = lambda: True         # the Hub can put a song in the queue (the Hub sets this)
         self.album_n = lambda: 0             # the number of photos in the album (the Hub sets this)
         self.album_days = lambda: []         # [{day, n}]: the album's days (the Hub sets this)
         self.emo = []                        # [number, which emoji, when], the last seconds
@@ -527,6 +538,9 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         self.round = None                    # {id, title, artist, start, until, reveal_until, guesses{voter: {...}}}
         self.scores = {}                     # voter -> {"name", "pts", "quiz", "bingo", "next"}
         self.names = {}                      # voter -> name
+        cfg.setdefault("miles_on", True)     # "Al 50 nummers gedraaid" in the island
+        self.mile = None                     # the milestone on the screens: {id, at, kind, n, small}
+        self.mile_lv, self.mile_wait, self.mile_from = {}, {}, time.time()   # kind -> highest one passed; kind -> (n, since)
         self.logs, self.rockets = Toss(30, 4), Toss(20, 12)   # logs on the fire, fireworks with a name
         self.shots, self.finale_at, self.finales = [], 0, Toss(0, 1)   # who set off fireworks lately; when the finale comes; the last one
         self.winner_until = 0.0              # "Winnaar van de avond" on the screens until then
@@ -583,6 +597,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         for g in self.AUTO_GAMES:   # when the next round comes by itself
             setattr(self, g + "_next", 0.0)
         self.pijl_init()                     # Vuurpijl op scherp, with New Year only (sp_pijl.py)
+        self.pilot_init()                    # Automodus: the Hub picks the games (sp_pilot.py)
         # Rad van fortuin
         self.rad_on = False
         self.rad_in = set()                  # voters who signed up
@@ -607,6 +622,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
             self._req_playing(r)
         if title:
             self.songs += 1
+            self.heard = [h for h in self.heard if time.time() - h[1] < REQ_AGAIN_S] + [((_norm(title), _norm(artist.split(",")[0])), time.time())]
             a = (artist or "").split(",")[0].strip()
             if a:
                 self.artists[a] = self.artists.get(a, 0) + 1
@@ -624,7 +640,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
             self._bingo_seen(song_id, title)
             if title:
                 self.bingo["played_titles"].add(_norm(title))
-        if self.next_on:
+        if self.next_on and not self.pilot_full("next"):
             self._next_round()
 
     # ---------- the evening's scoreboard ----------
@@ -660,6 +676,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         self.winner_until = 0.0
         self.songs, self.artists, self.msg_count, self.emo_count, self.req_count = 0, {}, 0, 0, 0
         self.history = []
+        self.mile, self.mile_lv, self.mile_wait = None, {k: v for k, v in self.mile_lv.items() if k == "photos"}, {}
         self.notes = []
         self.dj_msgs = []
         if self.bingo:
@@ -694,6 +711,37 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         here = sum(1 for t in self.guests_seen.values() if time.time() - t < self.GUEST_ACTIVE_S)
         self.history.append([m, here, self.songs])
         del self.history[:-self.HISTORY_MAX]
+
+    # ---------- milestones ----------
+    MILES = {"songs": (25, 50, 100, 150, 200, 250, 300, 400, 500), "guests": (10, 20, 30, 40, 50, 75, 100, 150, 200),
+             "msgs": (25, 50, 100, 150, 200, 300, 400, 500), "photos": (10, 25, 50, 100, 150, 200, 300, 400, 500),
+             "emos": (100, 250, 500, 1000, 2000, 3000, 5000)}
+    MILE_SHOW_S, MILE_GAP_S, MILE_OLD_S, MILE_START_S = 90, 240, 1200, 90
+
+    def miles_tick(self, photos: int, free: bool):
+        """Every second. Passing a round number is told once, one at a time, when the screens are free for it.
+        The first minute and a half only looks: after a restart the guests come back, and the album was there already."""
+        now = time.time()
+        here = sum(1 for t in self.guests_seen.values() if now - t < self.GUEST_ACTIVE_S)
+        for kind, n in (("songs", self.songs), ("guests", here), ("msgs", self.msg_count), ("photos", photos), ("emos", self.emo_count)):
+            lv = max((m for m in self.MILES[kind] if m <= n), default=0)
+            if lv > self.mile_lv.get(kind, 0):
+                if now - self.mile_from > self.MILE_START_S:
+                    self.mile_wait[kind] = (lv, now)
+                self.mile_lv[kind] = lv
+        self.mile_wait = {k: w for k, w in self.mile_wait.items() if now - w[1] < self.MILE_OLD_S}
+        if not self.cfg.get("miles_on", True):
+            self.mile, self.mile_wait = None, {}
+        if not self.mile_wait or not free or self.mile and now - self.mile["at"] < self.MILE_GAP_S or self._screen_busy(now):
+            return
+        kind = min(self.mile_wait, key=lambda k: self.mile_wait[k][1])
+        n, since = self.mile_wait[kind]
+        if now - since < 12:   # a new song comes with its own big moment first
+            return
+        del self.mile_wait[kind]
+        small = {"songs": f"Van {len(self.artists)} artiesten" if len(self.artists) > 1 else "", "guests": "Op de gastenpagina",
+                 "msgs": "Van jullie allemaal", "photos": "In het fotoalbum", "emos": "Van jullie allemaal"}[kind]
+        self.mile = {"id": secrets.token_hex(4), "at": now, "kind": kind, "n": n, "small": small}
 
     # ---------- skip votes ----------
     GUEST_ACTIVE_S = 30    # a guest page that asked within this long counts as open
@@ -855,7 +903,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                                          else z["who"]["name"] + " was je voor.")}
         name = _clean(name, 24) or self.names.get(voter) or "Gast"
         self.names[voter] = name
-        z["who"] = {"voter": voter, "name": name, "until": now + BUZZ_TYPE_S if self.cfg.get("host_plays") else 0}
+        z["who"] = {"voter": voter, "name": name, "until": now + BUZZ_TYPE_S if self.judges_itself() else 0}
         return {"ok": True, "msg": "Jij was de eerste. " + ("Typ snel de titel." if z["who"]["until"] else "Zeg de titel hardop.")}
 
     def buzz_answer(self, voter: str, text: str) -> dict:
@@ -1063,13 +1111,13 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         self.set_auto("rad", mins)
 
     def _plan(self, game: str, now: float) -> None:
-        mins = int(self.cfg.get(game + "_auto", 0) or 0)
+        mins = self.auto_mins(game)
         setattr(self, game + "_next", now + mins * 60 if mins > 0 else 0.0)
 
     def _song_round(self, game: str) -> bool:
         """A new song: does this game play a round on it? Every song, or once its minutes are over."""
         now = time.time()
-        if not getattr(self, game + "_on") or now < getattr(self, game + "_next"):
+        if not getattr(self, game + "_on") or now < getattr(self, game + "_next") or self.pilot_full(game):
             return False
         self._plan(game, now)
         return True
@@ -1098,7 +1146,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         self._bingo_again(now, busy)
         for game, go in (("rad", self.rad_spin), ("nooit", self.nooit_ask), ("trivia", self.trivia_ask),
                          ("wod", self.wod_pick), ("tek", self.tek_pick), ("race", self.race_start), ("pijl", self.pijl_start)):
-            mins = int(self.cfg.get(game + "_auto", 0) or 0)
+            mins = self.auto_mins(game)
             if not (getattr(self, game + "_on") and mins):
                 continue
             if mins == self.DIRECT and (busy or self._screen_busy(now)):
@@ -1291,7 +1339,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                 return {"ok": False, "msg": "Je kunt maar één keer wisselen."}
             w["swapped"], w["text"] = True, self._wod_card(w["choice"])
             return {"ok": True, "msg": "Gewisseld. Deze moet je doen."}
-        if choice in ("done", "skip") and w["choice"] and not w["done"] and self.cfg.get("host_plays"):
+        if choice in ("done", "skip") and w["choice"] and not w["done"] and self.judges_itself():
             self.wod_verdict(choice == "done")   # "Ik speel mee": who did it says so
             return {"ok": True, "msg": f"Goed gedaan, +{WOD_POINTS} punten." if choice == "done" else "Overgeslagen."}
         if choice not in ("truth", "dare") or w["choice"]:
@@ -1643,8 +1691,27 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         if not on:
             self.reqs = [r for r in self.reqs if r["state"] != "wait"]
 
-    def request(self, voter: str, name: str, track: dict, same=None) -> dict:
+    def _req_limits(self, voter: str, track: dict, coming, now) -> str:
+        """Approved by itself: why not this one, for the guest. coming: [{title, artist}] of what plays and comes next."""
+        mine = sorted(r["at"] for r in self.reqs if r["voter"] == voter and r["state"] in ("ok", "busy", "played") and now - r["at"] < 3600)
+        most = int(self.cfg.get("req_max", 2) or 0)
+        if most and len(mine) >= most:
+            return f"Je hebt dit uur al {most} {'nummer' if most == 1 else 'nummers'} aangevraagd. Over {max(1, int((mine[-most] + 3600 - now) / 60) + 1)} minuten mag het weer."
+        if self.cfg.get("req_clean") and track.get("explicit"):
+            return "Dit nummer heeft grove taal. Kies een andere versie of een ander nummer."
+        if track.get("secs", 0) > REQ_LONG_S:
+            return "Dit nummer duurt te lang. Kies een korter nummer."
+        key = lambda t: (_norm(t.get("title", "")), _norm(t.get("artist", "").split(",")[0]))   # noqa: E731
+        k = key(track)
+        if k in [key(t) for t in coming] or any(r["state"] in ("ok", "busy") and key(r) == k for r in self.reqs):
+            return "Dat nummer speelt nu of komt er al aan."
+        if any(h[0] == k and now - h[1] < REQ_AGAIN_S for h in self.heard):
+            return "Dat nummer kwam net al langs. Kies een ander nummer."
+        return ""
+
+    def request(self, voter: str, name: str, track: dict, same=None, coming=None) -> dict:
         """track: {uri, title, artist} from the Hub's search. The host approves it; then it goes in the queue.
+        coming: what plays and comes next, when the Hub approves by itself; then its limits count.
         same (DJ Mode): is this the song of that request? Asking for a song someone else asked for is a vote for it."""
         if not self.cfg.get("req_on"):
             return {"ok": False, "msg": "Verzoeknummers staan nu uit."}
@@ -1662,6 +1729,8 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         wait = REQ_EVERY_S - (now - self.req_last.get(voter, 0))
         if wait > 0:
             return {"ok": False, "msg": f"Even wachten: over {int(wait) + 1} seconden kun je weer een nummer aanvragen."}
+        if coming is not None and (why := self._req_limits(voter, track, coming, now)):
+            return {"ok": False, "msg": why}
         name = _clean(name, 24) or self.names.get(voter) or "Gast"
         self.names[voter] = name
         self.req_last[voter] = now
@@ -1963,8 +2032,12 @@ class Party(sp_race.Race, sp_pijl.Pijl):
 
     def screen(self, now_ms: int):
         out, now = {}, now_ms / 1000
+        if self.cfg.get("pilot_on") and now - self.cfg.get("pilot_since", 0) < 60:   # just switched on: the screens say so
+            out["auto"] = int(self.cfg["pilot_since"] * 1000)
         if self.cfg.get("emo_on"):
             out["emo"] = {"n": self.emo_n, "set": EMOJI, "items": [e[:2] for e in self.emo if now - e[2] < EMO_KEEP_S]}
+        if self.mile and now - self.mile["at"] < self.MILE_SHOW_S:
+            out["mile"] = {k: self.mile[k] for k in ("id", "kind", "n", "small")}
         if self.req_now:
             q = self.req_now
             out["req_now"] = {"id": q["id"], "name": q["name"], "title": q["title"], "at": int(q["at"] * 1000)}
@@ -2076,7 +2149,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
                "emo": {"set": EMOJI, "taps": EMO_TAPS, "cool": EMO_COOL_S} if self.cfg.get("emo_on") else None,
                "photos_on": bool(self.cfg.get("photos_on", True)), "msg_queue": self.msg_queue(voter),
-               "req_on": bool(self.cfg.get("req_on")),
+               "req_on": bool(self.cfg.get("req_on")), "req_auto": bool(self.cfg.get("req_auto")),
                **sp_rules.lines(sp_rules.clean(self.cfg.get("house_rules"))),   # the host's house rules, with their icons
                "wishes": [{"id": r["id"], "title": r["title"], "artist": r["artist"], "votes": len(r["votes"]) + 1,
                            "mine": voter in r["votes"]} for r in self.wishes() if r["voter"] != voter][:WISH_SHOW],
@@ -2133,7 +2206,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
             w = self.wod
             out["wod_in"] = voter in self.wod_in
             out["wod"] = {"id": w["id"], "name": w["name"], "me": w["voter"] == voter, "choice": w["choice"],
-                          "text": w["text"], "swapped": w["swapped"], "live": self.wod_live(now), "self": bool(self.cfg.get("host_plays")),
+                          "text": w["text"], "swapped": w["swapped"], "live": self.wod_live(now), "self": self.judges_itself(),
                           "left": max(0, int(w["until"] - now + 0.99)),
                           "done": w["done"]["ok"] if w["done"] else None} if w else None
         out.update(self.race_guest(voter, now))
@@ -2171,7 +2244,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                 "lyrics_on": self.cfg.get("lyrics_on", True), "reveal_on": self.cfg.get("reveal_on", True),
                 "nine_on": self.cfg.get("nine_on", True),
                 "welcome_text": self.cfg.get("welcome_text", ""), "house_rules": [{**r, "ic": sp_rules.icon(r)} for r in sp_rules.clean(self.cfg.get("house_rules"))],
-                "welcome_auto": self.cfg.get("welcome_auto", True), "welcome_every": self.cfg.get("welcome_every", 0), "clean": bool(self.cfg.get("clean")),
+                "welcome_auto": self.cfg.get("welcome_auto", True), "welcome_every": self.cfg.get("welcome_every", 0), "miles_on": self.cfg.get("miles_on", True), "clean": bool(self.cfg.get("clean")),
                 "sound_on": self.cfg.get("sound_on", True), "sound_vol": self.cfg.get("sound_vol", 50), "sound_loud": bool(self.cfg.get("sound_loud")),
                 "sound_follow": self.cfg.get("sound_follow", True),
                 "sound_screen": self.cfg.get("sound_screen", ""), "duck_on": self.cfg.get("duck_on", True),
@@ -2199,7 +2272,9 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                          for m in self.msgs],
                 "dj_msgs": [{"id": m["id"], "text": m["text"], "urgent": m["urgent"], "by": m["by"]} for m in self.dj_msgs if not m["answer"]],
                 "msg_queue": len(self.shown) + (1 if self.msg_now else 0),
-                "req_on": bool(self.cfg.get("req_on")),
+                "req_on": bool(self.cfg.get("req_on")), "req_auto": bool(self.cfg.get("req_auto")), "req_max": self.cfg.get("req_max", 2),
+                "req_clean": bool(self.cfg.get("req_clean")), "req_theme": self.cfg.get("req_theme", "list"), "req_refuse": bool(self.cfg.get("req_refuse")),
+                "req_themes": [[k, v[0]] for k, v in sp_wish.THEMES.items()],
                 "reqs": [{"id": r["id"], "name": r["name"], "title": r["title"], "artist": r["artist"],
                           "ago": int(time.time() - r["at"])} for r in self.reqs if r["state"] == "wait"],
                 "pool": {"name": self.pool_name, "size": len(self.pool)},
@@ -2208,7 +2283,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                 "trivia_own": self.cfg.get("trivia_own", []),
                 "rad_own": self.cfg.get("rad_own", []), "rad_own_only": bool(self.cfg.get("rad_own_only")),
                 "rad_on": self.rad_on, "rad_players": len(self.rad_players()),
-                "host_plays": plays, "secret": plays and self.hides_song(),
+                "host_plays": plays, "self_judge": self.judges_itself(), "pilot": self.pilot_admin(self.can_vote()), "secret": plays and self.hides_song(),
                 **{g + "_auto": int(self.cfg.get(g + "_auto", 0) or 0) for g in self.AUTO_GAMES},
                 **{g + "_next": self._next_ms(g) for g in self.AUTO_GAMES},
                 "rad": {"name": self.rad["name"], "what": self.rad["outs"][self.rad["oi"]][1],
