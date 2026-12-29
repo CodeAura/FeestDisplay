@@ -1077,6 +1077,8 @@ class Hub:
                 return 200, self.party.year_guess(voter, str(b.get("name", "")), b.get("year"))
         if action == "buzz":
             with self.lock:
+                if "text" in b:   # "Ik speel mee": the title, typed by who was first
+                    return 200, self.party.buzz_answer(voter, str(b.get("text", "")))
                 return 200, self.party.buzzer(voter, str(b.get("name", "")))
         if action == "nooit":   # "Ik heb nog nooit…": did (wel gedaan) and named (my name may show)
             with self.lock:
@@ -1881,6 +1883,16 @@ class Hub:
                     self.party.song = ""   # start the first round on the song playing now
                     p = self.src.player
                     self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""), p.get("year", 0))
+                return 200, self.party.admin()
+            if action == "game-auto":   # "Volgende ronde", for every game: 0, -1 (right after the last) or minutes
+                if b.get("game") not in self.party.AUTO_GAMES:
+                    return 400, {"error": "Dat spel ken ik niet."}
+                self.party.set_auto(b["game"], b.get("mins"))
+                self._save()
+                return 200, self.party.admin()
+            if action == "host-plays":   # "Ik speel mee": the Hub judges, and the dashboard gives nothing away
+                self.cfg["host_plays"] = bool(b.get("on"))
+                self._save()
                 return 200, self.party.admin()
             if action in ("year", "buzz"):   # "Raad het jaar", "Snelle ronde": the first round on the song playing now
                 p = self.src.player if self.src.player and self.src.player.get("id") else {}

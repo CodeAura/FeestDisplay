@@ -278,16 +278,31 @@ const Hub = (() => {
       const total = n.options.reduce((a, o) => a + o.votes, 0), done = n.queued !== null && n.queued !== undefined;
       nv.classList.toggle("done", done);
       nv.querySelector("em").textContent = done ? "Dit komt hierna" : "Stem het volgende nummer";
-      nv.querySelector("ol").replaceChildren(...n.options.map((o, i) => {
-        const li = document.createElement("li");
-        li.className = i === n.queued ? "win" : "";
-        li.innerHTML = `<span class="fill" style="width:${total ? o.votes / total * 100 : 0}%"></span>` +
-          `<span class="l">${"ABC"[i] || i + 1}</span><span class="t"></span><span class="n">${o.votes}</span>`;
-        const t = li.querySelector(".t");
-        t.textContent = o.title;
-        if (o.artist) { const a = document.createElement("i"); a.textContent = " · " + o.artist; t.append(a); }
-        return li;
-      }));
+      // The rows stay while the same songs are up, so a new vote slides and counts instead of jumping.
+      const ol = nv.querySelector("ol"), key = n.id + n.options.map(o => o.title).join("|"), most = Math.max(...n.options.map(o => o.votes));
+      if (ol.dataset.key !== key) {
+        ol.dataset.key = key;
+        ol.replaceChildren(...n.options.map((o, i) => {
+          const li = document.createElement("li");
+          li.innerHTML = `<span class="fill"></span><span class="l">${"ABC"[i] || i + 1}</span><span class="t"><b></b><i></i></span><span class="n">0</span>`;
+          li.querySelector(".t b").textContent = o.title;
+          li.querySelector(".t i").textContent = o.artist || "";
+          if (/^(https:|data:image)/.test(o.art || "")) {
+            const im = new Image();
+            im.alt = "";
+            im.onload = () => li.querySelector(".l").replaceChildren(im);   // no cover: the letter stays
+            im.src = o.art;
+          }
+          return li;
+        }));
+      }
+      [...ol.children].forEach((li, i) => {
+        const o = n.options[i], c = li.querySelector(".n");
+        li.className = (i === n.queued ? "win" : "") + (o.votes && o.votes === most ? " top" : "");
+        li.style.setProperty("--v", most ? o.votes / most : 0);   // the one that is ahead stands out
+        li.querySelector(".fill").style.width = `${total ? o.votes / total * 100 : 0}%`;
+        if (c.textContent !== String(o.votes)) { c.textContent = o.votes; c.classList.remove("plus"); void c.offsetWidth; c.classList.add("plus"); }
+      });
     }
     $("song").classList.toggle("voting", voting);
     const qk = n && n.queued !== null && n.queued !== undefined ? n.options.map(o => o.title).join("|") : "";
@@ -301,8 +316,9 @@ const Hub = (() => {
     if (ld !== null) leaderWas = ld;
     const b = p && p.bingo, bc = $("bingo");
     bc.hidden = !b;
+    if (b) { bc.covers = b.covers || []; bc.dispatchEvent(new Event("covers")); }
     if (b) bc.querySelector(".stat").textContent =
-      `${b.played} ${b.played === 1 ? "nummer" : "nummers"} · ${b.players} ${b.players === 1 ? "speler" : "spelers"}` +
+      `${b.played} ${b.played === 1 ? "nummer" : "nummers"}\u00a0· ${b.players} ${b.players === 1 ? "speler" : "spelers"}` +
       (b.winners ? ` · ${b.winners}× bingo` : "");
     // Raad het jaar: while guests guess, a pill like bingo's (the song stays in view: the year is the question).
     const rl = p && p.rules, rc = $("rules");
@@ -665,7 +681,7 @@ const Hub = (() => {
       add("q", "Snelle ronde", "rocket");
       if (q.phase === "buzz-wait") { add("clock", ""); add("sub", "Luister goed: zo mag je drukken", "timer"); }
       else if (q.phase === "buzz-open") { add("big", "Buzz!"); add("sub", "Weet je de titel? Druk op je telefoon", "scan-line"); }
-      else if (q.phase === "buzz-who") { add("big", q.name); add("sub", "was het snelst: zeg de titel hardop", "mic-vocal"); }
+      else if (q.phase === "buzz-who") { add("big", q.name); add("sub", q.type ? "was het snelst en typt nu de titel" : "was het snelst: zeg de titel hardop", "mic-vocal"); }
       else { add("big", q.name); add("sub", `had het goed: ${q.title} · +${q.pts} punten`, "circle-check"); }
     } else if (q.phase.startsWith("rad-")) {
       // Rad van fortuin: the names on the outer ring, the outcomes inside; both land under the pointer at the top.
@@ -842,6 +858,16 @@ const Hub = (() => {
       add("q", q.rank === 1 ? "Bingo!" : `Bingo nummer ${q.rank}`, "grid-3x3");
       add("big", q.name);
       add("sub", "heeft een volle rij", "trophy");
+      const row = document.createElement("div");   // the four songs of the full row
+      row.className = "rij";
+      for (const t of q.row || []) {
+        const el = document.createElement("div"), cap = document.createElement("span");
+        if (/^(https:|data:image)/.test(t.art || "")) { const im = new Image(); im.alt = ""; im.src = t.art; el.append(im); }
+        cap.textContent = t.title;
+        el.append(cap);
+        row.append(el);
+      }
+      if (row.children.length) card.append(row);
     } else {
       if (q.phase === "winner" && q.kind === "stand") {
         add("q", "Tussenstand", "trophy");
@@ -1339,7 +1365,7 @@ const Hub = (() => {
     const n = party && party.next, el = $("nextvote").querySelector(".left");
     if (!n || !n.until) { el.textContent = ""; return; }
     const s = Math.max(0, Math.ceil((n.until - (Date.now() + offset)) / 1000));
-    el.textContent = `0:${String(s).padStart(2, "0")}`;
+    el.textContent = String(Math.min(15, s));   // the seconds before that are for the entrance
   }
 
   function tick() {

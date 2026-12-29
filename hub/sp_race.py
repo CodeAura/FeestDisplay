@@ -39,6 +39,7 @@ class Race:
             self._solo("race")
         self.race_on = bool(on)
         self.race = None
+        self.race_next = 0.0
         return ""
 
     def race_prize(self, text: str) -> None:
@@ -86,6 +87,7 @@ class Race:
                      "done": 0.0, "runners": []}
         for v in here[:LANES]:
             self._lane(v)
+        self._plan("race", now)
         return ""
 
     def race_phase(self, now=None) -> str:

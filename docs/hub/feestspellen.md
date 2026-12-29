@@ -15,6 +15,18 @@ Start er een spel, dan klinkt er een kort geluid op de schermen die geluid afspe
 De feestspellen werken met het Spotify-account dat je aan de Hub hebt gekoppeld. Zie [Je eigen Spotify-app maken](../aan-de-slag/spotify-app.md).
 {% endhint %}
 
+## Vanzelf doorspelen
+
+Bij elk spel in het dashboard staat het schuifje **Volgende ronde**. Daarmee kies je wanneer de volgende ronde begint:
+
+- **Helemaal links** start jij elke ronde zelf. De spellen over muziek (Raad het nummer, Raad het jaar en de snelle ronde) spelen dan bij elk nummer.
+- **Meteen** begint de volgende ronde zodra de vorige klaar is. Bij de spellen over muziek is dat gewoon elk nummer.
+- **1 tot 30 minuten**, per minuut in te stellen.
+
+Staat er iets anders op het scherm, zoals een melding of een pauze, dan wacht het spel even. Met **Stoppen** houdt het spel op.
+
+Zet boven de spellen **Ik speel zelf mee** aan als je als host ook wilt meedoen. Het dashboard verklapt dan geen antwoorden en titels meer.
+
 ## Komende nummers
 
 Bij **Komende nummers op het scherm** kies je **Geen**, **1** (alleen "Hierna") of **3**. De schermen tonen dan zoveel nummers uit de wachtrij van je Spotify-account, elk met zijn hoes in een rondje.
@@ -153,7 +165,7 @@ Zet bij een van beide spellen **Pittig (18+)** aan (het geldt voor allebei). Dan
 
 ## PubQuiz
 
-Klik bij **PubQuiz** op **Starten**: een vraag over algemene kennis staat met vier antwoorden op de schermen. Gasten kiezen op de gastenpagina **A**, **B**, **C** of **D** en kunnen dat **30 seconden** lang nog veranderen. Daarna staat **20 seconden** op de schermen wat het goede antwoord is en wie wat koos. Wie het goed had, krijgt **25 punten**. Met **Volgende vraag** komt de volgende, of zet **Automatisch** aan.
+Klik bij **PubQuiz** op **Starten**: een vraag over algemene kennis staat met vier antwoorden op de schermen. Gasten kiezen op de gastenpagina **A**, **B**, **C** of **D** en kunnen dat **30 seconden** lang nog veranderen. Daarna staat **20 seconden** op de schermen wat het goede antwoord is en wie wat koos. Wie het goed had, krijgt **25 punten**. Met **Volgende vraag** komt de volgende, of gebruik het schuifje **Volgende ronde**.
 
 Je eigen vragen zet je erbij met het goede antwoord en drie foute; de Hub mengt ze tussen de andere. Typ je een losse vraag zonder antwoorden, dan is die open: gasten typen hun antwoord, er wordt niets nagekeken en er zijn geen punten.
 
@@ -163,7 +175,7 @@ Een drankspel voor op het grote scherm. Klik bij **Rad van fortuin** op **Starte
 
 Klik op **Draaien**. Op de schermen draaien twee ringen **6 seconden** lang: buiten de namen, binnen de uitkomsten. Ze landen allebei onder het pijltje bovenaan, en dan staat er groot wie wat moet doen, bijvoorbeeld _Lisa: Geef 2 slokken aan wie je wilt_. Dezelfde naam komt nooit twee keer achter elkaar.
 
-Wil je zelf meefeesten in plaats van op het dashboard te zitten? Zet het schuifje bij **Automatisch draaien** op 1 tot 30 minuten, per minuut; helemaal links staat het uit. Dat schuifje staat ook bij de PubQuiz, Ik heb nog nooit… en Waarheid of durven. Het rad draait dan vanzelf, zolang er minstens 2 gasten op staan. Staat er net een ander spel, een melding of de pauze op het scherm, dan wacht het rad tot dat voorbij is. Het dashboard laat zien hoe laat het rad weer draait. Klik je tussendoor zelf op **Draaien**, dan begint het wachten opnieuw. Gasten zien op de gastenpagina hoe lang het nog duurt, bijvoorbeeld _Het rad draait over 1:23_.
+Wil je zelf meefeesten in plaats van op het dashboard te zitten? Gebruik het schuifje [Volgende ronde](#vanzelf-doorspelen). Het rad draait dan vanzelf, zolang er minstens 2 gasten op staan. Staat er net een ander spel, een melding of de pauze op het scherm, dan wacht het rad tot dat voorbij is. Het dashboard laat zien hoe laat het rad weer draait. Klik je tussendoor zelf op **Draaien**, dan begint het wachten opnieuw. Gasten zien op de gastenpagina hoe lang het nog duurt, bijvoorbeeld _Het rad draait over 1:23_.
 
 **Eigen vakken.** Zet je eigen opdrachten op het rad onder **Eigen vakken**: wat er op het rad staat (tot 10 tekens, bijvoorbeeld _Dansje_) en wat het betekent (bijvoorbeeld _Dans 10 seconden in het midden_). Ze komen tussen de vaste vakken. Vink **Alleen mijn eigen vakken** aan om alleen die van jou te gebruiken; dat werkt vanaf 2 eigen vakken. De Hub onthoudt ze, ook voor een volgend feest, tot je ze met **Weg** weghaalt.
 
@@ -208,7 +220,7 @@ Eén gast tekent op de telefoon, de tekening verschijnt live op de tv, en de res
 
 Snel raden levert het meest op: van **100** punten aan het begin tot **25** aan het eind. Wie tekent, krijgt **25 punten** voor elke gast die het raadt, tot 100.
 
-Jij ziet het woord niet in het dashboard, dus je kunt gewoon meeraden. Tekent iemand iets wat niet op de tv hoort, klik dan op **Tekening weg**. Met het schuifje **Automatisch** kiest de Hub elke 1 tot 30 minuten zelf de volgende tekenaar.
+Jij ziet het woord niet in het dashboard, dus je kunt gewoon meeraden. Tekent iemand iets wat niet op de tv hoort, klik dan op **Tekening weg**. Met het schuifje **Volgende ronde** kiest de Hub elke 1 tot 30 minuten zelf de volgende tekenaar.
 
 ## Afspeellijst voor de spellen
 
@@ -220,7 +232,7 @@ De Hub heeft daarvoor toestemming nodig om je afspeellijsten te lezen. Accounts 
 
 ## Stem het volgende nummer
 
-Klik op **Starten**. Bij elk nummer kiezen gasten op hun telefoon uit **drie nummers** uit de afspeellijst. Er wordt **20 seconden** gestemd: het scherm toont de stemmen en een aftelklok op de plek van *Hierna*. Daarna zet de Hub de winnaar in de wachtrij van je Spotify-account, zodat hij na dit nummer speelt, en is *Hierna* weer terug. Is het nummer korter, dan sluit het stemmen uiterlijk 25 seconden voor het einde. Wie op de winnaar stemde, krijgt **10 punten**. Bij een gelijke stand beslist het lot; zonder stemmen gebeurt er niets.
+Klik op **Starten**. Bij elk nummer kiezen gasten op hun telefoon uit **drie nummers** uit de afspeellijst. Er wordt **15 seconden** gestemd: de drie hoezen staan groot midden op elk scherm, met de stemmen en een aftelklok. De hoes met de meeste stemmen wordt groter. Berichten van gasten wachten even tot de stemming klaar is. Daarna zet de Hub de winnaar in de wachtrij van je Spotify-account, zodat hij na dit nummer speelt, en is *Hierna* weer terug. Is het nummer korter, dan sluit het stemmen uiterlijk 25 seconden voor het einde. Wie op de winnaar stemde, krijgt **10 punten**. Bij een gelijke stand beslist het lot; zonder stemmen gebeurt er niets.
 
 {% hint style="info" %}
 Speelt er een Jam, dan komt het gekozen nummer achter de nummers die gasten al in de Jam zetten: zo werkt de wachtrij van Spotify.

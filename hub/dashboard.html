@@ -463,6 +463,10 @@
     border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
   .pick[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
   .pick .find { margin: 0 8px 6px; width: calc(100% - 16px); padding: 8px 12px; font-size: 14px; }
+  .again { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; margin: 14px 0 2px; font-size: 14px; }
+  .again label { margin: 0; color: var(--muted); } .again output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .again input[type="range"] { grid-column: 1 / -1; width: 100%; min-height: 32px; margin: 0; padding: 0; border: 0; background: none; }
+  .mee { margin: 4px 0 18px; } .mee .hint { margin: 2px 0 0; }
   .autorow { display: flex; align-items: center; gap: 12px; margin: 4px 0 0; }
   .autorow input[type="range"] { flex: 1; margin: 0; padding: 0; border: 0; background: none; }
   .autorow output { flex: none; min-width: 132px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -889,6 +893,9 @@
     <h2><i data-icon="party-popper"></i>Spellen <small id="p-live"></small></h2>
     <p>Kies een spel en klik op Starten. Gasten spelen mee op hun telefoon met de <a href="#gasten" data-p="gasten" style="color:var(--accent)">QR-code</a>
       die op het scherm staat. Er loopt één spel tegelijk: start je een ander, dan stopt het vorige.</p>
+    <div class="mee"><label class="check"><input type="checkbox" id="host-plays"> Ik speel zelf mee</label>
+      <p class="hint">De Hub kijkt alles na en het dashboard verklapt niets. Speel op je telefoon met de <a id="host-play" href="/gast" target="_blank" rel="noopener">gastenpagina</a>.</p>
+      <div class="msg" id="host-msg"></div></div>
     <div class="games">
     <article class="gm game" data-game="quiz">
       <div class="scene" data-demo="quiz" aria-hidden="true"></div>
@@ -925,7 +932,7 @@
       <div class="info">
         <h2><i data-icon="rocket"></i>Snelle ronde <span class="on-now">Nu bezig</span></h2>
         <p>Wie drukt het eerst op de buzzer en zegt de titel hardop?</p>
-        <div class="tags"><span>50 punten</span><span>Jij keurt goed of fout</span></div>
+        <div class="tags"><span>50 punten</span><span>Jij keurt, of de Hub</span></div>
         <div class="live-box" id="bz-live"></div>
         <div class="row"><button class="go" id="bz-toggle">Starten</button>
           <button class="go" id="bz-ok" hidden>Goed</button><button class="bad" id="bz-no" hidden>Fout</button></div>
@@ -952,9 +959,6 @@
         <label class="check"><input type="checkbox" class="spicy"> Pittig (18+): ook ondeugende vragen en opdrachten</label>
         <label for="no-text">Eigen vraag, voor bij Volgende vraag</label>
         <input id="no-text" maxlength="120" autocomplete="off" placeholder="Bijv. op een festival gekampeerd">
-        <label for="no-auto">Automatisch</label>
-        <div class="autorow"><input type="range" id="no-auto" min="0" max="30" step="1" value="0" aria-describedby="no-auto-v"><output id="no-auto-v">Uit</output></div>
-        <p class="hint">Er komt vanzelf een vraag uit de lijst, en het wacht even als er een melding of de pauze op het scherm staat.</p>
       </details>
     </article>
     <article class="gm game" data-game="trivia">
@@ -972,9 +976,6 @@
         <label for="tv-text">Eén open vraag, voor bij Volgende vraag</label>
         <input id="tv-text" maxlength="120" autocomplete="off" placeholder="Bijv. Hoe heet de hond van de buren?">
         <p class="hint">Gasten typen hun antwoord. Er wordt niets nagekeken, dus er zijn geen punten.</p>
-        <label for="tv-auto">Automatisch</label>
-        <div class="autorow"><input type="range" id="tv-auto" min="0" max="30" step="1" value="0" aria-describedby="tv-auto-v"><output id="tv-auto-v">Uit</output></div>
-        <p class="hint">Er komt vanzelf een vraag uit de lijst, en het wacht even als er een melding of de pauze op het scherm staat.</p>
         <h3>Eigen vragen</h3>
         <p>Met het goede antwoord en drie foute. Ze komen tussen de vragen van de Hub, en de Hub onthoudt ze voor een volgend feest.</p>
         <input id="tv-own-q" maxlength="120" autocomplete="off" placeholder="Vraag. Bijv. In welk jaar trouwden Anna en Tim?" aria-label="Vraag">
@@ -1002,9 +1003,6 @@
       <details name="game"><summary>Uitleg en instellen</summary>
         <p>Gasten zetten op hun telefoon Ik wil ook tekenen aan. De Hub kiest wie er tekent; die kiest een woord en heeft 80 seconden.
           Wie tekent, krijgt 25 punten per gast die het raadt. Jij ziet het woord hier niet, dus je kunt gewoon meeraden.</p>
-        <label for="tk-auto">Automatisch</label>
-        <div class="autorow"><input type="range" id="tk-auto" min="0" max="30" step="1" value="0" aria-describedby="tk-auto-v"><output id="tk-auto-v">Uit</output></div>
-        <p class="hint">De Hub kiest vanzelf de volgende tekenaar, en wacht even als er een melding of de pauze op het scherm staat.</p>
       </details>
     </article>
     <article class="gm game" data-game="wod">
@@ -1022,9 +1020,6 @@
         <p>Gasten zetten op hun telefoon Ik doe mee aan; alleen zij kunnen gekozen worden, wie het minst aan de beurt was eerst.
           Kiezen moet binnen 30 seconden, en één keer wisselen mag. Jij zegt of het gedaan is of overgeslagen.</p>
         <label class="check"><input type="checkbox" class="spicy"> Pittig (18+): ook ondeugende vragen en opdrachten</label>
-        <label for="wd-auto">Automatisch</label>
-        <div class="autorow"><input type="range" id="wd-auto" min="0" max="30" step="1" value="0" aria-describedby="wd-auto-v"><output id="wd-auto-v">Uit</output></div>
-        <p class="hint">De Hub kiest vanzelf de volgende speler als de vorige klaar is, en wacht even als er een melding of de pauze op het scherm staat.</p>
         <h3>Eigen vragen en opdrachten</h3>
         <p>Die komen eerst aan de beurt, daarna de vragen van de Hub. De Hub onthoudt ze, ook voor een volgend feest.</p>
         <div class="row"><select id="wd-kind" style="flex:0 0 auto" aria-label="Soort"><option value="truth">Waarheid</option><option value="dare">Durven</option></select>
@@ -1049,9 +1044,6 @@
           onder het pijltje, zoals Drink 2, Deel 3 uit of Iedereen. Een regel die een gast maakt, blijft op de schermen staan (de laatste 3).
           Alles mag ook met fris.</p>
         <div class="msgs" id="rd-rules"></div>
-        <label for="rd-auto">Automatisch draaien</label>
-        <div class="autorow"><input type="range" id="rd-auto" min="0" max="30" step="1" value="0" aria-describedby="rd-auto-v"><output id="rd-auto-v">Uit</output></div>
-        <p class="hint">Het rad draait vanzelf als er minstens 2 gasten op staan, en wacht even als er iets anders op het scherm staat.</p>
         <h3>Eigen vakken</h3>
         <p>Zet je eigen opdrachten op het rad, naast de vaste vakken. De Hub onthoudt ze, ook voor een volgend feest.</p>
         <div class="row"><input id="rd-label" maxlength="10" autocomplete="off" style="flex:0 1 150px;margin:0" placeholder="Op het rad, bijv. Dansje" aria-label="Tekst op het rad">
@@ -1438,7 +1430,7 @@
     <div class="row"><button class="go" id="nx-toggle">Starten</button></div>
     <div class="msg" id="nx-msg"></div>
     <details class="more"><summary>Uitleg</summary>
-      <p>Gasten hebben 20 seconden om te kiezen. Wie op de winnaar stemde, krijgt 10 punten. De nummers komen uit de
+      <p>De stemming vult het hele scherm en duurt 15 seconden. Wie op de winnaar stemde, krijgt 10 punten. De nummers komen uit de
         <a href="#spellen" data-p="spellen" style="color:var(--accent)">afspeellijst voor de spellen</a>.</p>
     </details>
   </section>
@@ -2032,8 +2024,8 @@ const Overview = (() => {
     if (s.wifi_big) row("wifi", "Wifi groot in beeld", `Tot ${new Date(s.wifi_big - offset).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}`, btn("wifi", "Weghalen"));
     if (s.notice) row("megaphone", "Melding op het scherm", Icon.rich(s.notice.text), btn("clear", "Weghalen"));
     for (const k of Object.keys(GAMES)) if (pa[GAMES[k][2]]) {
-      const who = k === "buzz" && pa.buzz && pa.buzz.who, auto = pa[k + "_auto"];
-      row(ICONS[k], GAMES[k][1], who ? `<b>${esc(who)} drukte als eerste. Is de titel goed?</b>` : auto ? `Automatisch, elke ${auto} minuten`
+      const who = k === "buzz" && !pa.host_plays && pa.buzz && pa.buzz.who, auto = pa[k + "_auto"];
+      row(ICONS[k], GAMES[k][1], who ? `<b>${esc(who)} drukte als eerste. Is de titel goed?</b>` : auto || pa.host_plays && k === "buzz" ? Again.text(k, auto || 0)
         : k === "bingo" ? count(pa.bingo.players || 0, "speler", "spelers") : ROUND[k] ? "Jij start elke ronde" : "Bij elk nieuw nummer",
         (who ? btn("verdict", "Goed", "go", 1) + btn("verdict", "Fout", "bad", 0) : ROUND[k] ? btn("round", ROUND[k], "go", k) : "") + btn("stop", "Stoppen", "", k));
     }
@@ -2046,9 +2038,10 @@ const Overview = (() => {
   function render(s) {
     const pa = s.party || {}, p = playerOf(s), has = !!(p && p.title);
     $("k-label").textContent = !has ? "Muziek" : p.playing ? "Nu speelt" : "Gepauzeerd";
-    $("k-song").textContent = has ? p.title : "Er speelt niets";
-    $("k-artist").textContent = has ? p.artist || "" : "";
-    const cover = art(p);
+    const geheim = has && pa.secret;   // the host plays along: the title is a secret here too
+    $("k-song").textContent = geheim ? "Geheim" : has ? p.title : "Er speelt niets";
+    $("k-artist").textContent = geheim ? "Raad mee op je telefoon" : has ? p.artist || "" : "";
+    const cover = geheim ? "" : art(p);
     if (($("k-art").getAttribute("src") || "") !== cover) {
       cover ? $("k-art").src = cover : $("k-art").removeAttribute("src");
       document.documentElement.style.setProperty("--art", cover ? `url(${JSON.stringify(cover)})` : "none");
@@ -3079,11 +3072,14 @@ function renderParty() {
   $("bz-toggle").textContent = pa.buzz_on ? "Stoppen" : "Starten";
   $("bz-toggle").className = pa.buzz_on ? "bad" : "go";
   const bz = pa.buzz;
-  $("bz-live").innerHTML = !bz ? "" : bz.who ? `<b>${esc(bz.who)}</b> drukte als eerste. Is de titel goed?`
+  $("bz-live").innerHTML = !bz ? "" : bz.who ? `<b>${esc(bz.who)}</b> drukte als eerste${pa.host_plays ? " en typt nu de titel." : ". Is de titel goed?"}`
     : bz.ok ? "Goed geraden. Bij het volgende nummer weer." : !bz.live ? "Niemand had hem. Bij het volgende nummer weer."
     : bz.open ? "De buzzer staat open." : "De buzzer gaat zo open.";
-  $("bz-ok").hidden = $("bz-no").hidden = !(bz && bz.who);
+  $("bz-ok").hidden = $("bz-no").hidden = !(bz && bz.who) || !!pa.host_plays;
 
+  Again.sync(pa);
+  if (document.activeElement !== $("host-plays")) $("host-plays").checked = !!pa.host_plays;
+  if (state.guest) $("host-play").href = state.guest;
   document.querySelectorAll(".spicy").forEach(c => { if (document.activeElement !== c) c.checked = !!pa.spicy; });
   $("rd-toggle").textContent = pa.rad_on ? "Stoppen" : "Starten";
   $("rd-toggle").className = pa.rad_on ? "bad" : "go";
@@ -3092,7 +3088,6 @@ function renderParty() {
   $("rd-live").innerHTML = !pa.rad_on ? "" : `${pa.rad_players || 0} ${pa.rad_players === 1 ? "gast staat" : "gasten staan"} op het rad.` +
     (!pa.rad ? "" : pa.rad.spinning ? " Het rad draait…" : ` <b>${esc(pa.rad.name)}</b>: ${esc(pa.rad.what)}`) +
     nextAt(pa.rad_next, "Volgende keer draaien");
-  if (document.activeElement !== $("rd-auto")) { $("rd-auto").value = String(pa.rad_auto || 0); autoLabel("rd"); }
   const radRules = pa.rad_on ? pa.rad_rules || [] : [], radKey = JSON.stringify(radRules);
   if ($("rd-rules").dataset.key !== radKey) {
     $("rd-rules").dataset.key = radKey;
@@ -3105,14 +3100,12 @@ function renderParty() {
   const no = pa.nooit, nr = no && no.result;
   $("no-live").innerHTML = !no ? "" : `Ik heb nog nooit <b>${Icon.rich(no.q)}</b><br>` + (no.open ? `${no.n} ${no.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
     : nr.pct === null ? `Te weinig antwoorden (${nr.n}) voor een percentage.` : `<b>${nr.pct}%</b> deed het wel (${nr.did} van ${nr.n}).`) + nextAt(pa.nooit_next, "Volgende vraag");
-  if (document.activeElement !== $("no-auto")) { $("no-auto").value = String(pa.nooit_auto || 0); autoLabel("no"); }
   $("tv-toggle").textContent = pa.trivia_on ? "Stoppen" : "Starten";
   $("tv-toggle").className = pa.trivia_on ? "bad" : "go";
   $("tv-ask").hidden = !pa.trivia_on;
   const tv = pa.trivia;
   $("tv-live").innerHTML = !tv ? "" : `<b>${Icon.rich(tv.q)}</b>${tv.right ? ` Antwoord: <b>${esc(tv.right)}</b>` : ""}<br>` + (tv.open ? `${tv.n} ${tv.n === 1 ? "antwoord" : "antwoorden"} tot nu toe.`
     : !tv.answers.length ? "Niemand heeft geantwoord." : tv.answers.map(a => `${a.ok ? "✓ " : ""}${esc(a.text)} (${a.n})`).join(" · ")) + nextAt(pa.trivia_next, "Volgende vraag");
-  if (document.activeElement !== $("tv-auto")) { $("tv-auto").value = String(pa.trivia_auto || 0); autoLabel("tv"); }
 
   // The Christmas game: on other days the card is not there.
   $("race-card").hidden = !pa.race_season;
@@ -3139,7 +3132,6 @@ function renderParty() {
   const tk = pa.tek, tn = tk && `${tk.n} ${tk.n === 1 ? "gast heeft" : "gasten hebben"} het geraden.`;
   $("tk-live").innerHTML = !pa.tek_on ? "" : `${pa.tek_players || 0} ${pa.tek_players === 1 ? "gast wil" : "gasten willen"} tekenen.` + (!tk ? ""
     : `<br><b>${esc(tk.name)}</b> ${tk.phase === "choose" ? "kiest een woord." : (tk.phase === "draw" ? "tekent. " : "is klaar. ") + tn}`) + nextAt(pa.tek_next, "Volgende tekenaar");
-  if (document.activeElement !== $("tk-auto")) { $("tk-auto").value = String(pa.tek_auto || 0); autoLabel("tk"); }
   $("wd-toggle").textContent = pa.wod_on ? "Stoppen" : "Starten";
   $("wd-toggle").className = pa.wod_on ? "bad" : "go";
   $("wd-pick").hidden = !pa.wod_on;
@@ -3149,7 +3141,6 @@ function renderParty() {
     : !wd.live ? ` <b>${esc(wd.name)}</b> koos niet op tijd.`
     : !wd.choice ? ` <b>${esc(wd.name)}</b> kiest nu waarheid of durven.`
     : `<br><b>${esc(wd.name)}</b> · ${wd.choice === "truth" ? "Waarheid" : "Durven"}: ${Icon.rich(wd.text)}`) + (pa.wod_on ? nextAt(pa.wod_next, "Volgende speler") : "");
-  if (document.activeElement !== $("wd-auto")) { $("wd-auto").value = String(pa.wod_auto || 0); autoLabel("wd"); }
   $("wd-ok").hidden = $("wd-no").hidden = !(wd && wd.live && wd.choice);
   const rown = pa.rad_own || [], rownKey = JSON.stringify(rown);
   if ($("rd-own-list").dataset.key !== rownKey) {
@@ -3710,22 +3701,37 @@ $("rd-spin").onclick = async () => {
   try { await api("rad", {}); msg("rd-msg", "Het rad draait op de schermen."); refresh(); }
   catch (e) { msg("rd-msg", e.message, true); }
 };
-// "Automatisch": the rad, Ik heb nog nooit and Waarheid of durven each play their next round by themselves.
-const autoText = mins => !mins ? "Uit" : mins === 1 ? "Elke minuut" : `Elke ${mins} minuten`;
-function autoLabel(id) { $(id + "-auto-v").textContent = autoText(+$(id + "-auto").value); }
 function nextAt(ms, what) { return ms ? ` ${what}: om ${new Date(ms).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}.` : ""; }
-[["rd", "rad", "Het rad draait"], ["no", "nooit", "Er komt een nieuwe vraag"], ["tv", "trivia", "Er komt een nieuwe vraag"], ["wd", "wod", "De Hub kiest de volgende speler"], ["tk", "tek", "De Hub kiest de volgende tekenaar"]].forEach(([id, game, what]) => {
-  $(id + "-auto").oninput = () => autoLabel(id);   // the label follows while sliding; the Hub hears it on release
-  $(id + "-auto").onchange = async () => {
-    const mins = +$(id + "-auto").value;
-    try {
-      await api(game, { auto: mins });
-      msg(id + "-msg", mins ? `${what} vanaf nu ${autoText(mins).toLowerCase()} vanzelf.` : "Automatisch staat uit.");
-      refresh();
-    }
-    catch (e) { msg(id + "-msg", e.message, true); }
-  };
-});
+// "Volgende ronde": the same slider in every game. 0: the host starts it (the games on songs: every song), then right
+// after the last round, then every 1 to 30 minutes. The Hub waits while something else is on the screens.
+const Again = (() => {
+  const SONG = ["quiz", "year", "buzz"], song = g => SONG.includes(g), min = m => m === 1 ? "1 minuut" : `${m} minuten`;
+  const toMins = (g, v) => song(g) ? v : v === 1 ? -1 : v ? v - 1 : 0, toVal = (g, m) => song(g) ? m : m < 0 ? 1 : m ? m + 1 : 0;
+  const text = (g, m) => song(g) ? m ? `Om de ${min(m)}` : "Bij elk nummer" : g === "bingo" ? m < 0 ? "Meteen na bingo" : m ? `${min(m)} na bingo` : "Jij start opnieuw"
+    : m < 0 ? "Meteen na elke ronde" : m ? `Elke ${min(m)}` : "Jij start elke ronde";
+  const row = {};
+  document.querySelectorAll(".game[data-game]").forEach(card => {
+    const g = card.dataset.game, el = document.createElement("div");
+    el.className = "again";
+    el.innerHTML = `<label for="again-${g}">Volgende ronde</label><output id="again-${g}-v"></output><input type="range" id="again-${g}" min="0" max="${song(g) ? 30 : 31}" step="1" value="0" aria-describedby="again-${g}-v">`;
+    card.querySelector(".info .row").before(el);
+    const range = el.querySelector("input"), out = el.querySelector("output");
+    row[g] = m => { range.value = toVal(g, m); out.textContent = text(g, m); };
+    row[g](0);
+    range.oninput = () => { out.textContent = text(g, toMins(g, +range.value)); };   // the Hub hears it on release
+    range.onchange = async () => {
+      const box = card.querySelector(".info .msg");
+      try { await api("game-auto", { game: g, mins: toMins(g, +range.value) }); range.blur(); refresh(); }
+      catch (e) { msg(box.id, e.message, true); }
+    };
+  });
+  return { text, sync: pa => { for (const g in row) if (document.activeElement !== $("again-" + g)) row[g](pa[g + "_auto"] || 0); } };
+})();
+$("host-plays").onchange = async e => {
+  const on = e.target.checked;
+  try { await api("host-plays", { on }); refresh(); }
+  catch (err) { e.target.checked = !on; msg("host-msg", err.message, true); }
+};
 $("rd-rules").onclick = async e => {
   const b = e.target.closest("button[data-del]");
   if (!b) return;

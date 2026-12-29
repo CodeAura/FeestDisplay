@@ -385,7 +385,7 @@ class Spotify:
         return out
 
     def playlist(self, text: str):
-        """(name, [{id, uri, title, artist}]) of a playlist: its songs, at most 300 (podcast episodes left out)."""
+        """(name, [{id, uri, title, artist, art}]) of a playlist: its songs, at most 300 (podcast episodes left out)."""
         pid = playlist_id(text)
         if not pid:
             raise SpotifyError("Dat is geen afspeellijst. Plak een link als https://open.spotify.com/playlist/...")
@@ -409,7 +409,8 @@ class Spotify:
                 if t.get("type", "track") != "track" or not t.get("id") or t.get("is_local"):
                     continue
                 tracks.append({"id": t["id"], "uri": t.get("uri") or f"spotify:track:{t['id']}", "title": t.get("name", ""),
-                               "artist": ", ".join(a.get("name", "") for a in t.get("artists") or [])})
+                               "artist": ", ".join(a.get("name", "") for a in t.get("artists") or []),
+                               "art": ((t.get("album") or {}).get("images") or [{}])[-1].get("url", "")})   # the smallest
             if not body.get("next") or not items:
                 break
             st, body = self._call("GET", f"{path}?limit=100&offset={offset}")

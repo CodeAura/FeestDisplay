@@ -536,6 +536,34 @@
   @keyframes nine-rain { to { transform: translate(-26px, 150px); } }
   @keyframes nine-run { from { stroke-dashoffset: 260; } to { stroke-dashoffset: -740; } }
   @media (prefers-reduced-motion: reduce) { #nine * { animation: none !important; } #nine .rain, #nine .ecg path:not(.dim) { display: none; } }
+  /* The bingo card: big covers with a real bingo stamp on every song that played */
+  #bingo-stand { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 4px 0 14px; font-size: 19px; font-weight: 700; letter-spacing: -.02em; color: #fff; } #bingo-stand span { display: flex; gap: 5px; flex: none; } #bingo-stand i { width: 22px; height: 8px; border-radius: 9px; background: #ffffff2b; transition: background .4s; } #bingo-stand i.vol { background: #fff; }
+  .card4.card4 { gap: 6px; margin: 0 -10px 16px; } .card4.card4 div { position: relative; isolation: isolate; place-items: end start; padding: 7px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--accent) 30%, #101013); color: #fff; text-align: left; font-size: 11.5px; font-weight: 700; line-height: 1.12; letter-spacing: -.02em; }
+  .card4 div img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; filter: brightness(.62) saturate(.8); transition: filter .5s; }
+  .card4 div::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#0000 30%, #000000bf); }
+  .card4 div span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
+  .card4 div u { position: absolute; left: 50%; top: 35%; width: 48%; aspect-ratio: 1; margin: -24% 0 0 -24%; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; display: none; place-items: center; background: #0000004d; text-decoration: none; rotate: -12deg; } .card4 div u .ic { width: 58%; height: 58%; stroke-width: 3.2; color: #fff !important; stroke: #fff !important; }
+  .card4.card4 div.on { background: var(--accent); color: #fff; } .card4 div.on img { filter: none; } .card4 div.on u { display: grid; }
+  .card4 div.near { animation: bijna 1.5s ease-in-out infinite; } .card4 div.near img { filter: none; } @keyframes bijna { 50% { box-shadow: 0 0 0 3px #ffffffe6; transform: scale(1.035); } }
+  .card4 div.line { z-index: 1; box-shadow: 0 0 0 3px #fff, 0 8px 22px #0009; animation: rijop .6s cubic-bezier(.2, 1.5, .4, 1) both; } @keyframes rijop { 45% { transform: scale(1.13) rotate(-3deg); } }
+  .card4 div.stamp u { animation: stamp .55s cubic-bezier(.2, 1.4, .4, 1); } .card4 div.stamp { animation: stampin .45s; }
+  :root #bingo-btn#bingo-btn:not(:disabled) { height: 62px; background: #fff; color: #111; font-size: 21px; font-weight: 800; animation: roep 1s ease-in-out infinite; } @keyframes roep { 50% { transform: scale(1.03); } }
+  @keyframes stamp { from { transform: scale(3.4) rotate(-30deg); opacity: 0; } } @keyframes stampin { 40% { transform: scale(.93); } }
+  @media (prefers-reduced-motion: reduce) { .card4 div, .card4 div u, :root #bingo-btn#bingo-btn { animation: none !important; } .card4 div.near { box-shadow: 0 0 0 3px #ffffffe6; } }
+  /* The vote: three posters, the same as on the screens */
+  :root #next-opts#next-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  :root #next-opts#next-opts button { position: relative; display: block; min-width: 0; padding: 0; border: 0; border-radius: 16px; background: none; box-shadow: none; outline: 0; text-align: left; opacity: 1; transition: transform .35s cubic-bezier(.2, 1.4, .4, 1), opacity .35s; } :root #next-opts#next-opts button:active { transform: scale(.94); }
+  #next-opts .hoes { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: color-mix(in srgb, var(--accent) 45%, #000); font-size: 44px; font-weight: 800; color: #ffffff59; box-shadow: 0 10px 24px #0007; } #next-opts .hoes img { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+  #next-opts u { position: absolute; inset: 0; display: grid; place-items: center; background: #0000007a; color: #fff; opacity: 0; transition: opacity .25s; } #next-opts u .ic { width: 46px; height: 46px; padding: 9px; box-sizing: border-box; border-radius: 50%; background: #fff; color: #111 !important; }
+  #next-opts .mine u { opacity: 1; } #next-opts .mine u .ic { animation: stamp .5s cubic-bezier(.2, 1.4, .4, 1); } #next-opts .mine .hoes { box-shadow: 0 0 0 3px #fff, 0 10px 24px #0007; }
+  #next-opts#next-opts .t { display: block; margin: 9px 2px 0; font-size: 14px; font-weight: 700; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; color: #fff; } #next-opts#next-opts .t small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: #ffffffb8; }
+  #next-opts .n { position: absolute; left: 7px; top: 7px; min-width: 28px; height: 28px; padding: 0 7px; box-sizing: border-box; border-radius: 99px; display: grid; place-items: center; font-size: 15px; font-weight: 800; background: #0009; color: #fff; } #next-opts .n.top { background: #fff; color: #111; }
+  :root #next-opts#next-opts:has(.win) button:not(.win) { opacity: .4; transform: scale(.93); }
+  /* ... on the whole phone: three wide posters under each other, easy to hit in 15 seconds */
+  :root .vol #next-opts#next-opts { flex: 1 1 auto; grid-template-columns: 1fr; grid-auto-rows: minmax(0, 1fr); gap: 12px; margin: 0 0 8px; min-height: 0; } .vol#next #next-text { margin: 4px 0 6px; } .vol#next h2 { margin-bottom: 0; }
+  :root .vol #next-opts#next-opts button { min-height: 110px; padding: 0; border-radius: 26px; overflow: hidden; background: none; box-shadow: 0 14px 30px #0007; } .vol #next-opts .hoes { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 26px; box-shadow: none; } .vol #next-opts .hoes::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 20%, #000000c2); }
+  .vol #next-opts#next-opts .t { position: absolute; left: 18px; right: 18px; bottom: 15px; margin: 0; font-size: 25px; letter-spacing: -.02em; } .vol #next-opts#next-opts .t small { font-size: 16px; letter-spacing: 0; color: #ffffffe0; } .vol #next-opts .n { left: 14px; top: 14px; min-width: 42px; height: 42px; font-size: 21px; }
+  .vol #next-opts u { place-items: start end; padding: 14px; background: #0000; } .vol #next-opts .mine .hoes { box-shadow: none; } :root .vol #next-opts#next-opts button.mine { outline: 4px solid #fff; outline-offset: -4px; }
 </style>
 <script src="/gsap.js"></script>
 <script src="/splash.js"></script>
@@ -695,6 +723,7 @@
     <h2><i data-icon="rocket"></i>Snelle ronde</h2>
     <p id="buzz-text"></p>
     <button class="buzz-btn" id="buzz-btn">Buzz!</button>
+    <form id="buzz-type" hidden><input id="buzz-title" maxlength="80" autocomplete="off" autocapitalize="off" placeholder="Titel van het nummer" aria-label="Titel van het nummer"><button class="go">Dit is hem</button></form>
     <div class="msg" id="buzz-msg"></div>
   </section>
 
@@ -739,6 +768,7 @@
     <label class="dj-only"><input type="checkbox" id="wod-join"> Ik doe mee</label>
     <div id="wod-round"></div>
     <div class="two" id="wod-pick" hidden><button class="go" data-c="truth">Waarheid</button><button class="skip" data-c="dare">Durven</button></div>
+    <div class="two" id="wod-self" hidden><button class="go" data-c="done">Gedaan</button><button class="skip" data-c="skip">Overslaan</button></div>
     <button id="wod-swap" hidden>Andere (één keer)</button>
     <div class="msg" id="wod-msg"></div>
   </section>
@@ -802,6 +832,7 @@
   <section id="bingo" hidden>
     <h2><i data-icon="grid-3x3"></i>Muziekbingo</h2>
     <p>Speelt een nummer van je kaart, dan kleurt het vakje. Een hele rij, kolom of diagonaal? Druk op Bingo!</p>
+    <p id="bingo-stand"></p>
     <div class="card4" id="bingo-card"></div>
     <button class="bingo-btn" id="bingo-btn">Bingo!</button>
     <div class="msg" id="bingo-msg"></div>
@@ -1214,14 +1245,15 @@ function render() {
     $("next-text").textContent = n.queued !== null && n.queued !== undefined
       ? "Gekozen. Dit nummer komt hierna. Bij het volgende nummer stem je weer."
       : n.closed ? "Er werd niet gestemd voor dit nummer. Bij het volgende nummer kun je weer stemmen."
-      : `Welk nummer komt hierna? Nog ${n.left} ${n.left === 1 ? "seconde" : "seconden"} om te stemmen; het nummer met de meeste stemmen gaat in de wachtrij.`;
+      : `Welk nummer komt hierna? Nog ${n.left} ${n.left === 1 ? "seconde" : "seconden"}.`;
     const nkey = JSON.stringify({ ...n, left: 0 });   // the countdown alone is no reason to redraw the buttons
     if ($("next-opts").dataset.key !== nkey) {   // only when something changed: a tap must not land on a redrawn button
       $("next-opts").dataset.key = nkey;
+      const most = Math.max(...n.options.map(o => o.votes));
       $("next-opts").innerHTML = n.options.map((o, i) => `
-      <button data-i="${i}" class="${i === n.mine ? "mine" : ""} ${i === n.queued ? "win" : ""}" ${done ? "disabled" : ""}>
-        <span class="fill" style="width:${total ? o.votes / total * 100 : 0}%"></span><span class="l">${"ABC"[i]}</span>
-        <span class="t">${esc(o.title)}<small>${esc(o.artist)}</small></span><span>${o.votes}</span></button>`).join("");
+      <button data-i="${i}" class="${i === n.mine ? "mine" : ""} ${i === n.queued ? "win" : ""}" ${done ? "disabled" : ""} aria-label="${esc(o.title)}, ${esc(o.artist)}, ${o.votes} ${o.votes === 1 ? "stem" : "stemmen"}">
+        <span class="hoes">${/^(https:|data:image\/)/.test(o.art || "") ? `<img src="${esc(o.art)}" alt="">` : "ABC"[i]}<u>${Icon.svg("check")}</u></span>
+        <span class="t">${esc(o.title)}<small>${esc(o.artist)}</small></span><span class="n ${o.votes && o.votes === most ? "top" : ""}">${o.votes}</span></button>`).join("");
     }
   }
 
@@ -1231,7 +1263,16 @@ function render() {
     const key = JSON.stringify(b);
     if ($("bingo-card").dataset.key !== key) {
       $("bingo-card").dataset.key = key;
-      $("bingo-card").innerHTML = b.card.map(c => `<div class="${c.played ? "on" : ""}" title="${esc(c.artist)}">${esc(c.title)}</div>`).join("");
+      const box = $("bingo-card"), same = box.dataset.card === b.card.map(c => c.title).join("|");
+      if (!same) {   // new cards: the covers are dealt again
+        box.dataset.card = b.card.map(c => c.title).join("|");
+        box.innerHTML = b.card.map(c => `<div title="${esc(c.artist)}">${/^(https:|data:image\/)/.test(c.art || "") ? `<img src="${esc(c.art)}" alt="" loading="lazy">` : ""}<span>${esc(c.title)}</span><u>${Icon.svg("check")}</u></div>`).join("");
+      }
+      b.card.forEach((c, i) => {
+        const el = box.children[i], on = el.classList.contains("on");
+        el.classList.toggle("on", c.played);
+        el.classList.toggle("stamp", c.played && !on && same);   // just now: the stamp comes down
+      });
     }
     const size = b.size, on = b.card.map(c => c.played), lines = [];
     for (let i = 0; i < size; i++) {
@@ -1239,8 +1280,12 @@ function render() {
     }
     lines.push([...Array(size)].map((_, j) => j * size + j), [...Array(size)].map((_, j) => j * size + size - 1 - j));
     const full = lines.some(l => l.every(c => on[c]));
+    const miss = lines.map(l => l.filter(c => !on[c])), least = Math.min(...miss.map(m => m.length));
+    const near = new Set(least && least <= 2 ? miss.filter(m => m.length === least).flat() : []), won = new Set(lines.filter(l => l.every(c => on[c])).flat());
+    [...$("bingo-card").children].forEach((el, i) => { el.classList.toggle("near", near.has(i)); el.classList.toggle("line", won.has(i)); });
+    $("bingo-stand").innerHTML = `${full ? "Je rij is vol" : `Nog ${least} ${least === 1 ? "nummer" : "nummers"}`}<span aria-hidden="true">${on.slice(0, size).map((_, i) => `<i class="${i < size - least ? "vol" : ""}"></i>`).join("")}</span>`;
     $("bingo-btn").disabled = b.won || !full;
-    $("bingo-btn").textContent = b.won ? "Je hebt bingo" : full ? "Bingo!" : "Nog geen volle rij";
+    $("bingo-btn").textContent = b.won ? "Je hebt bingo" : full ? "Roep bingo!" : "Nog geen volle rij";
   }
 
   $("req").hidden = !s.req_on;
@@ -1372,8 +1417,9 @@ function render() {
       : w.done !== null ? `<p>${w.me ? "Jij" : esc(w.name)}: ${w.done ? "gedaan, goed zo." : "overgeslagen."} Wacht op de volgende speler.</p>`
       : !w.live ? "<p>Wacht op de volgende speler.</p>"
       : !w.choice ? (w.me ? `<div class="qtext">Jij bent aan de beurt</div><p>Kies binnen ${w.left} seconden.</p>` : `<p><b>${esc(w.name)}</b> kiest nu waarheid of durven.</p>`)
-      : `<div class="qtext"><small>${kind}${w.me ? "" : " voor " + esc(w.name)}</small>${Icon.rich(w.text)}</div>` + (w.me ? "<p>De host zegt of het gelukt is.</p>" : "");
+      : `<div class="qtext"><small>${kind}${w.me ? "" : " voor " + esc(w.name)}</small>${Icon.rich(w.text)}</div>` + (w.me ? w.self ? "<p>Klaar? Zeg hier of het gelukt is.</p>" : "<p>De host zegt of het gelukt is.</p>" : "");
     $("wod-pick").hidden = !(w && w.me && w.live && !w.choice);
+    $("wod-self").hidden = !(w && w.me && w.self && w.live && w.choice && w.done === null);
     $("wod-swap").hidden = !(w && w.me && w.live && w.choice && !w.swapped);
   }
 
@@ -1429,9 +1475,11 @@ function render() {
   if (s.buzz_on) {
     const z = s.buzz;
     if (z && z.id !== buzzId) { buzzId = z.id; msg("buzz-msg", ""); }
-    $("buzz-text").textContent = !z || z.done ? "Wacht op het volgende nummer." : z.me ? "Jij was de eerste. Zeg de titel hardop."
+    $("buzz-text").textContent = !z || z.done ? "Wacht op het volgende nummer." : z.me ? "Jij was de eerste. " + (z.type ? "Typ snel de titel." : "Zeg de titel hardop.")
       : z.who ? `${z.who} drukte als eerste.` : z.out ? "Fout geraden. Bij het volgende nummer mag je weer."
       : z.wait ? `Over ${z.wait} seconden mag je drukken.` : "Weet je de titel? Druk op de buzzer.";
+    const typ = !!(z && z.me && z.type && !z.done);
+    if ($("buzz-type").hidden === typ) { $("buzz-type").hidden = !typ; $("buzz-btn").hidden = typ; $("buzz-title").value = ""; if (typ) $("buzz-title").focus(); }
     $("buzz-btn").disabled = !z || z.done || !!z.who || z.out || z.wait > 0;
   }
 }
@@ -1501,7 +1549,7 @@ const Big = (() => {
   const which = s => { const o = (v, k) => v ? k : "", { round: r, year: y, buzz: z, nooit: n, trivia: t, wod: w, rad: d, tek: k } = s;
     return o(s.quiz_on && r && r.open && !r.done, "quiz") || o(s.year_on && y && y.open, "year") || o(s.buzz_on && z && !z.done && !z.out, "buzz") || o(s.nooit_on && n && n.open, "nooit")
       || o(s.trivia_on && t && t.open, "trivia") || o(s.wod_on && w && w.me && w.live, "wod") || o(s.rad_on && d && !d.spinning && (d.rule || mijn(d)), "rad") || o(s.tek_on && k && (k.phase === "draw" || (k.me && k.phase !== "done")), "tek")
-      || o(s.race_on && s.race && !s.race_in, "race") || o(s.pijl_on && s.pijl && !s.pijl_in, "pijl"); };
+      || o(s.race_on && s.race && !s.race_in, "race") || o(s.pijl_on && s.pijl && !s.pijl_in, "pijl") || o(s.next && !s.next.closed && (s.next.queued === null || s.next.queued === undefined), "next"); };
   const set = id => { if (on === id) return; if (on) $(on).classList.remove("vol"); const was = on; on = id; x.hidden = !id;
     if (id && !was && !(history.state && history.state.big)) history.pushState({ big: 1 }, "");   // so the phone's back button goes one step back, not off the page
     if (!id && !popped && history.state && history.state.big) history.back();
@@ -1648,6 +1696,13 @@ $("buzz-btn").onclick = async () => {
   try { const d = await post("buzz", { name }); msg("buzz-msg", d.msg, !d.ok); refresh(); }
   catch (e) { msg("buzz-msg", e.message, true); }
 };
+$("buzz-type").onsubmit = async e => {
+  e.preventDefault();
+  const text = $("buzz-title").value.trim();
+  if (!text) { $("buzz-title").focus(); return; }
+  try { const d = await post("buzz", { text }); msg("buzz-msg", d.msg, !d.ok); refresh(); }
+  catch (err) { msg("buzz-msg", err.message, true); }
+};
 for (const did of [true, false]) {
   $(did ? "nooit-yes" : "nooit-no").onclick = async () => {
     const name = needName("nooit-msg");
@@ -1690,6 +1745,7 @@ async function wodChoose(choice) {
 }
 $("wod-pick").onclick = e => { const b = e.target.closest("button[data-c]"); if (b) wodChoose(b.dataset.c); };
 $("wod-swap").onclick = () => wodChoose("swap");
+$("wod-self").onclick = e => { const b = e.target.closest("button[data-c]"); if (b) wodChoose(b.dataset.c); };
 // ---------- Tekenen en raden ----------
 // The paper of who draws. What the finger does goes into a log of strokes and undo's; the part the Hub hasn't got yet
 // follows it about three times a second, one request at a time, and the screens draw the same log (web/hub.js: Ink).

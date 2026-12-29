@@ -1,8 +1,43 @@
 {
-  "version": "6.1.8",
-  "title": "Wissel van bron",
-  "lead": "Kies je andere muziek, dan maken de schermen er een groot moment van.",
+  "version": "6.1.9",
+  "title": "Jullie kiezen",
+  "lead": "Stemmen vult nu het hele scherm, en de spellen spelen vanzelf door.",
   "releases": [
+    {
+      "version": "6.1.9",
+      "items": [
+        [
+          "vote",
+          "Stemmen op het hele scherm",
+          "Drie grote hoezen, 15 seconden om te stemmen, en de winnaar vliegt naar Hierna.",
+          "spellen"
+        ],
+        [
+          "grid-3x3",
+          "Nieuwe bingokaart",
+          "Op je telefoon met grote hoezen en een echte stempel, op het scherm met de laatste nummers.",
+          "spellen"
+        ],
+        [
+          "rocket",
+          "Spellen spelen vanzelf door",
+          "Kies Volgende ronde: meteen na elke ronde of elke 1 tot 30 minuten. Stoppen kan altijd.",
+          "spellen"
+        ],
+        [
+          "party-popper",
+          "Speel zelf mee als host",
+          "Zet Ik speel zelf mee aan. Het dashboard verklapt dan geen antwoorden meer.",
+          "spellen"
+        ],
+        [
+          "qr-code",
+          "Mooier op een staand scherm",
+          "De QR-codes hebben ook daar en bij de haard de nieuwe look, en het logo schijnt niet meer door meldingen heen.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.1.8",
       "items": [

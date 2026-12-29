@@ -43,6 +43,7 @@ class Pijl:
             self._solo("pijl")
         self.pijl_on = bool(on)
         self.pijl = None
+        self.pijl_next = 0.0
         return ""
 
     def pijl_phase(self, now=None) -> str:
@@ -86,6 +87,7 @@ class Pijl:
         go = now + READY_S
         self.pijl = {"id": uuid.uuid4().hex[:8], "go": go, "boom": go + random.uniform(MIN_S, MAX_S), "settled": False,
                      "players": {v: [self.names.get(v, "Gast"), 0] for v in here}}
+        self._plan("pijl", now)
         return ""
 
     def pijl_stop(self, voter: str, pijl_id: str) -> dict:

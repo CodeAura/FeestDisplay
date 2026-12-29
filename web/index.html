@@ -158,14 +158,10 @@
     background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: clamp(11px, min(2cqh, 2.7cqw), 23px); font-weight: 600; color: #fff; text-shadow: 0 .1em .3em #000d, 0 0 .9em #000a; }
   body.haardvol :is(#bingo, #rules, #yeargame) .ic { justify-self: center; align-self: center; width: 1.3em; height: 1.3em; color: var(--tint); }
   body.haardvol :is(#bingo, #rules, #yeargame) .lbl { margin: 0 .7em 0 1.8cqh; color: var(--tint); font-weight: 650; }
-  /* The vote takes the place of Hierna, on a dark card: there is a lot to read on it */
-  body.haardvol:not(.clean) #nextvote:not([hidden]) { grid-column: 1 / -1; order: 2; display: block; width: min(62cqh, 100%); box-sizing: border-box; margin: 1.6cqh 0 0; background: #120c0ae0; font-size: clamp(10px, min(1.9cqh, 2.4cqw), 21px); text-align: left; }
   /* Room for the lyrics and the stockings: a vote or a guest's message takes the place of the lines, a photo that of the vote */
-  body.haardvol:has(:is(#nextvote, #shout):not([hidden])) #song > :is(#bingo, #rules, #yeargame), body.haardvol:has(#shout.withphoto:not([hidden])) #song > #nextvote { display: none !important; }
+  body.haardvol:has(#shout:not([hidden])) #song > :is(#bingo, #rules, #yeargame) { display: none !important; }
   @container (max-aspect-ratio: 1/1) {
-    body.haardvol #nextvote .how { display: none; }
     body.haardvol:has(#wifi:not([hidden])) #song > :is(#bingo, #rules, #yeargame) { display: none !important; }
-    body.haardvol:has(#wifi:not([hidden])):has(#nextvote:not([hidden])) #lyrics { visibility: hidden; }
   }
   body.haardvol #credit { grid-column: 2; text-align: left; margin: 0; font-size: clamp(9px, 1.4cqh, 15px); }
   /* The QR codes: bigger, and under each one what it is for */
@@ -1376,7 +1372,6 @@
     <aside id="nextvote" class="game glass" hidden>
       <b><i data-icon="vote"></i><em>Stem het volgende nummer</em><span class="left"></span></b>
       <ol></ol>
-      <div class="how"><i data-icon="smartphone"></i><span>Stem op je telefoon: scan de QR-code</span><i data-icon="arrow-right"></i></div>
     </aside>
   </section>
   <section id="lyrics">

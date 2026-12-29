@@ -52,7 +52,9 @@ MSG_EVERY_S = 30       # one message per phone per this many seconds
 MSG_PENDING_MAX = 30   # waiting for the host; older ones drop off
 
 NEXT_OPTIONS = 3       # "Stem het volgende nummer": this many songs to choose from
-NEXT_VOTE_S = 20       # how long guests can vote; then the winner goes into the queue
+NEXT_VOTE_S = 15       # how long guests can vote, on the whole screen; then the winner goes into the queue
+NEXT_WAIT_S = 6        # the new song has its own entrance first
+NEXT_INTRO_S = 2.5     # and so has the vote: the title comes in large, then the 15 seconds run
 NEXT_QUEUE_LEFT_S = 25  # a short song: the vote closes at the latest when this much of it is left
 NEXT_POINTS = 10       # for every guest who voted for the winner
 
@@ -64,6 +66,7 @@ BUZZ_AFTER_S = 10      # "Snelle ronde": the buzzer opens this long after a song
 BUZZ_OPEN_S = 30       # then it stays open this long; nobody right: the title comes into view
 BUZZ_POINTS = 50       # the host says the title was right
 BUZZ_SHOW_S = 6        # "Goed!" on the screens
+BUZZ_TYPE_S = 15      # "Ik speel mee": the first one types the title within this time
 
 BINGO_SIZE = 4         # a 4 x 4 card
 BINGO_POINTS = (150, 100, 50)   # first, second, the rest
@@ -577,6 +580,8 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         self.tek_used = []
         self.tek_next = 0.0
         self.race_init()                     # the Pakjesrace, with Christmas only (sp_race.py)
+        for g in self.AUTO_GAMES:   # when the next round comes by itself
+            setattr(self, g + "_next", 0.0)
         self.pijl_init()                     # Vuurpijl op scherp, with New Year only (sp_pijl.py)
         # Rad van fortuin
         self.rad_on = False
@@ -605,17 +610,18 @@ class Party(sp_race.Race, sp_pijl.Pijl):
             a = (artist or "").split(",")[0].strip()
             if a:
                 self.artists[a] = self.artists.get(a, 0) + 1
-        if self.quiz_on and title:
+        if title and self._song_round("quiz"):
             now = time.time()
             self.round = {"id": secrets.token_hex(4), "title": title, "artist": artist, "start": now,
                           "until": now + QUIZ_GUESS_S, "reveal_until": now + QUIZ_GUESS_S + QUIZ_REVEAL_S,
                           "guesses": {}}
         else:
             self.round = None
-        self.set_year(self.year_on, title, year)
-        self.set_buzz(self.buzz_on, title)
+        self.set_year(self.year_on, title if title and self._song_round("year") else "", year)
+        self.set_buzz(self.buzz_on, title if title and self._song_round("buzz") else "")
         if self.bingo is not None and song_id:
             self.bingo["played"].add(song_id)
+            self._bingo_seen(song_id, title)
             if title:
                 self.bingo["played_titles"].add(_norm(title))
         if self.next_on:
@@ -737,6 +743,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
     def set_quiz(self, on: bool):
         if on and not self.quiz_on:
             self._solo("quiz")
+            self.quiz_next = 0.0   # the first round right away
         self.quiz_on = on
         if on:   # the vote shows songs that are about to play: no guessing then
             self.next_on, self.next = False, None
@@ -777,6 +784,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         now = time.time()
         if on and not self.year_on:
             self._solo("year")
+            self._plan("year", now)
         self.year_on = bool(on)
         self.yround = {"id": secrets.token_hex(4), "year": int(year or 0), "until": now + YEAR_GUESS_S,
                        "reveal_until": now + YEAR_GUESS_S + YEAR_REVEAL_S, "guesses": {}, "done": False} \
@@ -817,6 +825,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         now = time.time()
         if on and not self.buzz_on:
             self._solo("buzz")
+            self._plan("buzz", now)
         self.buzz_on = bool(on)
         self.buzz = {"id": secrets.token_hex(4), "title": title, "open_at": now + BUZZ_AFTER_S,
                      "close_at": now + BUZZ_AFTER_S + BUZZ_OPEN_S, "who": None, "out": set(), "ok": None} \
@@ -846,8 +855,25 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                                          else z["who"]["name"] + " was je voor.")}
         name = _clean(name, 24) or self.names.get(voter) or "Gast"
         self.names[voter] = name
-        z["who"] = {"voter": voter, "name": name}
-        return {"ok": True, "msg": "Jij was de eerste. Zeg de titel hardop."}
+        z["who"] = {"voter": voter, "name": name, "until": now + BUZZ_TYPE_S if self.cfg.get("host_plays") else 0}
+        return {"ok": True, "msg": "Jij was de eerste. " + ("Typ snel de titel." if z["who"]["until"] else "Zeg de titel hardop.")}
+
+    def buzz_answer(self, voter: str, text: str) -> dict:
+        """"Ik speel mee": nobody judges out loud, so the first one types the title and the Hub checks it."""
+        z = self.buzz
+        if not self.buzz_live() or not z["who"] or z["who"]["voter"] != voter or not z["who"].get("until"):
+            return {"ok": False, "msg": "Je bent nu niet aan de beurt."}
+        if not _clean(text, 80):
+            return {"ok": False, "msg": "Typ eerst de titel."}
+        right = _close(text, z["title"])
+        self.buzz_verdict(right)
+        return {"ok": right, "msg": f"Goed, +{BUZZ_POINTS} punten." if right else "Helaas. De anderen mogen weer drukken."}
+
+    def _buzz_tick(self, now):
+        """Typed nothing in time: wrong, and the buzzer opens again for the others."""
+        z = self.buzz
+        if self.buzz_on and z and z["who"] and z["who"].get("until") and now > z["who"]["until"] and not z["ok"]:
+            self.buzz_verdict(False)
 
     def buzz_verdict(self, ok: bool) -> bool:
         """The host: right (points, done for this song) or wrong (the buzzer opens again for the others)."""
@@ -1021,11 +1047,16 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         self.rad = None
         self.rad_next = 0.0
 
-    AUTO_MAX = 30   # "Automatisch" (rad, nooit, trivia, wod, tek): off (0), or every 1 to 30 minutes, per minute
+    AUTO_MAX = 30     # "Volgende ronde": 0 (the host starts it), DIRECT, or every 1 to 30 minutes, per minute
+    DIRECT = -1       # as soon as the round before it has left the screens
+    BREATH_S = 6      # ... and everyone had a moment
+    SONG_GAMES = ("quiz", "year", "buzz")   # a round belongs to a song: 0 is every song, minutes skip the songs in between
+    AUTO_GAMES = SONG_GAMES + ("rad", "nooit", "trivia", "wod", "tek", "race", "pijl", "bingo")
 
     def set_auto(self, game: str, mins) -> None:
         mins = int(mins or 0)
-        self.cfg[game + "_auto"] = mins if 0 <= mins <= self.AUTO_MAX else 0
+        low = 0 if game in self.SONG_GAMES else self.DIRECT
+        self.cfg[game + "_auto"] = mins if low <= mins <= self.AUTO_MAX else 0
         setattr(self, game + "_next", 0.0)   # the first one a full interval from now
 
     def set_rad_auto(self, mins) -> None:
@@ -1033,17 +1064,25 @@ class Party(sp_race.Race, sp_pijl.Pijl):
 
     def _plan(self, game: str, now: float) -> None:
         mins = int(self.cfg.get(game + "_auto", 0) or 0)
-        setattr(self, game + "_next", now + mins * 60 if mins else 0.0)
+        setattr(self, game + "_next", now + mins * 60 if mins > 0 else 0.0)
+
+    def _song_round(self, game: str) -> bool:
+        """A new song: does this game play a round on it? Every song, or once its minutes are over."""
+        now = time.time()
+        if not getattr(self, game + "_on") or now < getattr(self, game + "_next"):
+            return False
+        self._plan(game, now)
+        return True
 
     def _next_ms(self, game: str) -> int:
         """For the dashboard: when the next automatic round is due (0: off)."""
         nxt = getattr(self, game + "_next")
-        return int(nxt * 1000) if getattr(self, game + "_on") and self.cfg.get(game + "_auto") and nxt else 0
+        return int(nxt * 1000) if (self.bingo is not None if game == "bingo" else getattr(self, game + "_on")) and self.cfg.get(game + "_auto") and nxt else 0
 
     def _screen_busy(self, now) -> bool:
         """Something else fills the screen now: a quiz round, another game, a bingo or the winner."""
         s = self.screen(int(now * 1000)) or {}
-        return any(k in s for k in ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek", "race", "pijl", "winner")) or \
+        return self.voting(now) or any(k in s for k in ("quiz", "year", "buzz", "nooit", "trivia", "wod", "rad", "tek", "race", "pijl", "winner")) or \
             bool((s.get("bingo") or {}).get("show"))
 
     def games_auto(self, busy=False) -> bool:
@@ -1055,13 +1094,18 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         self._tek_settle(now)
         self.race_tick(now)
         self.pijl_tick(now)
+        self._buzz_tick(now)
+        self._bingo_again(now, busy)
         for game, go in (("rad", self.rad_spin), ("nooit", self.nooit_ask), ("trivia", self.trivia_ask),
-                         ("wod", self.wod_pick), ("tek", self.tek_pick)):
+                         ("wod", self.wod_pick), ("tek", self.tek_pick), ("race", self.race_start), ("pijl", self.pijl_start)):
             mins = int(self.cfg.get(game + "_auto", 0) or 0)
             if not (getattr(self, game + "_on") and mins):
                 continue
+            if mins == self.DIRECT and (busy or self._screen_busy(now)):
+                setattr(self, game + "_next", 0.0)   # the wait starts once the screens are free
+                continue
             if not getattr(self, game + "_next"):
-                setattr(self, game + "_next", now + mins * 60)
+                setattr(self, game + "_next", now + (self.BREATH_S if mins == self.DIRECT else mins * 60))
                 continue
             if now < getattr(self, game + "_next") or busy or self._screen_busy(now) or \
                     (game == "rad" and len(self.rad_players(now)) < 2):
@@ -1247,6 +1291,9 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                 return {"ok": False, "msg": "Je kunt maar één keer wisselen."}
             w["swapped"], w["text"] = True, self._wod_card(w["choice"])
             return {"ok": True, "msg": "Gewisseld. Deze moet je doen."}
+        if choice in ("done", "skip") and w["choice"] and not w["done"] and self.cfg.get("host_plays"):
+            self.wod_verdict(choice == "done")   # "Ik speel mee": who did it says so
+            return {"ok": True, "msg": f"Goed gedaan, +{WOD_POINTS} punten." if choice == "done" else "Overgeslagen."}
         if choice not in ("truth", "dare") or w["choice"]:
             return {"ok": False, "msg": "Je hebt al gekozen."}
         w.update(choice=choice, text=self._wod_card(choice), until=now + WOD_DO_S)
@@ -1582,7 +1629,10 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         """The message on the screens now; the next approved one when its time is up."""
         if self.msg_now and now >= self.msg_now["until"]:
             self.msg_now = None
-        if not self.msg_now and self.shown:
+        elif self.msg_now and self.voting(now):   # the vote comes first: this message gets its full time after it
+            self.shown.insert(0, {k: v for k, v in self.msg_now.items() if k != "until"})
+            self.msg_now = None
+        if not self.msg_now and self.shown and not self.voting(now):   # the vote has the whole screen: messages wait
             m = self.shown.pop(0)
             self.msg_now = dict(m, until=now + MSG_SHOW_S)
         return self.msg_now
@@ -1676,6 +1726,9 @@ class Party(sp_race.Race, sp_pijl.Pijl):
             if t.get("id") and t.get("uri") and t.get("title") and t["id"] not in seen:
                 seen.add(t["id"])
                 pool.append({k: str(t.get(k, ""))[:200] for k in ("id", "uri", "title", "artist")})
+                art = str(t.get("art") or "")   # for the screens' vote card; only a picture on the web
+                if art.startswith("https://") and len(art) <= 300:
+                    pool[-1]["art"] = art
         self.pool, self.pool_name = pool, _clean(name, 80)
         self.next_recent = []
         if self.next_on:
@@ -1703,7 +1756,12 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         self.next_recent = (self.next_recent + [t["id"] for t in options])[-max(NEXT_OPTIONS, len(self.pool) // 2):]
         self.next = {"id": secrets.token_hex(4), "song": self.song, "options": options, "votes": {}, "queued": None,
                      "closed": False,   # closed: the time is up (with or without a winner)
-                     "until": time.time() + NEXT_VOTE_S}
+                     "start": time.time() + NEXT_WAIT_S, "until": time.time() + NEXT_WAIT_S + NEXT_INTRO_S + NEXT_VOTE_S}
+
+    def voting(self, now=None) -> bool:
+        """The vote on the next song fills the screens now."""
+        n, now = self.next, now or time.time()
+        return bool(self.next_on and n and not n.get("closed") and n.get("start", 0) <= now < n.get("until", 0))
 
     def next_vote(self, voter: str, name: str, i: int) -> dict:
         n = self.next
@@ -1731,7 +1789,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
         if not self.next_on or not n or n.get("closed") or n["song"] != self.song:
             return None
         if left_s > NEXT_QUEUE_LEFT_S and time.time() < n.get("until", 0):
-            return None   # still voting: 60 seconds, or until shortly before the end of a short song
+            return None   # still voting: 15 seconds, or until shortly before the end of a short song
         n["closed"] = True             # the vote is over: off the screens, also when nobody voted
         if not n["votes"]:
             return None
@@ -1752,13 +1810,29 @@ class Party(sp_race.Race, sp_pijl.Pijl):
             if len(self.pool) < need:
                 return f"Kies eerst een afspeellijst met minstens {need} nummers (nu {len(self.pool)})."
             self._solo("bingo")
+            self.bingo_next = 0.0
             self.bingo = {"id": secrets.token_hex(4), "played": set(), "played_titles": set(), "cards": {},
-                          "winners": [], "show": None}
+                          "winners": [], "show": None, "covers": []}
             if self.song:
                 self.bingo["played"].add(self.song)   # what plays now counts
+                self._bingo_seen(self.song)
         else:
             self.bingo = None
         return ""
+
+    def _bingo_seen(self, song_id: str, title: str = "") -> None:
+        """A song from the playlist came by: its cover falls into the card on the screens (the last 16)."""
+        t = next((t for t in self.pool if t["id"] == song_id or title and _norm(t["title"]) == _norm(title)), None)
+        seen = self.bingo.setdefault("covers", [])
+        if t and t["id"] not in [c[0] for c in seen]:
+            self.bingo["covers"] = (seen + [(t["id"], t.get("art", ""))])[-16:]
+
+    def _bingo_again(self, now, busy) -> None:
+        """New cards by themselves after the first bingo: right away, or some minutes later (a second and third may follow)."""
+        b = self.bingo
+        if b and b["winners"] and self.cfg.get("bingo_auto") and now >= max(self.bingo_next, b["show"]["until"]) \
+                and not busy and not self._screen_busy(now):
+            self.set_bingo(True)
 
     def _played(self, t) -> bool:
         b = self.bingo
@@ -1778,14 +1852,19 @@ class Party(sp_race.Race, sp_pijl.Pijl):
             return {"ok": True, "msg": "Je had al bingo."}
         card = self._card(voter)
         marked = [self._played(t) for t in card]
-        if not any(all(marked[c] for c in line) for line in _lines(BINGO_SIZE)):
+        row = next((line for line in _lines(BINGO_SIZE) if all(marked[c] for c in line)), None)
+        if not row:
             return {"ok": False, "msg": "Nog geen bingo: je hebt een hele rij, kolom of diagonaal nodig."}
         name = _clean(name, 24) or self.names.get(voter) or "Gast"
         self.names[voter] = name
         rank = len(b["winners"]) + 1
         pts = BINGO_POINTS[min(rank, len(BINGO_POINTS)) - 1]
         b["winners"].append({"voter": voter, "name": name})
-        b["show"] = {"name": name, "rank": rank, "until": time.time() + BINGO_SHOW_S}
+        b.setdefault("won_at", time.time())
+        if rank == 1 and self.cfg.get("bingo_auto"):
+            self.bingo_next = time.time() + max(BINGO_SHOW_S + self.BREATH_S, 60 * self.cfg["bingo_auto"])
+        b["show"] = {"name": name, "rank": rank, "until": time.time() + BINGO_SHOW_S,
+                     "row": [{"title": card[c]["title"], "art": card[c].get("art", "")} for c in row]}
         total = self.add_points(voter, name, pts, "bingo")
         return {"ok": True, "msg": f"Bingo! Je bent nummer {rank}: +{pts} punten.", "pts": total}
 
@@ -1910,7 +1989,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                 out["buzz"] = {"id": z["id"], "phase": "ok", "name": z["ok"]["name"], "title": z["title"], "pts": BUZZ_POINTS}
             elif self.buzz_live(now):
                 out["buzz"] = {"id": z["id"], "phase": "who" if z["who"] else "open" if now >= z["open_at"] else "wait",
-                               "name": z["who"]["name"] if z["who"] else "", "open_at": int(z["open_at"] * 1000),
+                               "name": z["who"]["name"] if z["who"] else "", "type": bool(z["who"] and z["who"].get("until")), "open_at": int(z["open_at"] * 1000),
                                "until": int(z["close_at"] * 1000)}
         m = self._message_now(time.time())
         if m:
@@ -1918,17 +1997,17 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                           "host": m.get("voter") == "host", "co": 2 if m.get("voter") == "host" else sp_hosts.stars(self.cfg).get(m.get("voter"), 0), "queue": len(self.shown)}   # how many still wait for the screen after this one
         # "Stem het volgende nummer": the screens show the three songs and the votes; voting is on the guest page.
         n = self.next
-        if self.next_on and n:
+        if self.next_on and n and now >= n.get("start", 0):
             out["next"] = {"id": n["id"], "queued": n["queued"], "closed": bool(n.get("closed")),
                            "until": int(n.get("until", 0) * 1000),
-                           "options": [{"title": t["title"], "artist": t["artist"], "votes": c}
+                           "options": [{"title": t["title"], "artist": t["artist"], "art": t.get("art", ""), "votes": c}
                                        for t, c in zip(n["options"], self._counts())]}
         b = self.bingo
         if b:
             out["bingo"] = {"id": b["id"], "played": sum(1 for t in self.pool if self._played(t)),
-                            "players": len(b["cards"]), "winners": len(b["winners"])}
+                            "players": len(b["cards"]), "winners": len(b["winners"]), "covers": [c[1] for c in b.get("covers", [])]}
             if b["show"] and now < b["show"]["until"]:
-                out["bingo"]["show"] = {"name": b["show"]["name"], "rank": b["show"]["rank"],
+                out["bingo"]["show"] = {"name": b["show"]["name"], "rank": b["show"]["rank"], "row": b["show"].get("row", []),
                                         "until": int(b["show"]["until"] * 1000)}
         d = self.rad
         if self.rad_on and d and now < d["land"] + RAD_SHOW_S:
@@ -2009,7 +2088,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                            "mine": y["guesses"].get(voter), "year": y["year"] if now >= y["until"] else None}
         z = self.buzz
         if self.buzz_on and z:
-            out["buzz"] = {"id": z["id"], "wait": max(0, int(z["open_at"] - now + 0.99)), "done": not self.buzz_live(now),
+            out["buzz"] = {"id": z["id"], "type": bool(z["who"] and z["who"].get("until")), "wait": max(0, int(z["open_at"] - now + 0.99)), "done": not self.buzz_live(now),
                            "who": z["who"]["name"] if z["who"] else "", "me": bool(z["who"] and z["who"]["voter"] == voter),
                            "out": voter in z["out"]}
         out["year_on"], out["buzz_on"] = self.year_on, self.buzz_on
@@ -2051,7 +2130,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
             w = self.wod
             out["wod_in"] = voter in self.wod_in
             out["wod"] = {"id": w["id"], "name": w["name"], "me": w["voter"] == voter, "choice": w["choice"],
-                          "text": w["text"], "swapped": w["swapped"], "live": self.wod_live(now),
+                          "text": w["text"], "swapped": w["swapped"], "live": self.wod_live(now), "self": bool(self.cfg.get("host_plays")),
                           "left": max(0, int(w["until"] - now + 0.99)),
                           "done": w["done"]["ok"] if w["done"] else None} if w else None
         out.update(self.race_guest(voter, now))
@@ -2070,20 +2149,20 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                           "word": t["word"] if me or phase == "done" else "", "hint": self._tek_hint(now) if phase == "draw" else "",
                           "mine": next((p for v, _, p in t["right"] if v == voter), None)} if phase else None
         n = self.next
-        if self.next_on and n:
+        if self.next_on and n and now >= n.get("start", 0):
             out["next"] = {"id": n["id"], "queued": n["queued"], "closed": bool(n.get("closed")), "mine": n["votes"].get(voter),
                            "left": max(0, int(n.get("until", 0) - time.time() + 0.99)),
-                           "options": [{"title": t["title"], "artist": t["artist"], "votes": c}
+                           "options": [{"title": t["title"], "artist": t["artist"], "art": t.get("art", ""), "votes": c}
                                        for t, c in zip(n["options"], self._counts())]}
         b = self.bingo
         if b:
             out["bingo"] = {"id": b["id"], "size": BINGO_SIZE, "won": any(w["voter"] == voter for w in b["winners"]),
-                            "card": [{"title": t["title"], "artist": t["artist"], "played": self._played(t)}
+                            "card": [{"title": t["title"], "artist": t["artist"], "art": t.get("art", ""), "played": self._played(t)}
                                      for t in self._card(voter)]}
         return out
 
     def admin(self) -> dict:
-        b = self.bingo
+        b, plays = self.bingo, bool(self.cfg.get("host_plays"))   # the host plays along: no answers before the time is up
         return {"upnext": self.cfg.get("upnext", 3), "lyric_delay": self.cfg.get("lyric_delay", 0), "decor": self.cfg.get("decor", "auto"), "yearclock": self.cfg.get("yearclock", True), "rockets": bool(self.cfg.get("rockets")), "fire_on": bool(self.cfg.get("fire_on")), "fire_sound": self.cfg.get("fire_sound", True),
                 "fire_socks": self.cfg.get("fire_socks", True), "fire_logs": self.cfg.get("fire_logs", True), "fire_full": bool(self.cfg.get("fire_full")),
                 "lyrics_on": self.cfg.get("lyrics_on", True), "reveal_on": self.cfg.get("reveal_on", True),
@@ -2126,11 +2205,9 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                 "trivia_own": self.cfg.get("trivia_own", []),
                 "rad_own": self.cfg.get("rad_own", []), "rad_own_only": bool(self.cfg.get("rad_own_only")),
                 "rad_on": self.rad_on, "rad_players": len(self.rad_players()),
-                "rad_auto": int(self.cfg.get("rad_auto", 0) or 0),
-                "rad_next": self._next_ms("rad"),
-                "nooit_auto": int(self.cfg.get("nooit_auto", 0) or 0), "nooit_next": self._next_ms("nooit"),
-                "wod_auto": int(self.cfg.get("wod_auto", 0) or 0), "wod_next": self._next_ms("wod"),
-                "trivia_auto": int(self.cfg.get("trivia_auto", 0) or 0), "trivia_next": self._next_ms("trivia"),
+                "host_plays": plays, "secret": plays and self.hides_song(),
+                **{g + "_auto": int(self.cfg.get(g + "_auto", 0) or 0) for g in self.AUTO_GAMES},
+                **{g + "_next": self._next_ms(g) for g in self.AUTO_GAMES},
                 "rad": {"name": self.rad["name"], "what": self.rad["outs"][self.rad["oi"]][1],
                         "spinning": time.time() < self.rad["land"]} if self.rad_on and self.rad else None,
                 "rad_rules": self.rad_rules,
@@ -2140,7 +2217,7 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                 if self.nooit_on and self.nooit else None,
                 "trivia_on": self.trivia_on,
                 "trivia": {"q": self.trivia["q"], "open": time.time() < self.trivia["until"], "n": len(self.trivia["answers"]),
-                           "right": self._trivia_right(),
+                           "right": None if plays and time.time() < self.trivia["until"] else self._trivia_right(),
                            **({} if time.time() < self.trivia["until"] else {"answers": self._trivia_result()})}
                 if self.trivia_on and self.trivia else None,
                 "wod_on": self.wod_on,
@@ -2150,7 +2227,6 @@ class Party(sp_race.Race, sp_pijl.Pijl):
                 if self.wod_on and self.wod else None,
                 **self.race_admin(), **self.pijl_admin(),
                 "tek_on": self.tek_on, "tek_players": len(self.tek_here()),
-                "tek_auto": int(self.cfg.get("tek_auto", 0) or 0), "tek_next": self._next_ms("tek"),
                 # Not the word: the host plays along.
                 "tek": {"name": self.tek["name"], "phase": self.tek_phase(), "n": len(self.tek["right"])} if self.tek_phase() else None,
                 "next_on": self.next_on,
