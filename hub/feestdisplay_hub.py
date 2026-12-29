@@ -425,7 +425,7 @@ class Hub:
                                           and not self.cfg.get("clean") and not self._near_midnight())
                     if self.cfg.get("pilot_on"):
                         if e and e.get("phase") == "thanks":   # the party is over
-                            self.party.pilot_set(False)
+                            self.party.pilot_set(False, tell=False)
                             self._save()
                         self.party.pilot_tick(full or self._near_midnight(), bool(played and played.get("title") and played.get("playing")), self.party.can_vote())
                     self._rules_tick(busy)

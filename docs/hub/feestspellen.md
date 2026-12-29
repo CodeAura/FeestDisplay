@@ -29,7 +29,7 @@ Zet boven de spellen **Ik speel zelf mee** aan als je als host ook wilt meedoen.
 
 ## Automodus: de Hub kiest de spellen
 
-Wil je er tijdens het feest geen omkijken naar hebben, zet dan boven de spellen de schakelaar **Automodus** aan (standaard uit). Op de schermen staat dan kort **Automatische modus aan**. De Hub start een spel, speelt een paar rondes, stopt het en wacht daarna even. Het volgende spel is altijd een ander. Na elke drie spellen staat de tussenstand op de schermen.
+Wil je er tijdens het feest geen omkijken naar hebben, zet dan boven de spellen de schakelaar **Automodus** aan (standaard uit). Op de schermen staat dan 10 seconden **Automatische modus aan**. Zet je hem uit, dan staat er 5 seconden **Automatische modus uit**. De Hub start een spel, speelt een paar rondes, stopt het en wacht daarna even. Het volgende spel is altijd een ander. Na elke drie spellen staat de tussenstand op de schermen.
 
 - **Hoe vaak een spel**: 25, 12 of 5 minuten rust tussen twee spellen. Bij meer spellen duurt elk spel ook wat langer.
 - **Welke spellen mogen**: vink aan wat je leuk vindt. De snelle ronde en Waarheid of durven staan eerst uit. Stem het volgende nummer kan ook, met een afspeellijst. Muziekbingo start je zelf.

@@ -2032,8 +2032,9 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
 
     def screen(self, now_ms: int):
         out, now = {}, now_ms / 1000
-        if self.cfg.get("pilot_on") and now - self.cfg.get("pilot_since", 0) < 60:   # just switched on: the screens say so
-            out["auto"] = int(self.cfg["pilot_since"] * 1000)
+        told = self.pilot_told
+        if told and now - told["at"] < 60:   # the host just switched the Automodus: the screens say so
+            out["auto"] = {"on": told["on"], "at": int(told["at"] * 1000)}
         if self.cfg.get("emo_on"):
             out["emo"] = {"n": self.emo_n, "set": EMOJI, "items": [e[:2] for e in self.emo if now - e[2] < EMO_KEEP_S]}
         if self.mile and now - self.mile["at"] < self.MILE_SHOW_S:

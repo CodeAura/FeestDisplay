@@ -1,8 +1,19 @@
 {
-  "version": "6.2.0",
-  "title": "Automodus",
-  "lead": "Zet het aan en de Hub neemt je werk over: hij kiest de spellen en keurt verzoeknummers goed.",
+  "version": "6.2.1",
+  "title": "Aan en uit",
+  "lead": "De melding van de Automodus blijft niet meer staan.",
   "releases": [
+    {
+      "version": "6.2.1",
+      "items": [
+        [
+          "automodus",
+          "Melding van de Automodus",
+          "De melding op het scherm bleef soms staan als je de Automodus uitzette. Nu gaat hij altijd weg, en zie je ook kort dat hij uit is.",
+          "spellen"
+        ]
+      ]
+    },
     {
       "version": "6.2.0",
       "items": [

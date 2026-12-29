@@ -80,6 +80,7 @@ assert p.screen(int(clock[0] * 1000))["auto"]                 # the island says 
 clock[0] += 61
 assert "auto" not in (p.screen(int(clock[0] * 1000)) or {})
 p.pilot_set(False)
+assert p.screen(int(clock[0] * 1000))["auto"]["on"] is False   # ... and that it went off
 p.pilot_set(True)
 assert p.screen(int(clock[0] * 1000))["auto"]
 assert not evening(p, 1800, guests={}) and not evening(p, 900, guests=list(GUESTS)[:1]) and p.pilot_why == "guests"
@@ -119,7 +120,7 @@ assert not evening(p, 1800) and p.next_on                  # the host's own vote
 p = party()
 clock[0] += 17 * 3600
 evening(p, 2)
-assert not p.cfg["pilot_on"]                               # a Hub that stays on: not the next day
+assert not p.cfg["pilot_on"] and "auto" not in (p.screen(int(clock[0] * 1000)) or {})   # not the next day, quietly
 p = party(pilot_games=["buzz"])
 evening(p, 300)
 assert p.judges_itself() and p.admin()["self_judge"] and not p.admin()["host_plays"]

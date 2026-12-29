@@ -35,17 +35,20 @@ class Pilot:
         self.cfg.setdefault("pilot_on", False)
         self.cfg.setdefault("pilot_level", "normal")
         self.cfg.setdefault("pilot_games", list(DEFAULT))
+        self.pilot_told = None                                 # {on, at}: just switched by the host
         self.pilot_game = ""                                   # the game the Hub started, while it is on
         self.pilot_from, self.pilot_n, self.pilot_id, self.pilot_free = 0.0, 0, "", 0.0
         self.pilot_at = time.time() + FIRST_S                  # when the next one may start
         self.pilot_last, self.pilot_count, self.pilot_done, self.pilot_why = "", {}, 0, ""
 
     # ---------- the host ----------
-    def pilot_set(self, on: bool):
+    def pilot_set(self, on: bool, tell=True):
+        """tell: the host did it, so the screens say it for a moment."""
         if bool(on) == bool(self.cfg.get("pilot_on")):
             return
         self.cfg["pilot_on"], self.cfg["pilot_since"] = bool(on), time.time()
         self.pilot_at, self.pilot_why = time.time() + FIRST_S, ""
+        self.pilot_told = {"on": bool(on), "at": time.time()} if tell else None
         if not on:
             self._pilot_stop()
 
@@ -132,7 +135,7 @@ class Pilot:
         if not self.cfg.get("pilot_on"):
             return
         if now - self.cfg.get("pilot_since", now) > FORGET_S:
-            return self.pilot_set(False)
+            return self.pilot_set(False, tell=False)
         rest = LEVELS.get(self.cfg.get("pilot_level"), LEVELS["normal"]) * 60
         here = sum(1 for t in self.guests_seen.values() if now - t < self.GUEST_ACTIVE_S)
         g = self.pilot_game
