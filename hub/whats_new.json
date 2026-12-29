@@ -1,8 +1,37 @@
 {
-  "version": "6.1.10",
-  "title": "Gelukkig nieuwjaar",
-  "lead": "Een nieuwjaarswens op je scherm, en alles loopt soepeler op Android TV.",
+  "version": "6.1.11",
+  "title": "Tel maar af",
+  "lead": "Een versierde klok naar nieuwjaar, en alles past nu op elk schermformaat.",
   "releases": [
+    {
+      "version": "6.1.11",
+      "items": [
+        [
+          "timer",
+          "Nieuwe klok naar nieuwjaar",
+          "Hij telt af in dagen, en de laatste 24 uur in uren, minuten en seconden. Met een vonkje langs de rand, sterretjes en klein vuurwerk.",
+          "sfeer"
+        ],
+        [
+          "sparkles",
+          "Welkomstshow hersteld",
+          "Het logo zakt niet meer over de tekst.",
+          "sfeer"
+        ],
+        [
+          "monitor",
+          "Past op elk scherm",
+          "Alle spellen, thema's en shows zijn nagelopen op 16:10, 4:3, staand en extra breed.",
+          "overzicht"
+        ],
+        [
+          "rocket",
+          "Meteen de nieuwe look",
+          "Bij het laden zie je de oude look niet meer even voorbijkomen.",
+          "overzicht"
+        ]
+      ]
+    },
     {
       "version": "6.1.10",
       "items": [

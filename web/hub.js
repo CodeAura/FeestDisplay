@@ -211,15 +211,17 @@ const Hub = (() => {
     el.hidden = left <= 0;
     if (left <= 0) return;
     ycTimer = setTimeout(ycTick, ms - (left - 1) * 1000 + 15);   // right on the next second
-    const parts = [[Math.floor(left / 86400), left < 172800 ? "dag" : "dagen"], [Math.floor(left / 3600) % 24, "uur"], [Math.floor(left / 60) % 60, "min"], [left % 60, "sec"]];
-    while (parts.length > 2 && !parts[0][0]) parts.shift();   // no "0 dagen" on the last day
-    const t = el.querySelector(".t"), title = `Aftellen naar ${yc.year}`, small = el.querySelector("small");
+    const days = Math.floor(left / 86400);   // days as long as there are any; the last 24 hours count down in hours, minutes and seconds
+    const parts = days ? [[days, days === 1 ? "dag" : "dagen"]] : [[Math.floor(left / 3600), "uur"], [Math.floor(left / 60) % 60, "min"], [left % 60, "sec"]];
+    while (parts.length > 1 && !parts[0][0]) parts.shift();   // no "0 uur" in the last hour
+    el.classList.toggle("dagen", !!days);
+    const t = el.querySelector(".t"), title = "Nieuwjaar over", small = el.querySelector("small");
     if (small.textContent !== title) small.textContent = title;
     if (t.children.length !== parts.length) t.innerHTML = parts.map(() => `<div class="u"><b></b><span></span></div>`).join("");   // the last one: the seconds, see index.html
     el.style.setProperty("--run", (60 - left % 60) % 60 / 60);   // the line underneath: how far this minute is
     const still = document.body.classList.contains("lite");
     parts.forEach(([n, unit], i) => {
-      const b = t.children[i].firstChild, s = unit[0] === "d" ? String(n) : String(n).padStart(2, "0");   // 8 : 04 : 09 : 31
+      const b = t.children[i].firstChild, s = String(n);   // 2 dagen 11 uur 9 min 5 sec
       if (b.dataset.n === s) return;
       const was = b.dataset.n || "";
       b.dataset.n = s;

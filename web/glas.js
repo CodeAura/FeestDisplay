@@ -80,8 +80,14 @@ const css = document.createElement("style"); css.textContent = `
  .schok { position: fixed; width: 40cqh; height: 40cqh; margin: -20cqh; border-radius: 50%; border: 1cqh solid #fff; opacity: 0; z-index: 9003; pointer-events: none; }
 
 `; document.head.append(css);
-let hoogte = innerHeight / 100; addEventListener("resize", () => { hoogte = innerHeight / 100; });   // kept: asking the browser each time makes it lay out the page
-const H = () => hoogte, IR = () => !$("#isle").classList.contains("klok") ? 7.2 : innerWidth > innerHeight ? 11.6 : 8, IB = () => $("#isle").classList.contains("klok") ? Math.min(82 * H(), innerWidth * .94) : 40 * H(); let msg = "";
+/* Screens of about 16:10 (most laptops, Macs) are high for their width, so everything came out large. Every size is a part of the
+   body's inside (cqh, cqw): a rim round it makes it all a little smaller, while whatever fills the screen still does. */
+/* Less wide than that, and the island would lie over the cover: the cover gets a little smaller and the column stands lower. */
+css.textContent += ` @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 155/100) { body:not(.haardvol) #stage#stage { padding-top: 9cqh !important; } body:not(.haardvol) #song #stapel#stapel { width: 31cqh; height: 31cqh; } #quiz#quiz .card:not(.tek) > .q { font-size: 3.3cqh; left: 3.6cqw; } } @media (max-aspect-ratio: 1/1) { #quiz#quiz .card:not(.tek) > .q { font-size: min(2.9cqh, 5.4cqw); max-width: 88cqw; white-space: nowrap; } }`;
+const laptop = matchMedia("(min-aspect-ratio: 3/2) and (max-aspect-ratio: 17/10)"), meet = () => innerHeight / 100 * (laptop.matches ? .94 : 1);
+css.textContent += ` @media (min-aspect-ratio: 3/2) and (max-aspect-ratio: 17/10) { body { padding: 3vh 3vw; } #stage { width: 100vw; height: 100vh; margin: -3vh -3vw; } #nine .ecg, #reveal .juice .ecg { width: 100vw; } }`;
+let hoogte = meet(); addEventListener("resize", () => { hoogte = meet(); });   // kept: asking the browser each time makes it lay out the page
+const H = () => hoogte, IR = () => !$("#isle").classList.contains("klok") ? 7.2 : innerWidth > innerHeight ? 7.2 : 6.4, IB = () => $("#isle").classList.contains("klok") ? (innerWidth > innerHeight ? Math.min(($("#yearclock.dagen") ? 54 : 67) * H(), innerWidth * .94) : innerWidth * .74) : 40 * H(); let msg = "";
 const ruit = document.createElement("div"); ruit.className = "ruit"; $("#cover").before(ruit); ["#djmode", "#cover", "#title", "#artist", "#bar"].forEach(q => { const e = $("#song > " + q); if (e) ruit.append(e); });
 /* moving colours, taken from the cover itself */
 const mesh = document.createElement("canvas"); mesh.id = "mesh"; mesh.width = 96; mesh.height = 54; const vig = document.createElement("div"); vig.id = "vig"; document.body.prepend(mesh, vig);
@@ -549,10 +555,10 @@ css.textContent += ` #nachtdoek { position: fixed; inset: 0; z-index: 8995; opac
  #decor-ny .rays { display: none !important; } #decor-ny .ring circle:first-child { stroke: #ffffff52; stroke-width: 2.4; stroke-dasharray: .9 4.022; } #decor-ny .ring .left { stroke-width: 2.4; stroke-linecap: butt; }
  #decor-ny :is(.wait b, .say b, .year span) { background: linear-gradient(#fff 12%, var(--ny, #ffd166) 78%); -webkit-background-clip: text; background-clip: text; color: transparent !important; text-shadow: none; padding: 0 .06em; } #decor-ny.three .say b { background: none; color: #fff !important; }`;
 /* each figure rolls inside its own box: the old one up and gone before the new one stands, so two never show through each other */
-css.textContent += ` #isle#isle.klok { height: 11.6cqh; border-radius: 5.8cqh; width: min(76cqh, 94cqw); } #isle.klok .home { padding: 0 3.4cqh; } #isle.klok .home img { height: 3.8cqh; } #isle#isle #yearclock .t { gap: 2.8cqh; align-items: stretch; }
- #isle#isle #yearclock .u { flex-direction: column; align-items: center; justify-content: center; gap: .1cqh; min-width: 7.4cqh !important; font-size: 1.95cqh; font-weight: 600; color: #ffffffc9; } #isle#isle #yearclock .u b { font-size: 7cqh !important; min-width: 0; letter-spacing: 0; line-height: 1.02; font-weight: 780; } #isle#isle #yearclock#yearclock .u:last-child :is(b, u) { color: color-mix(in oklab, var(--m1) 38%, #fff) !important; -webkit-text-fill-color: color-mix(in oklab, var(--m1) 38%, #fff) !important; } body.nine #isle#isle #yearclock#yearclock .u:last-child :is(b, u) { color: #c4a5ff !important; -webkit-text-fill-color: #c4a5ff !important; }
+css.textContent += ` #isle#isle.klok { height: 7.2cqh; border-radius: 3.6cqh; width: min(67cqh, 94cqw); } #isle#isle.klok:has(#yearclock.dagen) { width: min(54cqh, 94cqw); } #isle .home > #yearclock#yearclock#yearclock:not([hidden]) { display: flex !important; align-items: baseline; gap: .9cqh; } #isle#isle #yearclock#yearclock > small { display: block !important; font-size: 2.3cqh; font-weight: 600; line-height: 1.1; letter-spacing: 0; white-space: nowrap; color: #ffffffd9; background: none; -webkit-text-fill-color: currentColor; text-shadow: none; } #isle#isle #yearclock#yearclock > small::before, #isle#isle #yearclock#yearclock > small::after { content: none; } #isle.klok .home { padding: 0 3.4cqh; } #isle.klok .home img { height: 3.8cqh; } #isle#isle #yearclock .t { gap: 1cqh; align-items: baseline; white-space: nowrap; }
+ #isle#isle #yearclock .u { align-items: baseline; gap: .5cqh; min-width: 0 !important; font-size: 2.3cqh; font-weight: 600; color: #ffffffd9; } #isle#isle #yearclock .u b { font-size: 2.3cqh !important; min-width: 0; letter-spacing: 0; line-height: 1.02; font-weight: 780; } #isle#isle #yearclock#yearclock .u:last-child :is(b, u) { color: color-mix(in oklab, var(--m1) 38%, #fff) !important; -webkit-text-fill-color: color-mix(in oklab, var(--m1) 38%, #fff) !important; } body.nine #isle#isle #yearclock#yearclock .u:last-child :is(b, u) { color: #c4a5ff !important; -webkit-text-fill-color: #c4a5ff !important; }
  #isle#isle #yearclock .u i { display: inline-block; overflow: hidden; width: .64em; text-align: center; } #isle#isle #yearclock .u u.out { animation: ycweg .22s cubic-bezier(.5, 0, .9, .5) both !important; } #isle#isle #yearclock .u u.in { animation: ycin .34s .1s cubic-bezier(.2, .9, .25, 1) both !important; } @keyframes ycweg { to { transform: translateY(-100%); } } @keyframes ycin { from { transform: translateY(105%); } }
- @media (max-aspect-ratio: 1/1) { #isle#isle.klok { height: 8cqh; border-radius: 4cqh; } #isle.klok .home { padding: 0 2cqw 0 4cqw; } #isle.klok .home img { height: 4.6cqw; } #isle#isle #yearclock .t { gap: 2.4cqw; } #isle#isle #yearclock .u { min-width: 11cqw !important; font-size: 2.4cqw; } #isle#isle #yearclock .u b { font-size: 8.4cqw !important; } }
+ @media (max-aspect-ratio: 1/1) { #isle#isle.klok { height: 6.4cqh; border-radius: 3.2cqh; width: 74cqw; } #isle#isle.klok:has(#yearclock.dagen) { width: 74cqw; } #isle .home > #yearclock#yearclock#yearclock:not([hidden]) { flex-direction: column; align-items: flex-end; align-self: center; gap: .7cqw; } #isle .home > #yearclock#yearclock#yearclock.dagen:not([hidden]) { flex-direction: row; align-items: baseline; gap: 1cqw; } #isle#isle #yearclock#yearclock > small { font-size: 2.4cqw; line-height: 1; margin: 0; } #isle#isle #yearclock .t { line-height: 1; } #isle#isle #yearclock#yearclock.dagen > small { font-size: 3.1cqw; } #isle#isle #yearclock.dagen .u, #isle#isle #yearclock.dagen .u b { font-size: 3.1cqw !important; } #isle.klok .home { padding: 0 4.4cqw 0 4cqw; } #isle.klok .home img { height: 4.6cqw; } #isle#isle #yearclock .t { gap: 1cqw; } #isle#isle #yearclock .u { gap: .6cqw; font-size: 3.3cqw; } #isle#isle #yearclock .u b { font-size: 3.3cqw !important; } }
  #stage, #corner { transition: opacity .6s; } #lyrics { transition: opacity .6s; } body.samen :is(#stage, #corner) { opacity: 0 !important; } body.gastvuur #lyrics#lyrics { opacity: .1 !important; }`;   /* the guests' names in the sky get the room */
 /* the QR card during a game: a viewfinder round the code, and one clear line */
 $$("#corner .qrcard").forEach(c => { c.insertAdjacentHTML("beforeend", `<div class="speel"><b>Speel mee</b><small>Scan met je camera</small></div>`); $(".code", c).insertAdjacentHTML("beforeend", `<svg class="zoek" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 20V11A9 9 0 0 1 11 2H20M80 2H89A9 9 0 0 1 98 11V20M98 80V89A9 9 0 0 1 89 98H80M20 98H11A9 9 0 0 1 2 89V80"/></svg>`); });
@@ -870,6 +876,64 @@ css.textContent += ` #idlemark { display: none !important; } #leeg { position: f
     else { document.body.classList.remove("leegaan"); stop = performance.now() + 800; setTimeout(() => { if (!aan) { tl?.kill(); tl = null; G.ticker.remove(teken); wolken?.pause(); } }, 820); }
   };
   setInterval(kijk, 250); addEventListener("resize", () => { if (aan) maat(); }); new MutationObserver(() => { if (aan) { kijk(); maat(); } }).observe($("#idle"), { childList: true });
+}
+
+/* The clock to New Year: a sparkler burns along the island's edge, once round every minute, and ends in a small bang. */
+css.textContent += ` #lont { position: fixed; z-index: 9002; pointer-events: none; } body:is(.idle, :has(#reveal, #omslag, #decor-ny, #jaarwens, #splash:not(.gone)), :has(:is(#wifibig, #ending, #pause, #held, #slides, #ident, .pilltop):not([hidden]))) #lont { visibility: hidden; }`;
+{
+  const cv = document.createElement("canvas"), g = cv.getContext("2d"), licht = () => document.body.classList.contains("lite"); cv.id = "lont"; isle.after(cv);
+  let vonk = [], vak = null, maat = "", run = 0, sinds = 0, zei = "", vorig = 0, laatst = 0, rest = 0, kleur = "255,214,150", aan = false;
+  const lees = () => {   // where the island is now, and the cover's colour
+    const y = $("#yearclock"), r = isle.getBoundingClientRect(); aan = isle.classList.contains("klok") && !isle.classList.contains("pilaan") && !msg && !y.hidden && r.width > 0 && +getComputedStyle(isle).opacity > .5;
+    if (!aan) return;
+    const h = H(), M = 9 * h, d = licht() ? 1 : Math.min(devicePixelRatio || 1, 2), nu = [r.left, r.top, r.width, r.height, d].map(Math.round).join();
+    vak = { w: r.width, h: r.height, M, d };
+    if (nu !== maat) { maat = nu; cv.width = (r.width + 2 * M) * d; cv.height = (r.height + 2 * M) * d; Object.assign(cv.style, { left: r.left - M + "px", top: r.top - M + "px", width: r.width + 2 * M + "px", height: r.height + 2 * M + "px" }); }
+    const m1 = getComputedStyle(document.body).getPropertyValue("--m1"), [a, b, c] = m1.includes("(") ? (m1.match(/[\d.]+/g) || []).map(Number) : (m1.match(/[\da-f]{2}/gi) || []).map(x => parseInt(x, 16)); kleur = c >= 0 ? [a, b, c].map(x => Math.round(x * .45 + 255 * .55)).join() : "255,214,150";
+    const v = y.style.getPropertyValue("--run"); if (v !== zei) { zei = v; run = +v || 0; sinds = performance.now(); }
+  };
+  const plek = p => {   // a point on the pill's edge; 0 and 1 are the middle of the top, clockwise
+    const { w, h, M } = vak, r = h / 2, L = w - h, B = Math.PI * r, O = 2 * L + 2 * B; let s = ((p % 1 + 1) % 1) * O;
+    if (s < L / 2) return [M + w / 2 + s, M]; s -= L / 2;
+    if (s < B) return [M + w - r + Math.sin(s / r) * r, M + r - Math.cos(s / r) * r]; s -= B;
+    if (s < L) return [M + w - r - s, M + h]; s -= L;
+    if (s < B) return [M + r - Math.sin(s / r) * r, M + r + Math.cos(s / r) * r]; s -= B;
+    return [M + r + s, M];
+  };
+  const spat = (x, y, n, hard) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (hard ? 9 + Math.random() * 9 : 2 + Math.random() * 6) * H(), l = hard ? .7 + Math.random() * .5 : .25 + Math.random() * .4; vonk.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l, t: l, k: Math.random() < .5 ? kleur : "255,226,170" }); } };
+  // beside the island, never over its words: a few twinkling stars, and now and then a tiny firework
+  const STER = [[-2.3, 1.1, .75], [-5.4, 4.4, 1], [-2.9, 6.5, .55], [-7.2, .6, .6], [-7.6, 7.4, .5]]; let knal = 0;
+  const sterren = nu => {
+    const h = H(), L = licht();
+    STER.forEach(([dx, dy, z], i) => [-1, 1].forEach(k => {
+      if (L && i > 2) return;
+      const f = Math.sin(nu / (620 + i * 170) + i * 2.1 + k * 1.3), a = Math.max(0, f); if (a < .04) return;
+      const x = k < 0 ? vak.M + dx * h : vak.M + vak.w - dx * h, y = vak.M + (k < 0 ? dy : 7.4 - dy) * h * vak.h / (7.2 * h), r = z * h * (.55 + .45 * a);
+      g.fillStyle = `rgba(${i % 2 ? "255,226,170" : kleur},${(a * .95).toFixed(2)})`; g.beginPath(); g.moveTo(x, y - r);
+      for (const [p, q, u, v] of [[0, 0, r, 0], [0, 0, 0, r], [0, 0, -r, 0], [0, 0, 0, -r]]) g.quadraticCurveTo(x + p, y + q, x + u, y + v);
+      g.fill();
+    }));
+    if (nu > knal) {
+      if (knal) { const k = Math.random() < .5, x = k ? vak.M - (3.6 + Math.random() * 2) * h : vak.M + vak.w + (3.6 + Math.random() * 2) * h, y = vak.M + (.1 + Math.random() * .7) * vak.h, n = L ? 9 : 16, v = (5 + Math.random() * 2) * h, c = ["255,226,170", kleur, "255,255,255"][Math.floor(Math.random() * 3)]; for (let i = 0; i < n; i++) { const q = 6.283 * i / n; vonk.push({ x, y, vx: Math.cos(q) * v, vy: Math.sin(q) * v, l: .95, t: .95, k: c, z: .45 }); } }
+      knal = nu + 2600 + Math.random() * 2600;
+    }
+  };
+  const beeld = nu => {
+    requestAnimationFrame(beeld);
+    if (!aan || document.hidden) { if (vonk) { g.clearRect(0, 0, cv.width, cv.height); vonk = []; } return; }
+    if (licht() && nu - laatst < 32) return;
+    const dt = Math.min(.06, (nu - laatst) / 1000); laatst = nu;
+    const p = Math.min(1, run + Math.min(1.1, (nu - sinds) / 1000) / 60), h = H(), [x, y] = plek(p); g.setTransform(vak.d, 0, 0, vak.d, 0, 0); g.clearRect(0, 0, vak.w + 2 * vak.M, vak.h + 2 * vak.M);
+    if (p < vorig - .5) { spat(...plek(0), licht() ? 14 : 30, true); G.fromTo("#yearclock .t", { scale: 1.12 }, { scale: 1, duration: .9, ease: "elastic.out(1,.5)", clearProps: "transform" }); }
+    vorig = p;
+    const N = licht() ? 9 : 20, staart = .085; let q = [x, y]; g.lineCap = "butt";   // what it has just burnt still glows
+    for (let i = 1; i <= N; i++) { const n = plek(p - staart * i / N), z = 1 - i / N; g.strokeStyle = `rgba(${kleur},${(z * z * .9).toFixed(3)})`; g.lineWidth = (.1 + .2 * z) * h; g.beginPath(); g.moveTo(...q); g.lineTo(...n); g.stroke(); q = n; }
+    rest += dt * (licht() ? 14 : 34); if (rest >= 1) { spat(x, y, Math.floor(rest), false); rest %= 1; }
+    sterren(nu); vonk = vonk.filter(o => (o.t -= dt) > 0);
+    for (const o of vonk) { o.vy += 9 * (o.z || 1) * h * dt; o.vx *= 1 - 1.6 * dt; const ox = o.x, oy = o.y; o.x += o.vx * dt; o.y += o.vy * dt; g.strokeStyle = `rgba(${o.k},${(o.t / o.l).toFixed(2)})`; g.lineCap = "round"; g.lineWidth = .17 * h; g.beginPath(); g.moveTo(ox - o.vx * .03, oy - o.vy * .03); g.lineTo(o.x, o.y); g.stroke(); }
+    const s = (.95 + Math.random() * .35) * h, gl = g.createRadialGradient(x, y, 0, x, y, s); gl.addColorStop(0, "#fff"); gl.addColorStop(.28, "rgba(255,240,205,.95)"); gl.addColorStop(1, `rgba(${kleur},0)`); g.fillStyle = gl; g.fillRect(x - s, y - s, 2 * s, 2 * s);
+  };
+  setInterval(lees, 250); requestAnimationFrame(beeld);
 }
 
 /* "Welkom bij" and what follows: as large as fits, with every line of it on the screen */

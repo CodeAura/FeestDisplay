@@ -521,6 +521,8 @@
   #idle { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
     text-align: center; padding: 0 10cqw 18cqh; font-size: clamp(16px, 4.5cqh, 44px); font-weight: 600;
     white-space: pre-line; }
+  body.laadt { background: #0b150e; }
+  body.laadt > :not(#splash) { visibility: hidden !important; }   /* until glas.js has dressed the screen */
   body.idle #idle { display: flex; }
   /* Nothing plays: the logo above the message, slowly floating (GSAP). */
   #idlemark { position: absolute; left: 0; right: 0; top: 22cqh; margin: 0 auto; width: clamp(56px, 18cqh, 200px); display: none;
@@ -1334,7 +1336,7 @@
   #settings .check input { width: 20px; height: 20px; }
 </style>
 </head>
-<body class="idle">
+<body class="idle laadt">
 <!-- The startup screen: logo, name and maker, for a moment while the screen connects. ?splash=0 leaves it out. -->
 <!-- Opened by the desktop app (?fs=1) in a browser that can't start full screen by itself: one click or F does it. -->
 <button id="gofs" class="glass" hidden><i data-icon="maximize"></i><span>Volledig scherm</span><small>klik of druk op F</small></button>
@@ -1560,5 +1562,6 @@ if (typeof Hub === "undefined" || typeof setNow === "undefined") setTimeout(() =
 </script>
 <script src="symbols.js"></script>
 <script src="glas.js"></script>
+<script>document.body.classList.remove("laadt");</script>
 </body>
 </html>

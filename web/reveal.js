@@ -632,6 +632,8 @@ const Reveal = (() => {
       if (tl.progress() < 1 && typeof Sound !== "undefined") Sound.gothic("stop");
     };
 
+    // GSAP only sees "centred" in the CSS when the size comes out in whole pixels; on other screens the logo sank half its height.
+    gs.set(mark, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
     const tl = gs.timeline({ onComplete: end });
     if (!show.day) root.onclick = end;
     // The logo lands: it drops in big, the dot snaps on, two shockwaves run over the screen.
