@@ -1,8 +1,25 @@
 {
-  "version": "6.4.1",
-  "title": "Meer kleur",
-  "lead": "Tekenen en raden heeft nu 23 kleuren.",
+  "version": "6.4.2",
+  "title": "Tekenvel",
+  "lead": "Tekenen op je telefoon voelt nu als tekenen op papier.",
   "releases": [
+    {
+      "version": "6.4.2",
+      "items": [
+        [
+          "pencil",
+          "Een echt tekenvel",
+          "Bij Tekenen en raden is de gastenpagina nu een vel papier, net als op het scherm. Je tekent met waskrijtjes.",
+          "spellen"
+        ],
+        [
+          "sparkles",
+          "De gum gumt echt",
+          "Hij haalt de lijnen weg in plaats van er wit overheen te tekenen, op de telefoon en op het scherm.",
+          "spellen"
+        ]
+      ]
+    },
     {
       "version": "6.4.1",
       "items": [

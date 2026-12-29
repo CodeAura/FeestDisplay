@@ -226,11 +226,12 @@
   #tek .word.hint { white-space: pre-wrap; letter-spacing: .28em; margin: 6px 0; }
   #tek .status { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 4px 0 10px; }
   #tek .status small { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #tek-pens { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px 4px; margin: 10px 0 8px; }
-  #tek-pens button { display: grid; place-items: center; padding: 0; min-width: 0; height: 40px; background: transparent; border-radius: 8px; }
-  #tek-pens i { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #ffffff59; }
-  #tek-pens button[aria-pressed="true"] { background: #ffffff1f; }
-  #tek-pens button[aria-pressed="true"] i { border: 3px solid #fff; }
+  /* a box of crayons; the one you hold stands out, and the eraser is an eraser */
+  #tek-pens { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px 6px; margin: 12px 0 10px; filter: drop-shadow(0 1px 1.5px #0005); }
+  #tek-pens button { display: grid; place-items: end center; padding: 0; min-width: 0; height: 40px; background: none; border: 0; }
+  #tek-pens i { width: 100%; max-width: 30px; height: 36px; background: linear-gradient(90deg, #fff5, #fff0 30% 62%, #0003), linear-gradient(#0000 44%, #0003 0 49%, #0000 0 86%, #0003 0 91%, #0000 0), var(--k); clip-path: polygon(38% 4%, 50% 0, 62% 4%, 78% 30%, 100% 34%, 100% 100%, 0 100%, 0 34%, 22% 30%); transition: transform .15s ease-out; transform-origin: 50% 100%; }
+  #tek-pens button[aria-pressed="true"] i { transform: translateY(-5px) scale(1.24); }
+  #tek-pens [data-c="8"] i { height: 27px; clip-path: inset(0 round 7px); background: linear-gradient(90deg, #fff5, #fff0 40%, #0002), linear-gradient(#0000 46%, #4b7fc4 0); background-color: var(--k); }
   #tek .tools { display: grid; grid-template-columns: repeat(3, 44px) 1fr 1fr; gap: 6px; }
   #tek .tools button { display: grid; place-items: center; padding: 0 6px; height: 44px; font-size: 15px; }
   #tek .tools i { border-radius: 50%; background: #fff; }
@@ -441,7 +442,18 @@
   .vol label { font-size: 16px; } .vol input:not([type=checkbox]) { min-height: 64px; font-size: 22px; font-weight: 600; text-align: center; border: 0; border-radius: 22px; background: #ffffff1c !important; box-shadow: var(--glasrand); }
   .vol .go { min-height: 64px; font-size: 19px; } .vol .buzz-btn { width: min(76vw, 340px); height: min(76vw, 340px); font-size: 44px; margin: 10px auto; }
   .vol .dj-only:has(input[type=checkbox]) { padding: 14px 16px; border-radius: 18px; background: #ffffff14; }
-  .vol#tek { gap: 8px; } .vol#tek .paper { border-radius: 14px; }
+  /* Tekenen en raden is a sheet of paper, the same as on the screens: the whole page, and you draw right on it. */
+  :root:root section#tek#tek.vol { gap: 8px; color: #17191b; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22420%22 height=%22420%22%3E%3Cfilter id=%22p%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.045 .05%22 numOctaves=%224%22 seed=%227%22 stitchTiles=%22stitch%22/%3E%3CfeDiffuseLighting lighting-color=%22%23fffdf6%22 surfaceScale=%22.75%22 diffuseConstant=%221.02%22%3E%3CfeDistantLight azimuth=%2250%22 elevation=%2266%22/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width=%22420%22 height=%22420%22 filter=%22url%28%23p%29%22/%3E%3C/svg%3E") #f8f6ee; background-size: 420px; background-attachment: local; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .vol#tek#tek :is(h2, .word, b, label, .msg), .vol#tek .radnext { color: #17191b; } .vol#tek :is(h2, .word, .status) { font-family: "Marker Felt", "Segoe Print", "Chalkboard SE", casual, cursive; } .vol#tek :is(p, small) { color: #17191bc4; } .vol#tek .status small { font-size: 18px; color: #17191b; } .vol#tek .word { font-size: 32px; }
+  .vol#tek .paper { flex: none; border-radius: 3px; background: none; outline: 2px dashed #17191b38; outline-offset: -1px; }
+  :root:root .vol#tek .tools button { background: #17191b14; color: #17191b; box-shadow: none; } .vol#tek .tools i { background: #17191b; } :root:root .vol#tek .tools button[aria-pressed="true"] { background: #17191b; } .vol#tek .tools button[aria-pressed="true"] i { background: #fff; }
+  .vol#tek#tek input:not([type=checkbox]) { background: #17191b0f !important; color: #17191b; box-shadow: inset 0 0 0 2px #17191b40; } .vol#tek input::placeholder { color: #17191b80; } .vol#tek .dj-only:has(input[type=checkbox]) { background: #17191b12; }
+  :root:root .vol#tek#tek .go { background: #17191b; color: #fff; }
+  .vol#tek#tek h2 .ic, .vol#tek#tek .radnext .ic { color: #17191b !important; background: none; } :root:root .vol#tek#tek input[type=checkbox] { border: 2px solid #17191b; background-color: #fff; box-shadow: none; } :root:root .vol#tek#tek input[type=checkbox]:checked { background: #17191b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E") center / 82% no-repeat; } .vol#tek#tek input[type=checkbox]::before, .vol#tek#tek input[type=checkbox]::after { display: none; }
+  :root:root .vol#tek#tek .dj-only { box-shadow: none; background: #17191b12; }
+  @media (max-height: 760px) { .vol#tek#tek::after { display: none; } .vol#tek:has(#tek-draw:not([hidden])) h2 { height: 0; margin: 52px 0 0; overflow: hidden; } }   /* a small phone: the room goes to the drawing */
+  .vol#tek::after { content: ""; position: fixed; left: 0; bottom: 0; width: 62px; height: 62px; pointer-events: none; background: linear-gradient(45deg, #0b0d0f 49.5%, #a9a498 50%, #efece4 58%, #fff 74%); clip-path: polygon(0 0, 100% 100%, 0 100%, 0 0, 88% 12%, 100% 100%); }
+  body:has(.vol#tek) #klein#klein#klein { background: #17191b !important; color: #fff; box-shadow: none; }
   #klein { position: fixed; z-index: 36; top: calc(16px + env(safe-area-inset-top)); left: 16px; width: auto; min-height: 48px; margin: 0; padding: 0 20px 0 14px; display: flex; align-items: center; gap: 6px; font-size: 16px; } #klein[hidden] { display: none; } #klein .ic { width: 22px; height: 22px; }
   /* every button like the screens: glass with a light top edge; the one that matters in the colour of the cover */
   :root:root button:not(.go, .chip, .pad button, .buzz-btn, #dok button, #tek-pens button, .mine, .win, .good, .wrong, [aria-pressed=true], #tour .skip, #greveal .skip), :root:root .btn:not(.go) { background: #ffffff1c; color: #fff; border: 0; box-shadow: var(--glasrand); }
@@ -1756,13 +1768,13 @@ const Draw = (() => {
   const ORDER = [0, 9, 10, 7, 16, 15, 17, 3, 11, 1, 12, 2, 13, 14, 23, 6, 19, 4, 18, 20, 21, 5, 22, 8];   // side by side by hue, the eraser last
   const WIDTHS = [6, 14, 34], c = $("tek-paper"), g = c.getContext("2d");
   let id = "", strokes = [], log = [], sent = 0, tried = 0, busy = false, down = false, at = null, color = 0, width = 1, part = null;
-  $("tek-pens").innerHTML = ORDER.map(i => `<button data-c="${i}" aria-label="${NAMES[i]}" title="${NAMES[i]}"><i style="background:${i === 8
-    ? "linear-gradient(135deg, #f6f7f2 42%, #d93a32 43% 57%, #f6f7f2 58%)" : COLORS[i]}"></i></button>`).join("");
+  $("tek-pens").innerHTML = ORDER.map(i => `<button data-c="${i}" aria-label="${NAMES[i]}" title="${NAMES[i]}"><i style="--k:${i === 8 ? "#ef9fae" : COLORS[i]}"></i></button>`).join("");
   const pens = () => {
     $("tek-pens").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.c === color)));
     document.querySelectorAll("#tek [data-w]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.w === width)));
   };
   function line(s, from = 0) {
+    g.globalCompositeOperation = s.c === 8 ? "destination-out" : "source-over";   // the eraser takes ink away, the paper stays
     g.strokeStyle = COLORS[s.c]; g.lineWidth = WIDTHS[s.w]; g.lineCap = g.lineJoin = "round";
     g.beginPath();
     g.moveTo(s.p[from], s.p[from + 1]);

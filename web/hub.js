@@ -350,6 +350,7 @@ const Hub = (() => {
     let id = "", n = 0, strokes = [], canvas = null, timer = 0;
     function line(s, from = 0) {
       const g = canvas.getContext("2d");
+      g.globalCompositeOperation = s.c === 8 ? "destination-out" : "source-over";   // the eraser takes ink away, the paper stays
       g.strokeStyle = COLORS[s.c]; g.lineWidth = WIDTHS[s.w]; g.lineCap = g.lineJoin = "round";
       g.beginPath();
       g.moveTo(s.p[from], s.p[from + 1]);
