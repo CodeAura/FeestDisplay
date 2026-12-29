@@ -1,8 +1,19 @@
 {
-  "version": "6.1.11",
-  "title": "Tel maar af",
-  "lead": "Een versierde klok naar nieuwjaar, en alles past nu op elk schermformaat.",
+  "version": "6.1.12",
+  "title": "Klein maar fijn",
+  "lead": "De korte meldingen bovenaan het scherm zijn kleiner.",
   "releases": [
+    {
+      "version": "6.1.12",
+      "items": [
+        [
+          "mic-vocal",
+          "Kleinere meldingen bovenaan",
+          "Korte meldingen, zoals \"Geen lyrics voor dit nummer.\", zijn kleiner en passen nu ook op staande schermen.",
+          "overzicht"
+        ]
+      ]
+    },
     {
       "version": "6.1.11",
       "items": [
