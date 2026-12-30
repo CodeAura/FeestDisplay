@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Bar · FeestDisplay</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Feest bar">
+<meta name="theme-color" content="#0a110b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23709775'/%3E%3Cstop offset='.5' stop-color='%23415D43'/%3E%3Cstop offset='1' stop-color='%23111D13'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='256' height='256' rx='48' fill='url(%23g)'/%3E%3Cg transform='translate(128 128) scale(0.9) translate(-131 -128)'%3E%3Cpath fill='%23FFFFFF' d='M144 21A21 21 0 0 1 144 63A23 23 0 0 0 121 86V99H142A21 21 0 0 1 142 141H121V170A65 65 0 0 1 56 235A21 21 0 0 1 56 193A23 23 0 0 0 79 170V141H62A21 21 0 0 1 62 99H79V86A65 65 0 0 1 144 21Z'/%3E%3Cpath class='px' fill='%23A1CCA5' d='M184 45A24 24 0 1 1 232 45A24 24 0 1 1 184 45Z'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/*dashboard*/
+</style>
+<style>
+  /* The page wears the dashboard's own styles (the Hub puts them in above); here only what differs. */
+  [hidden] { display: none !important; }
+  main { max-width: 860px; } main > section { margin-bottom: 16px; }
+  header .status { display: none; } #note { margin: 0 0 16px; padding: 12px 16px; border-radius: 10px; background: #3a2a16; color: #ffdca8; }
+  .w-leeg { margin: 0; color: var(--muted); } .stil-geluid { margin: 0 0 16px; color: var(--muted); }
+  .lijst { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); } main h3 { margin: 18px 0 8px; font-size: 14px; font-weight: 500; color: var(--muted); } main h3:first-child { margin-top: 0; }
+  .order header { all: unset; display: flex; align-items: baseline; gap: 8px; } .order header b { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; } .order header small { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; } .order header small.lang { color: #ffb59a; font-weight: 600; }
+  .order ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 4px; font-size: 20px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; } .order ul small { font-size: 13px; font-weight: 500; color: var(--muted); } .order p { margin: 0 0 10px; font-size: 15px; color: #ffdca8; overflow-wrap: anywhere; } .order .acts { display: flex; width: 100%; gap: 8px; } .order .acts button { flex: 1 1 0 !important; width: auto; padding-inline: 8px; margin: 0; min-height: 48px; } .order .rol { margin-left: 6px; }
+  .order.nieuw { box-shadow: inset 0 0 0 1.5px var(--accent); } .order.klaar ul { font-size: 16px; } .oproep { display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid var(--line); } .oproep div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .oproep small { display: block; color: var(--muted); } .oproep button { flex: none; margin: 0; } #l-hulp { margin-top: 14px; } #h-snel { justify-content: flex-start; margin: 4px 0 12px; } #h-snel button { min-height: 44px; }
+  #login h2 { font-size: 20px; margin-bottom: 6px; } #login p { margin: 0 0 14px; color: var(--muted); } #login .go { width: 100%; margin-top: 14px; }
+  #uit, #terug { display: inline-flex; align-items: center; gap: 8px; flex: none; margin: 0; } #terug { margin-left: auto; } #terug.speel { background: var(--accent); color: #0c120d; } #terug .ic, #uit .ic { color: inherit; } #login .naar { display: block; margin-top: 16px; text-align: center; }
+  @media (max-width: 640px) { #side { right: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); } main { padding-top: 14px; } #uit, #terug { min-height: 44px; } #uit { width: 44px; padding: 0; justify-content: center; } #uit span { display: none; } }
+</style>
+</head>
+<body>
+<aside id="side" aria-label="Pagina's">
+  <i class="lens"></i>
+  <span class="logo"><svg viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#lg)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><path class="px" fill="#A1CCA5" d="M182 44A20 20 0 1 1 222 44A20 20 0 1 1 182 44Z"/></g></svg><span><b>FeestDisplay</b><small>Bar en keuken</small></span></span>
+  <div id="side-pages" style="display:contents">
+    <button data-p="bar"><i data-icon="rol-bar"></i><span>Bar</span><span class="dot" id="n-bar"></span></button>
+    <button data-p="keuken"><i data-icon="rol-keuken"></i><span>Keuken</span><span class="dot" id="n-keuken"></span></button>
+    <button data-p="kaart"><i data-icon="list"></i><span>Kaart</span></button>
+    <button data-p="hulp"><i data-icon="rol-hulp"></i><span>Hulp</span><span class="dot" id="n-hulp"></span></button>
+  </div>
+  <div class="foot" id="foot"></div>
+</aside>
+<header>
+  <svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#lg2)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><path class="px" fill="#A1CCA5" d="M182 44A20 20 0 1 1 222 44A20 20 0 1 1 182 44Z"/></g></svg>
+  <h1><span id="page-title"></span></h1>
+  <a class="btn" id="terug" href="/gast#terug"><i data-icon="smartphone"></i><span>Gastenpagina</span></a>
+  <button id="uit" aria-label="Uitloggen"><i data-icon="lock"></i><span>Uitloggen</span></button>
+</header>
+<main>
+  <p id="note" role="status" hidden></p>
+  <p id="stil-geluid" class="stil-geluid" hidden>Tik één keer op de pagina, dan hoor je nieuwe bestellingen.</p>
+  <section data-page="bar"><h2>Bestellingen bij de bar</h2><div id="l-bar"></div></section>
+  <section data-page="keuken"><h2>Bestellingen voor de keuken</h2><div id="l-keuken"></div></section>
+  <section data-page="kaart">
+    <h2>De kaart</h2>
+    <p>Zet iets op Op, dan kunnen gasten het niet meer kiezen.</p>
+    <div id="l-kaart"></div>
+  </section>
+  <section data-page="hulp">
+    <h2>Hulp roepen</h2>
+    <p id="h-uitleg"></p>
+    <div class="rollen" id="h-snel"></div>
+    <form class="row naast" id="h-form"><input id="h-text" maxlength="120" placeholder="Of typ het zelf" aria-label="Wat heb je nodig" autocomplete="off"><button class="go">Roepen</button></form>
+    <div class="msg" id="h-msg" role="status"></div>
+    <div id="l-hulp"></div>
+  </section>
+</main>
+<div id="login">
+  <form>
+    <h2>Bar en keuken</h2>
+    <p>Vul de pincode in die je van de host hebt gekregen.</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" aria-label="Pincode">
+    <button class="go">Openen</button>
+    <div class="msg" id="err" role="alert"></div>
+    <a class="naar" href="/gast#terug">Terug naar de gastenpagina</a>
+  </form>
+</div>
+<script src="/icons.js"></script>
+<script src="/symbols.js"></script>
+<script src="/sound.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch { return ""; } };
+let pin = store("bar.pin"), state = null, turn = 0, known = null, page = "";
+
+const TITLES = { bar: "Bar", keuken: "Keuken", kaart: "Kaart", hulp: "Hulp" };
+function setPage(p) {
+  if (!TITLES[p]) p = store("bar.plek") || "bar";
+  page = p; if (p === "bar" || p === "keuken") store("bar.plek", p);   // this device stays at the bar or in the kitchen
+  document.querySelectorAll("[data-page]").forEach(e => e.classList.toggle("pg-on", e.dataset.page === p));
+  document.querySelectorAll("#side-pages button").forEach(b => { b.classList.toggle("on", b.dataset.p === p); b.setAttribute("aria-current", b.dataset.p === p ? "page" : "false"); });
+  $("page-title").textContent = TITLES[p];
+  if (location.hash.slice(1) !== p) history.replaceState(null, "", "#" + p);
+  scrollTo(0, 0); moveLens();
+}
+/** The pill of glass behind the page you are on, as in the dashboard. */
+function moveLens() {
+  const l = document.querySelector("#side .lens"), b = document.querySelector("#side button.on");
+  l.style.width = b.offsetWidth + "px"; l.style.height = b.offsetHeight + "px";
+  l.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
+  if (l.offsetWidth) requestAnimationFrame(() => l.classList.add("glijdt"));
+}
+new ResizeObserver(() => { document.querySelector("#side .lens").classList.remove("glijdt"); moveLens(); }).observe($("side"));
+$("side-pages").onclick = e => { const b = e.target.closest("button"); if (b) setPage(b.dataset.p); };
+addEventListener("hashchange", () => setPage(location.hash.slice(1)));
+
+function msg(id, text, bad) { $(id).textContent = text || ""; $(id).classList.toggle("err", !!bad); }
+function login(why) {
+  pin = ""; store("bar.pin", ""); state = known = null; turn++;
+  $("note").hidden = true; ["l-bar", "l-keuken", "l-kaart", "l-hulp"].forEach(id => put(id, ""));
+  $("login").classList.add("open"); msg("err", why, true);
+  $("pin").value = "";
+  if (matchMedia("(hover: hover)").matches) $("pin").focus();   // on a phone the keyboard waits for a tap
+}
+function note(text) { $("note").textContent = text; $("note").hidden = !text; }
+async function call(path, body) {
+  const r = await fetch("/api/bar" + path, { method: body ? "POST" : "GET", cache: "no-store",
+    headers: { "X-FeestDisplay-Bar": pin, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 || r.status === 403) { login(d.error); return null; }
+  if (!r.ok) throw new Error(d.error || "Er ging iets mis.");
+  return d;
+}
+const why = e => e instanceof TypeError ? "Geen verbinding met de Hub. Zit je op hetzelfde wifi-netwerk?" : e.message;
+function show(d, mine) {
+  if (!d || mine !== turn) return;   // logged out, or not over the answer to a button pressed meanwhile
+  state = d; note(""); render();
+}
+async function refresh() {
+  if (!pin) return;
+  const mine = ++turn;
+  try { show(await call(""), mine); } catch (e) { note(why(e)); }
+}
+/** Sends it, and shows what the Hub answers. Returns whether it worked. */
+async function act(path, body, row) {
+  const off = on => row.querySelectorAll("button").forEach(b => { b.disabled = on; }), mine = ++turn;
+  off(true);
+  try { const d = await call(path, body); show(d, mine); off(false); return !!d; }
+  catch (e) { const text = why(e); await refresh(); if (pin) note(text); off(false); return false; }
+}
+/** Only touches the page when something changed, so a button never moves away under a finger for nothing. */
+function put(id, html) { if ($(id).dataset.html !== html) { $(id).dataset.html = html; $(id).innerHTML = html; } }
+/*gastenlijst*/
+const plek = () => store("bar.plek") || "bar", min = s => s < 60 ? "net" : `${Math.floor(s / 60)} min`;
+function kaartje(o) {
+  const op = o.items.some(i => i.out), b = (st, t, c = "") => `<button data-s="${st}"${c ? ` class="${c}"` : ""}>${t}</button>`;
+  return `<article class="order${o.state === "new" ? " nieuw" : o.state === "ready" ? " klaar" : ""}" data-id="${o.id}"><header><b>${esc(o.name)}${Icon.rollen(o.star, true)}</b><small${o.state !== "ready" && o.ago > 600 ? ' class="lang"' : ""}>${min(o.ago)}</small></header>
+    <ul>${o.items.map(i => `<li>${i.n}× ${esc(i.name)}${i.alc ? " <small>18+</small>" : ""}${i.out && o.state !== "ready" ? " <small>Op</small>" : ""}</li>`).join("")}</ul>${o.note ? `<p>${esc(o.note)}</p>` : ""}
+    <div class="acts">${o.state === "new" ? b("busy", "Mee bezig") + b("ready", "Klaar", "go") + b("no", "Kan niet", "kan") : o.state === "busy" ? b("ready", "Klaar", "go") + b("no", "Kan niet", "kan") : b("done", "Opgehaald", "go") + b("busy", "Nog niet klaar")}</div></article>`;
+}
+function render() {
+  const s = state, nieuw = s.orders.filter(o => o.state === "new"), hier = nieuw.filter(o => o.station === plek());
+  if (known) {
+    if (hier.some(o => !known.has(o.id))) { Sound.play("turn"); if (navigator.vibrate) navigator.vibrate([90, 60, 90]); }
+    else if (s.calls.some(c => (c.by.length || c.no) && !known.has(c.id + "!"))) Sound.play("yes");
+  }
+  known = new Set([...s.orders.map(o => o.id), ...s.calls.filter(c => c.by.length || c.no).map(c => c.id + "!")]);
+  document.title = (hier.length ? `(${hier.length}) ` : "") + "Bar · FeestDisplay";
+  $("login").classList.remove("open");
+  $("foot").textContent = s.host ? "Feest bij " + s.host : s.hub;
+  $("n-hulp").textContent = s.calls.length || "";
+  for (const st of ["bar", "keuken"]) {
+    const l = s.orders.filter(o => o.station === st), deel = (kop, x) => x.length ? `<h3>${kop} <small>${x.length}</small></h3><div class="lijst">${x.map(kaartje).join("")}</div>` : "";
+    $("n-" + st).textContent = l.filter(o => o.state === "new").length || "";
+    put("l-" + st, deel("Nieuw", l.filter(o => o.state === "new")) + deel("Mee bezig", l.filter(o => o.state === "busy")) + deel("Klaar om op te halen", l.filter(o => o.state === "ready")) || `<p class="w-leeg">Geen bestellingen. Nieuwe komen hier vanzelf, met een geluid.</p>`);
+  }
+  put("l-kaart", [["drank", "Drankjes"], ["eten", "Hapjes"]].map(([k, kop]) => { const l = s.menu.filter(m => m.kind === k); return l.length ? `<h3>${kop}</h3>` + l.map(m => Kaart.rij(m)).join("") : ""; }).join("") || `<p class="w-leeg">De kaart is nog leeg. De host vult hem in het dashboard.</p>`);
+  $("h-uitleg").textContent = s.help ? "Je hulp en de host krijgen het meteen te zien." : "De host krijgt het meteen te zien.";
+  put("l-hulp", s.calls.map(c => `<div class="oproep"><div><b>${esc(c.text)}</b><small>${c.by.length ? `${esc(c.by.join(" en "))} komt eraan` : c.no ? "De host kan nu even niet" : "Nog geen antwoord"} · ${min(c.ago)}</small></div><button data-weg="${c.id}">${c.by.length ? "Opgelost" : "Weghalen"}</button></div>`).join(""));
+}
+const klik = e => { const b = e.target.closest("button[data-s]"), r = b && b.closest(".order"); if (r) act("/order", { id: r.dataset.id, state: b.dataset.s }, r); };
+$("l-bar").onclick = $("l-keuken").onclick = klik;
+$("l-kaart").onclick = e => { const b = e.target.closest("button[data-op]"); if (b) act("/out", { id: b.dataset.op, is: b.dataset.is === "1" }, b.parentElement); };
+$("l-hulp").onclick = e => { const b = e.target.closest("button[data-weg]"); if (b) act("/call-done", { id: b.dataset.weg }, b.parentElement); };
+$("h-snel").innerHTML = ["Glazen ophalen", "IJs halen", "Drank bijvullen", "Iemand die meehelpt"].map(t => `<button type="button">${t}</button>`).join("");
+async function roep(text, row) { if (await act("/call", { text, station: plek() }, row)) { $("h-text").value = ""; msg("h-msg", "Verstuurd."); } else msg("h-msg", ""); }
+$("h-snel").onclick = e => { const b = e.target.closest("button"); if (b) roep(b.textContent, $("h-snel")); };
+$("h-form").onsubmit = e => { e.preventDefault(); if (!$("h-text").value.trim()) return $("h-text").focus(); roep($("h-text").value, $("h-form")); };
+// A browser only plays sound after a tap; logged in by itself after a reload, nobody tapped yet.
+Sound.configure({ on: true, near: true });
+const stilte = () => { $("stil-geluid").hidden = !pin || !navigator.userActivation || navigator.userActivation.hasBeenActive; };
+addEventListener("pointerup", () => setTimeout(stilte, 50)); setInterval(stilte, 1000);
+$("uit").onclick = () => login("");
+$("login").querySelector("form").onsubmit = async e => {
+  e.preventDefault();
+  const p = $("pin").value.trim(), go = $("login").querySelector(".go");
+  if (!p || go.disabled) return $("pin").focus();
+  go.disabled = true; pin = p;
+  const mine = ++turn;
+  try { const d = await call(""); if (d) { store("bar.pin", p); $("pin").blur(); show(d, mine); moveLens(); } }
+  catch (err) { pin = ""; msg("err", why(err), true); }
+  go.disabled = false;
+};
+Icon.fill();
+setPage(location.hash.slice(1));
+if (pin) refresh(); else login("");
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

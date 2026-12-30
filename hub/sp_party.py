@@ -31,6 +31,7 @@ import secrets
 import time
 import unicodedata
 
+import sp_bar
 import sp_guests
 import sp_hosts
 import sp_pijl
@@ -502,7 +503,7 @@ class Toss:
         return {"n": self.n, "items": [x[:2] + x[3:] for x in self.items if now - x[2] < TOSS_KEEP_S]}
 
 
-class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests):
+class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests, sp_bar.Bar):
     def __init__(self, cfg: dict):
         self.cfg = cfg
         cfg.setdefault("upnext", 3)          # how many upcoming songs the screens show
@@ -604,6 +605,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests):
         for g in self.AUTO_GAMES:   # when the next round comes by itself
             setattr(self, g + "_next", 0.0)
         self.pijl_init()                     # Vuurpijl op scherp, with New Year only (sp_pijl.py)
+        self.bar_init()                      # orders for the bar and the kitchen (sp_bar.py)
         self.guests_init()                   # the guest list (sp_guests.py)
         self.pilot_init()                    # Automodus: the Hub picks the games (sp_pilot.py)
         # Rad van fortuin
@@ -688,6 +690,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests):
         self.notes = []
         self.dj_msgs = []
         self.sent = {}
+        self.bar_reset()
         if self.bingo:
             self.bingo["winners"] = []
 
@@ -2046,6 +2049,8 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests):
         told = self.pilot_told
         if told and now - told["at"] < 60:   # the host just switched the Automodus: the screens say so
             out["auto"] = {"on": told["on"], "at": int(told["at"] * 1000)}
+        if self.bar_screen(now):
+            out["bar"] = self.bar_screen(now)   # "Klaar voor Lars"
         out.update(self.pilot_screen(now))   # "Ronde 2 van 4", "Laatste ronde"
         if self.cfg.get("emo_on"):
             out["emo"] = {"n": self.emo_n, "set": EMOJI, "items": [e[:2] for e in self.emo if now - e[2] < EMO_KEEP_S]}
@@ -2264,7 +2269,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests):
                 "tap_on": self.cfg.get("tap_on", True), "karaoke": bool(self.cfg.get("karaoke")), "vote_on": bool(self.cfg.get("vote_on")),
                 "vote_needed": self.cfg.get("vote_needed", 3), "vote_need": self.need(), "votes": len(self.voters),
                 "guests_here": sum(1 for t in self.guests_seen.values() if time.time() - t < self.GUEST_ACTIVE_S),
-                "quiz_on": self.quiz_on, "top": self.top(20), "host_star": sp_hosts.admin_host(self.cfg, self.open_claims()), "cohosts_on": bool(self.cfg.get("cohosts_on")), "cohosts": sp_hosts.admin(self.cfg, self.open_claims()), "claims": self.claims_admin(), "people": sp_hosts.people(self.cfg, self.open_claims()), "host_roles": sp_hosts.extra_roles(self.cfg, sp_hosts.host(self.cfg)), "help_pin": str(self.cfg.get("help_pin") or ""), "names_check": bool(self.cfg.get("names_check", True)), "guests": self.guest_list(),
+                "quiz_on": self.quiz_on, "top": self.top(20), "host_star": sp_hosts.admin_host(self.cfg, self.open_claims()), "cohosts_on": bool(self.cfg.get("cohosts_on")), "cohosts": sp_hosts.admin(self.cfg, self.open_claims()), "claims": self.claims_admin(), "people": sp_hosts.people(self.cfg, self.open_claims()), "host_roles": sp_hosts.extra_roles(self.cfg, sp_hosts.host(self.cfg)), "help_pin": str(self.cfg.get("help_pin") or ""), "bar": self.bar_admin(), "names_check": bool(self.cfg.get("names_check", True)), "guests": self.guest_list(),
                 "history": self.history, "songs": self.songs, "msg_count": self.msg_count, "guests_total": len(self.names), "guest_ok": bool(self.cfg.get("guest_ok")),
                 "artists": sorted(self.artists.items(), key=lambda kv: -kv[1])[:6],
                 "year_on": self.year_on, "buzz_on": self.buzz_on,

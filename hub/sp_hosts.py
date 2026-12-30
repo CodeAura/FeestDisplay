@@ -12,9 +12,9 @@ import secrets
 import unicodedata
 
 MAX = 4
-MAX_EXTRA = 8            # people with a birthday, and DJs
+MAX_EXTRA = 8            # people with a birthday, DJs, and who is at the bar or in the kitchen
 COLORS = ("#a1cca5", "#e8b86d", "#8fb8de", "#e59a86", "#c3a6dc")   # the host first: FeestDisplay's sage
-EXTRA = {"jarig": 4, "dj": 8}   # added to the badge number: someone can be the host and have a birthday
+EXTRA = {"jarig": 4, "dj": 8, "bar": 16, "keuken": 32}   # added to the badge number: someone can be the host and have a birthday
 EXTRA_COLORS = ("#d9b8c4", "#a9bfd6", "#c9c39a", "#a8cbc4", "#cdb49c", "#b7b4d8", "#d3a9a0", "#b5c99a")
 
 
@@ -73,7 +73,7 @@ def _host(cfg):
 
 
 def _extras(cfg) -> list:
-    """Who has a birthday or is the DJ: [{"id", "name", "voter", "co", "jarig", "dj"}], also without helpers. A name that is
+    """Who has a birthday, is the DJ or is at the bar or in the kitchen: [{"id", "name", "voter", "co", and each of EXTRA}], also without helpers. A name that is
     the host's or a helper's too stands here for its extra badge only."""
     out, seen = [], set()
     for e in cfg.get("roles") if isinstance(cfg.get("roles"), list) else []:
@@ -102,7 +102,7 @@ def _is_extra(c) -> bool:
 def _star(cfg, c) -> int:
     own = 2 if c["id"] == "host" else 0 if _is_extra(c) else 3 if c["co"] else 1
     x = next((x for x in _extras(cfg) if _plain(x["name"]) == _plain(c["name"])), {})
-    return own + sum(n for role, n in EXTRA.items() if x.get(role))
+    return own + sum(n for role, n in EXTRA.items() if x.get(role) and (n < 16 or cfg.get("bar_on")))   # without a bar nobody has its badge
 
 
 def host_star(cfg) -> int:
@@ -117,7 +117,7 @@ def helps(star) -> bool:
 
 
 def stars(cfg) -> dict:
-    """Whose name gets a badge: {voter: 2 for the host (gold), 3 for a mede-host, 1 for a helper; plus 4 for a birthday, 8 for the DJ}."""
+    """Whose name gets a badge: {voter: 2 for the host (gold), 3 for a mede-host, 1 for a helper; plus what is in EXTRA}."""
     return {c["voter"]: _star(cfg, c) for c in reversed(_all(cfg)) if c["voter"]}
 
 
@@ -139,7 +139,7 @@ def _plain(name) -> str:
 def owner(cfg, name):
     """The host or helper this name belongs to, or None. "Tim (Host)" is Tim too."""
     n = _plain(name)
-    return next((c for c in _all(cfg) if n and n in (k := _plain(c["name"]), *(x for w in ("host", "hulp", "medehost", "cohost", "jarig", "dj") for x in (k + w, w + k)))), None)
+    return next((c for c in _all(cfg) if n and n in (k := _plain(c["name"]), *(x for w in ("host", "hulp", "medehost", "cohost", *EXTRA) for x in (k + w, w + k)))), None)
 
 
 def give(cfg, voter, cid) -> str:
@@ -214,7 +214,7 @@ def _row(c, color, claims) -> dict:
 
 
 def set_roles(cfg, name, roles) -> str:
-    """Somebody has exactly these roles from now on: "hulp" or "mede-host", "jarig", "dj". None: off the list. Their phone
+    """Somebody has exactly these roles from now on: "hulp" or "mede-host", and any of EXTRA. None: off the list. Their phone
     stays theirs. Returns what is wrong, or ""."""
     name, roles = _name(name), [r for r in roles if r in ("hulp", "mede-host", *EXTRA)] if isinstance(roles, list) else []
     who, helper = _plain(name), "hulp" in roles or "mede-host" in roles
@@ -237,7 +237,7 @@ def set_roles(cfg, name, roles) -> str:
     rest = [x for x in extras if _plain(x["name"]) != who]
     if any(r in roles for r in EXTRA):
         if len(rest) >= MAX_EXTRA:
-            return "Er staan al genoeg namen bij Jarig en DJ."
+            return "Er staan al genoeg namen bij Jarig, DJ, Bar en Keuken."
         x = {"name": mine[0]["name"] if mine else name, "voter": voter, **{r: r in roles for r in EXTRA}}
         rest = [x if _plain(e["name"]) == who else e for e in extras] if len(rest) < len(extras) else [*rest, x]
     cfg["cohosts"], cfg["roles"] = clean(others), rest

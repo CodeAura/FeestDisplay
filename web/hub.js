@@ -613,6 +613,7 @@ const Hub = (() => {
     applyGames(p);
     party = p || null;
     document.body.dataset.mile = party?.mile ? JSON.stringify(party.mile) : "";   // ... and "50 nummers gedraaid"
+    document.body.dataset.bar = party?.bar ? JSON.stringify(party.bar) : "";   // ... "Klaar voor Lars"
     document.body.dataset.ronde = party?.ronde ? JSON.stringify(party.ronde) : "";   // ... "Ronde 2 van 4" and "Laatste ronde" of the game the Automodus plays
     document.body.dataset.auto = party?.auto ? JSON.stringify(party.auto) : "";   // glas.js: "Automatische modus aan" (or "uit") in the island
     // A guest's request plays: "Aangevraagd door Lisa" under the artist, big with a sound when it starts.

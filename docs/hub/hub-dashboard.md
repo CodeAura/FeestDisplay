@@ -171,7 +171,7 @@ Op de kaarten voor een melding, de welkomstshow, de verrassing, de songtekst, de
 Bij **Gasten → Gastenlijst** zie je iedereen die meedoet, in groepen: met een badge, nu hier (een groen stipje) en niet meer hier. Achter elke naam staan de punten en hoeveel berichten, foto's en verzoeken iemand stuurde. Met de knoppen bovenaan zie je alleen wie er nu is, wie een badge heeft of wie stil staat.
 
 * **Stilzetten**: kies 10 minuten, 30 minuten, 1 uur, zelf een aantal minuten (tot 12 uur) of zonder eindtijd. Is de tijd om, dan gaat de gast vanzelf weer aan. Wie tijdelijk stil staat, ziet dat op de gastenpagina, met hoelang het nog duurt. Meespelen kan gewoon, maar bij Tekenen en raden komt een stille gast niet aan de beurt; tekent die net, dan stopt die beurt meteen. Van deze gast komt niets meer op de schermen: geen berichten, foto's, verzoeknummers, emoji's, vuurwerk en tekeningen. Wat nog wachtte, gaat weg. Met **Weer aan** draai je het terug. Foto's die al in het fotoalbum staan, verwijder je daar.
-* **Rol geven** (het potlood): kies Hulp, Mede-host, Jarig of DJ. De telefoon van die gast is dan meteen gekoppeld; je hoeft de naam niet meer bij Instellingen te typen.
+* **Rol geven** (het potlood): kies Hulp, Mede-host, Jarig, DJ, Bar of Keuken. De telefoon van die gast is dan meteen gekoppeld; je hoeft de naam niet meer bij Instellingen te typen.
 * **Naam wijzigen** (het potlood): de nieuwe naam blijft staan, wat de gast ook intypt. Maak het veld leeg om de eigen naam terug te geven.
 * **Vreemde namen weigeren** staat standaard aan. Onzin zoals `asdfgh`, scheldwoorden en een naam die een andere gast al heeft, komen er niet door: de gast kiest een andere naam en heet tot die tijd Gast. Namen in alleen kleine letters of hoofdletters krijgen vanzelf de goede hoofdletters. Glipt er toch iets doorheen, dan wijzig je de naam zelf.
 
@@ -209,6 +209,23 @@ Wie meehelpt, heeft een eigen pagina: het adres van je Hub met `/hulp` erachter,
 * Bij de muziek, de spellen en je instellingen kan je hulp niet. De pincode moet daarom een andere zijn dan jouw PIN.
 * Wijzig je de pincode of klik je op **Pagina uitzetten**, dan moet iedereen opnieuw de nieuwe pincode invullen. Na vijf keer een foute pincode is dat apparaat een minuut geblokkeerd.
 * De pincode zit niet in de back-up.
+
+### Bar en keuken
+
+Dit staat standaard uit. Bij **Instellingen → Bar en keuken** zet je het aan: gasten bestellen dan op hun telefoon. Er zijn geen prijzen en er wordt niet betaald. Zet je het weer uit, dan verdwijnen het bestellen, de barpagina en de badges Bar en Keuken; de kaart en de pincode blijven bewaard.
+
+1. Zet **Bar en keuken gebruiken** aan en vul de kaart: drankjes en hapjes. Met **Voorbeeldkaart invullen** heb je meteen een begin.
+2. Kies een pincode. Open daarna `http://<adres van de Hub>:8770/bar` op een telefoon of tablet bij de bar en vul de pincode in. De keuken kan dezelfde pagina gebruiken, op een eigen apparaat.
+3. Gasten kiezen op de gastenpagina bij **Bestellen** wat ze willen, met een opmerking als dat nodig is.
+
+* **Bar en Keuken** zijn twee lijsten: drankjes gaan naar de bar, hapjes naar de keuken. Bestelt iemand allebei, dan worden het twee bestellingen. Een nieuwe geeft een geluid; tik na het openen één keer op de pagina, want zonder tik speelt een browser geen geluid.
+* **Mee bezig**, **Klaar** en **Opgehaald** brengen een bestelling verder. Bij **Klaar** krijgt de gast een melding op de gastenpagina, en staat de naam kort in het eiland op de schermen. Dat laatste zet je uit in het dashboard. Met **Kan niet** weiger je een bestelling; de gast ziet waarom.
+* **Kaart**: zet iets op **Op**, dan kan niemand het meer kiezen. Met **Weer er** komt het terug.
+* **Drukte**: gasten zien of het rustig, gezellig druk of erg druk is. Na drie bestellingen schat de Hub ook hoeveel minuten het duurt.
+* **Hulp** (roepen): vraag om glazen, ijs of iemand die meehelpt. Je hulp ziet het op de eigen telefoon en op de hulppagina, jij bij **Wacht op jou** en in de Android-app. De bar ziet wie eraan komt.
+* Een gast heeft hooguit drie bestellingen open bij de bar en drie bij de keuken, met hooguit acht dingen per keer. Een stille gast kan bestellen, maar de naam komt niet op de schermen.
+* Bij alles met alcohol staat **18+**. Controleer zelf of iemand oud genoeg is.
+* Geef iemand de badge **Bar** of **Keuken**, dan staat er op de gastenpagina van die persoon een knop naar de barpagina.
 
 ### Afsluiten
 

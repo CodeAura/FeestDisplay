@@ -43,7 +43,7 @@
 <main>
   <p id="note" role="status" hidden></p>
   <section data-page="goedkeuren">
-    <h2>Wacht op goedkeuring</h2>
+    <h2>Wacht op jou</h2>
     <div class="msgs" id="wait-list"></div>
   </section>
   <section data-page="melding">
@@ -147,6 +147,7 @@ const PIC = /^(\/foto\/[0-9a-f]{16}\.jpg|https:\/\/\S+|data:image\/\S+)$/;
 let soort = "alle", stil = "";   // stil: the guest to choose a time for
 function render() {
   const s = state, all = [
+    ...(s.calls || []).map(c => ({ kind: "call", id: c.id, icon: "rol-" + c.who, label: `De ${c.who} heeft iemand nodig`, html: `<b>${esc(c.text)}</b>`, yes: "Ik kom" })),
     ...s.reqs.map(r => ({ kind: "request", id: r.id, pic: r.art, icon: "list-music", label: "Verzoeknummer", html: `<b>${esc(r.title)}</b> <small>${esc(r.artist)}</small><br><small>van ${esc(r.name)}</small>`, yes: "In de wachtrij", no: "Nee" })),
     ...s.msgs.map(m => ({ kind: "message", id: m.id, pic: m.photo ? `/foto/${m.photo}.jpg` : "", icon: "message-square-text", label: m.photo ? "Foto" : "Bericht", html: `<b>${esc(m.name)}</b>: ${Icon.rich(m.text)}`, yes: "Op het scherm", no: "Weg" }))];
   if (known && navigator.vibrate && all.some(x => !known.has(x.id))) navigator.vibrate(60);
@@ -157,7 +158,7 @@ function render() {
   $("w-n").textContent = all.length || "";
   $("terug").classList.toggle("speel", s.game); $("terug").lastElementChild.textContent = s.game ? "Speel mee" : "Gastenpagina";   // a game is on
   put("wait-list", all.map(x => `<div class="m" data-kind="${x.kind}" data-id="${esc(x.id)}">${PIC.test(x.pic || "") ? `<img class="thumb" src="${esc(x.pic)}" alt="">` : Icon.svg(x.icon)}
-    <div><span class="kind">${x.label}</span>${x.html}</div><button class="go" data-ok="1">${x.yes}</button><button data-ok="0">${x.no}</button></div>`).join("")
+    <div><span class="kind">${x.label}</span>${x.html}</div><button class="go" data-ok="1">${x.yes}</button>${x.no ? `<button data-ok="0">${x.no}</button>` : ""}</div>`).join("")
     || `<p class="w-leeg">Niets te doen. ${s.dj ? "Nieuwe berichten komen hier vanzelf; de nummers kiest de DJ." : "Nieuwe berichten en verzoeknummers komen hier vanzelf."}</p>`);
   put("notice-live", s.notice ? `<div class="live"><div><b>Staat nu op het scherm</b>${Icon.rich(s.notice.text)}</div><button class="bad" id="n-clear">Weghalen</button></div>` : "");
   const q = $("q").value.trim().toLowerCase(), g = s.guests;
@@ -170,7 +171,7 @@ function render() {
   if (now && was && now !== typed) { now.value = was[0]; if (was[1]) now.focus(); }   // the list changed while a time was being typed
 }
 $("g-f").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { soort = b.dataset.f; render(); } };
-$("wait-list").onclick = e => { const b = e.target.closest("button"), r = b && b.closest(".m"); if (r) act("/answer", { kind: r.dataset.kind, id: r.dataset.id, ok: b.dataset.ok === "1" }, r); };
+$("wait-list").onclick = e => { const b = e.target.closest("button"), r = b && b.closest(".m"); if (r && r.dataset.kind === "call") act("/coming", { id: r.dataset.id }, r); else if (r) act("/answer", { kind: r.dataset.kind, id: r.dataset.id, ok: b.dataset.ok === "1" }, r); };
 $("guests").onclick = e => { const b = e.target.closest("button"), r = b && b.closest(".gast"); if (!r || b.closest("form")) return;
   if (b.dataset.do === "mute" && b.dataset.on === "1") { stil = stil === r.dataset.key ? "" : r.dataset.key; return render(); }
   stil = ""; act("/mute", { key: r.dataset.key, on: !!b.dataset.min, mins: +(b.dataset.min || 0) }, r); };

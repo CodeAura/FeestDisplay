@@ -250,7 +250,7 @@
   .tv .bubbel b { display: block; font-size: 2.6cqw; font-weight: 800; } .tv .bubbel span { font-size: 2.3cqw; white-space: nowrap; }
   .tv .bubbel.team { left: 50%; width: max-content; min-width: 50cqw; max-width: 92cqw; } .tv .bubbel.team b { white-space: nowrap; }
   .tv .rol { display: inline-block; vertical-align: .12em; margin-left: .8cqw; padding: .3cqw 1.2cqw; border-radius: 9cqw; background: #a1cca5; color: #0c120d; font-size: 1.8cqw; font-weight: 700; line-height: 1.3; } .tv .bubbel .rol { font-size: 1.8cqw; }
-  .tv .rol.host { background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; } .tv .rol.mede-host { background: linear-gradient(#f1f4f2, #b7c2ba); color: #18201a; } .tv .rol.jarig { background: #ff9db0; color: #3a0b17; } .tv .rol.dj { background: #8ec5ff; color: #06213c; }
+  .tv .rol.host { background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; } .tv .rol.mede-host { background: linear-gradient(#f1f4f2, #b7c2ba); color: #18201a; } .tv .rol.jarig { background: #ff9db0; color: #3a0b17; } .tv .rol.dj { background: #8ec5ff; color: #06213c; } .tv .rol.rbar { background: #7fe0d0; color: #04302a; } .tv .rol.keuken { background: #ffb27a; color: #3d1c04; }
   .tv .foto { position: absolute; inset: 0; width: 100%; height: 100%; } .tv .bijfoto { position: absolute; left: 4cqw; right: 30cqw; bottom: 4cqw; text-shadow: 0 .3cqw 1.4cqw #000a; } .tv .bijfoto b { display: block; font-size: 5cqw; font-weight: 800; letter-spacing: -.04em; line-height: 1.05; } .tv .bijfoto span { font-size: 2.4cqw; }
   .tv .stop .qrk { position: absolute; right: -32cqw; top: 0; width: 15cqw; padding: 1cqw; border-radius: 1.6cqw; background: #fff; } .tv .stop .qrk svg { display: block; width: 100%; }
   .tv .sv { position: absolute; left: 5cqw; top: 0; bottom: 0; width: 90cqw; display: flex; flex-direction: column; justify-content: center; text-align: center; text-shadow: 0 .3cqw 1.4cqw #0008; } .tv .sv.met { width: 50cqw; text-align: left; } .tv .sv small { font-size: 2.8cqw; font-weight: 650; } .tv .sv b { font-size: 13cqw; font-weight: 800; letter-spacing: -.055em; line-height: 1; margin: .8cqw 0 1.4cqw; overflow-wrap: anywhere; } .tv .sv b.long { font-size: 7.4cqw; } .tv .sv span { font-size: 3cqw; font-weight: 550; line-height: 1.25; }
@@ -382,8 +382,8 @@
   .cohost > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #0a110b; font-style: normal; font-weight: 600; }
   .cohost > div:nth-child(2) { flex: 1; min-width: 0; }
   .cohost b { display: flex; align-items: center; gap: 6px; font-weight: 500; overflow-wrap: anywhere; }
-  .cohost .rol { padding: 2px 8px; border-radius: 99px; background: #a1cca5; color: #0c120d; font-size: 11.5px; font-weight: 700; line-height: 1.3; }
-  .cohost .rol { flex: none; } .rol .ic, .rollen .ic { width: 1.15em; height: 1.15em; margin: 0; } .rol .ic { margin-right: .3em; vertical-align: -.2em; color: inherit; }
+  :is(.cohost, .order) .rol { padding: 2px 8px; border-radius: 99px; background: #a1cca5; color: #0c120d; font-size: 11.5px; font-weight: 700; line-height: 1.3; }
+  :is(.cohost, .order) .rol { flex: none; } .rol .ic, .rollen .ic { width: 1.15em; height: 1.15em; margin: 0; } .rol .ic { margin-right: .3em; vertical-align: -.2em; color: inherit; }
   .cohost.vraag { padding: 10px 14px; border: 0; border-radius: 12px; background: #ffffff0d; } .cohost.vraag > div:first-child { flex: 1; min-width: 0; }
   .mens { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); } #host-box { border-top: 0; padding-top: 6px; }
   .mens > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c, #a1cca5); color: #0a110b; font-style: normal; font-weight: 600; }
@@ -391,7 +391,8 @@
   .mens .wie label { margin: 0 0 4px; } .mens .wie input + small { margin-top: 6px; } .mens .los { margin: 0; white-space: nowrap; padding: 0; min-height: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
   .rollen { display: flex; align-items: center; margin: 0; flex-wrap: wrap; gap: 6px; justify-content: flex-end; } .rollen button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; margin: 0; min-height: 0; padding: 6px 11px; border-radius: 99px; background: #ffffff0f; color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.3; }
   .rollen button[aria-pressed=true] { background: #a1cca5; color: #0c120d; } .rollen [data-r=mede-host][aria-pressed=true] { background: linear-gradient(#f1f4f2, #b7c2ba); color: #18201a; }
-  .rollen [data-r=jarig][aria-pressed=true] { background: #ff9db0; color: #3a0b17; } .rollen [data-r=dj][aria-pressed=true] { background: #8ec5ff; color: #06213c; }
+  .geen-bar .rollen :is([data-r=bar], [data-r=keuken]) { display: none; }
+  .rollen [data-r=jarig][aria-pressed=true] { background: #ff9db0; color: #3a0b17; } .rollen [data-r=dj][aria-pressed=true] { background: #8ec5ff; color: #06213c; } .rollen [data-r=bar][aria-pressed=true] { background: #7fe0d0; color: #04302a; } .rollen [data-r=keuken][aria-pressed=true] { background: #ffb27a; color: #3d1c04; }
   .mens.uit > i, .mens.uit .wie b, .mens.uit :is([data-r=hulp], [data-r=mede-host]) { opacity: .45; } .mens .weg-x { flex: none; padding: 8px; background: none; color: var(--muted); }
   #co-list .cohost.vraag { margin: 0 0 14px; } #host-vraag .cohost.vraag { margin: 4px 0 14px; }
   #co-form { padding-top: 14px; border-top: 1px solid var(--line); } #co-form label { margin-top: 0; } .erbij { display: flex; gap: 8px; } .erbij > * { margin: 0; } .erbij input { flex: 1; min-width: 0; } .erbij select { flex: none; width: 140px; } .erbij button { flex: none; }
@@ -399,9 +400,12 @@
   #s-hosts { container-type: inline-size; } @container (max-width: 640px) { .mens { flex-wrap: wrap; } .mens .rollen { order: 3; flex: 1 0 100%; justify-content: stretch; } .rollen button { flex: 1 0 auto; min-height: 36px; padding: 6px 11px; } .rollen .rol.host { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; margin: 0; } .erbij { flex-wrap: wrap; } .erbij input { flex: 1 0 100%; } .erbij :is(select, button) { flex: 1; } }
   @container (max-width: 360px) { .mens .rollen { gap: 4px; } .rollen button { gap: 4px; padding: 6px 7px; } .rollen .rol.host { padding: 0 9px; } }
   .row.naast { flex-wrap: nowrap; } .row.naast input { flex: 1; min-width: 0; margin: 0; } .row.naast button { flex: none !important; }
+  .order { padding: 14px; border-radius: 14px; background: #ffffff0d; } .qrlink { display: flex; align-items: center; gap: 16px; margin-top: 14px; } .qrlink[hidden] { display: none; } .qrlink canvas { flex: none; width: 116px; height: 116px; border-radius: 10px; } .qrlink > div { min-width: 0; } .qrlink a { overflow-wrap: anywhere; }
+  .kaartrij { display: flex; align-items: center; gap: 8px; min-height: 48px; border-top: 1px solid var(--line); } .kaartrij:first-of-type { border-top: 0; } .kaartrij > b { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; } .kaartrij > b small { margin-left: 6px; color: var(--muted); font-weight: 400; } .kaartrij button { flex: none; margin: 0; } .kaartrij.op > b { opacity: .5; text-decoration: line-through; } .kaartrij.op > b small { display: inline-block; text-decoration: none; }
+  #br-set h3 { margin: 20px 0 6px; font-size: 15px; } #br-set h4 { margin: 12px 0 0; font-size: 13px; font-weight: 500; color: var(--muted); } #br-form { display: flex; gap: 8px; margin-top: 12px; } #br-form input { flex: 1; min-width: 0; } #br-form select { flex: none; width: auto; } #br-form button { flex: none; margin: 0; } @media (max-width: 640px) { #br-form { flex-wrap: wrap; } #br-form input { flex: 1 0 100%; } #br-form select { flex: 1; } }
   #hp-on[hidden] { display: none; } #hp-on { display: flex; align-items: center; gap: 16px; margin-top: 14px; } #hp-qr { flex: none; width: 116px; height: 116px; border-radius: 10px; } #hp-on > div { min-width: 0; } #hp-link { overflow-wrap: anywhere; }
   .cohost.gold { border-top: 0; }
-  .cohost .rol.host { background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; }
+  :is(.cohost, .order) .rol.host { background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; }
   .cohost small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
   .cohost .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
   .cohost .acts button { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
@@ -409,8 +413,8 @@
   /* The guest list: the same rows. A green dot: has the page open now */
   .gast > i { position: relative; background: #26352a; color: #dfeee0; }
   .gast > i.hier::after { content: ""; position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--card); }
-  .cohost .rol.mede-host { background: linear-gradient(#f1f4f2, #b7c2ba); color: #18201a; } .cohost .rol.jarig { background: #ff9db0; color: #3a0b17; } .rollen .rol.host { align-self: center; padding: 6px 12px; border-radius: 99px; background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; font-size: 13px; font-weight: 700; line-height: 1.3; } .cohost .rol.dj { background: #8ec5ff; color: #06213c; }
-  .cohost .rol.uit { background: #ffffff1f; color: #fff; }
+  :is(.cohost, .order) .rol.mede-host { background: linear-gradient(#f1f4f2, #b7c2ba); color: #18201a; } :is(.cohost, .order) .rol.jarig { background: #ff9db0; color: #3a0b17; } .rollen .rol.host { align-self: center; padding: 6px 12px; border-radius: 99px; background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; font-size: 13px; font-weight: 700; line-height: 1.3; } :is(.cohost, .order) .rol.dj { background: #8ec5ff; color: #06213c; } :is(.cohost, .order) .rol.rbar { background: #7fe0d0; color: #04302a; } :is(.cohost, .order) .rol.keuken { background: #ffb27a; color: #3d1c04; }
+  :is(.cohost, .order) .rol.uit { background: #ffffff1f; color: #fff; }
   .gast.stil > i, .gast.stil b { opacity: .6; }
   .gast .acts[hidden] { display: none; }
   .gast { flex-wrap: wrap; padding: 10px 0; } .gast b { flex-wrap: wrap; gap: 4px 6px; } .gast .did { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; } .gast .did span { display: inline-flex; align-items: center; gap: 4px; } .gast .did .ic { width: 13px; height: 13px; color: inherit; } .lees { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -1567,7 +1571,7 @@
     <form id="co-form">
       <label for="co-name">Iemand toevoegen</label>
       <div class="erbij"><input id="co-name" maxlength="24" placeholder="Naam, bijv. Tim" autocomplete="off">
-        <select id="co-role" aria-label="Rol"><option value="hulp">Hulp</option><option value="mede-host">Mede-host</option><option value="jarig">Jarig</option><option value="dj">DJ</option></select>
+        <select id="co-role" aria-label="Rol"><option value="hulp">Hulp</option><option value="mede-host">Mede-host</option><option value="jarig">Jarig</option><option value="dj">DJ</option><option value="bar">Bar</option><option value="keuken">Keuken</option></select>
         <button class="go">Toevoegen</button></div>
     </form>
     <label class="check" id="co-switch"><input type="checkbox" id="co-on"> Er wordt meegeholpen op dit feest</label>
@@ -1576,8 +1580,37 @@
       <p><b>Beschermde namen:</b> geen enkele gast kan deze namen zomaar kiezen. Typt iemand zo'n naam, dan vraagt de Hub je of het klopt, met een code die ook op die telefoon staat. Zeg je ja, dan is de telefoon gekoppeld en krijgt die de naam en de badge.</p>
       <p><b>Hulp en Mede-host:</b> gasten zien aan wie ze hulp kunnen vragen, en hun namen staan onder die van jou op de schermen. Je kiest er hooguit vier. Mede-host is alleen een andere badge.</p>
       <p><b>Jarig:</b> bij een bericht van de jarige valt er confetti op de schermen. <b>DJ</b> is alleen een badge.</p>
+      <p id="co-bar"><b>Bar</b> en <b>Keuken:</b> wie deze badge heeft, krijgt op de gastenpagina een knop naar de barpagina.</p>
       <p>Niemand op deze lijst kan in dit dashboard. Wie helpt, gebruikt de hulppagina.</p>
       <p>Haal je het vinkje weg, dan blijft alleen de hulp bewaard voor een volgend feest en is er nu niets van te zien.</p>
+    </details>
+  </section>
+  <section id="s-bar">
+    <h2><i data-icon="rol-bar"></i>Bar en keuken</h2>
+    <p>Gasten bestellen op hun telefoon. Wie achter de bar of in de keuken staat, ziet het op een eigen pagina.</p>
+    <label class="check"><input type="checkbox" id="br-on"> Bar en keuken gebruiken</label>
+    <div id="br-set" hidden>
+      <p class="br-nu" id="br-nu"></p>
+      <h3>De kaart</h3>
+      <div id="br-menu"></div>
+      <button id="br-vul" hidden>Voorbeeldkaart invullen</button>
+      <form id="br-form"><input id="br-name" maxlength="32" placeholder="Bijv. Bier of Bitterballen" aria-label="Naam" autocomplete="off"><select id="br-kind" aria-label="Soort"><option value="drank">Drankje</option><option value="eten">Hapje</option></select><button class="go">Toevoegen</button></form>
+      <label class="check" id="br-alc-box"><input type="checkbox" id="br-alc"> Met alcohol (18+)</label>
+      <label class="check"><input type="checkbox" id="br-screen"> Naam kort op de schermen als een bestelling klaar is</label>
+      <h3>Barpagina</h3>
+      <label for="br-pin">Pincode voor de bar en de keuken (4–12 cijfers)</label>
+      <form class="row naast" id="br-pinform"><input id="br-pin" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Nog geen pincode"><button class="go">Opslaan</button></form>
+      <div id="br-page" class="qrlink" hidden><canvas id="br-qr" width="220" height="220" role="img" aria-label="QR-code naar de barpagina"></canvas>
+        <div><a id="br-link" target="_blank" rel="noopener"></a><p class="hint">Open dit adres op een telefoon of tablet bij de bar, op hetzelfde wifi, en vul de pincode in. De keuken kan dezelfde pagina gebruiken.</p>
+          <button id="br-off">Pagina uitzetten</button></div></div>
+    </div>
+    <p class="msg" id="br-msg"></p>
+    <details class="more" id="br-uitleg"><summary>Uitleg</summary>
+      <p><b>Drankjes</b> gaan naar de lijst van de bar, <b>hapjes</b> naar die van de keuken. Bestelt iemand allebei, dan worden het twee bestellingen.</p>
+      <p><b>Op:</b> zet iets op Op, dan kunnen gasten het niet meer kiezen. Dat kan ook op de barpagina.</p>
+      <p><b>Drukte:</b> gasten zien hoe druk het is. Na drie bestellingen weet de Hub ook hoeveel minuten het ongeveer duurt.</p>
+      <p><b>Hulp roepen:</b> de bar en de keuken kunnen iemand vragen. Je hulp ziet dat op de eigen telefoon, en jij hier bij Wacht op jou.</p>
+      <p>Er zijn geen prijzen en er wordt niet betaald. Controleer bij alcohol zelf of iemand 18 is.</p>
     </details>
   </section>
   <section id="s-help">
@@ -1660,7 +1693,7 @@
     <div class="msg" id="gl-msg"></div>
     <details class="more"><summary>Uitleg</summary>
       <p><b>Stilzetten:</b> kies 10 minuten, 30 minuten, 1 uur, een eigen tijd of zonder eindtijd. Is de tijd om, dan gaat de gast vanzelf weer aan; op de eigen telefoon ziet die hoelang het nog duurt. Meespelen kan gewoon, maar bij Tekenen en raden komt een stille gast niet aan de beurt. Van deze gast komt niets meer op de schermen, ook geen foto's, verzoeknummers, emoji's en tekeningen. Wat nog wachtte, gaat weg. Foto's die al in het fotoalbum staan, verwijder je daar.</p>
-      <p><b>Rol geven:</b> tik op het potlood en kies Hulp, Mede-host, Jarig of DJ. De telefoon van die gast is dan meteen gekoppeld.</p>
+      <p><b>Rol geven:</b> tik op het potlood en kies een rol, zoals Hulp, Jarig of DJ. De telefoon van die gast is dan meteen gekoppeld.</p>
       <p><b>Naam wijzigen</b> (het potlood): de nieuwe naam blijft staan, wat de gast ook intypt. Maak het veld leeg om de eigen naam terug te geven.</p>
       <p><b>Vreemde namen weigeren:</b> onzin zoals asdfgh, scheldwoorden en een naam die al iemand heeft, komen er niet door. De gast kiest dan een andere naam en heet tot die tijd Gast. Glipt er toch iets doorheen, wijzig de naam dan zelf.</p>
       <p>De Hub herkent een gast aan de telefoon en de browser. Wie een andere browser pakt, komt als nieuwe gast in de lijst.</p>
@@ -2322,7 +2355,7 @@ const PAGES = [
     els: ["s-welcome", "s-surprise", "s-screen", "s-notice", "s-decor", "s-sound", "s-lights", "s-ha"] },
   { id: "pauze", title: "Pauze & afsluiten", icon: "coffee", text: "Korte pauze en bedankscherm",
     els: ["end-live", "s-break", "s-end", "s-pb"] },
-  { id: "hub", title: "Instellingen", icon: "settings", text: "App, naam, PIN en back-up", els: ["s-phone", "s-hub", "s-update", "s-backup", "s-hosts", "s-help"] },
+  { id: "hub", title: "Instellingen", icon: "settings", text: "App, naam, PIN en back-up", els: ["s-phone", "s-hub", "s-update", "s-backup", "s-hosts", "s-help", "s-bar"] },
 ];
 const pageOf = {};
 PAGES.forEach(pg => pg.els.forEach(id => { $(id).dataset.page = pg.id; pageOf[id] = pg.id; }));
@@ -2419,7 +2452,7 @@ const Search = (() => {
     "s-wifi": "internet netwerk wachtwoord", "s-rules": "afspraken schoenen", "s-welcome": "begroeting intro start gastheer", "s-surprise": "verjaardag jarig feliciteren huwelijk trouwen jubileum geslaagd diploma baby zwanger baan huis afscheid zonnetje cadeau foto speech klaarzetten", "s-screen": "mijlpaal aantal nummers melding lyrics karaoke tekst uitlijning",
     "s-notice": "bericht omroep tekst waarschuwing", "s-decor": "thema versiering feestdag kerst sinterklaas halloween carnaval koningsdag verjaardag sneeuw vuurwerk haard aftellen", "s-sound": "audio volume hard zacht stil muziekje",
     "s-lights": "hue licht verlichting kleur", "s-ha": "automatisering yaml events slim huis", "s-break": "pauzeren eten", "s-end": "stoppen einde slotscherm bedanken klaar",
-    "s-pb": "pauze rust automatisch", "s-phone": "app installeren android iphone apk", "s-hosts": "hulp helper badge gastheer cohost co-host medehost jarig verjaardag dj", "s-help": "pincode goedkeuren meehelpen qr code link", "s-hub": "pincode wachtwoord beveiliging inloggen hernoemen",
+    "s-pb": "pauze rust automatisch", "s-phone": "app installeren android iphone apk", "s-hosts": "hulp helper badge gastheer cohost co-host medehost jarig verjaardag dj bar keuken kok", "s-bar": "bestellen bestelling drankje drinken eten hapje snack keuken kaart menu barman op druk pincode", "s-help": "pincode goedkeuren meehelpen qr code link", "s-hub": "pincode wachtwoord beveiliging inloggen hernoemen",
     "s-update": "versie bijwerken nieuw vernieuwen", "s-backup": "reservekopie herstellen exporteren bewaren",
     quiz: "raden titel", year: "raden jaartal", buzz: "buzzer drukken snelste", trivia: "vragen kennis quiz", tek: "tekening schetsen", wod: "truth dare opdracht", rad: "draaien wiel prijs",
     race: "slee cadeau", pijl: "oud nieuw raket", bingo: "kaart", nooit: "drinken stelling" };
@@ -2887,10 +2920,10 @@ const TV = (() => {
   /** A message of everybody on the list in turn, with their badges; whoever's role was just tapped comes first. */
   let wie = 0, tik = 0;
   function team() {
-    const pa = (state && state.party) || {}, h = pa.host_star, NR = { hulp: 1, "mede-host": 3, jarig: 4, dj: 8 }, tel = l => l.reduce((n, x) => n + (NR[x] || 0), 0);
+    const pa = (state && state.party) || {}, h = pa.host_star, NR = { hulp: 1, "mede-host": 3, jarig: 4, dj: 8, bar: 16, keuken: 32 }, tel = l => l.reduce((n, x) => n + (NR[x] || 0), 0);
     const l = [...(h ? [{ name: h.name, color: h.color, star: 2 + tel(pa.host_roles || []) }] : []), ...(pa.people || []).filter(c => !c.off || c.roles.length > 1).map(c => ({ name: c.name, color: c.color, star: tel(c.off ? c.roles.slice(1) : c.roles) }))];
     const c = l.length ? l[wie % l.length] : { name: "Sanne", color: "#a1cca5", star: 2 }, x = c.star;
-    const text = x & 4 ? "Dank jullie wel, wat een feest!" : x & 8 ? "Verzoekjes zijn welkom" : (x & 3) === 2 ? "Leuk dat jullie er zijn!" : "Vragen? Kom gerust naar me toe";
+    const text = x & 4 ? "Dank jullie wel, wat een feest!" : x & 8 ? "Verzoekjes zijn welkom" : x & 48 ? "Bestellen kan op je telefoon" : (x & 3) === 2 ? "Leuk dat jullie er zijn!" : "Vragen? Kom gerust naar me toe";
     const cs = ["#ff9db0", "#fff", "#ffd166", "#a1cca5"], conf = x & 4 ? `<svg class="sky" viewBox="0 0 160 90">${[...Array(34)].map((_, i) => { const a = (i * 61 + 9) % 158, b = (i * 37 + 22) % 88; return `<path d="M${a} ${b}h2.200v1.300h-2.200z" fill="${cs[i % 4]}" transform="rotate(${i * 40} ${a} ${b})"/>`; }).join("")}</svg>` : "";
     return song({ front: conf }).replace(/<div class="isl">.*?<\/b><\/div>/s, () => `<div class="bubbel team"><i style="background:${c.color}">${esc([...c.name][0].toUpperCase())}</i><div><b>${esc(c.name)}${Icon.rollen(x, true)}</b><span>${text}</span></div></div>`);
   }
@@ -3615,7 +3648,7 @@ function renderParty() {
 
   Wait.render(pa);
   Hosts.render(pa);
-  Guests.render(pa);
+  Guests.render(pa); BarKaart.render(pa);
 
   const sc = pa.scores || [], raced = sc.some(s => s.race), flew = sc.some(s => s.pijl);
   $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>PubQuiz</th><th>Durf</th><th>Teken</th>${raced ? "<th>Race</th>" : ""}${flew ? "<th>Vuurpijl</th>" : ""}<th>Totaal</th></tr>` +
@@ -4577,7 +4610,8 @@ const Wait = (() => {
     const items = [
       ...[...(pa.dj_msgs || [])].sort((a, b) => b.urgent - a.urgent).map(m => ({ kind: "dj", id: m.id, icon: "headphones", urgent: m.urgent, blink: m.urgent && !m.by.length, label: m.urgent ? "Dringend van de DJ" : "Bericht van de DJ",
         html: `${Icon.rich(m.text)}${m.by.length ? `<br><small>${esc(m.by.join(" en "))} ${m.by.length > 1 ? "komen" : "komt"} eraan</small>` : ""}`, yes: "Oké", no: "Nu niet" })),
-      ...(pa.claims || []).map(c => ({ kind: "claim", id: c.key, icon: "users", label: { host: "Naam van de host", jarig: "Jarig", dj: "DJ" }[c.what] || "Hulp",
+      ...((pa.bar || {}).calls || []).map(c => ({ kind: "bar-call", id: c.id, icon: c.who === "keuken" ? "rol-keuken" : "rol-bar", urgent: true, blink: true, label: `De ${c.who} heeft iemand nodig`, html: esc(c.text), yes: "Ik kom", no: "Nu niet" })),
+      ...(pa.claims || []).map(c => ({ kind: "claim", id: c.key, icon: "users", label: { host: "Naam van de host", jarig: "Jarig", dj: "DJ", bar: "Bar", keuken: "Keuken" }[c.what] || "Hulp",
         html: `Is telefoon <b>${c.code}</b> van <b>${esc(c.name)}</b>?<br><small>De code staat op die telefoon.</small>`, yes: "Ja", no: "Nee" })),
       ...(pa.reqs || []).map(r => ({ kind: "request", id: r.id, icon: "list-music", label: "Verzoeknummer",
         html: `<b>${esc(r.title)}</b> <small>${esc(r.artist)}</small><br><small>van ${esc(r.name)}</small>`, yes: dj ? "Straks" : "In de wachtrij", no: "Nee" })),
@@ -4604,7 +4638,7 @@ const Wait = (() => {
     const ok = b.dataset.ok === "1";
     try {
       await api(b.dataset.kind, { id: b.dataset.id, ok });
-      msg("wait-msg", b.dataset.kind === "dj" ? "De DJ ziet je antwoord." : b.dataset.kind === "claim" ? (ok ? "Gekoppeld. Die telefoon heeft nu de naam en de badge." : "Die telefoon krijgt de naam niet.") : !ok ? "" : b.dataset.kind === "message" ? "Komt zo op het scherm." :
+      msg("wait-msg", b.dataset.kind === "dj" ? "De DJ ziet je antwoord." : b.dataset.kind === "bar-call" ? "Ze zien je antwoord op de barpagina." : b.dataset.kind === "claim" ? (ok ? "Gekoppeld. Die telefoon heeft nu de naam en de badge." : "Die telefoon krijgt de naam niet.") : !ok ? "" : b.dataset.kind === "message" ? "Komt zo op het scherm." :
         djOn(state) ? "Staat op de DJ-pagina bij Straks draaien." : "Staat in de wachtrij.");
     } catch (err) { msg("wait-msg", err.message, true); }
     refresh();
@@ -4973,6 +5007,7 @@ $("h-host").onchange = async () => {
   try { await api("name", { name: state.name, host: $("h-host").value }); msg("co-msg", "Opgeslagen."); refresh(); } catch (e) { msg("co-msg", e.message, true); }
 };
 /** Helpers: a list that saves itself. Which guest gets the badge is pointed out here (hub/sp_hosts.py). */
+const ROLLEN = { hulp: "Hulp", "mede-host": "Mede-host", jarig: "Jarig", dj: "DJ", bar: "Bar", keuken: "Keuken" };
 const Hosts = {
   key: "",
   renderPage(pa) {
@@ -4992,14 +5027,14 @@ const Hosts = {
     const l = pa.people || [], h = pa.host_star, key = JSON.stringify([l, pa.cohosts_on, h, pa.host_roles]);
     if (key === this.key) return;
     this.key = key;
-    const NAMES = { hulp: "Hulp", "mede-host": "Mede-host", jarig: "Jarig", dj: "DJ" };
+    const NAMES = ROLLEN;
     const chips = (name, on, all) => all.map(r => `<button type="button" data-r="${r}" data-n="${esc(name)}" aria-pressed="${on.includes(r)}">${Icon.svg("rol-" + r)}${NAMES[r]}</button>`).join("");
     const tel = c => c.linked ? `Gekoppeld · <button type="button" class="los" data-loose="${c.id}">Ontkoppelen</button>` : "Geen telefoon gekoppeld";
     const ask = c => c.maybe.map(m => `<div class="cohost vraag"><div><b>Is telefoon ${m.code} van ${esc(c.name)}?</b><small>De code staat op die telefoon.</small></div>
           <div class="acts"><button class="go" data-claim="${esc(m.key)}" data-ok="1">Ja</button><button data-claim="${esc(m.key)}">Nee</button></div></div>`).join("");
     $("host-i").textContent = h ? [...h.name][0].toUpperCase() : "?";
     $("host-tel").innerHTML = h ? tel(h) : "Gasten zien nu de naam van de Hub.";
-    $("host-chips").innerHTML = h ? st(2) + chips(h.name, pa.host_roles, ["jarig", "dj"]) : "";
+    $("host-chips").innerHTML = h ? st(2) + chips(h.name, pa.host_roles, ["jarig", "dj", "bar", "keuken"]) : "";
     $("host-vraag").innerHTML = h ? ask(h) : "";
     $("co-list").innerHTML = l.map(c => `<div class="mens${c.off ? " uit" : ""}"><i style="--c:${c.color}">${esc([...c.name][0].toUpperCase())}</i>
       <div class="wie"><b>${esc(c.name)}</b><small>${c.off && c.roles.length === 1 ? "Doet nu niet mee" : tel(c)}</small></div>
@@ -5043,6 +5078,8 @@ const Lijst = {
     return groups.map(([h, x]) => { const part = x.slice(0, left); left -= part.length; return part.length ? (h && groups.length > 1 ? `<h4>${h} <small>${x.length}</small></h4>` : "") + part.map(g => this.row(g, acts, more(g))).join("") : ""; }).join("");
   },
 };
+/** One line of the menu, here and on the bar's page: the name, and whether it has run out. */
+const Kaart = { rij: (m, meer = "") => `<div class="kaartrij${m.out ? " op" : ""}"><b>${esc(m.name)}${m.alc ? "<small>18+</small>" : ""}</b><button type="button" data-op="${m.id}" data-is="${m.out ? 0 : 1}"${m.out ? ' class="go"' : ""}>${m.out ? "Weer er" : "Op"}</button>${meer}</div>` };
 /*einde*/
 /** The guest list (hub/sp_guests.py): who joined, and what the host decides about one guest. */
 const Guests = {
@@ -5070,9 +5107,9 @@ const Guests = {
   },
   /** Under a guest whose pencil was tapped: another name, and what they are at this party. */
   panel(g) {
-    const on = [["", "hulp", "", "mede-host"][g.star & 3], g.star & 4 && "jarig", g.star & 8 && "dj"].filter(Boolean), NAMES = { hulp: "Hulp", "mede-host": "Mede-host", jarig: "Jarig", dj: "DJ" };
+    const on = [["", "hulp", "", "mede-host"][g.star & 3], g.star & 4 && "jarig", g.star & 8 && "dj", g.star & 16 && "bar", g.star & 32 && "keuken"].filter(Boolean), NAMES = ROLLEN;
     return `<div class="wijzig"><form><label>Naam<input maxlength="24" autocomplete="off" value="${esc(g.name)}"></label><button class="go">Opslaan</button></form>
-      <div class="rollen">${Object.keys(NAMES).filter(r => (g.star & 3) !== 2 || r === "jarig" || r === "dj").map(r => `<button type="button" data-rol="${r}" data-r="${r}" aria-pressed="${on.includes(r)}">${Icon.svg("rol-" + r)}${NAMES[r]}</button>`).join("")}</div></div>`;
+      <div class="rollen">${Object.keys(NAMES).filter(r => (g.star & 3) !== 2 || !["hulp", "mede-host"].includes(r)).map(r => `<button type="button" data-rol="${r}" data-r="${r}" aria-pressed="${on.includes(r)}">${Icon.svg("rol-" + r)}${NAMES[r]}</button>`).join("")}</div></div>`;
   },
   again() { this.key = ""; this.draw(); },
   stilzetten(g, mins) { this.send({ key: g.key, mute: true, mins }, `${g.name} staat stil${mins ? ` en gaat over ${mins === 60 ? "1 uur" : mins === 1 ? "1 minuut" : mins + " minuten"} vanzelf weer aan` : ""}.`); },
@@ -5112,6 +5149,42 @@ $("gl-list").onsubmit = ev => {
   Guests.send({ key: g.key, name: v }, v ? `${g.name} heet nu ${v}.` : "De gast krijgt de eigen naam terug.");
 };
 $("co-on").onchange = () => Hosts.send({ on: $("co-on").checked }, $("co-on").checked ? "Staat aan." : "Staat uit. De namen blijven bewaard.");
+/** Bar en keuken (hub/sp_bar.py): the menu, and the page for who pours and cooks. */
+const BarKaart = {
+  key: "",
+  render(pa) {
+    const b = pa.bar || { menu: [], busy: [] }, url = String(state.guest || "").replace(/\/gast$/, "/bar");
+    $("br-on").checked = b.on; $("br-screen").checked = b.screen;
+    $("br-set").hidden = $("br-uitleg").hidden = !b.on;
+    document.body.classList.toggle("geen-bar", !b.on);   // off: the two badges are gone from the lists too
+    $("co-role").querySelectorAll("[value=bar], [value=keuken]").forEach(o => { o.hidden = o.disabled = !b.on; });
+    $("co-bar").hidden = !b.on;
+    if (document.activeElement !== $("br-pin")) $("br-pin").value = b.pin || "";
+    $("br-page").hidden = !b.pin;
+    if (b.pin && $("br-link").getAttribute("href") !== url) { $("br-link").href = url; $("br-link").textContent = url.replace(/^https?:\/\//, ""); Qr.paint($("br-qr"), url); }
+    const open = b.busy.filter(x => x.open).map(x => `${x.station === "bar" ? "Bar" : "Keuken"}: ${x.open} open${x.mins ? `, ongeveer ${x.mins} min` : ""}`);
+    $("br-nu").textContent = !b.menu.length ? "Zet eerst iets op de kaart, dan zien gasten het." : !b.pin ? "Kies hieronder nog een pincode, anders ziet niemand de bestellingen." : [...open, b.ready && `${b.ready} klaar om op te halen`].filter(Boolean).join(" · ") || "Geen open bestellingen.";
+    const key = JSON.stringify(b.menu);
+    if (key === this.key) return;
+    this.key = key;
+    $("br-vul").hidden = !!b.menu.length;
+    $("br-menu").innerHTML = [["drank", "Drankjes"], ["eten", "Hapjes"]].map(([k, kop]) => { const l = b.menu.filter(m => m.kind === k); return l.length ? `<h4>${kop}</h4>` + l.map(m => Kaart.rij(m, `<button type="button" class="weg-x" data-weg="${m.id}" aria-label="${esc(m.name)} van de kaart halen">${Icon.svg("x")}</button>`)).join("") : ""; }).join("");
+  },
+  async send(body, done, what = "bar") {
+    try { state.party = await api(what, body); this.render(state.party); msg("br-msg", done); return true; } catch (e) { msg("br-msg", e.message, true); return false; }
+  },
+};
+$("br-on").onchange = () => BarKaart.send({ on: $("br-on").checked }, $("br-on").checked ? "Bar en keuken staat aan." : "Bar en keuken staat uit. De kaart en de pincode blijven bewaard.");
+$("br-screen").onchange = () => BarKaart.send({ screen: $("br-screen").checked }, "Opgeslagen.");
+$("br-vul").onclick = () => BarKaart.send({ example: true }, "Ingevuld. Pas de kaart aan zoals je wilt.");
+$("br-kind").onchange = () => { $("br-alc-box").hidden = $("br-kind").value !== "drank"; };
+$("br-form").onsubmit = async ev => {
+  ev.preventDefault();
+  if (await BarKaart.send({ add: $("br-name").value, kind: $("br-kind").value, alc: $("br-alc").checked }, "Staat op de kaart.")) { $("br-name").value = ""; $("br-alc").checked = false; $("br-name").focus(); }
+};
+$("br-menu").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; if (b.dataset.weg) BarKaart.send({ del: b.dataset.weg }, "Van de kaart gehaald."); else BarKaart.send({ out: b.dataset.op, is: b.dataset.is === "1" }, b.dataset.is === "1" ? "Staat op Op." : "Is er weer."); };
+$("br-pinform").onsubmit = ev => { ev.preventDefault(); const pin = $("br-pin").value.trim(); $("br-pin").blur(); BarKaart.send({ pin }, pin ? "Opgeslagen. Geef de pincode aan wie er achter de bar staat." : "De barpagina staat uit.", "bar-pin"); };
+$("br-off").onclick = () => { $("br-pin").value = ""; BarKaart.send({ pin: "" }, "De barpagina staat uit. Wie hem open had, kan niets meer doen.", "bar-pin"); };
 $("hp-form").onsubmit = ev => {
   ev.preventDefault();
   const pin = $("hp-pin").value.trim();

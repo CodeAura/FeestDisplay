@@ -151,6 +151,7 @@ class Guests:
         return {"msgs": [{"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", "")} for m in self.msgs],
                 "reqs": [{"id": r["id"], "name": r["name"], "title": r["title"], "artist": r["artist"], "art": r["art"]}
                          for r in self.reqs if r["state"] == "wait"] if reqs else [],
+                "calls": self.bar_wanted(),
                 "guests": [{k: g[k] for k in ("key", "name", "here", "ago", "star", "mute", "left", "pts", "msgs", "photos", "reqs")} for g in self.guest_list()]}
 
     def help_mute(self, key, on, mins=0) -> str:

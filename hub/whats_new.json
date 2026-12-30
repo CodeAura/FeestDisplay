@@ -1,8 +1,43 @@
 {
-  "version": "6.6.0",
-  "title": "Meer controle over je gasten",
-  "lead": "Zie wie er meedoet, zet iemand even stil en laat je hulp meekijken.",
+  "version": "6.7.0",
+  "title": "De bar is open!",
+  "lead": "Gasten bestellen op hun telefoon. Je zet het aan bij Instellingen.",
   "releases": [
+    {
+      "version": "6.7.0",
+      "items": [
+        [
+          "rol-bar",
+          "Bestellen bij de bar",
+          "Zet Bar en keuken aan, dan bestellen gasten drankjes en hapjes op hun telefoon. Staat het uit, dan zie je er niets van.",
+          "hub"
+        ],
+        [
+          "list",
+          "Barpagina",
+          "De bar en de keuken zien elke bestelling op een eigen pagina met pincode. Is iets op, dan haal je het met één tik van de kaart.",
+          "hub"
+        ],
+        [
+          "bell",
+          "Je bestelling is klaar",
+          "De gast ziet het op de telefoon, en de naam staat kort op de schermen.",
+          "hub"
+        ],
+        [
+          "hourglass",
+          "Hoe druk is het?",
+          "Gasten zien hoe druk het is en hoelang het ongeveer duurt.",
+          "hub"
+        ],
+        [
+          "hand",
+          "Hulp roepen",
+          "IJs op of glazen nodig? De bar roept hulp met één tik, en ziet wie eraan komt.",
+          "hub"
+        ]
+      ]
+    },
     {
       "version": "6.6.0",
       "items": [
@@ -25,7 +60,7 @@
           "hub"
         ],
         [
-          "shield-check",
+          "hand",
           "Hulppagina",
           "Je hulp keurt berichten en verzoeknummers goed op een eigen pagina met een eigen pincode.",
           "hub"
