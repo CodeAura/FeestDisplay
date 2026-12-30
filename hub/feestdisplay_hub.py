@@ -242,6 +242,8 @@ class Hub:
         self.ident = {}         # screen id -> until (ms)
         # The music a little softer for a moment (a notice, a bingo, the winner, midnight): see _duck().
         self.duck_lock, self.duck_key, self.duck_gen, self.duck_orig = threading.Lock(), "", 0, None
+        self.ny_demo = 0.0     # the host's preview of the countdown: its midnight (0: none)
+        self.ny_ride = False   # the music goes down slowly towards midnight: see _midnight_music()
         self.last_vol = None   # Spotify's volume when it last told one: see _sound_vol()
         self.sound_test = None  # "Geluid testen" in the dashboard: {id, at}, the screens ring once
         self.wifi_big = 0       # the guest wifi large on the screens: until when, in ms (0 = off)
@@ -506,9 +508,14 @@ class Hub:
                     later = bool(e and e.get("kind") == "pause" and e.get("phase") == "soon" and e["until"] - time.time() > 240)
                     full = busy if not later else bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
                         bool(self.brk and not self.brk.get("resumed")) or self.sur.active()
+                    if self._demo_on():   # no game or welcome through the preview of the countdown
+                        busy = full = True
                     self.party.games_auto(full)
                     self.party.miles_tick(len(self.album), not full and bool(played and played.get("title") and played.get("playing"))
                                           and not self.cfg.get("clean") and not self._near_midnight())
+                    self._midnight_music()
+                    if self.rockets_on() and not full and not self.cfg.get("clean"):
+                        self.party.ready_tell()
                     if self.cfg.get("pilot_on"):
                         if e and e.get("phase") == "thanks":   # the party is over
                             self.party.pilot_set(False, tell=False)
@@ -651,7 +658,7 @@ class Hub:
         ny = self.newyear()
         return {"end": (e["kind"], e["phase"]) if e else None, "brk": (b["id"], bool(b.get("resumed"))) if b else None,
                 "bingo": show["until"] if show else 0, "winner": p.winner_until,
-                "ny": ny["year"] if ny and 0 <= self.now_ms() - ny["at"] < 15000 else 0,
+                "ny": ny["year"] if ny and not ny.get("demo") and 0 <= self.now_ms() - ny["at"] < 15000 else 0,
                 "notice": n["id"] if n else "", "song": p.song, "welcome": self.welcome_at, "party": p.ha_state(time.time())}
 
     def _ha_events(self):
@@ -1149,7 +1156,9 @@ class Hub:
             out["album_all"] = f"/album?k={self.cfg['album_key']}" if show else ""
             out["decor"] = self.decor()
             out["fire"] = {"wait": self.party.logs.wait(voter)} if self.fire_logs() and self.plays() else None   # without music the hearth is out
-            out["rocket"] = {"wait": self.party.rockets.wait(voter), "wishes": [w.format(year=self.new_year()) for w in sp_party.WISHES]} if self.rockets_on() else None
+            out["rocket"] = {"wait": self.party.rockets.wait(voter), "wishes": [w.format(year=self.new_year()) for w in sp_party.WISHES],
+                             "colors": sp_party.SHELL_COLORS, "shapes": sp_party.SHELLS,
+                             "ready": {"mine": self.party.ready.get(voter), "n": len(self.party.ready)} if self.party.ready_open() else None} if self.rockets_on() else None
             if self.party.muted(voter):   # their page doesn't offer what wouldn't arrive
                 out["stil"] = self.party.mute_left(voter)   # for a while: the page says for how long
                 out.update(msg_on=False, req_on=False, emo=None, fire=None, rocket=None)
@@ -1200,7 +1209,37 @@ class Hub:
 
     def rockets(self):
         """The guests' rockets for the screens, and the names for the ones that go up by themselves at midnight. None: off."""
-        return dict(self.party.rockets.view(), names=self.party.socks(), finale=self.party.finale()) if self.rockets_on() else None
+        if not self.rockets_on():
+            return None
+        ready = self.party.ready_view(self.new_year())
+        return dict(self.party.rockets.view(), names=self.party.socks(), finale=self.party.finale(), **({"ready": ready} if ready else {}))
+
+    NY_DEMO_S = 62   # the preview starts just before the big countdown
+
+    def _demo_on(self, now=None):
+        now = time.time() if now is None else now
+        return bool(self.ny_demo) and self.ny_demo - 120 <= now <= self.ny_demo + 120
+
+    def ny_demo_set(self, on):
+        """Under the lock: the host plays the countdown on every screen, with the music that is on. An error in words, or ""."""
+        if not on:
+            self.ny_demo = 0.0
+            return ""
+        t, d, n = time.time(), datetime.datetime.now(), self.notice
+        real = min((datetime.datetime(y, 1, 1).timestamp() for y in (d.year, d.year + 1)), key=lambda x: abs(x - t))
+        if self.decor() != "oudnieuw":
+            return "Zet de decoratie eerst op Oud & nieuw en druk op Opslaan."
+        if self.cfg.get("clean"):
+            return "Zet eerst Alleen de muziek uit."
+        if -300 < real - t < 600:
+            return "Het echte aftellen is te dichtbij voor een voorbeeld."
+        if not self.screens_on():
+            return "Er staat geen scherm aan."
+        if self.end or self.sur.active() or (self.brk and not self.brk.get("resumed")) or \
+                (n and (not n.get("until") or self.now_ms() < n["until"])) or self.party._screen_busy(t):
+            return "Er staat nu iets anders op de schermen. Probeer het zo nog eens."
+        self.ny_demo = t + self.NY_DEMO_S
+        return ""
 
     def _near_midnight(self):
         """New Year's Eve, a quarter of an hour either side of midnight: that belongs to the countdown and the fireworks."""
@@ -1214,6 +1253,8 @@ class Hub:
         if self.decor() != "oudnieuw":
             return None
         now, year = time.time(), datetime.date.today().year
+        if self._demo_on(now):   # a preview: the screens play it as if it were midnight then
+            return {"at": round(self.ny_demo * 1000), "now": round(now * 1000), "year": year + (datetime.date.today().month > 1), "demo": 1}
         for y in (year + 1, year):
             at = datetime.datetime(y, 1, 1).timestamp()   # midnight, local time
             if at - 120 <= now <= at + 120:
@@ -1279,7 +1320,9 @@ class Hub:
                 p, name = self.party, str(b.get("name", ""))
                 if not (self.fire_logs() and self.plays() if action == "log" else self.rockets_on()):
                     return 200, {"ok": False, "wait": 0}
-                return 200, p.toss(p.logs, voter, name) if action == "log" else p.shoot(voter, name, b.get("wish"), self.new_year())
+                if action == "rocket" and b.get("ready") is not None:
+                    return 200, p.prepare(voter, name, b.get("wish"), b.get("color"), b.get("shape"), off=not b["ready"])
+                return 200, p.toss(p.logs, voter, name) if action == "log" else p.shoot(voter, name, b.get("wish"), self.new_year(), color=b.get("color"), shape=b.get("shape"))
         if action == "emoji":
             with self.lock:
                 return 200, self.party.emoji(voter, b.get("taps"))
@@ -1757,10 +1800,69 @@ class Hub:
         level, hold = next(((lv, h) for k, lv, h in self.DUCKS if moment.startswith(k)), (0.4, 3.0))
         self._duck(level, hold)
 
+    # New Year's Eve: from two minutes before midnight the music goes down slowly, it stays a bit softer under the last minute and
+    # the first ten seconds of the fireworks, and then comes back.
+    NY_LOW, NY_FROM, NY_THERE, NY_BACK, NY_STEP = 0.4, 120, 60, 10, 2.0
+
+    @classmethod
+    def _ny_level(cls, left):
+        """How loud the music is (1: as it was) with `left` seconds to go; negative: after midnight."""
+        if left >= cls.NY_FROM or left <= -cls.NY_BACK:
+            return 1.0
+        return cls.NY_LOW + (1 - cls.NY_LOW) * max(0.0, left - cls.NY_THERE) / (cls.NY_FROM - cls.NY_THERE)
+
+    def _midnight_music(self, clock=time.time):
+        """Every second, under the lock. The volume from before is kept in the settings, so that a Hub that starts again in
+        between still brings it back."""
+        if self.ny_ride:
+            return
+        ny, kept, t = self.newyear(), self.cfg.get("ny_vol"), clock()
+        at, demo = ny["at"] / 1000 if ny else kept[0] if kept else 0, bool(ny and ny.get("demo"))
+        on = bool(ny) and -self.NY_BACK < at - t <= self.NY_FROM
+        if not on and not kept or self.cfg.get("ny_done") == at or not self.acct():
+            return
+        vol = (self.spotify.player or {}).get("volume")
+        if not vol:
+            return   # unknown, or a device that doesn't let its volume be set
+        if not kept:
+            m = self.music()
+            if not self.cfg.get("duck_on", True) or self.cfg.get("clean") or not (m and m.get("playing")):
+                return
+        with self.duck_lock:
+            orig = kept[1] if kept else self.duck_orig or vol
+            self.duck_orig = orig
+            self.duck_gen += 1   # a duck that is still down leaves it to this
+        self.cfg["ny_vol"] = [at, orig]
+        self._save()
+        self.ny_ride = True
+        sp = self.spotify
+
+        def run():
+            level, was = min(1.0, vol / orig), vol
+            while self.ny_ride:
+                goal = self._ny_level(at - clock()) if self.acct() and not (demo and not self.ny_demo) else 1.0   # a preview that was stopped
+                level = max(goal, level - 0.06) if goal < level else min(goal, level + 0.16)   # never a jump
+                now = max(1, round(orig * level))
+                if now != was:
+                    sp.set_volume(now)
+                    was = now
+                if goal == 1.0 and level == 1.0 and clock() > at - self.NY_FROM:
+                    break
+                time.sleep(self.NY_STEP)
+            with self.lock:
+                self.cfg.pop("ny_vol", None)
+                self.cfg["ny_done"] = at
+                self._save()
+            with self.duck_lock:
+                self.duck_orig, self.ny_ride = None, False
+        threading.Thread(target=run, daemon=True, name="hub-midnight").start()
+
     def _duck(self, level, hold):
         """The account's volume down to level (of what it was) for hold seconds, then back. A second moment while it is
         down keeps the volume from before the first, so the music never comes back softer than it was."""
         sp = self.spotify
+        if self.ny_ride:
+            return   # around midnight it is down already
         with self.duck_lock:
             if self.duck_orig is None:
                 vol = (sp.player or {}).get("volume")
@@ -1798,7 +1900,7 @@ class Hub:
         if t < p.winner_until:
             return f"winner{p.winner_until}"
         if ny and 0 <= self.now_ms() - ny["at"] < 15000:
-            return f"ny{ny['year']}"
+            return f"ny{ny['at'] if ny.get('demo') else ny['year']}"   # the real midnight flashes again after a preview
         n = self.notice
         if n and t - n.get("at", 0) < 15:   # only just sent: blink once for it, not again after a bingo
             return f"notice-{n['style']}-{n['id']}"
@@ -1895,7 +1997,7 @@ class Hub:
             return {"now": self.now_ms(), "name": self.cfg["name"], "host": self.cfg.get("host", ""), "spotify": spotify,
                     "dj": {**self.dj.admin(), "page": self.dj_url()},
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),
-                    "surprise": self.sur.admin_state(), "party": self.party.admin(), "decor_now": self.decor(), "lights": {**self.lights.admin(), "yaml": self.ha_yaml()}, "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
+                    "surprise": self.sur.admin_state(), "ny_demo": self._demo_on(), "party": self.party.admin(), "decor_now": self.decor(), "lights": {**self.lights.admin(), "yaml": self.ha_yaml()}, "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
                     "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"],
                     "wifi_big": self.wifi_big if self.wifi_big > self.now_ms() else 0, "screens": [x for x in screens if x["ago"] < GONE_S], "had_screens": bool(screens),
                     "end": {k: v for k, v in self.end.items() if k != "paused"} if self.end else None,
@@ -2028,6 +2130,8 @@ class Hub:
                     return 400, {"error": "Onbekende opdracht."}
                 if self.dj.on:
                     return 400, {"error": "In DJ Mode bedient de DJ de muziek."}
+                if cmd.startswith("volume"):
+                    self.ny_ride = False   # the host sets it now: towards midnight the Hub leaves it alone from here on
                 if cmd == "volume":
                     p = self.spotify.player or {}
                     if p.get("volume") is None:
@@ -2424,6 +2528,9 @@ class Hub:
                 act = self.spotify.active()
                 self._set_jam(jam, act["key"] if act else None)
                 return 200, {"jam": jam}
+            if action == "ny-demo":
+                err = self.ny_demo_set(bool(b.get("on")))
+                return (400, {"error": err}) if err else (200, {"on": self._demo_on()})
             if action == "notice":
                 text = str(b.get("text", "")).strip()[:280]
                 if not text:

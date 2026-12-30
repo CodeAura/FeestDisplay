@@ -612,7 +612,9 @@ const Hub = (() => {
   function applyParty(p) {
     applyGames(p);
     party = p || null;
-    document.body.dataset.mile = party?.mile ? JSON.stringify(party.mile) : "";   // ... and "50 nummers gedraaid"
+    const call = party?.mile?.kind === "ready" && party.mile.n === 30;   // half an hour before midnight: across the whole screen (glas.js, oproep)
+    document.body.dataset.oproep = call ? JSON.stringify(party.mile) : "";
+    document.body.dataset.mile = party?.mile && !call ? JSON.stringify(party.mile) : "";   // ... and "50 nummers gedraaid"
     document.body.dataset.bar = party?.bar ? JSON.stringify(party.bar) : "";   // ... "Klaar voor Lars"
     document.body.dataset.ronde = party?.ronde ? JSON.stringify(party.ronde) : "";   // ... "Ronde 2 van 4" and "Laatste ronde" of the game the Automodus plays
     document.body.dataset.auto = party?.auto ? JSON.stringify(party.auto) : "";   // glas.js: "Automatische modus aan" (or "uit") in the island

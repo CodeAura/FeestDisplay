@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory() as d:
     assert hub.guest_page_on() and hub.guest_state("g-lisa-0000001")["rocket"]["wait"] == 0
     n = see()["n"]
     assert shoot("g-lisa-0000001", "Lisa") == {"ok": True, "wait": 20}
-    assert see() == {"n": n + 1, "items": [[n + 1, "Lisa", ""]], "names": ["Lisa"], "finale": {"n": see()["finale"]["n"], "items": []}}, see()
+    assert see() == {"n": n + 1, "items": [[n + 1, "Lisa", "", None, ""]], "names": ["Lisa"], "finale": {"n": see()["finale"]["n"], "items": []}}, see()
     assert not shoot("g-lisa-0000001")["ok"] and hub.guest_state("g-lisa-0000001")["rocket"]["wait"] >= 18
     hub.cfg["decor"] = "kerst"
     assert see() is None and not shoot("g-bo-00000001", "Bo")["ok"]
@@ -89,6 +89,10 @@ with tempfile.TemporaryDirectory() as d:
     assert wish("anna-0000001", 1, t) == "Gelukkig 2027!" and wish("bram-0000001", 0, t + 1) == "Proost!"
     for k, bad in enumerate((None, -1, 99, "0", True, 1.0, [0])):              # only the Hub's own wishes
         assert wish(f"x{k}00-0000001", bad, t + 100 + 20 * k) == "", bad
+    own = lambda v, c, s, at: (p.shoot(v, v[:4], None, 2027, at, color=c, shape=s), p.rockets.view(at)["items"][-1][2:])[1]  # noqa: E731
+    assert own("kleur-000001", 0, 5, t + 400) == ["", 45, "heart"] and own("kleur-000002", 5, 2, t + 401) == ["", 212, "rain"]
+    for k, bad in enumerate((None, -1, 99, "0", True, 1.0, [0], {})):
+        assert own(f"k{k}00-0000001", bad, bad, t + 500 + 20 * k) == ["", None, ""], bad
     p = P.Party({})
     p.shoot("anna-0000001", "Anna", None, 2027, t); p.shoot("bram-0000001", "Bram", None, 2027, t + 5)
     assert p.finale(t + 20)["items"] == []                                     # two is not enough
@@ -101,4 +105,40 @@ with tempfile.TemporaryDirectory() as d:
         assert p.shoot(v + "-0000001", v, None, 2027, t + 50 + k)["ok"]
     assert not p.finale_at and p.finale(t + 60)["items"] == []                 # not again so soon
 print("ok  wensen en samen knallen", flush=True)
+
+with tempfile.TemporaryDirectory() as d:   # put ready for midnight
+    import time
+    at = time.mktime((2027, 1, 1, 0, 0, 0, 0, 0, -1))
+    p = P.Party({})
+    put = lambda v, when, **k: p.prepare(v + "-00000001", v.title(), now=at + when, **k)  # noqa: E731
+    assert not p.ready_open(at - 1801) and p.ready_open(at - 1800) and p.ready_open(at - 11) and not p.ready_open(at - 10)
+    assert not put("anna", -1900)["ok"] and not put("anna", -5)["ok"] and not put("anna", 60)["ok"]
+    assert put("anna", -1700, wish=0, color=0, shape=5) == {"ok": True, "mine": [0, 0, 5], "n": 1}
+    assert put("anna", -1600, wish=1, color=5, shape=2)["n"] == 1 and put("bram", -1500, wish="x", color=99, shape=True)["mine"] == [None, None, None]
+    assert put("cees", -1400)["n"] == 3 and put("cees", -1300, off=True) == {"ok": True, "mine": None, "n": 2}
+    assert p.ready_view(2027, at - 121) == []                                  # the screens get them just before
+    assert p.ready_view(2027, at - 60) == p.ready_view(2027, at + 1) == [["Anna", "Gelukkig 2027!", 212, "rain"], ["Bram", "", None, ""]]
+    p.cfg["guests"] = {"bram-00000001": {"mute": True}}
+    assert [x[0] for x in p.ready_view(2027, at - 60)] == ["Anna"]
+    p.cfg["guests"] = {}
+    for k in range(60):
+        put(f"gast{k:02d}", -1000)
+    assert len(p.ready) == p.READY_ROOM and "genoeg" in put("laat", -900)["msg"] and put("anna", -900, wish=2)["ok"]   # full, but whoever is in may change
+    assert p.ready_view(2027, at + 301) == [] and p.ready == {}                # over: nothing is left for next year
+    p.ready_tell(at - 1801); assert not p.mile
+    p.ready_tell(at - 1799); m = p.mile; assert (m["kind"], m["n"], m["small"]) == ("ready", 30, "Nog een half uur tot 2027")
+    p.ready_tell(at - 1700); p.ready_tell(at - 1000); assert p.mile is m       # told once
+    p.ready_tell(at - 899); m = p.mile; assert m["n"] == 15
+    p.ready_tell(at - 500); assert p.mile is m
+    p.ready_tell(at - 290); assert p.mile["n"] == 5
+    m = p.mile; p.ready_tell(at - 60); p.ready_tell(at + 10); assert p.mile is m
+    hub = H.Hub(pathlib.Path(d), ROOT / "web", 0)
+    hub.cfg["decor"] = "oudnieuw"; hub.admin("party", {"rockets": True})
+    ask = lambda **k: hub.guest_action("rocket", {"voter": "g-lisa-0000001", "name": "Lisa", **k})[1]  # noqa: E731
+    hub.party.ready_at = lambda now=None: time.time() + 60
+    assert hub.guest_state("g-lisa-0000001")["rocket"]["ready"] == {"mine": None, "n": 0}
+    assert ask(ready=True, wish=0, color=1, shape=1)["ok"] and hub.guest_state("g-lisa-0000001")["rocket"]["ready"] == {"mine": [0, 1, 1], "n": 1}
+    assert hub.screen_poll({"id": "tv-een", "name": "tv"}, "192.168.1.9")[1]["rockets"]["ready"] == [["Lisa", "Proost!", 24, "mum"]]
+    assert hub.party.rockets.items == [] and ask(ready=False)["mine"] is None  # it did not go up yet
+print("ok  klaargezet voor middernacht", flush=True)
 os._exit(0)

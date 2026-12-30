@@ -8,7 +8,7 @@ const Decor = (() => {
   const NAMES = "sint|kerst|oudnieuw|koningsdag|carnaval|halloween|verjaardag";
   const preview = /[?&]aftellen\b/.test(location.search);   // ?aftellen: the New Year countdown, the whole minute; ?aftellen=20 the last 20 s, ?aftellen=-55 the thank-you, ?aftellen=-90 its end
   const forced = preview ? "oudnieuw" : (location.search.match(new RegExp(`[?&](${NAMES})\\b`)) || [])[1] || null;
-  let now = "", raf = 0, rush = 0, hush = 0, salvo = 0, soft = 0, heat = 0, tails = [], pops = [], volley = 0;   // rush: until when the fireworks go off one after the other (midnight); hush: until when
+  let now = "", raf = 0, rush = 0, hush = 0, salvo = 0, soft = 0, heat = 0, tails = [], pops = [], volley = 0, feasted = 0;   // rush: until when the fireworks go off one after the other (midnight); hush: until when
   // there are none (the last ten seconds before it); salvo: how many at once at midnight;
   // heat: 0 to 1 over the last two minutes, how busy they are by then
   // soft: until when they go on calmly (beside the maker's words); tails: what flies with a tail of sparks; pops: bursts to set off
@@ -57,18 +57,19 @@ const Decor = (() => {
       font-variant-numeric: tabular-nums; text-shadow: 0 .4vmin 3vmin #000a; }
     #decor-ny.out { animation: decor-fade .8s reverse both; }
     #decor-ny > * { grid-area: 1 / 1; place-self: center; }
-    /* The cover's colour (party.js; purple with the 999-stand), a little lighter so a dark one stays readable. Gold without a cover. */
-    #decor-ny { --ny: var(--accent, #ffd166); --ny-glow: var(--ny); --ny-star: #fff; }
-    @supports (color: color-mix(in srgb, red, blue)) {
-      #decor-ny { --ny: color-mix(in srgb, var(--accent, #ffd166) 66%, #fff); --ny-glow: color-mix(in srgb, var(--accent, #ffd166) 53%, transparent); --ny-star: color-mix(in srgb, var(--accent, #ffd166) 20%, #fff); }
-    }
-    body:is(.noart, .idle):not(.nine) #decor-ny { --ny: #ffd166; --ny-glow: #ffd16688; --ny-star: #fff3cf; }
+    /* Real gold, whatever the cover's colour: of the sparks. The 999-stand stays purple. */
+    :is(#decor-ny, #decor-fly, #oproep) { --ny: #ffd166; --ny-soft: #ffe7a8; --ny-ink: linear-gradient(#fff8dd 8%, #ffd976 46%, #f3a832 94%); --ny-glow: #ffd16688; }
+    body.nine :is(#decor-ny, #decor-fly, #oproep) { --ny: #b98aff; --ny-soft: #e6d4ff; --ny-ink: linear-gradient(#fff 12%, #b98aff 82%); --ny-glow: #b98aff88; }
     #decor-ny small { display: block; font-size: 4.6vmin; font-weight: 600; color: var(--ny, #ffd166); }
     #decor-ny b { display: block; line-height: 1; font-weight: 800; }
     /* 60 to 21: a ring that runs empty around the seconds. */
     #decor-ny .ring { width: 74vmin; height: 74vmin; transform: rotate(-90deg); }
     #decor-ny .ring circle { fill: none; stroke: #ffffff1f; stroke-width: 3; }
-    #decor-ny .ring .left { stroke: var(--ny, #ffd166); stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset .12s linear; }
+    #decor-ny .ring .left { stroke: var(--ny, #ffd166); stroke-linecap: round; stroke-dasharray: 100; }
+    #decor-ny .ring.wide { transform: rotate(-90deg) scale(1.15); transition: transform .7s cubic-bezier(.2, 1.3, .3, 1); }
+    :is(#decor-jets, #decor-swarm, .decor-swarm) { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 8997; pointer-events: none; }
+    :is(#decor-swarm, .decor-swarm) { z-index: 8999; }
+    #decor-ny .vonk { width: 100vmin; height: 100vmin; pointer-events: none; }
     #decor-ny .wait b { font-size: 30vmin; }
     /* The small clock at the top (hub.js) flies to the middle and becomes the 60 (clockIn); then the ring opens around it. */
     #decor-fly { position: fixed; inset: 0; z-index: 8999; display: grid; place-content: center; text-align: center; pointer-events: none;
@@ -80,7 +81,7 @@ const Decor = (() => {
     #decor-fly em { position: relative; display: inline-block; font-style: normal; color: transparent; }
     #decor-fly i { position: absolute; inset: 0; font-style: normal; }
     #decor-fly u { position: absolute; inset: 0; text-decoration: none; color: #fff; }
-    #decor-fly u:first-child { background: linear-gradient(180deg, #fff 25%, var(--accent, #ffd166) 88%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #decor-fly u:first-child { background: var(--ny-ink); -webkit-background-clip: text; background-clip: text; color: transparent; }
     #decor-ny.land .ring { animation: decor-open 1s cubic-bezier(.2, 1.2, .3, 1) both; }
     #decor-ny.land .wait small { animation: decor-rise .6s .35s ease-out both; }
     #decor-ny.land .wait .tick { animation: none; }
@@ -104,8 +105,6 @@ const Decor = (() => {
     #decor-ny .year span { display: block; color: var(--ny, #ffd166); animation: decor-slam .7s .35s cubic-bezier(.2, 1.3, .3, 1) both; }
     #decor-ny .wish { font-size: min(11vmin, 9.4vw); font-weight: 800; line-height: 1.15; margin-top: 2vmin; animation: decor-pop 1.1s .9s cubic-bezier(.2, 1.4, .3, 1) both; }
     /* Its end (yearOut): the figures whirl together into a golden star, and the logo comes back from where that shoots off to. */
-    #decor-ny .year em { display: inline-block; font-style: normal; }
-    #decor-ny .star { width: 5vmin; height: 5vmin; border-radius: 50%; background: var(--ny-star, #fff3cf); box-shadow: 0 0 3vmin 1.4vmin var(--ny, #ffd166), 0 0 12vmin 4vmin var(--ny-glow, var(--ny, #ffd166)88); }
     /* A minute later: a quiet thank-you. */
     #decor-ny .note { width: min(88vw, 130vmin); }
     #decor-ny .note > :not(.mk) { animation: decor-rise .9s 4.3s cubic-bezier(.2, .9, .25, 1) both; }
@@ -116,14 +115,16 @@ const Decor = (() => {
        runs over it now and then. The promise comes in as a wave, and the name last, with a line drawn under it. */
     #decor-ny .note > :is(b, p.more) { animation: none; }
     #decor-ny .w { display: inline-block; }
-    #decor-ny .note b .w { animation: decor-word .45s calc(4.5s + var(--i) * .28s) cubic-bezier(.3, 0, .3, 1) both, decor-gleam 7s calc(10s + var(--i) * .14s) infinite; }
-    #decor-ny .note .more .w { animation: decor-wavein .6s calc(6.3s + var(--i) * .07s) cubic-bezier(.2, 1.4, .4, 1) both; }
-    #decor-ny .note > .sign { animation: decor-slam .7s 7.7s cubic-bezier(.2, .9, .25, 1) both; }
+    #decor-ny .note b .l { display: block; font-size: .8em; letter-spacing: -.02em; line-height: 1.12; width: fit-content; margin: 0 auto; opacity: 0; }
+    #decor-ny .note b .l.on { opacity: 1; color: var(--ny-soft); }
+    #decor-ny .note b .l.fd { font-size: min(15vmin, 13.2vw); letter-spacing: -.045em; line-height: 1; text-shadow: none; filter: none; padding: 0 .06em .06em; background: var(--ny-ink); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+    #decor-ny .flash.soft { background: radial-gradient(circle at 50% 42%, #ffd97a66, #ffb84d00 58%); }
+    #decor-ny .note .more .w { animation: decor-wavein .6s calc(7.5s + var(--i) * .07s) cubic-bezier(.2, 1.4, .4, 1) both; }
+    #decor-ny .note > .sign { animation: decor-slam .7s 9.05s cubic-bezier(.2, .9, .25, 1) both; }
     #decor-ny .sign strong { display: inline-block; position: relative; font-size: 1.25em; padding-bottom: .12em; margin-bottom: .18em; }
-    #decor-ny .sign strong::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .08em; border-radius: 9px; background: var(--ny, #ffd166); animation: decor-line .9s 8.2s cubic-bezier(.6, 0, .2, 1) both; }
+    #decor-ny .sign strong::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .08em; border-radius: 9px; background: var(--ny, #ffd166); animation: decor-line .9s 9.5s cubic-bezier(.6, 0, .2, 1) both; }
     #decor-ny .bye { font-size: min(6vmin, 5.4vw); font-weight: 600; transform: translateY(33vmin); }
     #decor-ny .bye .w { animation: decor-wavein .6s calc(var(--i) * .1s) cubic-bezier(.2, 1.4, .4, 1) both; }
-    body.lite #decor-ny .note b .w { animation: decor-word .45s calc(4.5s + var(--i) * .28s) cubic-bezier(.3, 0, .3, 1) both; }
     @keyframes decor-word { from { opacity: 0; transform: translateY(-3vmin) scale(3.2) rotate(-8deg); color: var(--ny, #ffd166); } 55% { opacity: 1; transform: scale(.93); color: var(--ny, #ffd166); } }
     @keyframes decor-gleam { 6% { color: var(--ny, #ffd166); } 14% { color: #fff; } }
     @keyframes decor-wavein { from { opacity: 0; transform: translateY(5vmin) rotate(6deg); } }
@@ -286,14 +287,35 @@ const Decor = (() => {
   }, 1200);
 
   // The guests' rockets (the screens only): who set one off, waiting for their turn, and the names for midnight.
-  let queue = [], guests = [], rocketSeen = null, finaleSeen = null;
+  let queue = [], planned = [], waiting = [], guests = [], rocketSeen = null, finaleSeen = null;
   const covered = () => document.body.classList.contains("quiz") || document.body.classList.contains("reveal")
     || !!document.querySelector(":is(#notice, #wifibig, #ending, #pause, #slides):not([hidden]), #reveal, #splash:not(.gone)");
-  /** r: { n, items: [[n, name, wish]], names, finale: { n, items: [[n, names]] } }, or null (off). Called with every answer of the Hub. */
+  /** The stars of one shell, as directions from the bang: [x, y, how long it burns]. Also for the example on the guest page. */
+  const shell = (shape, n) => Array.from({ length: n }, (_, i) => {
+    const f = i / n, u = Math.random(), burn = .75 + Math.random() * .35;
+    if (shape === "heart") {
+      const a = f * 6.283, r = .97 + u * .06;
+      return [16 * Math.sin(a) ** 3 / 16 * r, (2.5 - 13 * Math.cos(a) + 5 * Math.cos(2 * a) + 2 * Math.cos(3 * a) + Math.cos(4 * a)) / 16 * r, burn];
+    }
+    if (shape === "star") {   // along its ten edges
+      const e = f * 10, k = Math.floor(e), at = (j) => { const a = j * .6283 - 1.5708, r = j % 2 ? .42 : 1.06; return [Math.cos(a) * r, Math.sin(a) * r]; };
+      const [x, y] = at(k), [x2, y2] = at(k + 1), q = e - k, r = .97 + u * .06;
+      return [(x + (x2 - x) * q) * r, (y + (y2 - y) * q) * r, burn];
+    }
+    if (shape === "ring") { const a = f * 6.283, x = Math.cos(a), y = Math.sin(a) * .42; return [x * .94 + y * .34, y * .94 - x * .34, burn]; }   // seen at a slant
+    if (shape === "palm") {   // nine leaves, that bend down under their own weight
+      const a = -3.4 + (i % 9) / 8 * 3.66 + (u - .5) * .07, r = .3 + .75 * Math.floor(i / 9) / Math.max(1, Math.floor(n / 9));
+      return [Math.cos(a) * r, Math.sin(a) * r, burn];
+    }
+    const a = u * 6.283, h = Math.random() * 2 - 1, q = Math.sqrt(1 - h * h), v = .9 + Math.random() * .16;   // spread over a ball, seen from the side
+    return [Math.cos(a) * q * v, h * v, burn];
+  });
+  /** r: { n, items: [[n, name, wish, hue, shape]], names, finale: { n, items: [[n, names]] } }, or null (off). Called with every answer of the Hub. */
   function named(r) {
-    if (!r) { rocketSeen = finaleSeen = null; queue = []; guests = []; return; }
+    if (!r) { rocketSeen = finaleSeen = null; queue = []; waiting = []; guests = []; return; }
+    if (r.ready) waiting = r.ready.map(([name, wish, own, shape]) => ({ name, wish, own, shape }));   // put ready for midnight (nyTick)
     guests = r.names;
-    if (rocketSeen !== null) queue.push(...r.items.filter(([n]) => n > rocketSeen).map(([, name, wish]) => ({ name, wish })));
+    if (rocketSeen !== null) queue.push(...r.items.filter(([n]) => n > rocketSeen).map(([, name, wish, own, shape]) => ({ name, wish, own, shape })));
     queue = queue.slice(-12);
     if (finaleSeen !== null) for (const [n, all] of r.finale.items) if (n > finaleSeen) queue.push({ all });
     rocketSeen = r.n; finaleSeen = r.finale.n;
@@ -332,22 +354,44 @@ const Decor = (() => {
     addEventListener("resize", size);
     /** One shell, as it looks from the ground: a ball of stars that shoot out fast, brake in the air and sink. Four kinds: two
      *  colours, a dense one with a heart, a golden willow that hangs down, and one that crackles out in white. */
-    const burst = (x = W * (.12 + Math.random() * .76), y = H * (.12 + Math.random() * .32)) => {
-      const t0 = performance.now(), big = t0 < rush ? 1.5 : t0 < soft ? 1.2 : 1 + .3 * heat;   // midnight: bigger, fuller bursts
+    // The guests' shapes too: one in four on an ordinary evening, half of them counting down and after midnight.
+    const form = (t) => Math.random() < (heat || t < soft || feast() ? .5 : .25) ? pick(["mum", "rain", "palm", "ring", "heart", "star"]) : "";
+    const swell = (t) => t < rush ? 1.5 : t < soft ? 1.2 : 1 + .3 * heat;   // midnight: bigger, fuller bursts
+    /** Where a shape fits: whole on the screen, and beside the figures of the countdown. */
+    const fit = (x, shape, t) => {
+      if (!shape) return x;
+      const R = Math.min(W * .3, 150 * U * swell(t)), free = nyEl && heat && W > H ? Math.max(R, W * .29 - R) : W - R;
+      return x < W / 2 || free === W - R ? Math.max(R, Math.min(x, free)) : Math.min(W - R, Math.max(x, W - free));
+    };
+    const POP = { mum: [.25, 1.35], rain: [.55, 2.7], star: [.28, .8], crack: [1, 1.6] };   // seconds after the bang in which these shapes crackle: the same as in their sound (sound.js, SHELLS)
+    const cross = (path, x, y) => { for (let i = 0; i < 4; i++) { const a = Math.random() * 6.283, r = (1.5 + Math.random() * 6) * U; path.moveTo(x, y); path.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } };
+    const burst = (x = W * (.12 + Math.random() * .76), y = H * (.12 + Math.random() * .32), shape = "") => {
+      const t0 = performance.now(), big = swell(t0);
       const type = Math.floor(Math.random() * 4), c = Math.floor(Math.random() * 5), hue = type === 2 ? gold : hues[c], hue2 = type === 3 ? gold : hues[(c + 2) % 5];
       const n = Math.round((type === 2 ? 70 : 105) * big / k);
       flashes.push({ x, y, hue, t: t0, r: 150 * U * big });
+      if (shape) {
+        const flat = shape === "heart" || shape === "star" || shape === "ring", rain = shape === "rain", mum = shape === "mum", own = shape === "heart" && !th.nine ? pick([0, 330]) : hues[c];
+        for (const [size, m] of [[1, n], [.66, n / 2]]) for (const [dx, dy] of shell(shape === "ring" && size < 1 ? "ball" : shape, Math.round(m * (mum ? 1.3 : 1)))) {
+          const v = (flat ? 7.2 : rain ? 5 : mum ? 7.6 : 5.8) * (size < 1 && shape === "ring" ? .4 : size) * U * big;
+          sparks.push({ x, y, vx: dx * v, vy: dy * v, life: 1, hue: own + (size < 1 ? 14 : 0), drag: flat || mum ? .95 : .962, fall: (flat ? .006 : rain ? .034 : mum ? .016 : .026) * U,
+            fade: (flat ? .0068 : .0062) * (.9 + Math.random() * .25), tail: flat ? 4 : 10, thick: flat ? 1.8 : 1.2, pop: POP[shape], age: 0 });
+        }
+        return shape;
+      }
       for (let i = 0; i < n; i++) {
         const a = Math.random() * 6.28, h = Math.random() * 2 - 1, q = Math.sqrt(1 - h * h), heart = type < 2 && i % 3 === 0;
         const v = (type === 2 ? 5.4 : 8.6) * (heart ? .5 : .92 + Math.random() * .14) * U * big;
         sparks.push({ x, y, vx: Math.cos(a) * q * v, vy: h * v, life: 1, hue: heart ? hue2 : hue, drag: type === 2 ? .968 : .95, fall: (type === 2 ? .03 : .022) * U,
-          fade: (type === 2 ? .0056 : .0095) * (.8 + Math.random() * .5), tail: type === 2 ? 9 : 5, crack: type === 3 });
+          fade: (type === 2 ? .0056 : .0095) * (.8 + Math.random() * .5), tail: type === 2 ? 9 : 5, pop: type === 3 ? POP.crack : null, age: 0 });
       }
+      return type === 3 ? "crack" : "";
     };
     // Midnight: a rocket climbs with a tail and goes off at the top, with its whistle and its bang. The bangs get softer
     // after the first 20 seconds, so the party can hear each other and the music again.
     // How loud: in the last two minutes far away at first, then nearer. Silent during the big countdown: that is for the drums and everybody counting.
-    const near = (t) => t < rush - 40000 ? 1 : t < rush ? .5 : heat ? (nyEl ? 0 : .25 + .6 * heat) : .35;
+    const feast = () => { const d = new Date(); return performance.now() < feasted || (!d.getMonth() && d.getDate() === 1 && d.getHours() < 6); };   // midnight has been: three times as many for the rest of the night, now and then two together
+    const near = (t) => t < rush - 40000 ? 1 : t < rush ? .5 : heat ? (nyEl ? 0 : .25 + .6 * heat) : t < soft ? .35 : .22;   // .22: the rest of the night, far off, well under the music
     const launch = (t, loud = 1) => {
       const len = 650 + Math.random() * 350;
       let x = .1 + Math.random() * .8, y = .1 + Math.random() * .4;
@@ -356,7 +400,8 @@ const Decor = (() => {
         if (W > H) x = Math.random() < .5 ? .04 + Math.random() * side : .96 - Math.random() * side;
         else y = Math.random() < .5 ? .07 + Math.random() * .1 : .84 + Math.random() * .06;
       }
-      rockets.push({ loud, x: W * x, y: H * y, t, len, sway: (Math.random() - .5) * W * (t < rush ? .12 : .04) });
+      const shape = form(t);
+      rockets.push({ loud, shape, x: fit(W * x, shape, t), y: H * y, t, len, sway: (Math.random() - .5) * W * (t < rush ? .12 : .04) });
       if (loud && near(t)) noisy((S) => S.rocket(len / 1000, near(t)));
     };
     // A guest's own fireworks: a light climbs with a golden tail and opens in big balls and golden threads, and its sparks
@@ -402,45 +447,70 @@ const Decor = (() => {
       wait = t + showLen - 600;
     };
     let ends = [];   // finales whose last bang is still to come
-    const shoot = ({ name, wish = "" }, t) => {
+    const shoot = ({ name, wish = "", own, shape }, t) => {
       const n = turn++, wide = W > H, hot = heat > 0;   // hot: counting down
       name = first(name);
-      const hue = hues[n % 5], room = W * (wide ? .25 : .8);
-      const [x, y] = nyEl && !hot ? (wide ? [[.15, .17], [.85, .17], [.15, .64], [.85, .64]] : [[.5, .1], [.5, .74], [.5, .16], [.5, .7]])[n % 4]   // the corners, clear of the year and the words
+      if (typeof own !== "number" || th.nine) own = null;   // the 999-stand stays purple
+      const hue = own ?? hues[n % 5], room = W * (wide ? (nyEl && !hot ? .175 : .25) : .8);
+      const [x, y] = nyEl && !hot ? (wide ? [[.1, .3], [.9, .34], [.1, .66], [.9, .7]] : [[.5, .1], [.5, .74], [.5, .16], [.5, .7]])[n % 4]   // the corners, clear of the year and the words
         : nyEl ? (wide ? [[.15, .28], [.85, .36], [.15, .54], [.85, .6]] : [[.5, .12], [.5, .74], [.5, .18], [.5, .7]])[n % 4]
-        : (wide ? [[.47, .42], [.81, .5], [.5, .6], [.78, .36]] : [[.42, .42], [.58, .54], [.45, .66], [.55, .36]])[n % 4];   // clear of the cover
-      const g1 = t < rush || t < soft || heat ? near(t) : .8;   // on its own, the rest of the evening: well heard
-      const r = { name, hue, t, x: W * x, y: H * y, sway: (x < .5 ? 1 : -1) * W * (wide ? .1 : .16), len: 1500, gain: g1, ...write(name, hue, room) };
+        : (wide ? [[.47, .42], [.81, .5], [.5, .6], [.78, .36]] : [[.46, .65], [.54, .69], [.5, .63], [.52, .67]])[n % 4];   // clear of the cover and what comes next
+      const g1 = t < rush || t < soft || heat ? near(t) : feast() ? 1 : .8;   // on its own, the rest of the evening: well heard
+      const r = { name, hue, own: own !== null, shape, t, x: Math.min(W * x, W - (nyEl ? 150 : 300) * U * (wide && shape && shape !== "ball" ? 1 : 0)), y: H * y, sway: (x < .5 ? 1 : -1) * W * (wide ? .1 : .16), len: 1500, gain: g1, ...write(name, hue, room) };
       if (wish) {   // under the name, together in the same place
-        r.under = write(wish, hues[(n + 1) % 5], room, .62);
+        r.under = write(wish, own ?? hues[(n + 1) % 5], room, .62);
         r.lift = r.px * .42;
       }
       big.push(r);
     };
     /** The shell opens: a big ball in the guest's colour with a second colour in its heart, golden threads that hang down like
-     *  a willow, and two smaller balls beside it a moment later. Every star has a tail; they brake, sink and burn up. */
+     *  a willow, and two smaller balls beside it a moment later. Every star has a tail; they brake, sink and burn up.
+     *  A guest who chose: all of it in shades of their colour, and in their shape. */
     const open = (r, t) => {
-      const z = nyEl || r.small ? .62 : 1, other = hues[(hues.indexOf(r.hue) + 2) % 5], side = Math.random() < .5 ? 1 : -1;
-      const ball = (after, dx, dy, R, n, life, tail, hue, drop, g1 = 0) => {
-        const stars = Array.from({ length: Math.round(n / k) }, () => {   // spread over a ball, seen from the side
-          const a = Math.random() * 6.28, h = Math.random() * 2 - 1, q = Math.sqrt(1 - h * h), v = R * z * U * (.9 + Math.random() * .16);
-          return [Math.cos(a) * q * v, h * v, .75 + Math.random() * .35];
-        });
-        balls.push({ x: r.x + dx * z * U, y: r.y + dy * z * U, t: t + after, stars, life, tail, hue, drop: drop * U, g1: g1 * r.gain });
+      const z = nyEl || r.small ? .62 : 1, mate = (i, d) => r.own ? r.hue + d : hues[(hues.indexOf(r.hue) + i) % 5], other = mate(2, 16), side = Math.random() < .5 ? 1 : -1;
+      const ball = (after, dx, dy, R, n, life, tail, hue, drop, g1 = 0, shape = r.shape) => {
+        const v = R * z * U, stars = shell(shape, Math.round(n / k)).map(([x, y, burn]) => [x * v, y * v, burn]);
+        balls.push({ x: r.x + dx * z * U, y: r.y + dy * z * U, t: t + after, stars, life, tail, hue, drop: drop * U, g1: g1 * r.gain, kind: r.shape, thick: ["heart", "star", "ring"].includes(shape) ? 2 : 1 });
       };
+      if (r.shape === "heart" || r.shape === "star") {   // little drop, so the shape stays
+        ball(0, 0, 0, 250, 200, 3.6, .09, r.hue, 8, 1);
+        ball(120, 0, 0, 185, 110, 3, .08, other, 8);
+        ball(480, side * 330, -60, 95, 60, 1.9, .07, other, 10, .55);
+        ball(760, -side * 320, 30, 85, 60, 1.9, .07, mate(3, -16), 10, .5);
+        return;
+      }
+      if (r.shape === "ring") {   // with a heart in the middle
+        ball(0, 0, 0, 290, 170, 3.2, .1, r.hue, 9, 1);
+        ball(0, 0, 0, 120, 70, 2.4, .12, other, 14, 0, "ball");
+        ball(480, side * 320, -60, 110, 60, 1.9, .08, other, 10, .55);
+        return;
+      }
+      if (r.shape === "mum") {   // a chrysanthemum: a full ball that draws long lines
+        ball(0, 0, 0, 285, 190, 3, .5, r.hue, 24, 1);
+        ball(0, 0, 0, 170, 70, 2.4, .4, other, 22);
+        ball(420, side * 310, -50, 130, 70, 2, .34, mate(3, -16), 24, .55);
+        return;
+      }
+      if (r.shape === "palm" || r.shape === "rain") {
+        const rain = r.shape === "rain";
+        ball(0, 0, 0, rain ? 240 : 290, rain ? 150 : 126, rain ? 4 : 3.2, rain ? .7 : .34, r.hue, rain ? 58 : 46, 1);
+        ball(0, 0, 0, 180, rain ? 60 : 54, rain ? 3.4 : 2.6, rain ? .6 : .28, other, rain ? 54 : 40);
+        ball(420, side * 310, -50, 130, 63, 2.4, .3, mate(3, -16), 40, .55);
+        return;
+      }
       ball(0, 0, 0, 250, 150, 1.9, .13, r.hue, 38, 1);
       ball(0, 0, 0, 130, 60, 1.4, .1, other, 30);
-      ball(0, 0, 0, 285, 80, 3.3, .42, gold, 30);
+      ball(0, 0, 0, 285, 80, 3.3, .42, r.own ? r.hue - 8 : gold, 30);
       if (r.small) return;
       ball(330, side * 300, -70, 130, 70, 1.5, .11, other, 34, .55);
-      ball(620, -side * 280, 40, 120, 70, 1.5, .11, hues[(hues.indexOf(r.hue) + 3) % 5], 34, .5);
+      ball(620, -side * 280, 40, 120, 70, 1.5, .11, mate(3, -16), 34, .5);
     };
     const drawBalls = (t) => {
       g.globalCompositeOperation = "lighter"; g.lineCap = "round";
       balls = balls.filter((b) => {
         const s = (t - b.t) / 1000;
         if (s < 0) return true;
-        if (b.g1) { const v = b.g1; b.g1 = 0; noisy((S) => S.shell(v)); }
+        if (b.g1) { const v = b.g1; b.g1 = 0; noisy((S) => S.shell(v, b.kind)); }
         const at = (o, q) => { const e = 1 - Math.exp(-3.4 * Math.max(0, q)); return [b.x + o[0] * e, b.y + o[1] * e + b.drop * q * q]; };
         if (s < .22) {   // the flash of the bang
           const f = 170 * U * (.5 + s * 3), l = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, f);
@@ -449,7 +519,7 @@ const Decor = (() => {
         }
         const left = Math.max(0, 1 - s / b.life), glow = Math.pow(left, .8);
         for (const [w, light1, a, far] of [[2, 56, .28, 2.4], [3.4, 58, .5, 1], [1.5, 84, .95, .6]]) {   // the fading end of the tail, the coloured glow, and the hot thread in it
-          g.strokeStyle = `hsl(${b.hue} 100% ${light1}%)`; g.lineWidth = w * U; g.globalAlpha = a * glow;
+          g.strokeStyle = `hsl(${b.hue} 100% ${light1}%)`; g.lineWidth = w * U * (b.thick || 1); g.globalAlpha = a * glow;
           g.beginPath();
           for (const o of b.stars) {
             if (s > b.life * o[2]) continue;
@@ -459,6 +529,12 @@ const Decor = (() => {
           }
           g.stroke();
         }
+        const pop = POP[b.kind];
+        if (pop && s > pop[0] && s < pop[1]) {
+          const snaps = new Path2D();
+          for (const o of b.stars) if (s < b.life * o[2] && Math.random() < .07 * k) cross(snaps, ...at(o, s));
+          g.strokeStyle = "#fffbe8"; g.lineWidth = 2 * U; g.globalAlpha = 1; g.stroke(snaps);
+        }
         return s < b.life;
       });
       g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
@@ -466,9 +542,9 @@ const Decor = (() => {
     const guestRockets = (t) => {
       if (t > wait && t > hush && !covered()) {
         // The minute after midnight everybody who is here gets one, in turn, also without a tap.
-        if (!queue.length && t < rush && guests.length && t > auto) { queue.push({ name: guests[turn % guests.length] }); auto = t + 2600; }
-        if (queue.length) {
-          const q = queue.shift();
+        if (!queue.length && !planned.length && t < rush && guests.length && t > auto) { queue.push({ name: guests[turn % guests.length], shape: form(t) }); auto = t + 2600; }
+        if (queue.length || planned.length) {
+          const q = planned.shift() || queue.shift();
           wait = t + 1100;
           if (!q.all) shoot(q, t); else if (!nyEl && !heat) finale(q.all, t);
         }
@@ -613,8 +689,8 @@ const Decor = (() => {
         if (!calm && salvo) { while (salvo) { burst(); salvo--; } next = t + 400; }
         if (!calm && t > next && t > hush) {
           if (t < rush) { launch(t); if (Math.random() < .35) launch(t); }   // midnight: two at once now and then
-          else launch(t, heat || t < soft ? 1 : 0);   // on an ordinary evening they go up without a sound
-          next = t + (t < rush ? 300 + Math.random() * 500 : t < soft ? 600 + Math.random() * 700 : (1500 + Math.random() * 2300) * (1 - .75 * heat));
+          else launch(t, heat || t < soft || feast() ? 1 : 0);   // on an ordinary evening they go up without a sound
+          next = t + (t < rush ? 300 + Math.random() * 500 : t < soft ? 600 + Math.random() * 700 : (1500 + Math.random() * 2300) * (!feast() ? 1 - .75 * heat : Math.random() < .25 ? .1 : .34));
         }
         g.globalCompositeOperation = "lighter";
         while (pops.length) burst(...pops.pop());
@@ -627,8 +703,8 @@ const Decor = (() => {
           const x = r.x + r.sway * (1 - up), y = H + (r.y - H) * up;
           for (let i = 0; i < 2; i++) sparks.push({ x, y, vx: (Math.random() - .5) * U, vy: (1 + Math.random()) * U, life: .45, hue: gold });
           if (p < 1 && t >= r.t) return true;
-          burst(r.x, r.y);
-          if (r.loud && near(t)) noisy((S) => S.shell(near(t)));
+          const kind = burst(r.x, r.y, r.shape);
+          if (r.loud && near(t)) noisy((S) => S.shell(near(t), kind));
           return false;
         });
         while (volley && !calm) { launch(t + volley * 230, 0); volley--; }   // a new song or a message (glas.js)
@@ -641,26 +717,28 @@ const Decor = (() => {
           return true;
         });
         g.lineCap = light ? "butt" : "round";
-        const groups = new Map();   // a slow screen draws sparks of about the same colour and age in one go, and never more than it can take
+        const groups = new Map(), snaps = new Path2D();   // a slow screen draws sparks of about the same colour and age in one go, and never more than it can take
         if (light && sparks.length > 650) sparks = sparks.filter((s, i) => i % Math.ceil(sparks.length / 650) === 0 || s.life > .9);
         for (const s of sparks) {
           for (let i = 0; i < k; i++) { s.x += s.vx; s.y += s.vy; s.vy += s.fall || .03 * U; s.vx *= s.drag || .985; s.vy *= s.drag || .985; s.life -= s.fade || .009; }
           if (s.life <= 0) continue;
-          const hot = s.fade && s.life > .82, flick = s.crack && s.life < .42 ? (Math.random() < .35 ? 1 : .08) : 1, a = Math.min(1, s.life * 1.5) * flick;
+          if (s.pop) { s.age += k / 60; if (s.age > s.pop[0] && s.age < s.pop[1] && Math.random() < .07 * k) cross(snaps, s.x, s.y); }
+          const hot = s.fade && s.life > .82, a = Math.min(1, s.life * 1.5);
           if (light) {
             const l = s.tail ? s.tail * Math.min(1, Math.hypot(s.vx, s.vy) / (2.2 * U)) : 1.2, age = hot ? 4 : Math.ceil(s.life * 3), key = Math.round(s.hue / 24) * 24 * 10 + age;
             let path = groups.get(key); if (!path) groups.set(key, path = new Path2D());
             path.moveTo(s.x, s.y); path.lineTo(s.x - s.vx * l, s.y - s.vy * l + 1);
             continue;
           }
-          g.strokeStyle = `hsl(${s.hue} ${s.crack && s.life < .42 ? 20 : 100}% ${hot ? 92 : 58 + 16 * s.life}% / ${a})`;
-          g.lineWidth = (1.1 + 1.7 * s.life) * U; const l = s.tail ? s.tail * Math.min(1, Math.hypot(s.vx, s.vy) / (2.2 * U)) : 1.2;
+          g.strokeStyle = `hsl(${s.hue} 100% ${hot ? 92 : 58 + 16 * s.life}% / ${a})`;
+          g.lineWidth = (1.1 + 1.7 * s.life) * U * (s.thick ? (hot ? .7 : s.thick) : 1); const l = s.tail ? s.tail * Math.min(1, Math.hypot(s.vx, s.vy) / (2.2 * U)) : 1.2;
           g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * l, s.y - s.vy * l + .01); g.stroke();
         }
         for (const [key, path] of groups) {
           const age = key % 10, hue = (key - age) / 10;
           g.strokeStyle = `hsl(${hue} 100% ${age === 4 ? 92 : 56 + 5 * age}% / ${Math.min(1, age / 2.4)})`; g.lineWidth = (1.2 + .5 * age) * U; g.stroke(path);
         }
+        g.strokeStyle = "#fffbe8"; g.lineWidth = 1.5 * U; g.stroke(snaps);
         g.globalCompositeOperation = "source-over";
         sparks = sparks.filter((s) => s.life > 0);
         if (!calm) guestRockets(t);
@@ -744,11 +822,89 @@ const Decor = (() => {
   // so every screen shows the same second whatever its own clock says.
   const BYE = 108000, THANKS = 114800;   // ms after midnight: until BYE (8 seconds to come in, 40 to stand), then the logo flies off. It is the thank-you from FeestDisplay's maker
   let ny = null, nyTimer = 0, nyEl = null, nyShown = "";
+  /** Golden fountains from the city: ms long, power (0 to 1) says how high, pairs how many from the edges inwards (5: the
+   *  whole skyline; 1 or 2 stay beside the words). */
+  let jets = null;
+  function fountain(power, ms, sound = true, pairs = innerWidth < innerHeight ? 1 : 2) {
+    if (calm) return;
+    if (sound) noisy((S) => S.fountain(ms / 1000, power));
+    const now = performance.now();
+    if (jets) { const on = now < jets.until; jets.power = on ? Math.max(jets.power, power) : power; jets.pairs = on ? Math.max(jets.pairs, pairs) : pairs; jets.until = Math.max(jets.until, now + ms); return; }
+    const cv = document.createElement("canvas"), g = cv.getContext("2d"), few = lite(), bits = [], me = jets = { power, pairs, until: now + ms };
+    cv.id = "decor-jets"; document.body.append(cv);
+    const fine = few ? .6 : Math.min(1.5, devicePixelRatio || 1), nine = document.body.classList.contains("nine");
+    const HOT = nine ? ["#fff", "#e6d4ff", "#b98aff"] : ["#fff6dc", "#ffd97a", "#ffae3b"];
+    const W = innerWidth, H = innerHeight;
+    cv.width = W * fine; cv.height = H * fine; g.scale(fine, fine); g.lineCap = "round";
+    let was = now;
+    const step = (t) => {
+      if (few && t - was < 30) { requestAnimationFrame(step); return; }
+      const s = Math.min(.05, Math.max(0, t - was) / 1000), G = 1.1 * H; was = t;
+      if (t < me.until) for (let j = 0; j < me.pairs * 2; j++) for (let n = (few ? 90 : me.pairs > 2 ? 1100 : 720) / Math.max(4, me.pairs * 2) * s; n > Math.random(); n--) {
+        const side = j % 2 ? -1 : 1, in_ = .06 + (j >> 1) * .095, x = side > 0 ? in_ : 1 - in_, lean = side * .05;
+        const v = Math.sqrt(2 * G * .62 * H * me.power) * (.62 + .38 * Math.random());
+        bits.push({ x: x * W, y: .93 * H, vx: (lean + (Math.random() - .5) * .16) * v, vy: -v, age: 0, len: .9 + Math.random() * .8, c: Math.random() * 3 | 0, w: (.0018 + Math.random() * .0022) * H });
+      }
+      g.clearRect(0, 0, W, H);
+      for (let i = bits.length; i--;) {
+        const b = bits[i]; b.age += s;
+        if (b.age > b.len) { bits.splice(i, 1); continue; }
+        b.vy += G * s; b.x += b.vx * s; b.y += b.vy * s;
+        g.globalAlpha = Math.min(1, 2.2 * (1 - b.age / b.len)) * (.6 + .4 * Math.random());
+        g.strokeStyle = HOT[b.c]; g.lineWidth = b.w;
+        g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - b.vx * .022, b.y - b.vy * .022); g.stroke();
+      }
+      if (t < me.until || bits.length) requestAnimationFrame(step);
+      else { cv.remove(); jets = null; }
+    };
+    requestAnimationFrame(step);
+  }
+  /** A pair of shells beside the words. */
+  const pair = (shape, y = .3) => { if (!calm) pops.push([innerWidth * .13, innerHeight * y, shape], [innerWidth * .87, innerHeight * y, shape]); };
+  /** The ring is a fuse: a spark burns along it for the whole minute and is back at the top at midnight. */
+  const RING = `<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/><circle class="left" cx="50" cy="50" r="47" pathLength="100"/></svg><canvas class="vonk"></canvas>`;
+  function fuse(el) {
+    const ring = el.querySelector(".ring"), hand = ring.querySelector(".left"), cv = el.querySelector(".vonk"), g = cv.getContext("2d"), bits = [];
+    const nine = document.body.classList.contains("nine"), HOT = nine ? ["#fff", "#e6d4ff", "#b98aff"] : ["#fff", "#ffe9b0", "#ffb84d"];
+    let was = 0, size = 0;
+    const step = (t) => {
+      if (nyEl !== el || !ring.isConnected || !ny) return;
+      const left = Math.max(0, ny.at - Date.now() - ny.off), part = Math.min(1, left / 60000), k = Math.min(3, (t - (was || t)) / 16.7), few = lite();
+      if (few && was && t - was < 30) { requestAnimationFrame(step); return; }
+      was = t;
+      hand.style.strokeDashoffset = 100 - part * 100;
+      const c = cv.getBoundingClientRect(), r = ring.getBoundingClientRect(), fine = few ? 1 : Math.min(2, devicePixelRatio || 1);
+      if (size !== c.width) { size = c.width; cv.width = cv.height = Math.round(size * fine); }
+      g.setTransform(fine, 0, 0, fine, 0, 0); g.clearRect(0, 0, size, size);
+      const a = part * 2 * Math.PI, u = size / 100, R = r.width * .47, x = r.x + r.width / 2 - c.x + Math.sin(a) * R, y = r.y + r.height / 2 - c.y - Math.cos(a) * R;
+      const hot = left < 10000 ? 1.7 - left / 14300 : 1;   // the last ten seconds it burns fiercer
+      for (let n = (few ? .5 : 1.6) * hot * k; n > Math.random(); n--) {   // sparks fly off, mostly back over what is burnt
+        const d = a + (Math.random() - .5) * 2.6, v = (.12 + Math.random() * .5) * u * hot;
+        bits.push({ x, y, vx: Math.cos(d) * v, vy: Math.sin(d) * v, life: 1, fade: .018 + Math.random() * .035, w: (.16 + Math.random() * .22) * u, c: HOT[Math.random() * 3 | 0] });
+      }
+      g.lineCap = "round";
+      for (let i = bits.length; i--;) {
+        const b = bits[i]; b.life -= b.fade * k;
+        if (b.life <= 0) { bits.splice(i, 1); continue; }
+        b.vy += .006 * u * k; b.x += b.vx * k; b.y += b.vy * k;
+        g.globalAlpha = b.life; g.strokeStyle = b.c; g.lineWidth = b.w;
+        g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - b.vx * 3, b.y - b.vy * 3); g.stroke();
+      }
+      const q = (3.4 + Math.random() * 1.1) * u * hot, f = g.createRadialGradient(x, y, 0, x, y, q);
+      f.addColorStop(0, "#fff"); f.addColorStop(.22, "#fff"); f.addColorStop(.36, HOT[2] + "aa"); f.addColorStop(1, HOT[2] + "00");
+      g.globalAlpha = 1; g.fillStyle = f; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill();
+      requestAnimationFrame(step);
+    };
+    if (!calm) requestAnimationFrame(step);
+  }
   function newyear(info) {
     if (preview && info !== true) return;   // the preview ignores the Hub
     if (info === true) info = { at: Date.now() + 1000 * Math.min(60, +(location.search.match(/[?&]aftellen=(-?\d+)/) || [])[1] || 60), now: Date.now(), year: new Date().getFullYear() + 1 };
-    if (!info) { ny = null; nyTick(); return; }
-    ny = { at: info.at, off: info.now - Date.now(), year: info.year };
+    if (!info) {
+      if (ny && nyEl) { rush = hush = soft = salvo = 0; pops = []; }   // the host stopped a preview
+      ny = null; nyTick(); return;
+    }
+    ny = { at: info.at, off: info.now - Date.now(), year: info.year, demo: info.demo };
     if (!nyTimer) nyTimer = setInterval(nyTick, 100);
     nyTick();
   }
@@ -758,41 +914,110 @@ const Decor = (() => {
   const later = (el) => (ms, fn) => setTimeout(() => { if (nyEl === el) fn(); }, ms);   // unless the countdown is gone by then
   const path = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(i / n));
   const pop = (e, n) => { const b = e.getBoundingClientRect(); for (let i = 0; i < n; i++) pops.push([b.x + b.width / 2, b.y + b.height / 2]); };
-  /** The new year leaves: the wish drops away, 2027 whirls into one golden star in the middle, and that shoots off to the
-   *  top left, where the logo comes flying in from (flyIn). */
+  /** Where the letters of these elements are: written once more, small and unseen, and their pixels read back. */
+  function letters(texts) {
+    const q = .5, ink = document.createElement("canvas"), k = ink.getContext("2d"), boxes = texts.map((e) => e.getBoundingClientRect()), dots = [];
+    ink.width = innerWidth * q; ink.height = innerHeight * q; k.scale(q, q); k.textAlign = "center"; k.textBaseline = "alphabetic";
+    texts.forEach((e, n) => {
+      const c = getComputedStyle(e), b = boxes[n];
+      k.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; if ("letterSpacing" in k && c.letterSpacing !== "normal") k.letterSpacing = c.letterSpacing;
+      const m = k.measureText(e.textContent);
+      k.fillText(e.textContent, b.x + b.width / 2, b.y + b.height / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    });
+    const px = k.getImageData(0, 0, ink.width, ink.height).data;
+    for (let y = 0; y < ink.height; y += 2) for (let x = 0; x < ink.width; x += 2) if (px[(y * ink.width + x) * 4 + 3] > 128) dots.push([x / q, y / q]);
+    return { boxes, dots };
+  }
+  /** A line of the maker's message, written by one hot spark that runs along it from left to right in ms, like the one on the fuse. */
+  function write(line, ms, alive = () => nyEl) {
+    line.classList.add("on");
+    const { boxes: [b], dots } = letters([line]);
+    if (calm || !dots.length) return;
+    const W = innerWidth, H = innerHeight, few = lite(), fine = few ? .6 : Math.min(1.5, devicePixelRatio || 1), cv = document.createElement("canvas"), g = cv.getContext("2d"), nine = document.body.classList.contains("nine");
+    const HOT = nine ? ["#fff", "#e6d4ff", "#b98aff"] : ["#fff6dc", "#ffd97a", "#ffae3b"], u = H / 100;
+    cv.className = "decor-swarm"; cv.width = W * fine; cv.height = H * fine; g.scale(fine, fine); g.lineCap = "round"; document.body.append(cv);
+    line.animate([{ clipPath: "inset(-30% 100% -30% -5%)" }, { clipPath: "inset(-30% -5% -30% -5%)" }], { duration: ms, fill: "backwards" });
+    dots.sort((a, c) => a[0] - c[0]);
+    const bits = [], t0 = performance.now(), from = b.x - b.width * .05, wide = b.width * 1.1;
+    let was = t0, next = 0, hy = b.y + b.height / 2;
+    const step = (now) => {
+      if (few && now - was < 30) { requestAnimationFrame(step); return; }
+      const t = now - t0, s = Math.min(.05, (now - was) / 1000), x = from + wide * Math.min(1, t / ms); was = now;
+      g.clearRect(0, 0, W, H);
+      if (!alive() || (t > ms && !bits.length)) { cv.remove(); return; }
+      const first = next;
+      while (next < dots.length && dots[next][0] <= x) next++;
+      if (next > first) hy += (dots[first + Math.random() * (next - first) | 0][1] - hy) * .3;   // the spark follows the strokes of the letters
+      if (t < ms) for (let n = (few ? 60 : 240) * s; n > Math.random() && next; n--) {   // what it writes glows, and drops a few sparks
+        const [bx, by] = dots[Math.max(0, next - 1 - Math.random() * Math.max(1, next - first) | 0)], a = Math.random() * 6.283, v = (3 + Math.random() * 13) * u;
+        bits.push({ x: bx, y: by, vx: Math.cos(a) * v - 5 * u, vy: Math.sin(a) * v - 4 * u, age: 0, len: .3 + Math.random() * .55, c: Math.random() * 3 | 0, w: (.14 + Math.random() * .2) * u });
+      }
+      for (let i = bits.length; i--;) {
+        const q = bits[i]; q.age += s;
+        if (q.age > q.len) { bits.splice(i, 1); continue; }
+        q.vy += 46 * u * s; q.x += q.vx * s; q.y += q.vy * s;
+        g.globalAlpha = 1 - q.age / q.len; g.strokeStyle = HOT[q.c]; g.lineWidth = q.w;
+        g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - q.vx * .03, q.y - q.vy * .03); g.stroke();
+      }
+      if (t < ms) {
+        const r = (3 + Math.random()) * u, f = g.createRadialGradient(x, hy, 0, x, hy, r);
+        f.addColorStop(0, "#fff"); f.addColorStop(.2, "#fff"); f.addColorStop(.36, HOT[2] + "aa"); f.addColorStop(1, HOT[2] + "00");
+        g.globalAlpha = 1; g.fillStyle = f; g.beginPath(); g.arc(x, hy, r, 0, 7); g.fill();
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  /** The new year leaves: from left to right the figures and the wish burn up into sparks, those swirl around the middle, and
+   *  together they become the maker's logo (swarm.land, from flyIn). */
   const YEAR_OUT = 2400;
+  let swarm = null;
   function yearOut(el) {
     const year = el.querySelector(".year span"), wish = el.querySelector(".wish");
     if (!year) return;
     if (calm) { year.parentElement.parentElement.animate({ opacity: 0 }, { duration: 800, delay: YEAR_OUT - 900, fill: "forwards" }); return; }
-    const at = (ms, fn) => later(el)(ms, () => { if (year.isConnected) fn(); });   // not once the logo is there
-    if (wish) wish.animate({ opacity: 0, transform: "translateY(10vmin) scale(.8)" }, { duration: 420, easing: "ease-in", fill: "forwards" });
-    year.innerHTML = [...year.textContent].map((c) => `<em>${c}</em>`).join("");
-    const figs = [...year.children];
-    figs.map((e) => e.getBoundingClientRect()).forEach((b, i) => {
-      const x = b.x + b.width / 2 - innerWidth / 2, y = b.y + b.height / 2 - innerHeight / 2, R = Math.hypot(x, y), a = Math.atan2(y, x);
-      figs[i].animate(path(40, (p) => {   // out a little first, then round and round to the middle
-        const q = Math.max(0, (p - .2) / .8), d = R * (1 + .25 * Math.sin(Math.min(1, p / .35) * Math.PI)) * (1 - q * q), t = a + q * q * 7;
-        return { transform: `translate(${Math.cos(t) * d - x}px, ${Math.sin(t) * d - y}px) rotate(${q * q * 500}deg) scale(${1 - q * q * .93})` };
-      }), { duration: 1200, delay: 150, fill: "forwards" });
+    hush = performance.now() + YEAR_OUT;   // from here on the stage is for the logo
+    const W = innerWidth, H = innerHeight, few = lite(), fine = few ? .6 : 1, BURN = 520;
+    const cv = document.createElement("canvas"), g = cv.getContext("2d", { willReadFrequently: false });
+    cv.width = W * fine; cv.height = H * fine; cv.id = "decor-swarm"; g.scale(fine, fine);
+    const texts = [year, wish].filter(Boolean), { boxes, dots } = letters(texts);
+    if (!dots.length) return;
+    const from = Math.min(...boxes.map((b) => b.x)), wide = Math.max(...boxes.map((b) => b.right)) - from;
+    const nine = document.body.classList.contains("nine"), HOT = [nine ? "#c79bff" : "#ffcf5c", "#fff", nine ? "#d9c2ff" : "#ffd97a", nine ? "#b98aff" : "#ffb84d"];
+    const N = few ? 420 : 1700, bits = Array.from({ length: N }, () => {
+      const [x, y] = dots[Math.random() * dots.length | 0], a = Math.random() * 6.283, v = (.03 + Math.random() * .11) * H, R = (.16 + .26 * Math.sqrt(Math.random())) * Math.min(W, H);
+      return { x, y, wait: (x - from) / wide * BURN, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .05 * H, a: Math.atan2(y - H / 2, x - W / 2) + (Math.random() - .5) * .8, R, turn: 1.5 + Math.random() * 1.3, late: Math.random() * .22, c: Math.random() * 4 | 0, w: (.0026 + Math.random() * .0034) * H };
     });
-    noisy((S) => S.whoosh(1.35));
-    at(450, () => { tails = figs; });
-    at(1350, () => {
-      tails = []; year.style.visibility = "hidden";
-      hush = performance.now() + YEAR_OUT;   // from here on the stage is for the logo
-      el.insertAdjacentHTML("beforeend", `<div class="wave"></div><div class="star"></div>`);
-      const star = el.querySelector(".star");
-      el.querySelector(".rays").animate({ opacity: 0 }, { duration: 900, fill: "forwards" });
-      pop(star, 2);
-      noisy((S) => { S.shell(1); S.sparkle(); });
-      star.animate([{ transform: "scale(0)" }, { transform: "scale(2.6)", offset: .5 }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
-      at(420, () => {
-        star.animate(path(20, (p) => ({ transform: `translate(${-.56 * p * p * innerWidth}px, ${(.1 * Math.sin(p * Math.PI) - .34 * p * p) * innerHeight}px) scale(${1 - .5 * p})` })), { duration: 580, fill: "forwards" });
-        tails = [star];
-        noisy((S) => S.rocket(.58));
+    texts.forEach((e, n) => {   // the letters go as the fire reaches them
+      const b = boxes[n], a = (b.x - from) / wide * BURN;
+      e.animate([{ clipPath: "inset(-30% 0 -30% 0)" }, { clipPath: "inset(-30% 0 -30% 100%)" }], { duration: b.width / wide * BURN, delay: a, fill: "both" });
+    });
+    el.querySelector(".rays")?.animate({ opacity: 0 }, { duration: 900, fill: "forwards" });
+    document.body.append(cv);
+    noisy((S) => S.maker("dust"));
+    const t0 = performance.now(), smooth = (p) => p <= 0 ? 0 : p >= 1 ? 1 : p * p * (3 - 2 * p), me = swarm = { goal: null, at: 0, land(goal, at) { this.goal = goal; this.at = at; } };
+    let was = 0;
+    const step = (now) => {
+      if (few && now - was < 30) { requestAnimationFrame(step); return; }
+      was = now;
+      const t = now - t0;
+      if (t > YEAR_OUT + FLY + 400 || !ny || (me.goal && now > me.at)) { cv.remove(); if (swarm === me) swarm = null; return; }
+      if (few) g.clearRect(0, 0, W, H);
+      else { g.globalCompositeOperation = "destination-out"; g.globalAlpha = .26; g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "source-over"; }
+      const left = me.goal ? 1 - (me.at - now) / FLY : 0;
+      bits.forEach((b, n) => {
+        const s = (t - b.wait) / 1000;
+        if (s < 0) return;
+        const e = 1 - Math.exp(-3.2 * s), o = smooth((s - .35) / 1.1), a = b.a + b.turn * Math.max(0, s - .2) * (1 + .35 * s);
+        let x = b.x + b.vx * e, y = b.y + b.vy * e + .03 * H * s * s;
+        x += (W / 2 + Math.cos(a) * b.R * 1.25 - x) * o; y += (H / 2 + Math.sin(a) * b.R * .8 - y) * o;
+        if (me.goal) { const z = me.goal[n % me.goal.length], p = Math.min(1, Math.max(0, (left - b.late) / (.97 - b.late))), i = p * p * p; x += (z[0] - x) * i; y += (z[1] - y) * i; }
+        g.globalAlpha = Math.min(1, s * 8) * (left > .85 ? 1 : .55 + .45 * Math.random()); g.fillStyle = HOT[left > .8 ? 1 : b.c];
+        g.fillRect(x - b.w / 2, y - b.w / 2, b.w, b.w);
       });
-    });
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
   /** The goodbye: the words fall away, the logo comes back to the middle with one last line, then it takes off in a loop
    *  and goes off as fireworks, high up on the right. */
@@ -819,7 +1044,8 @@ const Decor = (() => {
       tails = [];
       pop(svg, 5); mk.style.visibility = "hidden";
       el.insertAdjacentHTML("beforeend", `<div class="flash"></div>`);
-      noisy((S) => { S.bang(); S.shell(1); });
+      fountain(1, 1600);
+      noisy((S) => { S.maker("slam"); S.shell(1); });
     });
   }
   const FLY = 1500, DOT = 1150;
@@ -831,12 +1057,19 @@ const Decor = (() => {
     hush = performance.now() + FLY + DOT + 900;   // the stage is for the logo
     f.style.transformBox = dot.style.transformBox = "fill-box";
     f.style.transformOrigin = dot.style.transformOrigin = "center";
-    f.animate(path(48, (p) => {
+    const mine = swarm;
+    if (mine) {   // the sparks of the year become the f, and are there as it slams
+      const box = mk.offsetWidth * 2.4 / 256, shape = new Path2D(f.getAttribute("d")), pen = document.createElement("canvas").getContext("2d"), goal = [];
+      while (goal.length < 1200) { const x = 40 + Math.random() * 125, y = 20 + Math.random() * 216; if (pen.isPointInPath(shape, x, y)) goal.push([innerWidth / 2 + (x - 132) * box, innerHeight / 2 + (y - 128) * box]); }
+      mine.land(goal, performance.now() + FLY);
+      f.animate([{ opacity: 0 }, { opacity: 0 }], { duration: FLY });
+      at(FLY, () => f.animate([{ transform: "scale(1.28)" }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.2, 1.4, .4, 1)" }));
+    } else f.animate(path(48, (p) => {
       const q = 1 - p, a = -2.6 + p * 7.6, d = Math.pow(q, 1.1) * .62;
       const size = p < .8 ? .06 + 1.9 * Math.pow(p / .8, 2.6) : 1 + .96 * Math.pow((1 - p) / .2, 2);
       return { opacity: Math.min(1, p * 8), transform: `translate(${Math.cos(a) * d * innerWidth * unit}px, ${Math.sin(a) * d * innerHeight * unit}px) scale(${size}) rotate(${-430 * q * q}deg)` };
     }), { duration: FLY, fill: "backwards" });
-    tails = [f];
+    if (!mine) tails = [f];
     dot.animate([{ opacity: 0 }, { opacity: 0 }], { duration: FLY + 150 });
     noisy((S) => S.whoosh(FLY / 1000));
     at(FLY, () => {   // the slam
@@ -844,8 +1077,8 @@ const Decor = (() => {
       fan(""); fan("late");
       el.insertAdjacentHTML("beforeend", `<div class="flash"></div>`);
       note.animate(path(10, (p) => ({ transform: `translate(${(Math.random() - .5) * 5 * (1 - p)}vmin, ${(Math.random() - .5) * 5 * (1 - p)}vmin)` })).concat({ transform: "none" }), { duration: 480 });
-      pop(f, 3);
-      noisy((S) => S.bang());
+      pop(f, 3); pair("palm"); fountain(1, 1900);
+      noisy((S) => S.maker("slam"));
     });
     at(FLY + 150, () => {   // the dot: from below, one and a half times around the f
       const end = Math.atan2(44 - 128, 202 - 103), R = Math.hypot(44 - 128, 202 - 103);
@@ -858,13 +1091,21 @@ const Decor = (() => {
     });
     at(FLY + 150 + DOT, () => {
       tails = [];
-      fan("gold"); pow.classList.add("go"); pop(dot, 2);
-      noisy((S) => { S.shell(1); S.sparkle(); });
+      fan("gold"); pow.classList.add("go"); pop(dot, 2); pair("mum", .4);
+      noisy((S) => S.maker("dot"));
     });
-    for (let i = 0; i < 5; i++) at(4750 + i * 280, () => noisy((S) => S.word(i)));   // the words landing (decor-word)
-    at(6300, () => noisy((S) => S.sparkle()));
-    at(7950, () => { pop(note.querySelector(".sign"), 1); noisy((S) => S.finale()); });
-    at(9900, () => noisy((S) => S.play("outro")));
+    // The words, written by a spark, with the fountains burning on quietly beside them; the music goes along line by line (sound.js, maker).
+    const [one, name, two] = note.querySelectorAll(".l"), sign = note.querySelector(".sign");
+    at(4250, () => noisy((S) => S.maker("song")));
+    at(4250, () => fountain(.42, 5000));
+    at(4350, () => write(one, 900));
+    at(5250, () => write(name, 1250));
+    at(6500, () => { pair("mum", .3); name.animate([{ transform: "scale(1.07)" }, { transform: "none" }], { duration: 500, easing: "cubic-bezier(.2, 1.4, .4, 1)" }); el.insertAdjacentHTML("beforeend", `<div class="flash soft"></div>`); noisy((S) => S.maker("land")); });
+    at(6700, () => write(two, 800));
+    at(9300, () => { pop(sign, 1); pair("heart"); fountain(1, 6000); noisy((S) => S.maker("name")); });
+    at(10100, () => pair("rain", .42));
+    at(12800, () => noisy((S) => S.maker("rest")));
+    [19000, 28000, 37000].forEach((ms, i) => at(ms, () => { fountain(.7, 1800); pair(["star", "ring", "heart"][i], .36); }));   // it stays a feast while the words stand
   }
   const noisy = (f) => { if (typeof Hub !== "undefined" && typeof Sound !== "undefined") f(Sound); };   // the screens only
   /** One second before the big countdown: the figures of the small clock leave their place, swing to the middle with a tail
@@ -924,11 +1165,11 @@ const Decor = (() => {
   }
   function nyTick() {
     const left = ny ? ny.at - (Date.now() + ny.off) : -Infinity;
-    noisy((S) => {   // 2027 is the loudest: as it lands and as it goes. The maker's part is a good deal softer.
+    noisy((S) => {   // from the big countdown to the end of the maker's message over the music, whatever the slider says. 2027 is the loudest: as it lands and as it goes.
       if (left > 60000 || left < -THANKS) S.loud(0);
-      else if (left > 150) S.loud(2.4);
+      else if (left > 150) S.loud(left > 10500 ? 3 : 3.8);
       else if (left > -60000) S.loud(left > -6000 || left < YEAR_OUT - 60000 ? 4.5 : 2.8);
-      else S.loud(1.2, left < -72000 && left > -BYE);   // beside the words that stand there: never above the Hub's setting
+      else S.loud(left < -72000 && left > -BYE ? 2.4 : 3);
     });
     dim(left);
     // The fireworks build up along with it, not while a game or a message has the whole screen.
@@ -940,7 +1181,7 @@ const Decor = (() => {
         const el = nyEl; el.classList.add("out"); setTimeout(() => el.remove(), 800);
         nyEl = null; nyShown = "";
       }
-      if (left < -THANKS) { clearInterval(nyTimer); nyTimer = 0; ny = null; }
+      if (left < -THANKS) { if (ny) feasted = ny.demo ? Math.max(feasted, performance.now() + 40000) : Infinity; clearInterval(nyTimer); nyTimer = 0; ny = null; }
       return;
     }
     if (!nyEl && left < 15000 - BYE) return;   // a screen that comes on this late: not worth starting any more
@@ -953,12 +1194,13 @@ const Decor = (() => {
     }
     const secs = Math.ceil(left / 1000), show = left > 0 ? String(secs) : left > -60000 ? "happy" : "thanks";
     const hand = nyEl.querySelector(".ring .left");
-    if (hand && secs > 20) hand.style.strokeDashoffset = 100 - left / 600;   // the ring runs empty over the minute
+    if (hand && calm) hand.style.strokeDashoffset = 100 - left / 600;   // the ring runs empty over the minute
     if (show === nyShown) return;
     nyShown = show;
     if (left > -2000) noisy((S) => S.countdown(Math.max(0, secs)));
     if (secs > 20) {
-      if (!hand) nyEl.innerHTML = `<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/><circle class="left" cx="50" cy="50" r="47" pathLength="100" style="stroke-dashoffset:${100 - left / 600}"/></svg><div class="wait"><small>Nog even tot ${ny.year}</small><b></b></div>`;
+      if (!hand) nyEl.innerHTML = `${RING}<div class="wait"><small>Nog even tot ${ny.year}</small><b></b></div>`;
+      if (!hand) fuse(nyEl);
       if (secs === 60 && performance.now() - flight < 2000) {   // the small clock just landed here
         const el = nyEl;
         el.className = "land"; el.insertAdjacentHTML("beforeend", `<div class="wave"></div><div class="wave two"></div>`);
@@ -967,9 +1209,14 @@ const Decor = (() => {
       }
       nyEl.querySelector("b").outerHTML = `<b class="tick">${secs}</b>`;
     } else if (left > 0) {
+      if (secs <= 10) fountain(.12 + .055 * (10 - secs), 450, false, Math.ceil((11 - secs) / 2));   // every count higher, and more of them, from the edges to the middle
       if (secs <= 10) hush = performance.now() + left;   // no fireworks in the last ten seconds: they wait for midnight
       nyEl.className = secs <= 3 ? "ten three" : secs <= 10 ? "ten" : "";
-      if (!nyEl.querySelector(".rays")) nyEl.innerHTML = `<div class="rays"></div><div class="hit"></div><div class="say"><small>Tel hardop mee!</small><b></b></div>`;
+      if (!hand) { nyEl.innerHTML = RING; fuse(nyEl); }
+      if (!nyEl.querySelector(".say")) {   // the fuse burns on, wider, around the huge figures
+        nyEl.querySelector(".wait")?.remove(); nyEl.querySelector(".ring").classList.add("wide");
+        nyEl.insertAdjacentHTML("beforeend", `<div class="hit"></div><div class="say"><small>Tel hardop mee!</small><b></b></div>`);
+      }
       nyEl.querySelector(".hit").outerHTML = `<div class="hit wave"></div>`;
       nyEl.querySelector("b").outerHTML = `<b>${secs}</b>`;
     } else if (show === "thanks") {
@@ -979,24 +1226,26 @@ const Decor = (() => {
       nyEl.innerHTML = `<div class="note"><div class="mk"><svg viewBox="4 0 256 256">
         <path class="f" fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/>
         <g class="pow">${rays}</g><circle class="px" cx="202" cy="44" r="20"/></svg></div>
-        <small>Een bericht van de Maker</small><b>${words("Bedankt dat je FeestDisplay gebruikt.")}</b>
+        <small>Een bericht van de Maker</small><b><span class="l">Bedankt dat je</span> <span class="l fd">FeestDisplay</span> <span class="l">gebruikt.</span></b>
         <p class="more">${words("Mijn goede voornemen: FeestDisplay dit jaar nog leuker en beter maken voor jullie.")}</p><p class="sign"><strong>Mike den Hertog</strong><br>ontwikkelaar FeestDisplay</p></div>`;
       const mk = nyEl.querySelector(".mk"), el = nyEl;
       mk.style.setProperty("--dy", innerHeight / 2 - mk.offsetTop - mk.offsetHeight / 2 + "px");   // from the middle of the screen
       soft = performance.now() + left + BYE - 500;   // calmer fireworks beside the words, until just before the end
-      if (calm) noisy((S) => S.play("outro"));
+      if (calm) { nyEl.querySelectorAll(".l").forEach((l) => l.classList.add("on")); noisy((S) => S.play("outro")); }
       else flyIn(el, mk);
     } else {
       const fresh = left > -2000;   // a screen that comes on after midnight: no flash or bang any more
+      const top = fresh && nyEl.querySelector(".ring")?.getBoundingClientRect();
+      if (top) for (let i = 0; i < 3; i++) pops.push([top.x + top.width / 2, top.y + top.height * .03]);   // the fuse is through: the first bang is where the spark was
       nyEl.className = "happy";
       nyEl.innerHTML = `<div class="rays"></div>${fresh ? `<div class="wave"></div><div class="wave two"></div>` : ""}<div class="say"><div class="year">${fresh ? `<i>${ny.year - 1}</i>` : ""}<span>${ny.year}</span></div><div class="wish">Gelukkig nieuwjaar!</div></div>${fresh ? `<div class="flash"></div>` : ""}`;
       hush = 0;
       rush = performance.now() + 60000 + Math.max(left, -60000);   // fireworks, one after the other, for the whole minute
-      if (fresh) { salvo = 7; }
+      if (fresh) { planned = waiting; waiting = []; salvo = 7; fountain(1, 8000, true, 5); }
     }
   }
 
   if (forced) set(forced);
   if (preview) newyear(true);
-  return { set, newyear, rockets: named, fire: (n) => { volley = Math.max(volley, n); }, THEMES };
+  return { set, newyear, write, fountain, bang: (x, y, shape) => pops.push([x, y, shape]), shell, rockets: named, fire: (n) => { volley = Math.max(volley, n); }, THEMES };
 })();

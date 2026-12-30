@@ -1,8 +1,49 @@
 {
-  "version": "6.7.0",
-  "title": "De bar is open!",
-  "lead": "Gasten bestellen op hun telefoon. Je zet het aan bij Instellingen.",
+  "version": "6.7.1",
+  "title": "Klaar voor 2027",
+  "lead": "Oud & nieuw is vernieuwd, van de laatste minuut tot het vuurwerk erna.",
   "releases": [
+    {
+      "version": "6.7.1",
+      "items": [
+        [
+          "rocket",
+          "Zet je vuurwerk klaar",
+          "Om 23:30 roept het scherm je gasten op. Ze kiezen op hun telefoon een kleur en vorm, en om 00:00 gaat hun pijl de lucht in.",
+          "gasten"
+        ],
+        [
+          "hourglass",
+          "Aftellen met een brandende lont",
+          "Met een gong, grote gouden cijfers en een nieuw makersbericht.",
+          "sfeer"
+        ],
+        [
+          "volume-1",
+          "Muziek zakt mee",
+          "Via je gekoppelde Spotify zakt de muziek vanaf 23:58 langzaam naar 40%. Tien seconden na middernacht komt hij terug.",
+          "sfeer"
+        ],
+        [
+          "sparkles",
+          "Echt vuurwerk",
+          "Nieuwe vormen zoals een hart, een ster en een palm, met echte vuurwerkgeluiden.",
+          "sfeer"
+        ],
+        [
+          "moon",
+          "Zon en maan",
+          "Bij Oud & nieuw schijnt overdag de zon. Na zonsondergang komen de maan en de sterren op.",
+          "sfeer"
+        ],
+        [
+          "play",
+          "Speel het aftellen af",
+          "Bekijk het hele moment vooraf op je schermen, met je eigen muziek. De knop staat bij Decoratie.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.7.0",
       "items": [

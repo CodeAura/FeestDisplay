@@ -1404,7 +1404,7 @@
     <label class="check"><input type="checkbox" id="snd-follow"> Volg het volume van Spotify <span id="snd-now"></span></label>
     <label for="snd-screen">Welk scherm speelt het geluid?</label>
     <select id="snd-screen"><option value="">Alle schermen</option></select>
-    <label class="check"><input type="checkbox" id="snd-duck"> Muziek even zachter bij meldingen en grote momenten</label>
+    <label class="check"><input type="checkbox" id="snd-duck"> Muziek even zachter bij meldingen en grote momenten, ook rond Nieuwjaar</label>
     <label class="check"><input type="checkbox" id="snd-tap"> Een tikje en trilling op de telefoon van gasten</label>
     <div class="row"><button class="go" id="snd-save">Opslaan</button></div>
     <div class="msg" id="snd-msg"></div>
@@ -1809,6 +1809,8 @@
     <div data-decor="oudnieuw" hidden>
     <label class="check"><input type="checkbox" id="d-clock"> Aftelklok bovenaan het scherm, in december</label>
     <label class="check"><input type="checkbox" id="d-rockets"> Gasten steken siervuurwerk af, met hun naam in de lucht</label>
+    <div class="row"><button id="d-nydemo">Speel het aftellen af</button></div>
+    <div class="msg" id="d-nydemo-msg"></div>
     </div>
     <div class="row"><button class="go" id="d-save">Opslaan</button><button id="d-preview">Groot voorbeeld</button></div>
     <div class="msg" id="d-msg"></div>
@@ -2745,6 +2747,7 @@ function render() {
   renderPlayer();
   renderParty();
   renderJam(s);
+  $("d-nydemo").textContent = s.ny_demo ? "Stop het voorbeeld" : "Speel het aftellen af";
   fillSoundScreens();
 
   if (!formsFilled) {
@@ -3919,6 +3922,15 @@ $("d-save").onclick = async () => {
     msg("d-msg", "Opgeslagen. De schermen en de gastenpagina's volgen binnen een paar seconden.");
     refresh();
   } catch (e) { msg("d-msg", e.message, true); }
+};
+// The countdown, midnight and the maker's message on every screen, with the music that is on now.
+$("d-nydemo").onclick = async () => {
+  const on = !state.ny_demo;
+  try {
+    await api("ny-demo", { on });
+    msg("d-nydemo-msg", on ? "Het speelt nu op al je schermen, drie minuten lang. De muziek die aanstaat, zakt mee." : "Gestopt. Je ziet het gewone scherm weer.");
+    refresh();
+  } catch (e) { msg("d-nydemo-msg", e.message, true); }
 };
 // Voorbeeld: the intro of the screens, here, with the chosen decoration (Automatisch: what is on now).
 $("d-preview").onclick = () => {

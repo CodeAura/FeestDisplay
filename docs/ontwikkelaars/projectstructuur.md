@@ -26,7 +26,7 @@ FeestDisplay/
 │   ├── flames.js     de vlammen van de haard: 9 seconden nagerekend vuur als video (gemaakt met tools/vuur.py)
 │   ├── haard.js      Het haardvuur met kerst: vlammen, kerstsokken en houtblokken
 │   ├── reveal.js     "Dit kun jij op het feest": één keer na het opstartscherm, met alles wat gasten kunnen doen groot in beeld; van 19 december t/m 2 januari met de tijdelijke spellen als klapper (testen: ?reveal=1&tijdelijk=1); op 24, 25 en 26 december komt daarvóór bij elke start de kerstman langs met een kerstwens (testen: ?kerst=1)
-│   ├── fireworks.js  opname van echt vuurwerk (voor oud & nieuw), sound.js knipt hem in pijlen en knallen
+│   ├── fireworks.js  opnames van echt vuurwerk (voor oud & nieuw), met hun bronnen; sound.js knipt ze in pijlen, knallen en geknetter
 │   ├── serve.py      Kleine server op 127.0.0.1:8769
 │   └── start.cmd     Dubbelklik-starter voor Windows
 ├── hub/              De FeestDisplay Hub: admin-dashboard op :8770

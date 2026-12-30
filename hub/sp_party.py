@@ -468,6 +468,8 @@ def _clean(text: str, n: int) -> str:
 
 
 WISHES = ("Proost!", "Gelukkig {year}!", "Veel geluk!", "Liefs!", "Dikke kus!", "Feest!")   # with a guest's fireworks; fixed, so nothing else gets on the screens
+SHELL_COLORS = (("Goud", 45), ("Oranje", 24), ("Rood", 0), ("Roze", 330), ("Paars", 280), ("Blauw", 212), ("Groen", 130))   # name, hue
+SHELLS = (("Bol", "ball"), ("Chrysant", "mum"), ("Wilg", "rain"), ("Palm", "palm"), ("Ring", "ring"), ("Hart", "heart"), ("Ster", "star"))   # drawn by decor.js
 TOGETHER, TOGETHER_S = 3, 8      # this many guests setting off fireworks within so many seconds: a finale with all their names
 FINALE_WAIT_S, FINALE_EVERY_S = 4, 60
 
@@ -550,6 +552,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests, sp_bar
         self.mile = None                     # the milestone on the screens: {id, at, kind, n, small}
         self.mile_lv, self.mile_wait, self.mile_from = {}, {}, time.time()   # kind -> highest one passed; kind -> (n, since)
         self.logs, self.rockets = Toss(30, 4), Toss(20, 12)   # logs on the fire, fireworks with a name
+        self.ready, self.ready_for, self.ready_told = {}, 0, 0   # fireworks put ready for midnight: voter -> [wish, colour, shape]; which midnight; and which one the screens told about
         self.shots, self.finale_at, self.finales = [], 0, Toss(0, 1)   # who set off fireworks lately; when the finale comes; the last one
         self.winner_until = 0.0              # "Winnaar van de avond" on the screens until then
         self.winner_kind = "winner"          # ... or "stand": the Tussenstand
@@ -743,7 +746,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests, sp_bar
                 self.mile_lv[kind] = lv
         self.mile_wait = {k: w for k, w in self.mile_wait.items() if now - w[1] < self.MILE_OLD_S}
         if not self.cfg.get("miles_on", True):
-            self.mile, self.mile_wait = None, {}
+            self.mile, self.mile_wait = self.mile if self.mile and self.mile["kind"] == "ready" else None, {}
         if not self.mile_wait or not free or self.mile and now - self.mile["at"] < self.MILE_GAP_S or self._screen_busy(now):
             return
         kind = min(self.mile_wait, key=lambda k: self.mile_wait[k][1])
@@ -1537,18 +1540,74 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests, sp_bar
         self.hello(voter, name)
         return what.throw(voter, self.names.get(voter) or "Iemand", now, extra)
 
-    def shoot(self, voter: str, name: str, wish=None, year: int = 0, now=None) -> dict:
-        """Fireworks with the guest's name, and one of WISHES (its number) if they chose one. Enough guests at the same time
+    def shoot(self, voter: str, name: str, wish=None, year: int = 0, now=None, color=None, shape=None) -> dict:
+        """Fireworks with the guest's name, and one each of WISHES, SHELL_COLORS and SHELLS (their number) if they chose one. Enough guests at the same time
         get a finale together, a few seconds later so that others can still join."""
         now = time.time() if now is None else now
-        extra = WISHES[wish].format(year=year) if type(wish) is int and 0 <= wish < len(WISHES) else ""
+        pick = lambda i, of: of[i] if type(i) is int and 0 <= i < len(of) else None  # noqa: E731
+        extra = (pick(wish, WISHES) or "").format(year=year)
         out = self.toss(self.rockets, voter, name, now, extra)
         if out["ok"]:
+            self.rockets.items[-1] += [(pick(color, SHELL_COLORS) or (0, None))[1], (pick(shape, SHELLS) or ("", ""))[1]]
             self.shots = [x for x in self.shots if now - x[2] < TOGETHER_S + FINALE_WAIT_S and x[0] != voter] + [[voter, self.names.get(voter) or "Iemand", now]]
             last = max(self.finales.used.values(), default=0)
             if not self.finale_at and now - last >= FINALE_EVERY_S and sum(now - x[2] < TOGETHER_S for x in self.shots) >= TOGETHER:
                 self.finale_at = now + FINALE_WAIT_S
         return out
+
+    # Put ready for midnight: from half an hour before, one per guest, to change until the last ten seconds. They all go up as the year begins.
+    READY_FROM_S, READY_SHUT_S, READY_ROOM = 1800, 10, 40
+
+    def ready_at(self, now=None) -> float:
+        """The midnight fireworks can be put ready for (its time), from half an hour before until five minutes after; otherwise 0."""
+        now = time.time() if now is None else now
+        year = time.localtime(now).tm_year
+        at = next((m for m in (time.mktime((y, 1, 1, 0, 0, 0, 0, 0, -1)) for y in (year + 1, year)) if m - self.READY_FROM_S <= now <= m + 300), 0)
+        if at != self.ready_for:
+            self.ready, self.ready_for = {}, at
+        return at
+
+    def ready_open(self, now=None) -> bool:
+        now = time.time() if now is None else now
+        at = self.ready_at(now)
+        return bool(at) and now < at - self.READY_SHUT_S
+
+    def prepare(self, voter: str, name: str, wish=None, color=None, shape=None, off=False, now=None) -> dict:
+        """A guest puts one ready, changes it, or takes it away again (off)."""
+        if not self.ready_open(now):
+            return {"ok": False, "msg": "Klaarzetten kan nu niet meer."}
+        self.hello(voter, name)
+        if off:
+            self.ready.pop(voter, None)
+        elif voter not in self.ready and len(self.ready) >= self.READY_ROOM:
+            return {"ok": False, "msg": "Er staan al genoeg pijlen klaar. Steek de jouwe na middernacht af."}
+        else:
+            ok = lambda i, of: i if type(i) is int and 0 <= i < len(of) else None  # noqa: E731
+            self.ready[voter] = [ok(wish, WISHES), ok(color, SHELL_COLORS), ok(shape, SHELLS)]
+        return {"ok": True, "mine": self.ready.get(voter), "n": len(self.ready)}
+
+    def ready_view(self, year: int, now=None) -> list:
+        """For the screens, from two minutes before: [name, wish, hue, shape]. Not of a guest who was muted since."""
+        now = time.time() if now is None else now
+        at = self.ready_at(now)
+        if not at or now < at - 120:
+            return []
+        return [[self.names.get(v) or "Iemand", "" if w is None else WISHES[w].format(year=year), None if c is None else SHELL_COLORS[c][1], "" if s is None else SHELLS[s][1]]
+                for v, (w, c, s) in self.ready.items() if not self.muted(v)]
+
+    READY_TELL = (30, 600), (15, 300), (5, 150)   # minutes before midnight, and how long after that it still makes sense (seconds)
+
+    def ready_tell(self, now=None):
+        """The screens say that it can be done: half an hour before midnight across the whole screen, and twice more in the island."""
+        now = time.time() if now is None else now
+        at = self.ready_at(now)
+        if not at or self._screen_busy(now):
+            return
+        for mins, long in self.READY_TELL:
+            if 0 <= now - (at - mins * 60) < long and self.ready_told != (at, mins):
+                self.ready_told = (at, mins)
+                small = f"Nog een half uur tot {time.localtime(at).tm_year}" if mins == 30 else "Zet je vuurwerk klaar op je telefoon"
+                self.mile = {"id": secrets.token_hex(4), "at": now, "kind": "ready", "n": mins, "small": small}
 
     def finale(self, now=None) -> dict:
         """For the screens: the finale, once it is time."""

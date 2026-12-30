@@ -507,25 +507,92 @@ const Sound = (() => {
     [53, 60, 65, 69, 72, 77].forEach(k => brass(c, F(k), 0.02, 1.8, 0.1));
   }
 
-  /** The New Year countdown, one call a second with the seconds left. A deep gong opens the minute, a heartbeat comes in
-   *  at 30, from 20 a big drum with a note that climbs, from 10 a double beat with brass, from 5 the tension swells and
-   *  the last three have a roll. 0: the big bang, a cymbal and a chord, then the day's fanfare. */
+  /** A church bell: struck once, with the hum an octave under it and the minor third every real bell has. */
+  function toll(c, f, t, g, len = 4.5, pan = 0) {
+    [[0.5, 0.5, 1], [1, 0.8, 0.75], [1.19, 0.5, 0.6], [1.5, 0.22, 0.45], [2, 0.7, 0.5], [2.67, 0.24, 0.28], [4.1, 0.14, 0.16]]
+      .forEach(([k, part, l]) => osc(c, env(c, t, len * l, g * part, { a: 0.003, wet: 0.45, pan }), f * k, t, len * l));
+    noise(c, t, 0.02, g * 1.4, Math.min(6000, f * 5));
+  }
+  /** Warm strings: they swell in and fade. */
+  function strings(c, notes, t, len, g, a = 0.25) {
+    const low = c.createBiquadFilter(), at = c.currentTime + t; low.type = "lowpass"; low.Q.value = 0.4;
+    low.frequency.setValueAtTime(500, at); low.frequency.linearRampToValueAtTime(1900, at + a + 0.1); low.frequency.linearRampToValueAtTime(700, at + len);
+    const e = env(c, t, len, g, { a, hold: 0.45, wet: 0.35 }); low.connect(e);
+    notes.forEach(k => [-4, 5].forEach(d => osc(c, low, F(k) * Math.pow(2, d / 1200), t, len, "sawtooth", 0.4)));
+  }
+  /** Burning powder: a hiss that crackles, len seconds. */
+  function burn(c, len, g, pitch = 1) {
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(), at = c.currentTime, edge = Math.min(0.12, len / 4);
+    s.buffer = hiss(c); s.loop = true; s.playbackRate.value = pitch; f.type = "bandpass"; f.frequency.value = 3600 * pitch; f.Q.value = 0.5;
+    a.gain.setValueAtTime(0, at); a.gain.linearRampToValueAtTime(g, at + edge); a.gain.setValueAtTime(g, at + len); a.gain.linearRampToValueAtTime(0, at + len + edge);
+    s.connect(f); f.connect(a); a.connect(master); s.start(at, Math.random()); s.stop(at + len + edge + 0.02);
+    for (let t = 0; t < len; t += 0.03 + Math.random() * 0.16) noise(c, t, 0.004 + Math.random() * 0.01, g * (1 + Math.random() * 3), 2200 + Math.random() * 4000);
+  }
+  /** The golden fountains beside the words (decor.js). */
+  function fountain(len, power) { const c = on && ready(); if (c) burn(c, len, 0.2 + 0.3 * power, 0.8); }
+  /** A real bang under a drum, if the recording is there. */
+  const real = (c, part, g, rate = 1, wait = 0, near = 1) => { if (fire) piece(c, part, g, near, rate, wait); };
+  /** The maker's message: warm strings and bells, with real bangs where something lands. */
+  function maker(what, i = 0) {
+    const c = on && ready();
+    if (!c) return;
+    warm();
+    if (what === "dust") {   // the year burns up into sparks, and they start to turn
+      burn(c, 0.7, 0.5, 1.1); real(c, "spit", 1.6); real(c, "rain", 1, 1.05, 0.35); strings(c, [41, 48, 55, 60, 67], 0.3, 2.4, 0.11, 1.3);
+      [89, 84, 91, 86, 93].forEach((k, n) => toll(c, F(k), 0.45 + n * 0.32, 0.05, 2, n % 2 ? 0.5 : -0.5));
+    }
+    else if (what === "slam") { thud(c, 150, 34, 0, 2.2, 1); noise(c, 0, 0.5, 1, 120); real(c, "wide", 2); real(c, "deep", 1.6, 0.9, 0.04); toll(c, F(53), 0.02, 0.3, 6); strings(c, [41, 48, 53, 57, 60], 0.05, 3, 0.12, 0.08); }
+    else if (what === "dot") { real(c, "mum", 1.9); real(c, "spit", 1.2, 1, 0.6); [77, 81, 84, 89].forEach((k, n) => toll(c, F(k), n * 0.09, 0.09, 2.4, n * 0.2 - 0.3)); }
+    else if (what === "song") {   // warm strings and a felt piano: a run up with every line the sparks write, home when the name lands
+      strings(c, [41, 48, 53, 57], 0, 1.3, 0.12, 0.35); strings(c, [46, 53, 58, 62, 65], 1, 1.5, 0.13, 0.4);
+      strings(c, [50, 57, 62, 65], 2.55, 1.6, 0.11, 0.35); strings(c, [46, 53, 58, 65], 3.7, 1.1, 0.1, 0.35); strings(c, [48, 55, 60, 64, 70], 4.5, 0.85, 0.14, 0.3);
+      [[53, 0.1], [57, 0.24], [60, 0.38], [65, 0.52], [69, 0.66], [58, 1], [62, 1.14], [65, 1.28], [70, 1.42], [74, 1.56], [77, 1.7], [82, 1.84], [81, 2.7], [77, 2.95], [74, 3.2], [72, 3.45], [70, 3.7], [72, 3.95], [74, 4.2], [76, 4.5], [79, 4.75]]
+        .forEach(([k, at], n) => keys(c, F(k), at, 1.3, 0.26, n % 2 ? 0.25 : -0.25));
+    }
+    else if (what === "land") {   // the big name stands
+      thud(c, 135, 42, 0, 1.7, 0.95); noise(c, 0, 0.3, 0.7, 150); real(c, "boom", 1.5, 0.95); real(c, "spit", 0.9, 1, 0.3);
+      strings(c, [41, 53, 60, 65, 69, 72], 0, 1.8, 0.15, 0.05); [65, 77].forEach(k => toll(c, F(k), 0, 0.13, 4.5));
+    }
+    else if (what === "name") {
+      thud(c, 150, 36, 0, 2.2, 1); real(c, "boom", 2); real(c, "rain", 1, 1, 0.7); real(c, "rain", 0.8, 0.86, 1.4);
+      strings(c, [41, 48, 53, 60, 65, 69, 72], 0, 4.2, 0.17, 0.1); [53, 65, 72, 77].forEach((k, n) => toll(c, F(k), n * 0.05, n ? 0.12 : 0.26, 6));
+    }
+    else if (what === "rest") {   // softly on, while the words stand
+      [[41, 53, 57, 60], [46, 53, 58, 62], [50, 57, 60, 65], [48, 55, 60, 64], [41, 53, 57, 60]].forEach((k, n) => strings(c, k, n * 2.4, n === 4 ? 4.5 : 2.8, 0.08, 0.6));
+      [72, 69, 65, 69, 74, 70, 65, 70, 77, 74, 69, 74, 76, 72, 67, 72, 77].forEach((k, n) => keys(c, F(k), n * 0.6, n === 16 ? 4 : 1.8, 0.2, n % 2 ? 0.3 : -0.3));
+      toll(c, F(53), 0, 0.12, 6); toll(c, F(65), 9.6, 0.1, 6);
+    }
+  }
+
+  /** The New Year countdown, one call a second with the seconds left. A gong opens the minute; the fuse is lit and hisses all the way, louder and louder;
+   *  a heartbeat comes in at 30, big drums at 20, from 10 a cannon far off and strings that climb to the chord of midnight, and
+   *  the last three have a roll. 0: real bangs, and the church bells ring in the new year. */
   function countdown(secs) {
     if (!on) return;
     const c = ready();
     if (!c) return;
-    if (secs === 60) { thud(c, 110, 55, 0, 2.6, 0.22); [[110, 1.4], [165.5, 2.76]].forEach(([f, k]) => fm(c, f * 2, 0, 2.6, 0.08, k, 1.2, 1.4, { wet: 0.5 })); }
-    else if (secs > 20) { if (secs <= 30) { thud(c, 70, 45, 0, 0.22, 0.24); thud(c, 62, 42, 0.24, 0.26, 0.17); } }
-    else if (secs > 10) { thud(c, 130, 55, 0, 0.6, 0.6); noise(c, 0, 0.12, 0.9, 300); DAYS.oudnieuw.v(c, F(65 + 20 - secs), 0, 0.3, 0.24); }
+    warm();
+    if (secs) burn(c, 1, 0.07 + 0.2 * Math.pow((60 - Math.min(60, secs)) / 60, 2));
+    if (secs === 60) {   // the gong, and in its ring the fuse catches
+      thud(c, 105, 50, 0, 3, 0.8); noise(c, 0, 0.1, 0.5, 260);
+      [[110, 1.4, 11, 0.26], [165.5, 2.76, 9, 0.17], [277, 1.41, 6, 0.1]].forEach(([f, k, len, g]) => fm(c, f, 0, len, g, k, 1.6, 2.2, { wet: 0.5 }));
+      sweep(c, 0.9, 0.5, 0.7, 700, 5200);
+    }
+    else if (secs > 20) { if (secs <= 30) { thud(c, 70, 45, 0, 0.22, 0.34); thud(c, 62, 42, 0.24, 0.26, 0.24); } }
+    else if (secs > 10) { const g = 0.6 + (20 - secs) * 0.03; thud(c, 125, 46, 0, 0.7, g); noise(c, 0, 0.1, g, 170); if (secs % 2) thud(c, 100, 50, 0.5, 0.3, 0.3); if (secs === 20 || secs === 15) strings(c, [41, 48], 0, 5.4, 0.12, 1.5); }
     else if (secs > 0) {
-      const m = 65 + (10 - secs);   // F, a step higher every second: at midnight the chord it was climbing to
-      thud(c, 150, 45, 0, 0.7, 0.9); noise(c, 0, 0.14, 0.9, 200); thud(c, 120, 50, 0.5, 0.3, 0.45);
-      [m - 12, m - 5, m].forEach(k => brass(c, F(k), 0, 0.42, 0.14));
+      const m = 65 - secs;   // a step higher every second: at midnight it is the F it was climbing to
+      thud(c, 140, 40, 0, 0.9, 0.95); noise(c, 0, 0.14, 1, 150); thud(c, 115, 50, 0.5, 0.3, 0.5);
+      real(c, "deep", 0.5 + 0.06 * (10 - secs), 0.8, 0, 0.1);
+      strings(c, [m - 24, m - 12, m - 5, m], 0, 1.1, 0.1 + 0.008 * (10 - secs), 0.06);
       if (secs === 5) riser(c, 5);
-      if (secs <= 3) for (let i = 0; i < 12; i++) noise(c, 0.08 + i * 0.075, 0.05, 0.25 + 0.1 * (3 - secs) + i * 0.015, 1900);
+      if (secs <= 3) for (let i = 0; i < 12; i++) thud(c, 190, 120, 0.08 + i * 0.075, 0.09, 0.16 + 0.1 * (3 - secs) + i * 0.012);
     } else {
-      blast(c);
-      setTimeout(() => play("fanfare"), 1500);
+      thud(c, 170, 32, 0, 2.6, 1); noise(c, 0, 0.9, 1.4, 110); noise(c, 0, 2.2, 0.4, 6500);
+      real(c, "wide", 2.4); real(c, "deep", 2, 0.9, 0.05); real(c, "boom", 1.8, 1, 0.32); real(c, "mum", 1.6, 1, 0.7);
+      strings(c, [41, 48, 53, 57, 60, 65, 69, 77], 0, 4.5, 0.2, 0.05);
+      toll(c, F(53), 0.3, 0.34, 7);
+      [1.3, 7.2].forEach((from, n) => [77, 74, 72, 69, 67, 65, 77, 72, 69, 65].forEach((k, i) => toll(c, F(k), from + i * 0.42, n ? 0.24 : 0.34, 3.6, i % 2 ? 0.35 : -0.35)));
     }
   }
 
@@ -533,15 +600,6 @@ const Sound = (() => {
   function whoosh(len) { const c = on && ready(); if (c) riser(c, len); }
 
   function bang() { const c = on && ready(); if (c) blast(c); }
-  /** The maker's words, landing one by one: a drum and a brass chord each, climbing to the last (i: 0 to 4). */
-  function word(i) {
-    const c = on && ready();
-    if (!c) return;
-    const end = i === 4;
-    thud(c, 150, 45, 0, end ? 1.2 : 0.7, 1); noise(c, 0, end ? 1.2 : 0.2, end ? 0.5 : 1.2, end ? 6000 : 220);
-    [[41, 53, 60, 65, 69], [46, 53, 62, 65, 70], [43, 55, 62, 67, 71], [48, 55, 64, 67, 72], [41, 53, 65, 72, 77]][i]
-      .forEach(k => brass(c, F(k), 0.01, end ? 1.6 : 0.55, end ? 0.13 : 0.14));
-  }
   /** Vuurpijl op scherp: the tension, one beat a call. k (0 to 1): how far it is; higher and harder as it goes. */
   function climb(k) {
     const c = on && ready();
@@ -554,18 +612,18 @@ const Sound = (() => {
     const c = on && ready();
     if (c) [77, 81, 84, 89, 93, 96, 101].forEach((k, i) => DAYS.oudnieuw.v(c, F(k), i * 0.07, 0.8, 0.16, i * 0.15 - 0.45));
   }
-  /** The maker's name: the bang, a roll that swells under it, and the chord once more. */
-  function finale() {
-    const c = on && ready();
-    if (!c) return;
-    blast(c); [84, 89, 93].forEach((k, i) => DAYS.oudnieuw.v(c, F(k), 0.05 + i * 0.06, 1.9, 0.16));
-    for (let i = 0; i < 9; i++) thud(c, 110, 60, 0.5 + i * 0.09, 0.2, 0.2 + i * 0.05);
-    thud(c, 150, 38, 1.35, 1.6, 0.9); noise(c, 1.35, 1.5, 0.4, 6500);
-    [53, 60, 65, 72, 77, 81].forEach(k => brass(c, F(k), 1.35, 1.8, 0.1));
-  }
-
-  /** Fireworks: a real recording (fireworks.js, only on the screens), cut into its bangs. */
-  const BANGS = [[1.39, 0.5], [2.17, 0.65], [2.82, 0.5], [3.33, 1.5]], HISS = 0.4;   // [start, length] in the recording; how loud a rocket is
+  /** Fireworks: real recordings (fireworks.js, only on the screens), cut into their parts. Every shape of decor.js has a sound
+   *  of its own: [part, how loud, seconds later, speed]. When one crackles, you see it too (decor.js, POP). A plain ball gets one of the BANGS. */
+  const BANGS = ["wide", "boom", "far"], HISS = 0.4;   // HISS: how loud a rocket is
+  const SHELLS = {
+    mum: [["mum", 1], ["spit", 0.8, 0.75]],                      // a bang that crackles on
+    rain: [["soft", 1, 0, 0.9], ["rain", 0.8, 0.55], ["rain", 0.55, 1.25, 0.86], ["spit", 0.3, 2, 0.8]],   // soft, and it crackles all the way down
+    palm: [["deep", 1.25, 0, 0.94]],                             // the heaviest
+    ring: [["dry", 1, 0, 1.1]],                                  // short and dry
+    heart: [["beat", 0.8, 0, 0.8], ["beat", 1, 0.27, 0.74]],     // a heartbeat
+    star: [["bright", 1, 0, 1.08], ["spit", 0.55, 0.12, 1.25]],  // bright, with a sparkle
+    crack: [["old", 1.1, 0], ["spit", 0.8, 0.8], ["spit", 0.5, 1.05, 1.1]],   // a plain ball that crackles as it burns out
+  };
   let fire = null, asked = false;
   /** Unpacks the recording, once. The countdown calls this well before the first rocket goes. */
   function warm() {
@@ -576,8 +634,9 @@ const Sound = (() => {
     ctx.decodeAudioData(bytes.buffer, (b) => { fire = b; }, () => { /* no fireworks to hear, the rest goes on */ });
   }
   /** Plays a piece of it, g: how loud. Far away (a small `near`, 0 to 1) it is a little duller. */
-  function piece(c, from, len, g, near, rate) {
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(), at = c.currentTime, end = at + len / rate;
+  function piece(c, part, g, near, rate, wait = 0, most = 9) {
+    const [from, all] = FIREWORK_PARTS[part], len = Math.min(all, most * rate);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(), at = c.currentTime + wait, end = at + len / rate;
     s.buffer = fire; s.playbackRate.value = rate;
     f.type = "lowpass"; f.frequency.value = 4000 + 14000 * near;
     a.gain.setValueAtTime(g, at); a.gain.setValueAtTime(g, end - 0.1); a.gain.linearRampToValueAtTime(0, end);
@@ -614,6 +673,7 @@ const Sound = (() => {
     s.connect(low); low.connect(f); f.connect(a); a.connect(master);
     s.start(at, Math.random()); s.stop(end);
     noise(c, 0, 0.13, 0.5 * g, 210);
+    if (fire && len > 0.9 && Math.random() < 0.25) piece(c, Math.random() < 0.5 ? "fly1" : "fly2", 1.3 * g, g, 0.85 + Math.random() * 0.2, 0, len);   // one in four whistles
   }
   // The fireplace (haard.js): it goes on for hours under the music, so it is soft, and never louder than the music, also
   // with "Harder dan Spotify". Two loops of different lengths, the breath of the flames and the crackling, so you never hear it repeat.
@@ -732,12 +792,14 @@ const Sound = (() => {
       if (snap) noise(c, t + 0.008, 0.05, g * 0.35, 600);
     }
   }
-  function shell(g = 1) {
+  /** A shell going off, g: how loud and near; shape: one of SHELLS, or none. */
+  function shell(g = 1, shape = "") {
     const c = on && ready();
     if (!c) return;
     warm();
-    const [from, len] = BANGS[Math.floor(Math.random() * BANGS.length)];
-    if (fire) piece(c, from, len, 2 * g, g, 0.88 + Math.random() * 0.24);
+    if (!fire) return;
+    const any = 0.93 + Math.random() * 0.14;   // no two alike
+    for (const [part, loud, wait, rate = 1] of SHELLS[shape] || [[BANGS[Math.floor(Math.random() * BANGS.length)], 1]]) piece(c, part, 2 * g * loud, g, rate * any, wait);
   }
 
   // Father Christmas (24, 25 and 26 December): real bells instead of tones. A bell is struck once in a buffer, with the
@@ -989,5 +1051,5 @@ const Sound = (() => {
     play("tap");
   }
 
-  return { trap, pen, hearth, log, configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, loud, whoosh, bang, word, sparkle, finale, climb, santa, gothic };
+  return { trap, pen, hearth, log, configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, fountain, maker, loud, whoosh, bang, sparkle, climb, santa, gothic };
 })();

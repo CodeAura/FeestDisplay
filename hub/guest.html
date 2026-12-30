@@ -180,6 +180,18 @@
   .go { background: var(--accent); color: #000; }
   .wishes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
   .wishes button { margin: 0; width: auto; padding: 9px 14px; min-height: 40px; font-size: 15px; font-weight: 600; border-radius: 99px; background: #ffffff14; color: inherit; border: 1.5px solid transparent; }
+  #shoot-try { display: block; width: 100%; height: 170px; margin-top: 8px; }
+  #shoot .kop { margin: 12px 0 0; font-size: 14px; font-weight: 600; opacity: .8; }
+  #shoot .kop + .wishes { margin-top: 8px; }
+  #shoot #shoot-color { display: grid; grid-template-columns: repeat(7, minmax(0, 38px)); justify-content: space-between; gap: 8px; }
+  #shoot #shoot-shape { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  #shoot #shoot-shape button { width: 100%; padding: 0; font-size: 14px; }
+  #shoot #shoot-color button, #shoot #shoot-color button[aria-pressed=true] { width: 100%; min-height: 0; height: auto; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: hsl(var(--h) 92% 62%); }
+  #shoot #shoot-color button[aria-pressed=true] { outline: 3px solid hsl(var(--h) 92% 62%); outline-offset: 3px; }
+  #klaar { margin-top: 18px; padding-top: 4px; border-top: 1px solid #ffffff1f; }
+  #klaar p { margin: 6px 0 0; } #klaar .kop { margin-top: 12px; }
+  #klaar button { width: 100%; margin-top: 12px; }
+  :root.nine :is(#k-color, #shoot-color) { display: none; }   /* the 999-stand stays purple */
   .wishes button[aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, transparent); }
   .emos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .emos button { margin: 0; padding: 0; height: 76px; font-size: 48px; line-height: 1; display: grid; place-items: center; background: #ffffff14; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
@@ -723,8 +735,20 @@
   <section id="shoot" hidden>
     <h2><i data-icon="rocket"></i>Jouw siervuurwerk</h2>
     <p id="shoot-how"></p>
+    <canvas id="shoot-try" aria-hidden="true"></canvas>
+    <p class="kop" id="k-color">Kleur</p>
+    <div class="wishes" id="shoot-color" role="group" aria-labelledby="k-color"></div>
+    <p class="kop">Vorm</p>
+    <div class="wishes" id="shoot-shape" role="group" aria-label="Vorm"></div>
+    <p class="kop">Wens erbij</p>
     <div class="wishes" id="wishes" role="group" aria-label="Kies een wens"></div>
     <button class="go" id="shoot-go">Steek siervuurwerk af</button>
+    <div id="klaar" hidden>
+      <p class="kop">Voor middernacht</p>
+      <p id="klaar-how" role="status"></p>
+      <button class="go" id="klaar-go"></button>
+      <button id="klaar-weg" hidden>Haal weg</button>
+    </div>
   </section>
 
   <section id="emo" hidden>
@@ -1424,7 +1448,7 @@ function render() {
 
   fireShow(s.fire);
   shootShow(s.rocket);
-  if (s.rocket) renderWishes(s.rocket.wishes);
+  if (s.rocket) { renderWishes(s.rocket.wishes); Vuurpijl.render(s.rocket); }
   $("emo").hidden = !s.emo;
   if (s.emo && !$("emos").children.length)
     $("emos").innerHTML = s.emo.set.map((e, i) => `<button type="button" data-i="${i}" aria-label="${esc(Icon.emoName(e))}">${Icon.emo(e)}</button>`).join("");
@@ -1758,7 +1782,7 @@ function renderTonight(s) {
   if (s.vote_on) t.push(["vote", "skip-forward", "Overslaan", s.voted ? "Je hebt gestemd" : `${s.votes[0]} van ${s.votes[1]} stemmen`, false]);
   if (s.bingo) t.push(["bingo", "grid-3x3", "Muziekbingo", s.bingo.won ? "Je hebt bingo" : "Je kaart staat klaar", false]);
   if (s.fire) t.push(["fire", "flame", "De haard", "Gooi hout op het vuur", false]);
-  if (s.rocket) t.push(["shoot", "rocket", "Jouw siervuurwerk", "Met je naam in de lucht", false]);
+  if (s.rocket) t.push(["shoot", "rocket", "Jouw siervuurwerk", s.rocket.ready ? s.rocket.ready.mine ? "Je pijl staat klaar voor 00:00" : "Zet een pijl klaar voor 00:00" : "Met je naam in de lucht", !!(s.rocket.ready && !s.rocket.ready.mine)]);
   if (s.bar) t.push(["bar", "rol-bar", "Bestellen", s.bar.mine.some(o => o.state === "ready") ? "Je bestelling is klaar" : s.bar.mine.length ? "Je bestelling is onderweg" : "Iets te drinken of te eten", false]);
   if (s.emo) t.push(["emo", "sparkles", "Emoji's", "Laat ze over het scherm zweven", false]);
   if (s.msg_on) t.push(["message", "message-square-text", "Berichten", (s.msg_auto ? "Meteen op het scherm" : "De host keurt ze goed") + (s.photos_on === false ? " · zonder foto's" : " · met foto"), false]);
@@ -2366,7 +2390,82 @@ function tosser(id, action, idle, busy, full, more = () => ({})) {
   return s => { $(id).hidden = !s; if (s) { if (s.wait) until = Math.max(until, Date.now() + (s.wait - 1) * 1000); show(); } };
 }
 const fireShow = tosser("fire", "log", "Houd het vuur op het grote scherm brandend. Je naam komt erbij te staan.", "Je blok ligt op het vuur.", "Er ligt al veel hout op. Probeer het zo nog eens.");
-const shootShow = tosser("shoot", "rocket", "Het knalt op het grote scherm en schrijft je naam in de lucht. Met drie of meer tegelijk volgt er een grote finale.", "Kijk naar het grote scherm!", "De lucht is al vol. Probeer het zo nog eens.", () => ({ wish }));
+const shootShow = tosser("shoot", "rocket", "Kies je kleur en vorm. Het knalt op het grote scherm en schrijft je naam in de lucht. Met drie of meer tegelijk volgt er een grote finale.", "Kijk naar het grote scherm!", "De lucht is al vol. Probeer het zo nog eens.", () => ({ wish, ...Vuurpijl.pick() }));
+/** The guest's own firework: a colour and a shape, kept on this phone, with an example of it that goes off at every choice. */
+const Vuurpijl = (() => {
+  const of = (k, n) => { const v = parseInt(store(k), 10); return v >= 0 && v < n ? v : -1; };
+  let color = -1, shape = 0, r = null, key = "", drawn = "", raf = 0;
+  const nine = () => document.documentElement.classList.contains("nine");
+  function example(still) {
+    const cv = $("shoot-try"), W = cv.clientWidth, H = cv.clientHeight, as = [color, shape, nine(), W].join();
+    if (!W || typeof Decor === "undefined" || !Decor.shell || (still !== undefined ? false : as === drawn)) return;   // the other tab is open: next time
+    drawn = as;
+    const g = cv.getContext("2d"), d = Math.min(2, devicePixelRatio || 1), kind = r.shapes[shape][1], hue = nine() ? 268 : r.colors[color][1];
+    cv.width = W * d; cv.height = H * d; g.scale(d, d); g.lineCap = "round"; g.globalCompositeOperation = "lighter";
+    const flat = ["heart", "star", "ring"].includes(kind), rain = kind === "rain", R = H * (flat ? .45 : .4), drop = flat ? 2 : kind === "palm" ? 15 : rain ? 26 : 8, tail = flat ? .09 : rain ? .6 : kind === "palm" ? .34 : kind === "mum" ? .5 : .16;
+    const cy = H * (flat ? .5 : kind === "palm" ? .58 : rain ? .42 : .45), sets = [[1, Decor.shell(kind, flat ? 120 : 108), 0], [kind === "ring" ? .32 : .68, Decor.shell(kind === "ring" ? "ball" : kind, 54), 16]];
+    const END = kind === "palm" || kind === "mum" || rain ? 1.05 : .8, t0 = performance.now();
+    const frame = t => {
+      const s = motion ? Math.min(END, Math.max(.02, (t - t0) / 1000)) : END;
+      g.clearRect(0, 0, W, H);
+      const at = (o, z, q) => { q = Math.max(0, q); const e = (1 - Math.exp(-3.4 * q)) / (1 - Math.exp(-3.4 * END)); return [W / 2 + o[0] * R * z * e, cy + o[1] * R * z * e + drop * q * q]; };
+      for (const [z, stars, off] of sets) for (const [w, light, a] of [[4, 56, .3], [1.6, 80, .95]]) {
+        g.strokeStyle = `hsl(${hue + off} 100% ${light}%)`; g.lineWidth = w; g.globalAlpha = a;
+        g.beginPath();
+        for (const o of stars) { const [x, y] = at(o, z, s), [x0, y0] = at(o, z, s - tail); g.moveTo(x0, y0); g.lineTo(x, y + .01); }
+        g.stroke();
+      }
+      if (s < END) raf = requestAnimationFrame(frame);
+    };
+    cancelAnimationFrame(raf); frame(t0);
+  }
+  function render(now) {
+    r = now;
+    if (!r.colors) return;
+    if (color < 0) {   // the first time: any colour, so the sky gets all of them
+      color = of("pijlkleur", r.colors.length); shape = Math.max(0, of("pijlvorm", r.shapes.length));
+      if (color < 0) store("pijlkleur", color = Math.floor(Math.random() * r.colors.length));
+    }
+    const k = JSON.stringify([r.colors, r.shapes, color, shape]);
+    if (k !== key) {
+      key = k;
+      $("shoot-color").innerHTML = r.colors.map(([n, h], i) => `<button type="button" data-i="${i}" style="--h:${+h}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${i === color}"></button>`).join("");
+      $("shoot-shape").innerHTML = r.shapes.map(([n], i) => `<button type="button" data-i="${i}" aria-pressed="${i === shape}">${esc(n)}</button>`).join("");
+    }
+    if (r.ready && !busy) { mine = r.ready.mine; count = r.ready.n; }
+    klaar();
+    example();
+  }
+  const on = (id, set) => { $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; set(+b.dataset.i); render(r); const n = $(id).children[+b.dataset.i]; if (n) n.focus({ preventScroll: true }); }; };
+  on("shoot-color", i => store("pijlkleur", color = i));
+  on("shoot-shape", i => store("pijlvorm", shape = i));
+  $("shoot-try").onclick = () => { if (r) example(true); };
+  // Put ready for midnight: the choice above, kept by the Hub until the year begins.
+  let mine = null, count = 0, busy = false;
+  const now3 = () => [wish, color < 0 ? null : color, shape];
+  function klaar() {
+    const open = !!(r && r.ready), same = mine && JSON.stringify(mine) === JSON.stringify(now3());
+    $("klaar").hidden = !open;
+    if (!open) return;
+    const more = count - (mine ? 1 : 0), others = more > 0 ? ` ${mine ? `Met die van jou staan er ${count} klaar.` : more === 1 ? "Er staat er al 1 klaar." : `Er staan er al ${more} klaar.`}` : "";
+    const said = (mine ? "Jouw pijl staat klaar. Om 00:00 gaat hij de lucht in, met je naam erbij." : "Zet deze pijl nu vast klaar. Hij gaat om 00:00 vanzelf de lucht in.") + others;
+    if (!busy && $("klaar-how").textContent !== said) $("klaar-how").textContent = said;
+    $("klaar-go").textContent = !mine ? "Zet klaar voor 00:00" : same ? "Staat klaar" : "Verander naar deze keuze";
+    $("klaar-go").disabled = busy || !!same; $("klaar-weg").hidden = !mine; $("klaar-weg").disabled = busy;
+  }
+  async function zet(ready) {
+    busy = true; klaar();
+    const [w, c, s] = now3(); let fout = "";
+    try {
+      const d = await post("rocket", { name: store("name"), ready, wish: w, color: c, shape: s });
+      if (d.ok) { mine = d.mine || null; count = d.n; } else fout = d.msg || "Dat lukte niet. Probeer het nog eens.";
+    } catch (e) { fout = e.message; }
+    busy = false; klaar(); if (fout) $("klaar-how").textContent = fout;
+  }
+  $("klaar-go").onclick = () => zet(true);
+  $("klaar-weg").onclick = () => zet(false);
+  return { render, klaar, pick: () => color < 0 ? {} : { color, shape } };
+})();
 /** The wish that goes with it: one of the Hub's, or none (tap it again). */
 let wish = null, wishKey = "";
 function renderWishes(list) {
@@ -2379,7 +2478,7 @@ $("wishes").onclick = e => {
   const b = e.target.closest("button"), i = b ? +b.dataset.i : -1;
   if (!b) return;
   wish = wish === i ? null : i;
-  renderWishes(state.rocket.wishes);
+  renderWishes(state.rocket.wishes); Vuurpijl.klaar();
 };
 /** The name, before the guest plays anything: for the stocking at the fire. Also when the Hub has restarted. */
 let told = "";
