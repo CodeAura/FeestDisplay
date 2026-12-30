@@ -293,6 +293,7 @@ const Decor = (() => {
   const covered = () => document.body.classList.contains("quiz") || document.body.classList.contains("reveal")
     || !!document.querySelector(":is(#notice, #wifibig, #ending, #pause, #slides):not([hidden]), #reveal, #splash:not(.gone)");
   /** The stars of one shell, as directions from the bang: [x, y, how long it burns]. Also for the example on the guest page. */
+  const CRACK = { ball: [.85, 2.05, .85], heart: [1.2, 2.4, 1.2], ring: [1.2, 2.4, 1.2], palm: [1.4, 2.6, 1.4], star: [.15, 2.2, 1], mum: [.25, 1.95, 0], rain: [.55, 3.4, 0] };
   const shell = (shape, n) => Array.from({ length: n }, (_, i) => {
     const f = i / n, u = Math.random(), burn = .75 + Math.random() * .35;
     if (shape === "heart") {
@@ -367,7 +368,6 @@ const Decor = (() => {
     };
     const POP = { mum: [.25, 1.35], rain: [.55, 2.7], star: [.28, .8], crack: [1, 1.6] };   // seconds after the bang in which these shapes crackle: the same as in their sound (sound.js, SHELLS)
     // The guests' own all crackle, each while its sound does: from, until, and when the extra crackle starts (0: it is in the shape's sound).
-    const CRACK = { ball: [.85, 2.05, .85], heart: [1.2, 2.4, 1.2], ring: [1.2, 2.4, 1.2], palm: [1.4, 2.6, 1.4], star: [.15, 2.2, 1], mum: [.25, 1.95, 0], rain: [.55, 3.4, 0] };
     const cross = (path, x, y, big = 1) => { for (let i = 0; i < 4; i++) { const a = Math.random() * 6.283, r = (1.5 + Math.random() * 6) * U * big; path.moveTo(x, y); path.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } };
     const burst = (x = W * (.12 + Math.random() * .76), y = H * (.12 + Math.random() * .32), shape = "") => {
       const t0 = performance.now(), big = swell(t0);
@@ -1308,5 +1308,5 @@ const Decor = (() => {
 
   if (forced) set(forced);
   if (preview) newyear(true);
-  return { set, newyear, write, fountain, bang: (x, y, shape) => pops.push([x, y, shape]), shell, rockets: named, fire: (n) => { volley = Math.max(volley, n); }, THEMES };
+  return { set, newyear, write, fountain, bang: (x, y, shape) => pops.push([x, y, shape]), shell, CRACK, rockets: named, fire: (n) => { volley = Math.max(volley, n); }, THEMES };
 })();

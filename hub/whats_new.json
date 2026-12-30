@@ -1,8 +1,25 @@
 {
-  "version": "6.7.5",
-  "title": "Precies om middernacht",
-  "lead": "Belangrijk voor een Hub op een server: werk bij voor het aftellen begint.",
+  "version": "6.7.6",
+  "title": "Een fijne jaarwisseling",
+  "lead": "De nieuwjaarswens in goud, met nieuw vuurwerk en geluid. Ook het aftellen op de juiste tijd uit 6.7.5 zit erin.",
   "releases": [
+    {
+      "version": "6.7.6",
+      "items": [
+        [
+          "sparkles",
+          "Een fijne jaarwisseling",
+          "De wens van 31 december en die van 1 januari hebben nu gouden letters en het nieuwe vuurwerk, met palmen, harten, sterren en goudregen.",
+          "sfeer"
+        ],
+        [
+          "volume-2",
+          "Nieuwe muziek bij de wens",
+          "Strijkers, klokken en piano gaan mee met de pijl, de knal en het logo.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.7.5",
       "items": [

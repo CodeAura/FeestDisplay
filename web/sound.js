@@ -573,6 +573,21 @@ const Sound = (() => {
       thud(c, 150, 36, 0, 2.2, 1); real(c, "boom", 2); real(c, "rain", 1, 1, 0.7); real(c, "rain", 0.8, 0.86, 1.4);
       strings(c, [41, 48, 53, 60, 65, 69, 72], 0, 4.2, 0.17, 0.1); [53, 65, 72, 77].forEach((k, n) => toll(c, F(k), n * 0.05, n ? 0.12 : 0.26, 6));
     }
+    // The wish on New Year's Eve and New Year's Day (glas.js), moment by moment, so that it is quiet at once when somebody clicks it away.
+    else if (what === "wensop") {   // the city comes up, and the strings swell all the way to the bang
+      strings(c, [41, 48, 55, 60], 0, 2.3, 0.13, 1.8); [65, 69, 72].forEach((k, n) => keys(c, F(k), 0.35 + n * 0.16, 1.6, 0.18, n * 0.3 - 0.3));
+    }
+    else if (what === "wensknal") {   // the first bang, with the big words coming out of it
+      thud(c, 150, 36, 0, 2, 0.9); real(c, "boom", 1.7); real(c, "wide", 0.9, 1, 0.05);
+      strings(c, [41, 48, 53, 57, 60, 65], 0.02, 2.6, 0.15, 0.06); [53, 65, 72].forEach((k, n) => toll(c, F(k), n * 0.06, n ? 0.12 : 0.24, 5));
+    }
+    else if (what === "wensvonk") {   // its sparks turn round and swirl to the logo: a run up, softer than the dot that ends it
+      burn(c, 1.1, 0.16, 1.2); strings(c, [46, 53, 58, 62], 0, 1.7, 0.09, 0.4); [65, 67, 70, 72, 74, 77, 79, 82].forEach((k, n) => keys(c, F(k), 0.1 + n * 0.15, 1, 0.13 + n * 0.012, n % 2 ? 0.4 : -0.4));
+    }
+    else if (what === "wensmaat") {   // under the words: a bar of 1.7 s each time, the last one home
+      const [low, high] = [[[46, 53, 58, 62], [74, 70, 77, 74]], [[50, 57, 60, 65], [77, 72, 69, 72]], [[48, 55, 60, 64], [76, 72, 79, 76]], [[41, 53, 57, 60, 65], [77, 81, 84, 89]]][i];
+      strings(c, low, 0, i === 3 ? 3.4 : 2.1, 0.1, 0.4); high.forEach((k, n) => keys(c, F(k), n * 0.425, i === 3 && n === 3 ? 3 : 1.4, 0.2, n % 2 ? 0.3 : -0.3)); toll(c, F(low[0] + 12), 0, i === 3 ? 0.16 : 0.07, 4);
+    }
     else if (what === "rest") {   // softly on, while the words stand
       [[41, 53, 57, 60], [46, 53, 58, 62], [50, 57, 60, 65], [48, 55, 60, 64], [41, 53, 57, 60]].forEach((k, n) => strings(c, k, n * 2.4, n === 4 ? 4.5 : 2.8, 0.08, 0.6));
       [72, 69, 65, 69, 74, 70, 65, 70, 77, 74, 69, 74, 76, 72, 67, 72, 77].forEach((k, n) => keys(c, F(k), n * 0.6, n === 16 ? 4 : 1.8, 0.2, n % 2 ? 0.3 : -0.3));
