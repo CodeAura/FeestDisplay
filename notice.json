@@ -1,6 +1,17 @@
 {
   "notices": [
     {
+      "id": "oudnieuw-2026",
+      "below": "6.7.6",
+      "for": [
+        "app",
+        "hub"
+      ],
+      "text": "Werk vanavond je Hub bij voor iets speciaals met oud en nieuw! Doe het vóór 23:30 en ververs daarna je schermen.",
+      "button": "Bekijk de update",
+      "url": "https://github.com/CodeAura/FeestDisplay/releases/latest"
+    },
+    {
       "id": "nieuwe-look-6",
       "below": "6.0.0",
       "for": [
