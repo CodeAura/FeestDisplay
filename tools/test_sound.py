@@ -25,7 +25,9 @@ with tempfile.TemporaryDirectory() as d:
     assert hub.admin("party", {"sound_follow": False})[0] == 200 and vol() == 50
     assert hub.admin("party", {"sound_follow": True, "sound_vol": 100})[0] == 200 and vol() == 64
     assert hub.admin("party", {"sound_loud": True})[0] == 200 and vol() == 400     # over the music, and it still follows
+    assert hub._sound_vol(over=True) == 576   # guests' fireworks: louder still
     assert hub.admin("party", {"sound_follow": False, "sound_vol": 5})[0] == 200 and vol() == 387.5
+    assert hub.admin("party", {"sound_loud": False})[0] == 200 and vol() == 5 and hub._sound_vol(over=True) == 900   # over the music, though the sounds are soft
     assert hub.admin("party", {"sound_loud": False, "sound_follow": True, "sound_vol": 100})[0] == 200 and vol() == 64
     print("ok  geluid volgt Spotify", flush=True)
 

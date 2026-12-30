@@ -1550,6 +1550,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests, sp_bar
         if out["ok"]:
             self.rockets.items[-1] += [(pick(color, SHELL_COLORS) or (0, None))[1], (pick(shape, SHELLS) or ("", ""))[1]]
             self.shots = [x for x in self.shots if now - x[2] < TOGETHER_S + FINALE_WAIT_S and x[0] != voter] + [[voter, self.names.get(voter) or "Iemand", now]]
+            self.rockets.items[-1].append(sum(now - x[2] < TOGETHER_S for x in self.shots))   # how many of them together: every next one is bigger
             last = max(self.finales.used.values(), default=0)
             if not self.finale_at and now - last >= FINALE_EVERY_S and sum(now - x[2] < TOGETHER_S for x in self.shots) >= TOGETHER:
                 self.finale_at = now + FINALE_WAIT_S
@@ -1613,7 +1614,8 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests, sp_bar
         """For the screens: the finale, once it is time."""
         now = time.time() if now is None else now
         if self.finale_at and now >= self.finale_at:
-            self.finales.throw("all", [x[1] for x in self.shots][-8:], now)
+            if self.finales.throw("all", [x[1] for x in self.shots][-8:], now)["ok"]:
+                self.finales.items[-1].append(len(self.shots))   # the last eight names, and how many they are: the more, the bigger
             self.finale_at, self.shots = 0, []
         return self.finales.view(now)
 

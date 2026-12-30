@@ -30,6 +30,11 @@ const Sound = (() => {
     master.connect(lim); lim.connect(out); out.connect(top); top.connect(trim);
     last = ctx.createGain(); last.gain.value = soft;   // after both limiters, or they would lift it again
     trim.connect(last); last.connect(ctx.destination);
+    // The guests' fireworks have a way of their own, always over the music: see guests()
+    crowd = ctx.createGain(); crowd.gain.value = 0.2; crowdOut = ctx.createGain(); crowdOut.gain.value = 0;
+    const hold = ctx.createDynamicsCompressor();
+    hold.threshold.value = -24; hold.knee.value = 12; hold.ratio.value = 8; hold.attack.value = 0.003; hold.release.value = 0.25;
+    crowd.connect(hold); hold.connect(crowdOut); crowdOut.connect(top);
     return ctx;
   }
 
@@ -45,6 +50,7 @@ const Sound = (() => {
   function configure(o) {
     on = !!(o && o.on);
     vol = o && o.near ? 1.2 : Math.max(0, Math.min(6.25, ((o && o.vol) ?? 50) / 100)) * 0.8;
+    above = Math.min(9, ((o && o.over) || 900) / 100) * 0.8;
     if (out) out.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
     if (!on) hideHint();
     hearth(wantHearth);
@@ -56,6 +62,16 @@ const Sound = (() => {
     if (v === big && most === cap) return;
     big = v; cap = most;
     if (out) out.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
+  }
+  let crowd = null, crowdOut = null, above = 7.2;
+  /** What a guest sets off is heard over the music, wherever the host's slider stands. fn makes its sound at once, so for that
+   *  moment it goes out through the guests' own way. */
+  function guests(fn) {
+    if (!on || !ready()) return;
+    crowdOut.gain.setTargetAtTime(Math.max(level(), above), ctx.currentTime, 0.02);
+    const usual = master;
+    master = crowd;
+    try { fn(); } finally { master = usual; }
   }
   let soft = 1, softTimer = 0, last = null;   // Father Christmas: see santa()
   const level = () => !big ? vol : cap ? Math.min(vol, big) : big;
@@ -832,6 +848,9 @@ const Sound = (() => {
     for (const [part, loud, wait, rate = 1] of SHELLS[shape] || [[BANGS[Math.floor(Math.random() * BANGS.length)], 1]]) piece(c, part, 2 * g * loud, g, rate * any, wait);
   }
 
+  /** The sparks of a guest's firework that crackle as they burn up, wait seconds after its bang. */
+  function crackle(g, wait) { const c = on && ready(); if (c && fire) piece(c, "spit", 1.5 * g, g, 0.94 + Math.random() * 0.12, wait); }
+
   // Father Christmas (24, 25 and 26 December): real bells instead of tones. A bell is struck once in a buffer, with the
   // overtones metal has (they don't fit a scale, and the high ones die first), and played at the pitch that is needed.
   let xm = null, xbus = null;
@@ -1081,5 +1100,5 @@ const Sound = (() => {
     play("tap");
   }
 
-  return { trap, pen, hearth, log, configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, heart, rocket, shell, fountain, maker, loud, whoosh, bang, sparkle, climb, santa, gothic };
+  return { trap, pen, hearth, log, configure, play, spin, tap, count, ladder, vote, feel, setTheme, guests, countdown, heart, rocket, shell, crackle, fountain, maker, loud, whoosh, bang, sparkle, climb, santa, gothic };
 })();

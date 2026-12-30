@@ -1,8 +1,31 @@
 {
-  "version": "6.7.3",
-  "title": "Rust rond middernacht",
-  "lead": "Twee verbeteringen voor het aftellen naar 2027.",
+  "version": "6.7.4",
+  "title": "Samen knallen",
+  "lead": "Groter, harder en mooier vuurwerk van je gasten.",
   "releases": [
+    {
+      "version": "6.7.4",
+      "items": [
+        [
+          "users",
+          "Samen steeds groter",
+          "Steken gasten tegelijk vuurwerk af, dan is elke volgende knal groter. De finale groeit mee met de groep, met extra knallen en fonteinen.",
+          "sfeer"
+        ],
+        [
+          "volume-2",
+          "Altijd boven de muziek",
+          "Het vuurwerk van je gasten is nu altijd goed te horen, hoe zacht je de geluiden ook zet.",
+          "sfeer"
+        ],
+        [
+          "sparkles",
+          "Knetters en losse vonken",
+          "Elke vuurwerkvorm knettert nu, in beeld en geluid. Namen en staarten doven als losse vonken in plaats van rechte strepen.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.7.3",
       "items": [

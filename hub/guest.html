@@ -2390,7 +2390,7 @@ function tosser(id, action, idle, busy, full, more = () => ({})) {
   return s => { $(id).hidden = !s; if (s) { if (s.wait) until = Math.max(until, Date.now() + (s.wait - 1) * 1000); show(); } };
 }
 const fireShow = tosser("fire", "log", "Houd het vuur op het grote scherm brandend. Je naam komt erbij te staan.", "Je blok ligt op het vuur.", "Er ligt al veel hout op. Probeer het zo nog eens.");
-const shootShow = tosser("shoot", "rocket", "Kies je kleur en vorm. Het knalt op het grote scherm en schrijft je naam in de lucht. Met drie of meer tegelijk volgt er een grote finale.", "Kijk naar het grote scherm!", "De lucht is al vol. Probeer het zo nog eens.", () => ({ wish, ...Vuurpijl.pick() }));
+const shootShow = tosser("shoot", "rocket", "Kies je kleur en vorm. Het knalt op het grote scherm en schrijft je naam in de lucht. Steken jullie samen af, dan wordt het steeds groter. Vanaf drie gasten volgt er een finale.", "Kijk naar het grote scherm!", "De lucht is al vol. Probeer het zo nog eens.", () => ({ wish, ...Vuurpijl.pick() }));
 /** The guest's own firework: a colour and a shape, kept on this phone, with an example of it that goes off at every choice. */
 const Vuurpijl = (() => {
   const of = (k, n) => { const v = parseInt(store(k), 10); return v >= 0 && v < n ? v : -1; };

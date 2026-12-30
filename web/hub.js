@@ -1044,7 +1044,7 @@ const Hub = (() => {
     if (d) document.body.classList.toggle("clean", !!d.clean);   // "Alleen de muziek": no QR codes
     // Sound: when the Hub has it on and this is the screen that plays it ("Alleen de muziek" keeps it quiet too).
     if (d && typeof Sound !== "undefined")
-      Sound.configure({ on: !!(d.sound && d.sound.on && d.sound.here && !d.clean), vol: d.sound ? d.sound.vol : 50 });
+      Sound.configure({ on: !!(d.sound && d.sound.on && d.sound.here && !d.clean), vol: d.sound ? d.sound.vol : 50, over: d.sound && d.sound.over });
     if (d && d.sound && d.sound.test && d.sound.test !== soundTest) {   // "Geluid testen" in the dashboard
       if (soundTest !== null) sound(String(d.sound.test).split(":")[1] || "ding");
       soundTest = d.sound.test;

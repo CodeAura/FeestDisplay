@@ -317,9 +317,9 @@ const Decor = (() => {
     if (!r) { rocketSeen = finaleSeen = null; queue = []; waiting = []; guests = []; return; }
     if (r.ready) waiting = r.ready.map(([name, wish, own, shape]) => ({ name, wish, own, shape }));   // put ready for midnight (nyTick)
     guests = r.names;
-    if (rocketSeen !== null) queue.push(...r.items.filter(([n]) => n > rocketSeen).map(([, name, wish, own, shape]) => ({ name, wish, own, shape })));
+    if (rocketSeen !== null) queue.push(...r.items.filter(([n]) => n > rocketSeen).map(([, name, wish, own, shape, crew]) => ({ name, wish, own, shape, crew })));
     queue = queue.slice(-12);
-    if (finaleSeen !== null) for (const [n, all] of r.finale.items) if (n > finaleSeen) queue.push({ all });
+    if (finaleSeen !== null) for (const [n, all, , crew] of r.finale.items) if (n > finaleSeen) queue.push({ all, crew });
     rocketSeen = r.n; finaleSeen = r.finale.n;
   }
 
@@ -366,7 +366,9 @@ const Decor = (() => {
       return x < W / 2 || free === W - R ? Math.max(R, Math.min(x, free)) : Math.min(W - R, Math.max(x, W - free));
     };
     const POP = { mum: [.25, 1.35], rain: [.55, 2.7], star: [.28, .8], crack: [1, 1.6] };   // seconds after the bang in which these shapes crackle: the same as in their sound (sound.js, SHELLS)
-    const cross = (path, x, y) => { for (let i = 0; i < 4; i++) { const a = Math.random() * 6.283, r = (1.5 + Math.random() * 6) * U; path.moveTo(x, y); path.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } };
+    // The guests' own all crackle, each while its sound does: from, until, and when the extra crackle starts (0: it is in the shape's sound).
+    const CRACK = { ball: [.85, 2.05, .85], heart: [1.2, 2.4, 1.2], ring: [1.2, 2.4, 1.2], palm: [1.4, 2.6, 1.4], star: [.15, 2.2, 1], mum: [.25, 1.95, 0], rain: [.55, 3.4, 0] };
+    const cross = (path, x, y, big = 1) => { for (let i = 0; i < 4; i++) { const a = Math.random() * 6.283, r = (1.5 + Math.random() * 6) * U * big; path.moveTo(x, y); path.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } };
     const burst = (x = W * (.12 + Math.random() * .76), y = H * (.12 + Math.random() * .32), shape = "") => {
       const t0 = performance.now(), big = swell(t0);
       const type = Math.floor(Math.random() * 4), c = Math.floor(Math.random() * 5), hue = type === 2 ? gold : hues[c], hue2 = type === 3 ? gold : hues[(c + 2) % 5];
@@ -436,20 +438,27 @@ const Decor = (() => {
     /** Enough guests at once: the screen goes dark, all their shells climb together, every name stays up, and then one big
      *  bang with Samen! over them. Around midnight there is no room for it (the names came by one by one already). */
     let show = 0, showLen = 1;
-    const finale = (all, t) => {
+    const finale = (all, t, crew = all.length) => {
       const wide = W > H, n = all.length, cols = Math.min(wide ? (n === 4 ? 2 : n > 6 ? 4 : 3) : 2, n), rows = Math.ceil(n / cols), last = t + 500 + n * 170 + 1400;
-      show = t; showLen = 1900 + n * 170 + 5600;
+      show = t; const more = Math.min(12, Math.max(0, crew - 3)), late = more * 260;   // everyone over three: another shell in the last bang, and it lasts longer
+      showLen = 1900 + n * 170 + 5600 + late;
       all.forEach((name, i) => {
         const row = Math.floor(i / cols), here = row === rows - 1 ? n - row * cols : cols, hue = hues[i % 5];
         const x = .5 + (i % cols - (here - 1) / 2) * (wide ? .84 / cols : .46), y = (wide ? .5 : .42) + (row - (rows - 1) / 2) * (wide ? .23 : .11) + (wide ? .06 : .05);
-        big.push({ name, hue, t: t + 500 + i * 170, x: W * x, y: H * y, sway: (x < .5 ? 1 : -1) * W * .06, len: 1400, gain: i % 2 ? .4 : .75, small: true, hold: (n - i) * .17 + 2.3, ...write(first(name), hue, W * (wide ? .7 / cols : .4), .85) });
+        big.push({ name, hue, t: t + 500 + i * 170, x: W * x, y: H * y, sway: (x < .5 ? 1 : -1) * W * .06, len: 1400, gain: i % 2 ? .6 : .9, small: true, hold: (n - i) * .17 + 2.3 + late / 1000, ...write(first(name), hue, W * (wide ? .7 / cols : .4), .85) });
       });
-      const top = { hue: gold, x: W / 2, y: H * (wide ? .24 : .22), gain: .9 }, w = write("Samen!", gold, W * .7, 1.25);
-      ends.push({ ...top, ...w, t: last + 500, hold: 1.7 });
+      const top = { hue: gold, x: W / 2, y: H * (wide ? .24 : .22), gain: 1 }, w = write("Samen!", gold, W * .7, 1.25);
+      ends.push({ ...top, ...w, t: last + 500, hold: 1.7 + late / 1000, grow: 1 + .04 * more });
+      const forms = ["mum", "palm", "star", "rain", "heart", "ring"];
+      for (let i = 0; i < more; i++) {   // left and right in turn, from the middle outwards, bigger and bigger
+        const out = .2 + .2 * ((i >> 1) % 2) + .04 * (i % 3), x = .5 + (i % 2 ? out : -out);
+        ends.push({ bare: true, small: true, grow: 1 + .07 * i, hue: hues[i % 5], shape: forms[i % 6], x: W * x, y: H * (.24 + .13 * (i % 3)), gain: .7, t: last + 1000 + i * 260 });
+      }
+      if (more > 1) jetsAt = last + 500;   // from five on, fountains along the bottom too
       wait = t + showLen - 600;
     };
-    let ends = [];   // finales whose last bang is still to come
-    const shoot = ({ name, wish = "", own, shape }, t) => {
+    let jetsAt = 0, ends = [];   // finales whose last bang is still to come
+    const shoot = ({ name, wish = "", own, shape, crew = 1 }, t) => {
       const n = turn++, wide = W > H, hot = heat > 0;   // hot: counting down
       name = first(name);
       if (typeof own !== "number" || th.nine) own = null;   // the 999-stand stays purple
@@ -457,8 +466,9 @@ const Decor = (() => {
       const [x, y] = nyEl && !hot ? (wide ? [[.1, .3], [.9, .34], [.1, .66], [.9, .7]] : [[.5, .1], [.5, .74], [.5, .16], [.5, .7]])[n % 4]   // the corners, clear of the year and the words
         : nyEl ? (wide ? [[.15, .28], [.85, .36], [.15, .54], [.85, .6]] : [[.5, .12], [.5, .74], [.5, .18], [.5, .7]])[n % 4]
         : (wide ? [[.47, .42], [.81, .5], [.5, .6], [.78, .36]] : [[.46, .65], [.54, .69], [.5, .63], [.52, .67]])[n % 4];   // clear of the cover and what comes next
-      const g1 = t < rush || t < soft || heat ? near(t) : feast() ? 1 : .8;   // on its own, the rest of the evening: well heard
-      const r = { name, hue, own: own !== null, shape, t, x: Math.min(W * x, W - (nyEl ? 150 : 300) * U * (wide && shape && shape !== "ball" ? 1 : 0)), y: H * y, sway: (x < .5 ? 1 : -1) * W * (wide ? .1 : .16), len: 1500, gain: g1, ...write(name, hue, room) };
+      const g1 = nyEl && hot ? .7 : 1;   // always well heard, over the music (Sound.guests); while everybody counts a little less
+      const grow = nyEl ? 1 : 1 + .13 * Math.min(4, crew - 1);   // every next one of a group is bigger; beside the year there is no room
+      const r = { name, hue, own: own !== null, shape, grow, t, x: Math.min(W * x, W - (nyEl ? 150 : 300) * U * (wide && shape && shape !== "ball" ? 1 : 0)), y: H * y, sway: (x < .5 ? 1 : -1) * W * (wide ? .1 : .16), len: 1500, gain: g1, ...write(name, hue, room) };
       if (wish) {   // under the name, together in the same place
         r.under = write(wish, own ?? hues[(n + 1) % 5], room, .62);
         r.lift = r.px * .42;
@@ -469,9 +479,9 @@ const Decor = (() => {
      *  a willow, and two smaller balls beside it a moment later. Every star has a tail; they brake, sink and burn up.
      *  A guest who chose: all of it in shades of their colour, and in their shape. */
     const open = (r, t) => {
-      const z = nyEl || r.small ? .62 : 1, mate = (i, d) => r.own ? r.hue + d : hues[(hues.indexOf(r.hue) + i) % 5], other = mate(2, 16), side = Math.random() < .5 ? 1 : -1;
+      const z = (nyEl || r.small ? .62 : 1) * (r.grow || 1), mate = (i, d) => r.own ? r.hue + d : hues[(hues.indexOf(r.hue) + i) % 5], other = mate(2, 16), side = Math.random() < .5 ? 1 : -1;
       const ball = (after, dx, dy, R, n, life, tail, hue, drop, g1 = 0, shape = r.shape) => {
-        const v = R * z * U, stars = shell(shape, Math.round(n / k)).map(([x, y, burn]) => [x * v, y * v, burn]);
+        const v = R * z * U, stars = shell(shape, Math.round(n / k)).map(([x, y, burn]) => [x * v, y * v, burn, .65 + Math.random() * .7, (Math.random() - .5) * 2]);   // how heavy it is, and which way the wind takes it
         balls.push({ x: r.x + dx * z * U, y: r.y + dy * z * U, t: t + after, stars, life, tail, hue, drop: drop * U, g1: g1 * r.gain, kind: r.shape, thick: ["heart", "star", "ring"].includes(shape) ? 2 : 1 });
       };
       if (r.shape === "heart" || r.shape === "star") {   // little drop, so the shape stays
@@ -512,29 +522,35 @@ const Decor = (() => {
       balls = balls.filter((b) => {
         const s = (t - b.t) / 1000;
         if (s < 0) return true;
-        if (b.g1) { const v = b.g1; b.g1 = 0; noisy((S) => S.shell(v, b.kind)); }
-        const at = (o, q) => { const e = 1 - Math.exp(-3.4 * Math.max(0, q)); return [b.x + o[0] * e, b.y + o[1] * e + b.drop * q * q]; };
+        if (b.g1) { const v = b.g1; b.g1 = 0; const c = CRACK[b.kind] || CRACK.ball; noisy((S) => S.guests(() => { S.shell(v, b.kind); if (c[2]) S.crackle(v, c[2]); })); }
+        const at = (o, q) => { const e = 1 - Math.exp(-3.4 * Math.max(0, q)); const f = Math.max(0, q); return [b.x + o[0] * e + o[4] * 15 * U * f * Math.sqrt(f), b.y + o[1] * e + b.drop * o[3] * 1.7 * f * f / (1 + .45 * f)]; };   // the air holds it: it sinks, it doesn't drop like a stone
         if (s < .22) {   // the flash of the bang
           const f = 170 * U * (.5 + s * 3), l = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, f);
           l.addColorStop(0, `rgba(255,250,235,${.8 * (1 - s / .22)})`); l.addColorStop(1, "rgba(255,240,210,0)");
           g.globalAlpha = 1; g.fillStyle = l; g.fillRect(b.x - f, b.y - f, 2 * f, 2 * f);
         }
         const left = Math.max(0, 1 - s / b.life), glow = Math.pow(left, .8);
-        for (const [w, light1, a, far] of [[2, 56, .28, 2.4], [3.4, 58, .5, 1], [1.5, 84, .95, .6]]) {   // the fading end of the tail, the coloured glow, and the hot thread in it
+        // The tail in short pieces that follow the way it flew, thinner and dimmer to the end, where only loose embers are left:
+        // in one piece the ones that hang down were straight bars. Then the coloured glow and the hot thread in it.
+        const long = Math.min(b.tail * 1.7, .2 + s * .5);
+        for (const [w, light1, a, from, far, gaps] of [[1.1, 52, .22, long * .62, long, .6], [1.5, 54, .3, long * .34, long * .62, .35], [2.1, 56, .42, long * .14, long * .34, .12], [3.2, 58, .5, 0, long * .14, 0], [1.5, 84, .95, 0, long * .1, 0]]) {
+          if (light && gaps > .5) continue;
           g.strokeStyle = `hsl(${b.hue} 100% ${light1}%)`; g.lineWidth = w * U * (b.thick || 1); g.globalAlpha = a * glow;
           g.beginPath();
           for (const o of b.stars) {
             if (s > b.life * o[2]) continue;
             if (left < .45 && Math.random() < .4) continue;   // burning up they flicker
-            const [x, y] = at(o, s), [x0, y0] = at(o, s - b.tail * far);
+            if (gaps && Math.random() < gaps) continue;
+            const [x, y] = at(o, s - from), [x0, y0] = at(o, s - far);
             g.moveTo(x0, y0); g.lineTo(x, y);
           }
           g.stroke();
         }
-        const pop = POP[b.kind];
-        if (pop && s > pop[0] && s < pop[1]) {
+        const pop = CRACK[b.kind] || CRACK.ball;
+        if (s > pop[0] && s < pop[1]) {
           const snaps = new Path2D();
-          for (const o of b.stars) if (s < b.life * o[2] && Math.random() < .07 * k) cross(snaps, ...at(o, s));
+          for (const o of b.stars) if (s < b.life * o[2] + .5 && Math.random() < .08 * k) cross(snaps, ...at(o, s), 1.7);
+          g.strokeStyle = `hsl(${b.hue} 100% 62%)`; g.lineWidth = 6 * U; g.globalAlpha = .3; g.stroke(snaps);
           g.strokeStyle = "#fffbe8"; g.lineWidth = 2 * U; g.globalAlpha = 1; g.stroke(snaps);
         }
         return s < b.life;
@@ -548,16 +564,17 @@ const Decor = (() => {
         if (queue.length || planned.length) {
           const q = planned.shift() || queue.shift();
           wait = t + 1100;
-          if (!q.all) shoot(q, t); else if (!nyEl && !heat) finale(q.all, t);
+          if (!q.all) shoot(q, t); else if (!nyEl && !heat) finale(q.all, t, q.crew);
         }
       }
       if (show && t - show < showLen) {   // the finale: everything behind it goes dark
         g.globalAlpha = .72 * Math.min(1, (t - show) / 600, (show + showLen - t) / 900); g.fillStyle = "#05030c"; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
       }
-      ends = ends.filter((r) => { if (t < r.t) return true; open(r, t); words.push({ ...r, t: t + 200 }); return false; });
+      if (jetsAt && t >= jetsAt) { jetsAt = 0; fountain(.8, 4200); }
+      ends = ends.filter((r) => { if (t < r.t) return true; open(r, t); if (!r.bare) words.push({ ...r, t: t + 200 }); return false; });
       big = big.filter((r) => {   // on its way up: a ball of light with a long golden tail
         if (t < r.t) return true;
-        if (!r.off) { r.off = true; if (r.gain) noisy((S) => S.rocket(r.len / 1000, r.gain)); }
+        if (!r.off) { r.off = true; if (r.gain) noisy((S) => S.guests(() => S.rocket(r.len / 1000, r.gain))); }
         const p = Math.min(1, (t - r.t) / r.len), up = 1 - Math.pow(1 - p, 1.8);
         const x = r.x - r.sway * (1 - up) * (1 - up) + Math.sin(p * 26) * 3 * U * (1 - p), y = H + 30 * U + (r.y - H - 30 * U) * up;
         if (p < 1) {
@@ -579,7 +596,8 @@ const Decor = (() => {
         // then, each in its own time, falling with a tail until it has burnt up.
         const at = ([px, py, z, y], q) => {
           const p = 1 - Math.pow(1 - Math.min(1, Math.max(0, q) / (.5 + .35 * z)), 3.2), f = Math.max(0, q - 2.7 - more - .7 * y);
-          return [r.x + px * p + (z - .5) * 46 * U * f, r.y + py * p + (r.from || 0) * (1 - p) + 3 * U * Math.min(q, 4) * q + (50 + 150 * z) * U * f * f];
+          const way = (z * 7.13 + y * 3.7) % 1 - .5;   // each its own way: all straight down they were a row of bars
+          return [r.x + px * p + (way * 150 * f + Math.sin(f * 5 + z * 40) * 9 * f) * U, r.y + py * p + (r.from || 0) * (1 - p) + 3 * U * Math.min(q, 4) * q + ((60 + 90 * z) * f * f / (1 + .8 * f) - 26 * (1 - z) * Math.min(f, .5)) * U];
         };
         g.save();
         const dusk = Math.min(1, s * 3) * Math.max(0, Math.min(1, (3.6 + more - s) / .8));   // its smoke, so it stands out on a bright picture too
@@ -593,7 +611,8 @@ const Decor = (() => {
         g.beginPath();   // the tails, while they fly and while they fall
         for (const o of r.pts) {
           if (s > .8 && s < 2.75 + more + .7 * o[3]) continue;
-          const [x, y] = at(o, s), [x0, y0] = at(o, s - (s < .8 ? .07 : .16));
+          if (s > .8 && Math.random() < .5) continue;   // loose embers
+          const [x, y] = at(o, s), [x0, y0] = at(o, s - .07);
           g.moveTo(x0, y0); g.lineTo(x, y);
         }
         g.stroke();

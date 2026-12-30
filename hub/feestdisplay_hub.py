@@ -1731,7 +1731,7 @@ class Hub:
                        lite=self.cfg.get("lite", {}).get(sid),   # the host's choice; None: the screen decides
                        reveal=bool(self.cfg.get("reveal_on", True)),
                        # Sounds: on or off, how loud, and whether this screen plays them (one screen, or all).
-                       sound={"on": bool(self.cfg.get("sound_on", True)), "vol": self._sound_vol(),
+                       sound={"on": bool(self.cfg.get("sound_on", True)), "vol": self._sound_vol(), "over": self._sound_vol(over=True),
                               "here": self.cfg.get("sound_screen", "") in ("", sid),
                               "test": self.sound_test["id"] if self.sound_test and time.time() - self.sound_test["at"] < 15 else ""},
                        clean=bool(self.cfg.get("clean")),   # only the music: no QR codes on the screens   # "Nieuw in FeestDisplay" once after an update
@@ -1779,13 +1779,16 @@ class Hub:
     DUCKS = (("notice-alert", 0.08, 5.0), ("notice", 0.4, 3.0), ("bingo", 0.35, 3.5), ("winner", 0.35, 4.0),
              ("ny", 0.35, 5.0))
 
-    def _sound_vol(self):
+    def _sound_vol(self, over=False):
         """How loud the screens' sounds are: the host's slider, and softer when Spotify is softer. 0 to 100 stays under
         the music; "Harder dan Spotify" is 375 to 625, over it at every place of the slider. Spotify's volume from
-        before a duck counts, or the sound would go down with the music it has to be heard over."""
+        before a duck counts, or the sound would go down with the music it has to be heard over. over: the guests' fireworks,
+        well over the music whatever the slider says."""
         vol = float(self.cfg.get("sound_vol", 50))
         if self.cfg.get("sound_loud"):
             vol = 375 + 2.5 * vol
+        if over:
+            vol = 900.0
         if not self.cfg.get("sound_follow", True) or self.dj.live or not self.spotify.linked():
             return vol
         now = self.duck_orig if self.duck_orig is not None else (self.spotify.player or {}).get("volume")

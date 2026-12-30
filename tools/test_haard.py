@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory() as d:
     assert hub.guest_page_on() and hub.guest_state("g-lisa-0000001")["rocket"]["wait"] == 0
     n = see()["n"]
     assert shoot("g-lisa-0000001", "Lisa") == {"ok": True, "wait": 20}
-    assert see() == {"n": n + 1, "items": [[n + 1, "Lisa", "", None, ""]], "names": ["Lisa"], "finale": {"n": see()["finale"]["n"], "items": []}}, see()
+    assert see() == {"n": n + 1, "items": [[n + 1, "Lisa", "", None, "", 1]], "names": ["Lisa"], "finale": {"n": see()["finale"]["n"], "items": []}}, see()
     assert not shoot("g-lisa-0000001")["ok"] and hub.guest_state("g-lisa-0000001")["rocket"]["wait"] >= 18
     hub.cfg["decor"] = "kerst"
     assert see() is None and not shoot("g-bo-00000001", "Bo")["ok"]
@@ -89,7 +89,7 @@ with tempfile.TemporaryDirectory() as d:
     assert wish("anna-0000001", 1, t) == "Gelukkig 2027!" and wish("bram-0000001", 0, t + 1) == "Proost!"
     for k, bad in enumerate((None, -1, 99, "0", True, 1.0, [0])):              # only the Hub's own wishes
         assert wish(f"x{k}00-0000001", bad, t + 100 + 20 * k) == "", bad
-    own = lambda v, c, s, at: (p.shoot(v, v[:4], None, 2027, at, color=c, shape=s), p.rockets.view(at)["items"][-1][2:])[1]  # noqa: E731
+    own = lambda v, c, s, at: (p.shoot(v, v[:4], None, 2027, at, color=c, shape=s), p.rockets.view(at)["items"][-1][2:5])[1]  # noqa: E731
     assert own("kleur-000001", 0, 5, t + 400) == ["", 45, "heart"] and own("kleur-000002", 5, 2, t + 401) == ["", 212, "rain"]
     for k, bad in enumerate((None, -1, 99, "0", True, 1.0, [0], {})):
         assert own(f"k{k}00-0000001", bad, bad, t + 500 + 20 * k) == ["", None, ""], bad
@@ -104,6 +104,12 @@ with tempfile.TemporaryDirectory() as d:
     for k, v in enumerate(("anna", "bram", "cees")):
         assert p.shoot(v + "-0000001", v, None, 2027, t + 50 + k)["ok"]
     assert not p.finale_at and p.finale(t + 60)["items"] == []                 # not again so soon
+    p = P.Party({})
+    for k in range(11):                                                        # each next one bigger, and the finale knows how many they were
+        assert p.shoot(f"gast{k:02d}-000001", f"G{k}", None, 2027, t + k * .4)["ok"] and p.rockets.view(t + 4)["items"][-1][5] == k + 1
+    (_, names, _, crew), = p.finale(t + 9)["items"]
+    assert crew == 11 and names == [f"G{k}" for k in range(3, 11)], (crew, names)
+    p.shoot("later-000001", "Later", None, 2027, t + 40); assert p.rockets.view(t + 40)["items"][-1][5] == 1
 print("ok  wensen en samen knallen", flush=True)
 
 with tempfile.TemporaryDirectory() as d:   # put ready for midnight
