@@ -31,6 +31,7 @@ import secrets
 import time
 import unicodedata
 
+import sp_guests
 import sp_hosts
 import sp_pijl
 import sp_pilot
@@ -501,7 +502,7 @@ class Toss:
         return {"n": self.n, "items": [x[:2] + x[3:] for x in self.items if now - x[2] < TOSS_KEEP_S]}
 
 
-class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
+class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests):
     def __init__(self, cfg: dict):
         self.cfg = cfg
         cfg.setdefault("upnext", 3)          # how many upcoming songs the screens show
@@ -603,6 +604,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
         for g in self.AUTO_GAMES:   # when the next round comes by itself
             setattr(self, g + "_next", 0.0)
         self.pijl_init()                     # Vuurpijl op scherp, with New Year only (sp_pijl.py)
+        self.guests_init()                   # the guest list (sp_guests.py)
         self.pilot_init()                    # Automodus: the Hub picks the games (sp_pilot.py)
         # Rad van fortuin
         self.rad_on = False
@@ -659,7 +661,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
         return s["pts"]
 
     def top(self, n=5):
-        """[name, points], and a third item for a star behind the name: 1 a helper, 2 the host."""
+        """[name, points], and a third item for a star behind the name: 1 a helper, 2 the host, 3 a mede-host, plus 4 birthday, 8 the DJ."""
         co = sp_hosts.stars(self.cfg)
         return [[s["name"], s["pts"]] + ([co[v]] if v in co else []) for v, s in sorted(self.scores.items(), key=lambda kv: -kv[1]["pts"])[:n]]
 
@@ -685,6 +687,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
         self.mile, self.mile_lv, self.mile_wait = None, {k: v for k, v in self.mile_lv.items() if k == "photos"}, {}
         self.notes = []
         self.dj_msgs = []
+        self.sent = {}
         if self.bingo:
             self.bingo["winners"] = []
 
@@ -1597,6 +1600,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
         self.names[voter] = name
         self.msg_last[voter] = now
         self.msg_count += 1
+        self.count_sent(voter, 1 if photo else 0)
         m = {"id": secrets.token_hex(4), "voter": voter, "name": name, "text": text, "photo": photo, "at": now}
         if not only_dj:   # wait: the host still has to approve it
             self._ha("bericht", name=name, text=text, photo=bool(photo), wait=not self.cfg.get("msg_auto"))
@@ -1645,13 +1649,13 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
 
     def _helpers(self) -> dict:
         """The phones with a helper's star: {voter: name}. The host's own phone too: that one also walks around."""
-        return {v: self.names.get(v) or "Iemand" for v in sp_hosts.stars(self.cfg)}
+        return {v: self.names.get(v) or "Iemand" for v, lv in sp_hosts.stars(self.cfg).items() if sp_hosts.helps(lv)}
 
     def helpers_here(self) -> list:
         """The helpers (not the host) with the guest page open now: they see an urgent message right away."""
         t = time.time()
         return [self.names.get(v) or "Iemand" for v, lv in sp_hosts.stars(self.cfg).items()
-                if lv == 1 and t - self.guests_seen.get(v, 0) < self.GUEST_ACTIVE_S]
+                if lv & 3 in (1, 3) and t - self.guests_seen.get(v, 0) < self.GUEST_ACTIVE_S]
 
     def dj_calls(self, voter: str) -> list:
         """The urgent messages this phone should see: only a helper's (or the host's), until someone comes or the host answers."""
@@ -1744,6 +1748,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
                           "title": _clean(track.get("title", ""), 80), "artist": _clean(track.get("artist", ""), 80),
                           "art": str(track.get("art", ""))[:300], "at": now, "votes": set(), "state": "wait"})
         self.reqs = self.reqs[-REQ_KEEP:]
+        self.count_sent(voter, 2)
         self._ha("verzoek", name=name, title=self.reqs[-1]["title"], artist=self.reqs[-1]["artist"])
         return {"ok": True, "msg": f"Aangevraagd. De {who} kijkt ernaar."}
 
@@ -2078,7 +2083,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
         m = self._message_now(time.time())
         if m:
             out["msg"] = {"id": m["id"], "name": m["name"].removesuffix(" (Host)"), "text": m["text"], "photo": m.get("photo", ""),
-                          "host": m.get("voter") == "host", "co": 2 if m.get("voter") == "host" else sp_hosts.stars(self.cfg).get(m.get("voter"), 0), "queue": len(self.shown)}   # how many still wait for the screen after this one
+                          "host": m.get("voter") == "host", "co": sp_hosts.host_star(self.cfg) if m.get("voter") == "host" else sp_hosts.stars(self.cfg).get(m.get("voter"), 0), "queue": len(self.shown)}   # how many still wait for the screen after this one
         # "Stem het volgende nummer": the screens show the three songs and the votes; voting is on the guest page.
         n = self.next
         if self.next_on and n and now >= n.get("start", 0):
@@ -2144,10 +2149,10 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
         return out or None
 
     def guest(self, voter: str) -> dict:
-        sp_hosts.link(self.cfg, voter, self.names)   # a helper who joins gets their star
+        self.check_guest(voter)   # the names of the host and the helpers are kept free
         r, now = self.round, time.time()
         g = (r or {}).get("guesses", {}).get(voter, {})
-        out = {"soon": self.pilot_guest(), "vote_on": bool(self.cfg.get("vote_on")), "voted": voter in self.voters,
+        out = {"soon": self.pilot_guest(), "claim": self.claim_view(voter), "name_no": self.name_no.get(voter, ""), "vote_on": bool(self.cfg.get("vote_on")), "voted": voter in self.voters,
                "votes": [len(self.voters), self.need()],
                "quiz_on": self.quiz_on, "next_on": self.next_on, "name": self.names.get(voter, ""),
                "hosts": sp_hosts.marks(self.cfg), "co": sp_hosts.stars(self.cfg).get(voter, 0),
@@ -2259,7 +2264,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot):
                 "tap_on": self.cfg.get("tap_on", True), "karaoke": bool(self.cfg.get("karaoke")), "vote_on": bool(self.cfg.get("vote_on")),
                 "vote_needed": self.cfg.get("vote_needed", 3), "vote_need": self.need(), "votes": len(self.voters),
                 "guests_here": sum(1 for t in self.guests_seen.values() if time.time() - t < self.GUEST_ACTIVE_S),
-                "quiz_on": self.quiz_on, "top": self.top(20), "host_star": sp_hosts.admin_host(self.cfg, self.names, self.scores), "cohosts_on": bool(self.cfg.get("cohosts_on")), "cohosts": sp_hosts.admin(self.cfg, self.names, self.scores),
+                "quiz_on": self.quiz_on, "top": self.top(20), "host_star": sp_hosts.admin_host(self.cfg, self.open_claims()), "cohosts_on": bool(self.cfg.get("cohosts_on")), "cohosts": sp_hosts.admin(self.cfg, self.open_claims()), "claims": self.claims_admin(), "people": sp_hosts.people(self.cfg, self.open_claims()), "host_roles": sp_hosts.extra_roles(self.cfg, sp_hosts.host(self.cfg)), "help_pin": str(self.cfg.get("help_pin") or ""), "names_check": bool(self.cfg.get("names_check", True)), "guests": self.guest_list(),
                 "history": self.history, "songs": self.songs, "msg_count": self.msg_count, "guests_total": len(self.names), "guest_ok": bool(self.cfg.get("guest_ok")),
                 "artists": sorted(self.artists.items(), key=lambda kv: -kv[1])[:6],
                 "year_on": self.year_on, "buzz_on": self.buzz_on,

@@ -1,8 +1,43 @@
 {
-  "version": "6.5.0",
-  "title": "Laatste ronde!",
-  "lead": "Je gasten zien wat er komt, en jij kiest hoelang elk spel duurt.",
+  "version": "6.6.0",
+  "title": "Meer controle over je gasten",
+  "lead": "Zie wie er meedoet, zet iemand even stil en laat je hulp meekijken.",
   "releases": [
+    {
+      "version": "6.6.0",
+      "items": [
+        [
+          "users",
+          "Gastenlijst",
+          "Zie wie er meedoet, met punten en berichten. Een vreemde naam pas je zelf aan.",
+          "gasten"
+        ],
+        [
+          "volume-x",
+          "Gast stilzetten",
+          "Kies 10 minuten, een eigen tijd of zonder eindtijd. Meespelen kan nog, maar er komt niets van die gast op de schermen.",
+          "gasten"
+        ],
+        [
+          "rol-host",
+          "Badges met een symbool",
+          "Geef iemand de badge Host, Mede-host, Hulp, Jarig of DJ. Niemand anders kan die naam gebruiken.",
+          "hub"
+        ],
+        [
+          "shield-check",
+          "Hulppagina",
+          "Je hulp keurt berichten en verzoeknummers goed op een eigen pagina met een eigen pincode.",
+          "hub"
+        ],
+        [
+          "smartphone",
+          "Snel heen en weer",
+          "Met één knop ga je van de gastenpagina naar het dashboard of de hulppagina, en terug.",
+          "gasten"
+        ]
+      ]
+    },
     {
       "version": "6.5.0",
       "items": [
@@ -24,7 +59,12 @@
           "Bij elke ronde van de Automodus zie je welke het is. De laatste ronde komt groot over het hele scherm.",
           "spellen"
         ],
-        ["message-square-text", "Tekst opmaken", "Typ dik, schuin, doorgestreept, een kop of een lijst in elke melding en elk bericht. Ook gasten kunnen dat.", "sfeer"]
+        [
+          "message-square-text",
+          "Tekst opmaken",
+          "Typ dik, schuin, doorgestreept, een kop of een lijst in elke melding en elk bericht. Ook gasten kunnen dat.",
+          "sfeer"
+        ]
       ]
     },
     {

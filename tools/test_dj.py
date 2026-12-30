@@ -111,6 +111,7 @@ p.names.update({helper: "Sanne", guest: "Daan"})
 for v in (helper, guest):
     p.seen(v)
     p.guest(v)
+assert p.claim_answer(sp_party.sp_hosts.key(helper), True) == ""   # the host says: that is Sanne
 assert p.helpers_here() == ["Sanne"] and p.dj_say("  ", False)
 assert p.dj_say("Kom je even?", False) == "" and p.dj_say("Stroom valt uit!", True) == ""
 calm, urgent = p.dj_msgs

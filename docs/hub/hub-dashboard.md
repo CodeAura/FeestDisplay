@@ -166,14 +166,28 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 Op de kaarten voor een melding, de welkomstshow, de verrassing, de songtekst, de decoratie, berichten, foto's, de pauzes en het afsluiten staat een klein tv-scherm. Dat laat meteen zien wat de schermen tonen met wat je invult. De volledige uitleg van een kaart zit achter **Uitleg**.
 
 
+### Gastenlijst
+
+Bij **Gasten → Gastenlijst** zie je iedereen die meedoet, in groepen: met een badge, nu hier (een groen stipje) en niet meer hier. Achter elke naam staan de punten en hoeveel berichten, foto's en verzoeken iemand stuurde. Met de knoppen bovenaan zie je alleen wie er nu is, wie een badge heeft of wie stil staat.
+
+* **Stilzetten**: kies 10 minuten, 30 minuten, 1 uur, zelf een aantal minuten (tot 12 uur) of zonder eindtijd. Is de tijd om, dan gaat de gast vanzelf weer aan. Wie tijdelijk stil staat, ziet dat op de gastenpagina, met hoelang het nog duurt. Meespelen kan gewoon, maar bij Tekenen en raden komt een stille gast niet aan de beurt; tekent die net, dan stopt die beurt meteen. Van deze gast komt niets meer op de schermen: geen berichten, foto's, verzoeknummers, emoji's, vuurwerk en tekeningen. Wat nog wachtte, gaat weg. Met **Weer aan** draai je het terug. Foto's die al in het fotoalbum staan, verwijder je daar.
+* **Rol geven** (het potlood): kies Hulp, Mede-host, Jarig of DJ. De telefoon van die gast is dan meteen gekoppeld; je hoeft de naam niet meer bij Instellingen te typen.
+* **Naam wijzigen** (het potlood): de nieuwe naam blijft staan, wat de gast ook intypt. Maak het veld leeg om de eigen naam terug te geven.
+* **Vreemde namen weigeren** staat standaard aan. Onzin zoals `asdfgh`, scheldwoorden en een naam die een andere gast al heeft, komen er niet door: de gast kiest een andere naam en heet tot die tijd Gast. Namen in alleen kleine letters of hoofdletters krijgen vanzelf de goede hoofdletters. Glipt er toch iets doorheen, dan wijzig je de naam zelf.
+
+De Hub herkent een gast aan de telefoon en de browser. Wie een andere browser pakt, komt als nieuwe gast in de lijst. Wat je hier kiest, blijft ook na een herstart van de Hub bewaard.
+
 ### Wie helpt er mee?
 
-Helpt iemand je op het feest? Zet bij **Instellingen → Host en wie er meehelpt** het vinkje **Er helpen mensen mee** aan, typ een naam en klik op **Naam toevoegen**. Dat kan tot vier keer. Meedoen op de gastenpagina hoeft niet. Zet je het weer uit, dan staat overal alleen jouw naam; de namen blijven bewaard voor een volgend feest.
+Bij **Instellingen → Host en wie er meehelpt** staat iedereen één keer in de lijst: jij bovenaan, en daaronder wie er meehelpt, jarig is of draait. Typ een naam, kies een rol en klik op **Toevoegen**. Achter elke naam tik je de rollen aan of uit: **Hulp**, **Mede-host**, **Jarig** en **DJ**. Iemand kan meer rollen hebben, jij als host ook. Er kunnen vier mensen helpen, en er kan meer dan één jarige zijn. Haal je het vinkje **Er wordt meegeholpen op dit feest** weg, dan blijven de namen van je helpers bewaard voor een volgend feest.
 
 * **Op de schermen** is het feest bij jou, met "Samen met" en de namen eronder, elk met een eigen kleur: in de welkomstshow en op het bedankscherm.
 * **Op de gastenpagina** staat **Hulp nodig?** met jouw naam en die van wie er meehelpt.
-* **De badge Hulp** achter de naam van wie er meehelpt, bij berichten en in de stand. Die komt vanzelf zodra diegene onder dezelfde naam meedoet op de gastenpagina. Heten er meer gasten zo, dan kies je in het dashboard wie de badge krijgt. Heeft de verkeerde gast hem, klik dan op **Badge weg**, laat diegene een andere naam kiezen en klik op **Geef badge**.
-* **De host** heeft een gouden badge **Host**, ook als er niemand meehelpt. Hij staat ook bij een bericht dat je vanuit het dashboard stuurt. Die komt vanzelf achter je naam als je onder je hostnaam meedoet op de gastenpagina.
+* **De namen zijn beschermd.** Jouw naam als host en die van wie er meehelpt, kan geen enkele gast zomaar kiezen, ook niet als `TIM!` of `Tim (Host)`. Typt iemand zo'n naam, dan heet diegene voorlopig Gast en vraagt de Hub jou of het klopt: op het **Overzicht** en bij **Host en wie er meehelpt**. Op die telefoon staat een code van twee cijfers, dezelfde als in de vraag. Zeg je **Ja**, dan is de telefoon gekoppeld.
+* **De badge Hulp** staat achter de naam op de gekoppelde telefoon, bij berichten en in de stand. Heeft iemand een andere telefoon, klik dan eerst op **Ontkoppelen**.
+* **Mede-host** is hetzelfde als Hulp, met een andere badge (zilver).
+* **Jarig en DJ** zijn alleen badges: ze geven geen rechten. Bij een bericht van de jarige valt er confetti op de schermen. De naam van de DJ in DJ Mode stel je apart in.
+* **De host** heeft een gouden badge **Host**, ook als er niemand meehelpt. Koppel je eigen telefoon op dezelfde manier. De badge staat ook bij een bericht dat je vanuit het dashboard stuurt.
 
 * **Een dringend bericht van de DJ** komt ook bij wie er meehelpt: boven aan hun gastenpagina, met de knop **Ik kom eraan**. Zie [DJ Mode](dj-mode.md#een-bericht-naar-de-host).
 
@@ -182,6 +196,19 @@ Wie meehelpt, kan niets extra's bedienen. Voor het dashboard blijft je PIN nodig
 ## Afsluiten en Party Break
 
 ![Het dashboard, pagina Pauze & afsluiten: een korte pauze, afsluiten en de Party Break](../images/hub-pauze.png)
+
+### Hulppagina
+
+Wie meehelpt, heeft een eigen pagina: het adres van je Hub met `/hulp` erachter, bijvoorbeeld `http://192.168.1.20:8770/hulp`. Geef iemand de rol Hulp of Mede-host en kies bij **Instellingen → Hulppagina** een **pincode voor de hulp**; daarna staan het adres en een QR-code eronder.
+
+* Op de hulppagina staan berichten, foto's en verzoeknummers die wachten, met dezelfde knoppen als bij jou. In DJ Mode gaan de verzoeknummers naar de DJ.
+* Onder **Melding** zet je hulp een bericht groot op alle schermen en haalt het weer weg. Dat werkt ook voor een melding die jij hebt gezet.
+* Je hulp kan ook een gast **stilzetten** en weer aanzetten, maar niet de host of iemand anders die meehelpt.
+* Je hulp speelt gewoon zelf mee: op de gastenpagina staat onder de naam een knop **Hulppagina**, met erbij hoeveel er wacht. Op de hulppagina brengt **Gastenpagina** je hulp terug; loopt er een spel, dan heet die knop **Speel mee**. Andere gasten zien de knop niet.
+* **Ook voor jou als host**: is je telefoon gekoppeld als host, dan staat er op de gastenpagina een knop **Dashboard**. In het dashboard brengt **Gastenpagina** (of **Speel mee** als er een spel aan is) je terug: rechtsboven, en op het Overzicht bij **Snel doen**. Je PIN blijft nodig.
+* Bij de muziek, de spellen en je instellingen kan je hulp niet. De pincode moet daarom een andere zijn dan jouw PIN.
+* Wijzig je de pincode of klik je op **Pagina uitzetten**, dan moet iedereen opnieuw de nieuwe pincode invullen. Na vijf keer een foute pincode is dat apparaat een minuut geblokkeerd.
+* De pincode zit niet in de back-up.
 
 ### Afsluiten
 

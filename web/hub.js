@@ -237,7 +237,7 @@ const Hub = (() => {
   }
 
   let shoutId = "";
-  const rol = lv => `<span class="rol${lv === 2 ? " host" : ""}" data-r="${lv === 2 ? "Host" : "Hulp"}"></span>`;   // 2: the host, 1: a helper; the word is in the CSS, so the name stays the name
+  const rol = lv => Icon.rollen(lv);   // see sp_hosts.stars
   function applyGames(p) {
     const m = p && p.msg, sh = $("shout");
     if (!m) { sh.hidden = true; shoutId = ""; }

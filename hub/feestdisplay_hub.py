@@ -944,6 +944,24 @@ class Hub:
             self.found_uris.update((s["uri"], s) for s in songs)
         return 200, {"ok": True, "songs": songs}
 
+    def _request_answer(self, rid, ok) -> bool:
+        """The host or a helper answers a guest's request; approved, the Hub puts it in the account's queue (outside the lock).
+        False: it is gone. A SpotifyError goes on to whoever asked."""
+        with self.lock:
+            r = self.party.request_take(rid)
+            if not r:
+                return False
+            r["state"] = "busy" if ok else "no"
+        if ok and not self.dj.on:   # in DJ Mode the host passes it on: the DJ decides when
+            try:
+                self.spotify.queue(r["uri"])
+            except sp_spotify.SpotifyError:
+                r["state"] = "err"
+                raise
+        if ok:
+            r["state"] = "ok"
+        return True
+
     def _request_auto(self, r):
         """A guest's request without the host: in the queue when it suits the theme. Unsure, or Spotify says no: the host decides.
         Outside the lock: it may ask the internet."""
@@ -966,6 +984,50 @@ class Hub:
             return {"ok": True, "msg": "Aangevraagd. De host kijkt ernaar."}
         r["state"] = "ok"
         return {"ok": True, "msg": "Goedgekeurd. Je nummer staat in de wachtrij."}
+
+    # ---------- the helpers' page (/hulp) ----------
+    def help_on(self) -> bool:
+        return bool(self.cfg.get("cohosts_on") and self.cfg.get("help_pin"))
+
+    def help_ok(self, pin, ip) -> bool:
+        """Their own PIN, with its own lock: a helper who mistypes never locks the host out, nor the other way round."""
+        return self.help_on() and self._pin_try(pin, "help_pin", "hulp " + ip)
+
+    def help_state(self) -> dict:
+        with self.lock:
+            self._expire()
+            return {"hub": self.cfg["name"], "host": sp_hosts.host(self.cfg), "dj": self.dj.on, "game": bool(self.party.games_on()), "notice": {"text": self.notice["text"]} if self.notice else None, **self.party.help_state(not self.dj.on)}
+
+    def help_action(self, action, b):
+        """Only these things; the settings, the music and the host's PIN stay out of reach."""
+        if not isinstance(b, dict):
+            return 400, {"error": "Ongeldige invoer."}
+        why, yes = "", b.get("ok") is True
+        if action == "answer":
+            what = str(b.get("id", ""))
+            if b.get("kind") == "message":
+                with self.lock:
+                    done = self.party.approve(what, yes)
+            elif self.dj.on:
+                return 400, {"error": "De DJ kiest de nummers."}
+            else:
+                try:
+                    done = self._request_answer(what, yes)
+                except sp_spotify.SpotifyError as e:
+                    return 400, {"error": str(e)}
+            why = "" if done else "Iemand was je voor."
+        elif action == "mute":
+            with self.lock:
+                why = self.party.help_mute(str(b.get("key", "")), b.get("on") is True, b.get("mins"))
+                if not why:
+                    self._save()
+        elif action in ("notice", "notice-clear"):   # the dashboard's own, on all screens
+            code, obj = self.admin(action, {k: b[k] for k in ("text", "style", "seconds") if k in b})
+            if code != 200:
+                return code, obj
+        else:
+            return 404, {"error": "onbekend"}
+        return (409, {"error": why}) if why else (200, self.help_state())
 
     # ---------- the DJ page (/dj) ----------
     @staticmethod
@@ -1038,6 +1100,8 @@ class Hub:
             if not self.dj.on:
                 out["wishes"] = []   # voting for each other's requests is for the DJ page
             out["hub"] = self.cfg["name"]
+            if out["co"] & 3 == 2 or self.help_on() and out["co"] & 3:   # the host's own phone, or a helper's: the way to the dashboard or /hulp, and how much waits there
+                out["help"] = len(self.party.msgs) + (0 if self.dj.on else sum(r["state"] == "wait" for r in self.party.reqs))
             out["host"] = sp_hosts.host(self.cfg)
             out["album"] = any(a.get("voter") == voter for a in self.album)   # guests see their own photos only
             # While the host shows the album on the screens (photos on), every guest may see and download all of it.
@@ -1047,6 +1111,9 @@ class Hub:
             out["decor"] = self.decor()
             out["fire"] = {"wait": self.party.logs.wait(voter)} if self.fire_logs() and self.plays() else None   # without music the hearth is out
             out["rocket"] = {"wait": self.party.rockets.wait(voter), "wishes": [w.format(year=self.new_year()) for w in sp_party.WISHES]} if self.rockets_on() else None
+            if self.party.muted(voter):   # their page doesn't offer what wouldn't arrive
+                out["stil"] = self.party.mute_left(voter)   # for a while: the page says for how long
+                out.update(msg_on=False, req_on=False, emo=None, fire=None, rocket=None)
             out["nine"] = self.nine()   # the page in purple, like the screens
             out["tap"] = bool(self.cfg.get("tap_on", True))   # a soft tap and a buzz under the finger
             return out
@@ -1128,6 +1195,18 @@ class Hub:
         voter = str(b.get("voter", ""))[:40]
         if not (8 <= len(voter) <= 40 and all(c.isalnum() or c in "-_" for c in voter)):
             return 400, {"error": "voter"}
+        with self.lock:   # what the host decided in the guest list
+            if self.party.quiet(voter, action, b):
+                return 200, {"ok": False, "wait": 0, "over": True, "n": 0, "msg": "De host heeft dit voor jou uitgezet."}
+            own = self.party.own_name(voter)
+            if own:
+                b = {**b, "name": own}
+                if action == "name":
+                    return 200, {"ok": False, "msg": f"De host noemt je {own}. Vraag de host om een andere naam."}
+            elif action == "name":
+                return 200, self.party.new_name(voter, str(b.get("name") or "")[:80])
+            elif str(b.get("name") or "").strip():
+                b = {**b, "name": self.party.free_name(voter, str(b["name"]))}
         if action == "vote":
             with self.lock:
                 n, need, skip = self.party.vote(voter, self.dj.on)
@@ -1316,7 +1395,7 @@ class Hub:
         and the album (fotos/album.json and the photos). The PIN stays with each Hub: the one you restore on keeps its own."""
         import io
         import zipfile
-        cfg = {k: v for k, v in self.cfg.items() if k not in ("pin", "pin_chosen")}
+        cfg = {k: v for k, v in self.cfg.items() if k not in ("pin", "pin_chosen", "help_pin")}
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr("hub.json", json.dumps(cfg, indent=2, ensure_ascii=False))
@@ -1366,7 +1445,7 @@ class Hub:
                 and all(isinstance(a, dict) and a.get("id") in photos for a in album)):
             return bad
         with self.lock:
-            for k in ("pin", "pin_chosen"):
+            for k in ("pin", "pin_chosen", "help_pin"):
                 cfg.pop(k, None)
                 if k in self.cfg:
                     cfg[k] = self.cfg[k]
@@ -1893,20 +1972,8 @@ class Hub:
                     self._save()
                     return 200, self.party.admin()
             if action == "request":
-                # A guest's song request: approved, the Hub puts it in the account's queue (outside the lock).
-                with self.lock:
-                    r = self.party.request_take(str(b.get("id", "")))
-                    if not r:
-                        return 404, {"error": "Dat verzoek is er niet meer."}
-                    r["state"] = "busy" if b.get("ok") else "no"
-                if b.get("ok") and not self.dj.on:   # in DJ Mode the host passes it on: the DJ decides when
-                    try:
-                        self.spotify.queue(r["uri"])
-                    except sp_spotify.SpotifyError:
-                        r["state"] = "err"
-                        raise
-                if b.get("ok"):
-                    r["state"] = "ok"
+                if not self._request_answer(str(b.get("id", "")), bool(b.get("ok"))):
+                    return 404, {"error": "Dat verzoek is er niet meer."}
                 with self.lock:
                     return 200, self.party.admin()
             if action == "media":
@@ -1950,12 +2017,24 @@ class Hub:
             if action == "pin":
                 pin = str(b.get("pin", ""))
                 problem = self.pin_problem(pin)
+                if not problem and pin == self.cfg.get("help_pin"):
+                    problem = "Deze PIN is al van de hulppagina. Kies een andere."
                 if problem:
                     return 400, {"error": problem}
                 self.cfg["pin"] = pin
                 self.cfg["pin_chosen"] = True
                 self._save()
                 return 200, {}
+            if action == "help-pin":   # for /hulp; "" switches that page off
+                pin = str(b.get("pin") or "").strip()
+                problem = self.pin_problem(pin) if pin else ""
+                if not problem and pin and pin == self.cfg.get("pin"):
+                    problem = "Neem niet je eigen PIN: daarmee kan iemand in dit dashboard."
+                if problem:
+                    return 400, {"error": problem}
+                self.cfg["help_pin"] = pin
+                self._save()
+                return 200, self.party.admin()
             if action == "pin-keep":   # "Huidige PIN houden": don't ask again
                 self.cfg["pin_chosen"] = True
                 self._save()
@@ -1967,7 +2046,23 @@ class Hub:
                 self._save()
                 return 200, {}
             if action == "cohosts":
-                why = sp_hosts.update(self.cfg, b, self.party.names)
+                why = sp_hosts.update(self.cfg, b)
+                if why:
+                    return 400, {"error": why}
+                self._save()
+                return 200, self.party.admin()
+            if action == "claim":   # is this phone really the host or that helper?
+                why = self.party.claim_answer(str(b.get("id", "")), bool(b.get("ok")))
+                if why:
+                    return 400, {"error": why}
+                self._save()
+                return 200, self.party.admin()
+            if action == "guest" and "check" in b:
+                self.cfg["names_check"] = bool(b["check"])
+                self._save()
+                return 200, self.party.admin()
+            if action == "guest":
+                why = self.party.guest_set(b)
                 if why:
                     return 400, {"error": why}
                 self._save()
@@ -2441,13 +2536,15 @@ class Hub:
         return 200, {}
 
     def pin_ok(self, pin, ip):
-        if self.needs_pin():
-            return False
+        return not self.needs_pin() and self._pin_try(pin, "pin", ip)
+
+    def _pin_try(self, pin, which, ip):
+        """which: "pin" or "help_pin" in the settings. ip: who tries, for the lock after five wrong ones."""
         with self.lock:
             n, until = self.fails.get(ip, [0, 0])
             if until > time.time():
                 return False
-            if secrets.compare_digest(str(pin), self.cfg["pin"]):
+            if secrets.compare_digest(str(pin).encode(), self.cfg[which].encode()):
                 self.fails.pop(ip, None)
                 self.lockouts.pop(ip, None)
                 return True
@@ -2686,6 +2783,17 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 return self._send(200, raw=(self.hub.static_dir / "guest.html").read_bytes(), ctype="text/html; charset=utf-8")
             except OSError:
                 return self._send(404, {"error": "niet gevonden"})
+        if url.path in ("/hulp", "/hulp/"):
+            try:
+                # In the dashboard's own styles, so the two always look alike.
+                dash = (self.hub.static_dir / "dashboard.html").read_bytes()
+                css, lijst = dash.split(b"<style>", 1)[1].split(b"</style>", 1)[0], dash.split(b"/*gastenlijst*/", 1)[1].split(b"/*einde*/", 1)[0]
+                raw = (self.hub.static_dir / "help.html").read_bytes().replace(b"/*dashboard*/", css, 1).replace(b"/*gastenlijst*/", lijst, 1)
+                return self._send(200, raw=raw, ctype="text/html; charset=utf-8")
+            except OSError:
+                return self._send(404, {"error": "niet gevonden"})
+        if url.path == "/api/hulp":
+            return self._help_in() and self._send(200, self.hub.help_state())
         if url.path in ("/dj", "/dj/"):
             try:
                 return self._send(200, raw=(self.hub.static_dir / "dj.html").read_bytes(), ctype="text/html; charset=utf-8")
@@ -2778,6 +2886,16 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 pass
         self._send(404, {"error": "niet gevonden"})
 
+    def _help_in(self) -> bool:
+        """The helpers' PIN, in a header of our own (another website can't send that). When it is wrong, this answers."""
+        if not self.hub.help_on():
+            self._send(403, {"error": "De hulppagina staat uit. Vraag de host om hem aan te zetten."})
+        elif not self.hub.help_ok(self.headers.get("X-FeestDisplay-Hulp", ""), self.client_address[0]):
+            self._send(401, {"error": "Deze pincode klopt niet. Na vijf keer fout moet je een minuut wachten."})
+        else:
+            return True
+        return False
+
     def do_POST(self):
         url = urllib.parse.urlsplit(self.path)
         if url.path.startswith("/api/guest/"):
@@ -2800,6 +2918,16 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 return self._send(400, {"error": "json"})
             try:
                 return self._send(*self.hub.juice_in(self.headers.get("X-FeestDisplay-PC", ""), body))
+            except (TypeError, ValueError):
+                return self._send(400, {"error": "Ongeldige invoer."})
+        if url.path.startswith("/api/hulp/"):
+            if not self._help_in():
+                return None
+            body = self._body(4096)
+            if body is None:
+                return self._send(400, {"error": "json"})
+            try:
+                return self._send(*self.hub.help_action(url.path[len("/api/hulp/"):], body))
             except (TypeError, ValueError):
                 return self._send(400, {"error": "Ongeldige invoer."})
         if url.path.startswith("/api/dj/"):

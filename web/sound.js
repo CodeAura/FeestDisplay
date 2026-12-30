@@ -362,6 +362,11 @@ const Sound = (() => {
     // The Automodus: the games fly past in the ring, a tick for each (the same slowing down as the picture), and one is chosen.
     amrol: c => { for (let k = 0; k < 13; k++) { const t = 2.3 * (1 - Math.sqrt(1 - (k + 0.5) / 13)); noise(c, t, 0.018, 0.5, 2300 + k * 90, 2); thud(c, 520 + k * 22, 300, t, 0.05, 0.22); keys(c, F([60, 64, 67, 72][k % 4]), t, 0.09, 0.07 + k * 0.004, k % 2 ? 0.4 : -0.4); } sweep(c, 0, 1.1, 0.22, 500, 2600); },
     amland: c => { boem(c, 0, 1.1); [60, 64, 67, 72].forEach((m, i) => keys(c, F(m), 0.01 + i * 0.012, 0.8, 0.2, i * 0.4 - 0.6)); [79, 84].forEach((m, i) => pluck(c, F(m), 0.08 + i * 0.09, 0.4, 0.24, i ? 0.5 : -0.5)); },
+    // The guests (Reveal.gasten): a room that fills up, five badges up the scale, chatter, and the plug pulled out of it
+    gavol: c => { for (let k = 0; k < 16; k++) { const t = 0.05 * k + (k % 3) * 0.012; knock(c, t, 0.12, 0.7 + (k * 7 % 9) * 0.09); keys(c, F([55, 60, 62, 64, 67][k % 5]), t, 0.16, 0.06, (k % 7) / 3.5 - 0.9); } sweep(c, 0, 0.8, 0.2, 300, 2600); },
+    ...Object.fromEntries([60, 62, 64, 67, 72].map((m, i) => ["garol" + i, c => { thud(c, 130, 46, 0, 0.26, 0.6); knock(c, 0, 0.3, 0.9 + i * 0.1); [m - 12, m, m + 7].forEach((x, j) => keys(c, F(x), 0.01, 0.5, 0.17, j * 0.4 - 0.4)); pluck(c, F(m + 12), 0.03, 0.3, 0.22, i * 0.35 - 0.7); }])),
+    ...Object.fromEntries([76, 71, 79].map((m, i) => ["gapop" + i, c => { pluck(c, F(m), 0, 0.12, 0.26, i * 0.5 - 0.5); knock(c, 0, 0.16, 1.4); }])),
+    gastil: c => { thud(c, 170, 34, 0, 0.5, 0.95); knock(c, 0, 0.5, 0.6); const e = env(c, 0, 0.42, 0.3, { a: 0.003, hold: 0.1, wet: 0 }), o = osc(c, e, F(64), 0, 0.42), at = c.currentTime; o.frequency.setValueAtTime(F(64), at); o.frequency.exponentialRampToValueAtTime(40, at + 0.4); },
     brweg: c => { sweep(c, 0, 0.5, 0.35, 3000, 240); thud(c, 90, 40, 0.42, 0.4, 0.5); },
     // Verrassing: Happy Birthday (1893), whole, a line at a time so a show that is stopped stops singing. On the birthday kit.
     ...Object.fromEntries([[67, 67, 69, 67, 72, 71], [67, 67, 69, 67, 74, 72], [67, 67, 79, 76, 72, 71, 69], [77, 77, 76, 72, 74, 72]].map((ms, r) => ["jarig" + r, c => {

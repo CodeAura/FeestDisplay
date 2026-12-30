@@ -146,11 +146,11 @@
   #lv .it .btns { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   #lv button { padding: 8px 12px; font-size: 13px; }
   #do .send { display: flex; gap: 8px; } #do .send input { flex: 1; min-width: 0; } #do .send button { flex: none; }
-  #do .acts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-  #do .acts button { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 76px; padding: 8px 2px; font-size: 12.5px; background: #ffffff0d; }
-  #do .acts button:hover:not(:disabled) { background: #ffffff1a; }
+  #do .acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  #do .acts :is(button, a) { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 76px; padding: 8px 2px; font-size: 12.5px; background: #ffffff0d; }
+  #do .acts a { border-radius: 8px; color: #fff; font-weight: 500; text-align: center; text-decoration: none; } #do .acts :is(button, a):hover:not(:disabled) { background: #ffffff1a; } #do .acts a.speel { background: var(--accent); color: #0c120d; } #do .acts a.speel .ic { color: inherit; }
   #do .acts .ic { width: 22px; height: 22px; color: #fff; }
-  @media (max-width: 640px) { #do .acts { grid-template-columns: repeat(2, minmax(0, 1fr)); } #do .acts button:last-child { grid-column: 1 / -1; } }
+  @media (max-width: 640px) { #do .acts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   #do .msg:empty, #lv .msg:empty, #s-wait .msg:empty { min-height: 0; margin: 0; }
   #p-charts { margin-bottom: 16px; }
   .charts { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); background: var(--line);
@@ -248,6 +248,9 @@
   .tv .hoes { flex: none; width: 5.4cqw; height: 5.4cqw; border-radius: .7cqw; }
   .tv .bubbel { position: absolute; left: 60%; top: 2.2cqw; translate: -50% 0; display: flex; align-items: center; gap: 1.6cqw; width: 50cqw; height: 11cqw; padding: 0 2cqw; border-radius: 6cqw; background: #16211aee; border: .2cqw solid #ffffff1f; } .tv .bubbel i { flex: none; width: 7.4cqw; height: 7.4cqw; display: grid; place-items: center; border-radius: 50%; background: #5f9469; font: 800 3.4cqw/1 inherit; font-style: normal; font-weight: 800; }
   .tv .bubbel b { display: block; font-size: 2.6cqw; font-weight: 800; } .tv .bubbel span { font-size: 2.3cqw; white-space: nowrap; }
+  .tv .bubbel.team { left: 50%; width: max-content; min-width: 50cqw; max-width: 92cqw; } .tv .bubbel.team b { white-space: nowrap; }
+  .tv .rol { display: inline-block; vertical-align: .12em; margin-left: .8cqw; padding: .3cqw 1.2cqw; border-radius: 9cqw; background: #a1cca5; color: #0c120d; font-size: 1.8cqw; font-weight: 700; line-height: 1.3; } .tv .bubbel .rol { font-size: 1.8cqw; }
+  .tv .rol.host { background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; } .tv .rol.mede-host { background: linear-gradient(#f1f4f2, #b7c2ba); color: #18201a; } .tv .rol.jarig { background: #ff9db0; color: #3a0b17; } .tv .rol.dj { background: #8ec5ff; color: #06213c; }
   .tv .foto { position: absolute; inset: 0; width: 100%; height: 100%; } .tv .bijfoto { position: absolute; left: 4cqw; right: 30cqw; bottom: 4cqw; text-shadow: 0 .3cqw 1.4cqw #000a; } .tv .bijfoto b { display: block; font-size: 5cqw; font-weight: 800; letter-spacing: -.04em; line-height: 1.05; } .tv .bijfoto span { font-size: 2.4cqw; }
   .tv .stop .qrk { position: absolute; right: -32cqw; top: 0; width: 15cqw; padding: 1cqw; border-radius: 1.6cqw; background: #fff; } .tv .stop .qrk svg { display: block; width: 100%; }
   .tv .sv { position: absolute; left: 5cqw; top: 0; bottom: 0; width: 90cqw; display: flex; flex-direction: column; justify-content: center; text-align: center; text-shadow: 0 .3cqw 1.4cqw #0008; } .tv .sv.met { width: 50cqw; text-align: left; } .tv .sv small { font-size: 2.8cqw; font-weight: 650; } .tv .sv b { font-size: 13cqw; font-weight: 800; letter-spacing: -.055em; line-height: 1; margin: .8cqw 0 1.4cqw; overflow-wrap: anywhere; } .tv .sv b.long { font-size: 7.4cqw; } .tv .sv span { font-size: 3cqw; font-weight: 550; line-height: 1.25; }
@@ -376,17 +379,47 @@
   .chips button { padding: 8px 12px; }
   /* Helpers: the round initial in the colour the screens use, the badge, and the buttons */
   .cohost { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
-  #co-list { margin-top: 16px; }
   .cohost > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #0a110b; font-style: normal; font-weight: 600; }
   .cohost > div:nth-child(2) { flex: 1; min-width: 0; }
   .cohost b { display: flex; align-items: center; gap: 6px; font-weight: 500; overflow-wrap: anywhere; }
   .cohost .rol { padding: 2px 8px; border-radius: 99px; background: #a1cca5; color: #0c120d; font-size: 11.5px; font-weight: 700; line-height: 1.3; }
+  .cohost .rol { flex: none; } .rol .ic, .rollen .ic { width: 1.15em; height: 1.15em; margin: 0; } .rol .ic { margin-right: .3em; vertical-align: -.2em; color: inherit; }
+  .cohost.vraag { padding: 10px 14px; border: 0; border-radius: 12px; background: #ffffff0d; } .cohost.vraag > div:first-child { flex: 1; min-width: 0; }
+  .mens { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); } #host-box { border-top: 0; padding-top: 6px; }
+  .mens > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c, #a1cca5); color: #0a110b; font-style: normal; font-weight: 600; }
+  .mens .wie { flex: 1; min-width: 0; } .mens .wie b { display: block; font-weight: 600; overflow-wrap: anywhere; } .mens small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .mens .wie label { margin: 0 0 4px; } .mens .wie input + small { margin-top: 6px; } .mens .los { margin: 0; white-space: nowrap; padding: 0; min-height: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
+  .rollen { display: flex; align-items: center; margin: 0; flex-wrap: wrap; gap: 6px; justify-content: flex-end; } .rollen button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; margin: 0; min-height: 0; padding: 6px 11px; border-radius: 99px; background: #ffffff0f; color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .rollen button[aria-pressed=true] { background: #a1cca5; color: #0c120d; } .rollen [data-r=mede-host][aria-pressed=true] { background: linear-gradient(#f1f4f2, #b7c2ba); color: #18201a; }
+  .rollen [data-r=jarig][aria-pressed=true] { background: #ff9db0; color: #3a0b17; } .rollen [data-r=dj][aria-pressed=true] { background: #8ec5ff; color: #06213c; }
+  .mens.uit > i, .mens.uit .wie b, .mens.uit :is([data-r=hulp], [data-r=mede-host]) { opacity: .45; } .mens .weg-x { flex: none; padding: 8px; background: none; color: var(--muted); }
+  #co-list .cohost.vraag { margin: 0 0 14px; } #host-vraag .cohost.vraag { margin: 4px 0 14px; }
+  #co-form { padding-top: 14px; border-top: 1px solid var(--line); } #co-form label { margin-top: 0; } .erbij { display: flex; gap: 8px; } .erbij > * { margin: 0; } .erbij input { flex: 1; min-width: 0; } .erbij select { flex: none; width: 140px; } .erbij button { flex: none; }
+  #co-switch { margin-top: 14px; } #co-switch[hidden] { display: none; }
+  #s-hosts { container-type: inline-size; } @container (max-width: 640px) { .mens { flex-wrap: wrap; } .mens .rollen { order: 3; flex: 1 0 100%; justify-content: stretch; } .rollen button { flex: 1 0 auto; min-height: 36px; padding: 6px 11px; } .rollen .rol.host { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; margin: 0; } .erbij { flex-wrap: wrap; } .erbij input { flex: 1 0 100%; } .erbij :is(select, button) { flex: 1; } }
+  @container (max-width: 360px) { .mens .rollen { gap: 4px; } .rollen button { gap: 4px; padding: 6px 7px; } .rollen .rol.host { padding: 0 9px; } }
+  .row.naast { flex-wrap: nowrap; } .row.naast input { flex: 1; min-width: 0; margin: 0; } .row.naast button { flex: none !important; }
+  #hp-on[hidden] { display: none; } #hp-on { display: flex; align-items: center; gap: 16px; margin-top: 14px; } #hp-qr { flex: none; width: 116px; height: 116px; border-radius: 10px; } #hp-on > div { min-width: 0; } #hp-link { overflow-wrap: anywhere; }
   .cohost.gold { border-top: 0; }
-  .cohost.gold .rol { background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; }
+  .cohost .rol.host { background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; }
   .cohost small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
   .cohost .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
   .cohost .acts button { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
   .cohost .acts svg { width: 16px; height: 16px; }
+  /* The guest list: the same rows. A green dot: has the page open now */
+  .gast > i { position: relative; background: #26352a; color: #dfeee0; }
+  .gast > i.hier::after { content: ""; position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--card); }
+  .cohost .rol.mede-host { background: linear-gradient(#f1f4f2, #b7c2ba); color: #18201a; } .cohost .rol.jarig { background: #ff9db0; color: #3a0b17; } .rollen .rol.host { align-self: center; padding: 6px 12px; border-radius: 99px; background: linear-gradient(#f8d977, #e3a92f); color: #2a1c02; font-size: 13px; font-weight: 700; line-height: 1.3; } .cohost .rol.dj { background: #8ec5ff; color: #06213c; }
+  .cohost .rol.uit { background: #ffffff1f; color: #fff; }
+  .gast.stil > i, .gast.stil b { opacity: .6; }
+  .gast .acts[hidden] { display: none; }
+  .gast { flex-wrap: wrap; padding: 10px 0; } .gast b { flex-wrap: wrap; gap: 4px 6px; } .gast .did { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; } .gast .did span { display: inline-flex; align-items: center; gap: 4px; } .gast .did .ic { width: 13px; height: 13px; color: inherit; } .lees { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gast.weg > i { opacity: .55; } .gast .acts { flex-wrap: nowrap; } .gast .acts button { justify-content: center; min-width: 40px; min-height: 40px; padding: 8px 12px; } .gast .acts .open { background: var(--accent); color: #0c120d; }
+  .gl-f { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; } .gl-f:empty { display: none; } .gl-f button { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 7px 13px; border-radius: 99px; background: #ffffff0f; color: var(--muted); font-size: 13px; font-weight: 600; } .gl-f button small { font-size: 12px; opacity: .75; } .gl-f button[aria-pressed=true] { background: #a1cca5; color: #0c120d; }
+  :is(#gl-list, #guests) h4 { margin: 18px 0 4px; color: var(--muted); font-size: 13px; font-weight: 600; } :is(#gl-list, #guests) h4 small { font-weight: 400; } :is(#gl-list, #guests) > h4 + .gast, :is(#gl-list, #guests) > .gast:first-child { border-top: 0; }
+  .gast .wijzig > b { font-size: 14px; font-weight: 500; } .gast .wijzig { flex: 1 0 100%; padding: 14px; border-radius: 12px; background: #ffffff0a; } .gast .wijzig form { display: flex; align-items: flex-end; gap: 8px; } .gast .wijzig label { flex: 1; min-width: 0; margin: 0; } .gast .wijzig form button { flex: none; margin: 0; } .gast .wijzig .rollen { justify-content: flex-start; margin-top: 12px; } .gast .wijzig .zelf { margin-top: 14px; }
+  #s-guests, #guests { container-type: inline-size; } @container (max-width: 460px) { .gast .demp:not(.go) span { display: none; } .gl-f { gap: 4px; } .gl-f button { gap: 4px; padding: 7px 8px; font-size: 12.5px; } } @container (max-width: 360px) { .gast .wijzig .rollen { display: grid; grid-template-columns: 1fr 1fr; } }
+  #gl-q { margin-bottom: 6px; } #gl-all { margin-top: 12px; }
   .chips button.on { outline: 2px solid var(--accent); }
   .msg { font-size: 13px; min-height: 1.2em; margin-top: 6px; color: var(--accent); }
   /* Account switcher: one pill per linked Spotify account; the active one is outlined. */
@@ -528,7 +561,8 @@
   /* Header: the page's title, and Uitleg (the tour) */
   header .help { flex: 0 0 auto !important; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
     border-radius: 99px; background: #ffffff10; font-size: 13px; }
-  header .help:hover { background: #ffffff1c; }
+  header .help:hover { background: #ffffff1c; } a.help { color: #fff; text-decoration: none; } a.help.speel { background: var(--accent); color: #0c120d; } a.help.speel .ic { color: inherit; }
+  @media (max-width: 640px) { a.help span { display: none; } a.help { min-width: 40px; justify-content: center; } } @media (max-width: 420px) { header button.help span { display: none; } header button.help { min-width: 40px; justify-content: center; } }
   section[id], .gm { scroll-margin-top: 120px; }
   /* Search: the bar in the header opens it, and so do / and Cmd or Ctrl + K */
   header .zoek { flex: 0 1 260px !important; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line);
@@ -861,6 +895,7 @@
   <h1><span id="page-title">Overzicht</span> <span id="hubname" style="color:var(--muted);font-weight:400"></span></h1>
   <button class="zoek" id="zoek-open" aria-haspopup="dialog" aria-label="Zoeken in het dashboard" title="Zoeken in het dashboard"><i data-icon="search"></i><span>Zoeken</span><kbd>/</kbd></button>
   <button class="status" id="status" aria-haspopup="dialog" aria-expanded="false" title="Werkt alles?"><span class="dot"></span><span id="status-text">Even kijken…</span></button>
+  <a class="help" id="naar-gast" href="/gast#terug" title="Naar de gastenpagina, om zelf mee te doen" aria-label="Naar de gastenpagina"><i data-icon="smartphone"></i><span>Gastenpagina</span></a>
   <button class="help" id="tour-open" title="Laat zien hoe alles werkt" aria-label="Uitleg"><i data-icon="circle-help"></i><span>Uitleg</span></button>
 </header>
 <div id="stpop" role="dialog" aria-label="Status van je feest"></div>
@@ -906,6 +941,7 @@
           <button data-do="pause" id="do-pause"><i data-icon="coffee"></i>10 min pauze</button>
           <button data-do="stand" id="do-stand"><i data-icon="trophy"></i>Tussenstand</button>
           <button data-do="wifi" id="do-wifi"><i data-icon="wifi"></i><span>Wifi groot in beeld</span></button>
+          <a id="do-gast" href="/gast#terug"><i data-icon="smartphone"></i><span>Gastenpagina</span></a>
         </div>
         <div class="msg" id="do-msg" role="status"></div></section>
     </div>
@@ -1482,6 +1518,19 @@
       <div class="row"><a class="btn" href="feestdisplay-app:notifications">Per soort instellen</a><a class="btn" id="app-widget" href="feestdisplay-app:widget" hidden>Widget op je beginscherm</a><a class="btn" href="feestdisplay-app:switch">Andere Hub kiezen</a><a class="btn" href="feestdisplay-app:update">Zoeken naar updates</a></div>
     </div>
   </section>
+  <section id="s-hub">
+    <h2><i data-icon="house"></i>Naam en PIN</h2>
+    <label for="h-name">Naam van deze hub</label>
+    <input id="h-name" maxlength="40">
+    <details class="more"><summary>PIN wijzigen</summary>
+    <label for="h-pin">Nieuwe PIN (4–12 cijfers)</label>
+    <input id="h-pin" inputmode="numeric" maxlength="12" autocomplete="new-password" type="password">
+    <label for="h-pin2">Nieuwe PIN nog een keer</label>
+    <input id="h-pin2" inputmode="numeric" maxlength="12" autocomplete="new-password" type="password">
+    </details>
+    <div class="row"><button class="go" id="h-save">Opslaan</button><button id="h-logout">Uitloggen</button></div>
+    <div class="msg" id="h-msg"></div>
+  </section>
   <section id="s-update">
     <h2><i data-icon="download"></i>Updates</h2>
     <div class="row" id="up-line" hidden style="margin-top:0"><span id="up-cur" style="color:var(--muted)"></span><button id="up-check">Controleren op updates</button></div>
@@ -1491,8 +1540,59 @@
     <label class="check"><input type="checkbox" id="h-reveal"> Laat op de schermen één keer zien wat gasten kunnen doen</label>
     <div class="msg" id="h-reveal-msg"></div>
   </section>
+  <section id="s-backup">
+    <h2><i data-icon="lock"></i>Back-up</h2>
+    <p>Al je instellingen, accounts en foto's in één bestand. Zet het terug op deze of een nieuwe Hub.</p>
+    <p><b>Houd het bestand geheim:</b> met de wachtwoorden en sleutels erin kan iemand je Spotify en je lampen bedienen.</p>
+    <div class="row"><button id="bk-down">Back-up downloaden</button><button id="bk-up">Back-up terugzetten</button></div>
+    <input type="file" id="bk-file" accept=".zip,application/zip" hidden>
+    <div class="msg" id="bk-msg"></div>
+    <details class="more"><summary>Wat zit erin?</summary>
+      <p>Je instellingen, de gasten-wifi, je Spotify-accounts, de lampen en alle foto's. De PIN zit er niet in: elke Hub houdt zijn eigen PIN.</p>
+    </details>
+  </section>
   </div>
   <div class="col">
+  <section id="s-hosts">
+    <div class="show" aria-hidden="true"><div class="tv" data-tv="team"></div></div>
+    <h2><i data-icon="users"></i>Host en wie er meehelpt</h2>
+    <p>Iedereen staat er één keer in. Tik achter een naam aan wat diegene is.</p>
+    <div class="mens" id="host-box">
+      <i id="host-i">?</i>
+      <div class="wie"><label for="h-host">Jij, de host</label><input id="h-host" maxlength="40" placeholder="Je naam"><small id="host-tel"></small></div>
+      <div class="rollen" id="host-chips"></div>
+    </div>
+    <div id="host-vraag"></div>
+    <div id="co-list"></div>
+    <form id="co-form">
+      <label for="co-name">Iemand toevoegen</label>
+      <div class="erbij"><input id="co-name" maxlength="24" placeholder="Naam, bijv. Tim" autocomplete="off">
+        <select id="co-role" aria-label="Rol"><option value="hulp">Hulp</option><option value="mede-host">Mede-host</option><option value="jarig">Jarig</option><option value="dj">DJ</option></select>
+        <button class="go">Toevoegen</button></div>
+    </form>
+    <label class="check" id="co-switch"><input type="checkbox" id="co-on"> Er wordt meegeholpen op dit feest</label>
+    <p class="msg" id="co-msg"></p>
+    <details class="more"><summary>Uitleg</summary>
+      <p><b>Beschermde namen:</b> geen enkele gast kan deze namen zomaar kiezen. Typt iemand zo'n naam, dan vraagt de Hub je of het klopt, met een code die ook op die telefoon staat. Zeg je ja, dan is de telefoon gekoppeld en krijgt die de naam en de badge.</p>
+      <p><b>Hulp en Mede-host:</b> gasten zien aan wie ze hulp kunnen vragen, en hun namen staan onder die van jou op de schermen. Je kiest er hooguit vier. Mede-host is alleen een andere badge.</p>
+      <p><b>Jarig:</b> bij een bericht van de jarige valt er confetti op de schermen. <b>DJ</b> is alleen een badge.</p>
+      <p>Niemand op deze lijst kan in dit dashboard. Wie helpt, gebruikt de hulppagina.</p>
+      <p>Haal je het vinkje weg, dan blijft alleen de hulp bewaard voor een volgend feest en is er nu niets van te zien.</p>
+    </details>
+  </section>
+  <section id="s-help">
+    <h2><i data-icon="users"></i>Hulppagina</h2>
+    <p>Hier keurt je hulp berichten, foto's en verzoeknummers goed, stuurt meldingen naar de schermen en zet gasten stil. Bij jouw instellingen kan niemand.</p>
+    <p class="hint" id="hp-wacht">Geef eerst hierboven iemand de rol <b>Hulp</b> of <b>Mede-host</b>.</p>
+    <div id="hp-box">
+      <label for="hp-pin">Pincode voor de hulp (4–12 cijfers)</label>
+      <form class="row naast" id="hp-form"><input id="hp-pin" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Nog geen pincode"><button class="go">Opslaan</button></form>
+      <div id="hp-on" hidden><canvas id="hp-qr" width="220" height="220" role="img" aria-label="QR-code naar de hulppagina"></canvas>
+        <div><a id="hp-link" target="_blank" rel="noopener"></a><p class="hint">Scan de code of open dit adres op hetzelfde wifi, en vul de pincode in.</p>
+          <button id="hp-off">Pagina uitzetten</button></div></div>
+      <p class="msg" id="hp-msg"></p>
+    </div>
+  </section>
   <section id="s-requests">
     <h2><i data-icon="list-music"></i>Verzoeknummers</h2>
     <p>Gasten zoeken op hun telefoon een nummer en vragen het aan. Jij keurt het goed of af.</p>
@@ -1547,6 +1647,23 @@
     <div class="msg" id="v-msg"></div>
     <details class="more"><summary>Uitleg</summary>
       <p>De Hub telt gasten die de gastenpagina open hebben. In DJ Mode slaat de Hub niets over: de DJ ziet de stemmen op de DJ-pagina.</p>
+    </details>
+  </section>
+  <section id="s-guests">
+    <h2><i data-icon="users"></i>Gastenlijst</h2>
+    <p id="gl-lead">Er doet nog niemand mee. Gasten komen hier vanzelf bij als ze de QR-code scannen.</p>
+    <input id="gl-q" type="search" maxlength="24" autocomplete="off" placeholder="Zoek een gast" aria-label="Zoek een gast" hidden>
+    <div class="gl-f" id="gl-f"></div>
+    <div id="gl-list"></div>
+    <button id="gl-all" hidden></button>
+    <label class="check"><input type="checkbox" id="gl-check"> Vreemde namen weigeren</label>
+    <div class="msg" id="gl-msg"></div>
+    <details class="more"><summary>Uitleg</summary>
+      <p><b>Stilzetten:</b> kies 10 minuten, 30 minuten, 1 uur, een eigen tijd of zonder eindtijd. Is de tijd om, dan gaat de gast vanzelf weer aan; op de eigen telefoon ziet die hoelang het nog duurt. Meespelen kan gewoon, maar bij Tekenen en raden komt een stille gast niet aan de beurt. Van deze gast komt niets meer op de schermen, ook geen foto's, verzoeknummers, emoji's en tekeningen. Wat nog wachtte, gaat weg. Foto's die al in het fotoalbum staan, verwijder je daar.</p>
+      <p><b>Rol geven:</b> tik op het potlood en kies Hulp, Mede-host, Jarig of DJ. De telefoon van die gast is dan meteen gekoppeld.</p>
+      <p><b>Naam wijzigen</b> (het potlood): de nieuwe naam blijft staan, wat de gast ook intypt. Maak het veld leeg om de eigen naam terug te geven.</p>
+      <p><b>Vreemde namen weigeren:</b> onzin zoals asdfgh, scheldwoorden en een naam die al iemand heeft, komen er niet door. De gast kiest dan een andere naam en heet tot die tijd Gast. Glipt er toch iets doorheen, wijzig de naam dan zelf.</p>
+      <p>De Hub herkent een gast aan de telefoon en de browser. Wie een andere browser pakt, komt als nieuwe gast in de lijst.</p>
     </details>
   </section>
   <section id="s-msgs">
@@ -1711,49 +1828,6 @@
         <li><b>Starten:</b> bovenaan deze pagina kies je <b>Laatste nummer</b> of <b>Nu Party Break</b>, ook als het later wordt.</li>
         <li><b>Party Break:</b> de schermen tonen het aantal nummers, de tussenstand en een QR-code naar de foto's. De lampen gaan naar warm wit.</li>
         <li><b>Verder:</b> het feest gaat pas door als jij op <b>Feest gaat verder</b> klikt.</li></ol>
-    </details>
-  </section>
-  <section id="s-hosts">
-    <h2><i data-icon="users"></i>Host en wie er meehelpt</h2>
-    <label for="h-host">Naam van de host</label>
-    <input id="h-host" maxlength="40" placeholder="Bijv. Sanne">
-    <p class="hint">Gasten zien "Feest bij" met deze naam. Leeg: de naam van de hub.</p>
-    <div id="host-row"></div>
-    <label class="check"><input type="checkbox" id="co-on"> Er helpen mensen mee</label>
-    <p class="hint" id="co-off">Helpt iemand je op het feest? Zet dan hun namen onder die van jou op de schermen en de gastenpagina.</p>
-    <div id="co-box" hidden>
-    <div id="co-list"></div>
-    <label for="co-name">Wie helpt er mee?</label>
-    <form class="row" id="co-form"><input id="co-name" maxlength="24" placeholder="Bijv. Tim" autocomplete="off"><button class="go">Naam toevoegen</button></form>
-    <details class="more"><summary>Uitleg</summary>
-    <p class="hint">Het feest is bij jou. Wie meehelpt, staat er apart onder: in de welkomstshow en op het bedankscherm. Op de gastenpagina zien gasten aan wie ze hulp kunnen vragen.
-      Meedoen op de gastenpagina hoeft niet. Doet iemand die meehelpt daar wel mee onder dezelfde naam, dan komt de badge Hulp vanzelf achter de naam, bij berichten en in de stand. Heten meer gasten zo, dan kies je hier wie de badge krijgt.
-      Zij kunnen niet in dit dashboard: daarvoor blijft je PIN nodig.</p></details>
-    </div>
-    <p class="msg" id="co-msg"></p>
-  </section>
-  <section id="s-hub">
-    <h2><i data-icon="house"></i>Naam en PIN</h2>
-    <label for="h-name">Naam van deze hub</label>
-    <input id="h-name" maxlength="40">
-    <details class="more"><summary>PIN wijzigen</summary>
-    <label for="h-pin">Nieuwe PIN (4–12 cijfers)</label>
-    <input id="h-pin" inputmode="numeric" maxlength="12" autocomplete="new-password" type="password">
-    <label for="h-pin2">Nieuwe PIN nog een keer</label>
-    <input id="h-pin2" inputmode="numeric" maxlength="12" autocomplete="new-password" type="password">
-    </details>
-    <div class="row"><button class="go" id="h-save">Opslaan</button><button id="h-logout">Uitloggen</button></div>
-    <div class="msg" id="h-msg"></div>
-  </section>
-  <section id="s-backup">
-    <h2><i data-icon="lock"></i>Back-up</h2>
-    <p>Al je instellingen, accounts en foto's in één bestand. Zet het terug op deze of een nieuwe Hub.</p>
-    <p><b>Houd het bestand geheim:</b> met de wachtwoorden en sleutels erin kan iemand je Spotify en je lampen bedienen.</p>
-    <div class="row"><button id="bk-down">Back-up downloaden</button><button id="bk-up">Back-up terugzetten</button></div>
-    <input type="file" id="bk-file" accept=".zip,application/zip" hidden>
-    <div class="msg" id="bk-msg"></div>
-    <details class="more"><summary>Wat zit erin?</summary>
-      <p>Je instellingen, de gasten-wifi, je Spotify-accounts, de lampen en alle foto's. De PIN zit er niet in: elke Hub houdt zijn eigen PIN.</p>
     </details>
   </section>
   </div>
@@ -2243,12 +2317,12 @@ const PAGES = [
   { id: "spellen", title: "Spellen", icon: "party-popper", text: "Alle spellen en de stand",
     els: ["s-party"] },
   { id: "gasten", title: "Gasten", icon: "smartphone", text: "Berichten, foto's en wifi",
-    els: ["s-guestpage", "s-msgs", "s-photos", "s-wifi", "s-rules"] },
+    els: ["s-guestpage", "s-guests", "s-msgs", "s-photos", "s-wifi", "s-rules"] },
   { id: "sfeer", title: "Scherm & sfeer", icon: "tv", text: "Meldingen, versiering, geluid",
     els: ["s-welcome", "s-surprise", "s-screen", "s-notice", "s-decor", "s-sound", "s-lights", "s-ha"] },
   { id: "pauze", title: "Pauze & afsluiten", icon: "coffee", text: "Korte pauze en bedankscherm",
     els: ["end-live", "s-break", "s-end", "s-pb"] },
-  { id: "hub", title: "Instellingen", icon: "settings", text: "App, naam, PIN en back-up", els: ["s-phone", "s-hosts", "s-hub", "s-update", "s-backup"] },
+  { id: "hub", title: "Instellingen", icon: "settings", text: "App, naam, PIN en back-up", els: ["s-phone", "s-hub", "s-update", "s-backup", "s-hosts", "s-help"] },
 ];
 const pageOf = {};
 PAGES.forEach(pg => pg.els.forEach(id => { $(id).dataset.page = pg.id; pageOf[id] = pg.id; }));
@@ -2341,11 +2415,11 @@ const Search = (() => {
     "s-screens": "tv televisie beeldscherm koppelen offline lichte stand", "p-charts": "statistieken grafiek cijfers", "do": "snelkoppeling",
     "s-music": "bron per scherm spotify account volume liedje afspelen virtualdj dj bron inloggen koppelen", "s-jam": "wachtrij samen luisteren link qr",
     "s-party": "automatisch automodus piloot vanzelf", "s-requests": "automatisch vanzelf thema aanvragen verzoekje liedje wachtrij goedkeuren", "s-next": "kiezen poll wachtrij playlist lijst nummers", "s-skip": "overslaan volgende",
-    "s-guestpage": "qr code telefoon link meedoen", "s-msgs": "chat reactie emoji goedkeuren blokkeren", "s-photos": "camera plaatjes diashow afbeelding",
+    "s-guestpage": "qr code telefoon link meedoen", "s-guests": "stilzetten blokkeren muten verwijderen naam wijzigen hulp goedkeuren deelnemers wie", "s-msgs": "chat reactie emoji goedkeuren", "s-photos": "camera plaatjes diashow afbeelding",
     "s-wifi": "internet netwerk wachtwoord", "s-rules": "afspraken schoenen", "s-welcome": "begroeting intro start gastheer", "s-surprise": "verjaardag jarig feliciteren huwelijk trouwen jubileum geslaagd diploma baby zwanger baan huis afscheid zonnetje cadeau foto speech klaarzetten", "s-screen": "mijlpaal aantal nummers melding lyrics karaoke tekst uitlijning",
     "s-notice": "bericht omroep tekst waarschuwing", "s-decor": "thema versiering feestdag kerst sinterklaas halloween carnaval koningsdag verjaardag sneeuw vuurwerk haard aftellen", "s-sound": "audio volume hard zacht stil muziekje",
     "s-lights": "hue licht verlichting kleur", "s-ha": "automatisering yaml events slim huis", "s-break": "pauzeren eten", "s-end": "stoppen einde slotscherm bedanken klaar",
-    "s-pb": "pauze rust automatisch", "s-phone": "app installeren android iphone apk", "s-hosts": "hulp helper badge gastheer cohost", "s-hub": "pincode wachtwoord beveiliging inloggen hernoemen",
+    "s-pb": "pauze rust automatisch", "s-phone": "app installeren android iphone apk", "s-hosts": "hulp helper badge gastheer cohost co-host medehost jarig verjaardag dj", "s-help": "pincode goedkeuren meehelpen qr code link", "s-hub": "pincode wachtwoord beveiliging inloggen hernoemen",
     "s-update": "versie bijwerken nieuw vernieuwen", "s-backup": "reservekopie herstellen exporteren bewaren",
     quiz: "raden titel", year: "raden jaartal", buzz: "buzzer drukken snelste", trivia: "vragen kennis quiz", tek: "tekening schetsen", wod: "truth dare opdracht", rad: "draaien wiel prijs",
     race: "slee cadeau", pijl: "oud nieuw raket", bingo: "kaart", nooit: "drinken stelling" };
@@ -2810,6 +2884,20 @@ const TV = (() => {
     return `<div style="background:radial-gradient(70% 90% at 12% 10%, color-mix(in oklab, ${ks[0]} 42%, #0a100b), transparent 75%), radial-gradient(60% 80% at 92% 95%, color-mix(in oklab, ${ks[1]} 34%, #0a100b), transparent 75%), #0a100b"><svg class="sky" viewBox="0 0 160 90">${spat}${[[12, 60, .9], [30, 82, 1.200], [144, 74, 1.100], [128, 96, .8], [20, 112, 1]].map(([x, y, m], i) => `<g class="op" style="animation-delay:-${i * 1.300}s"><g transform="translate(${x} ${y}) scale(${m})">${D(ks[i % 4])}</g></g>`).join("")}</svg>
       <div class="sv${foto ? " met" : ""}"><small>${esc(kop)}</small><b class="${name.length > (foto ? 8 : 12) ? "long" : ""}">${esc(name)}</b><span>${Icon.rich(val("sv-text"))}</span></div>${foto ? `<img class="svf" src="${esc(foto)}" alt="">` : ""}</div>`;
   }
+  /** A message of everybody on the list in turn, with their badges; whoever's role was just tapped comes first. */
+  let wie = 0, tik = 0;
+  function team() {
+    const pa = (state && state.party) || {}, h = pa.host_star, NR = { hulp: 1, "mede-host": 3, jarig: 4, dj: 8 }, tel = l => l.reduce((n, x) => n + (NR[x] || 0), 0);
+    const l = [...(h ? [{ name: h.name, color: h.color, star: 2 + tel(pa.host_roles || []) }] : []), ...(pa.people || []).filter(c => !c.off || c.roles.length > 1).map(c => ({ name: c.name, color: c.color, star: tel(c.off ? c.roles.slice(1) : c.roles) }))];
+    const c = l.length ? l[wie % l.length] : { name: "Sanne", color: "#a1cca5", star: 2 }, x = c.star;
+    const text = x & 4 ? "Dank jullie wel, wat een feest!" : x & 8 ? "Verzoekjes zijn welkom" : (x & 3) === 2 ? "Leuk dat jullie er zijn!" : "Vragen? Kom gerust naar me toe";
+    const cs = ["#ff9db0", "#fff", "#ffd166", "#a1cca5"], conf = x & 4 ? `<svg class="sky" viewBox="0 0 160 90">${[...Array(34)].map((_, i) => { const a = (i * 61 + 9) % 158, b = (i * 37 + 22) % 88; return `<path d="M${a} ${b}h2.200v1.300h-2.200z" fill="${cs[i % 4]}" transform="rotate(${i * 40} ${a} ${b})"/>`; }).join("")}</svg>` : "";
+    return song({ front: conf }).replace(/<div class="isl">.*?<\/b><\/div>/s, () => `<div class="bubbel team"><i style="background:${c.color}">${esc([...c.name][0].toUpperCase())}</i><div><b>${esc(c.name)}${Icon.rollen(x, true)}</b><span>${text}</span></div></div>`);
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("#s-hosts [data-r]"), pa = (state && state.party) || {};
+    if (b) tik = Date.now(), wie = Math.max(0, [...(pa.host_star ? [pa.host_star] : []), ...(pa.people || []).filter(c => !c.off || c.roles.length > 1)].findIndex(c => c.name === b.dataset.n));
+  });
   const DRAW = {
     song: () => song({ n: +$("p-upnext").value, lyrics: on("p-lyrics"), karaoke: on("p-karaoke"), clean: on("p-clean") }),
     notice: () => { const st = $("n-style").value, tx = val("n-text") || "De pizza's zijn er!", plain = Icon.plain(tx), row = `<div>${`${esc(plain.replace(/:[a-z0-9-]+:/g, "").trim().slice(0, 60).toUpperCase())} `.repeat(6)}</div>`;
@@ -2817,7 +2905,7 @@ const TV = (() => {
     break: () => root(`<div class="mid"><h6>${Icon.svg("coffee")}<span style="all:unset">${Icon.rich(val("b-title") || "Pauze")}</span></h6><b class="clock">${esc(String(+$("b-min").value || 0))}:00</b><div class="line"></div><span>De muziek gaat zo weer verder</span></div>`),
     pb: () => root(`<div class="lp"></div><div class="stop"><small>Party Break</small><b class="${val("g-title").length > 24 ? "long" : ""}">${Icon.rich(val("g-title") || "We zijn zo terug")}</b>${val("g-text") ? `<span>${Icon.rich(val("g-text"))}</span>` : ""}${$("g-resume").value ? `<span class="om">Feest gaat verder om</span><span class="uur">${esc($("g-resume").value)}</span>` : ""}</div>
       <div class="cijfers"><div><b>87</b>nummers gespeeld</div><div><b>18</b>gasten tegelijk</div><div><b>412</b>emoji's verstuurd</div><div><b>23</b>berichten</div></div>`),
-    decor, welcome, surprise,
+    decor, welcome, surprise, team,
     src: () => `<div>${[...$("src-rows").querySelectorAll("select")].slice(0, 6).map(x => { const k = x.value || (document.querySelector("#src [name=src]:checked") || {}).value || "spotify"; return [k, esc(x.dataset.name), { virtualdj: "#3a1a1c", juicewrld: "#2a1c44" }[k] || "#17321f"]; }).map(([k, n, c]) => `<div><div class="s" style="background:radial-gradient(90% 120% at 20% 0, ${c}, #0a0f0b)">${Icon.svg("logo-" + k)}</div><p>${n}</p></div>`).join("")}</div>`,
     msgs: () => song({ lyrics: true }).replace(/<div class="isl">.*?<\/b><\/div>/s, `<div class="bubbel"><i>L</i><div><b>Lisa</b><span>Zet hem harder, wat een nummer!</span></div></div>`),
     photos: () => root(`<svg class="foto" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><path fill="#1b2140" d="M0 0h160v90H0z"/>${[[34, "#f07fb8", 16], [70, "#ffd166", 4], [100, "#8ec5ff", -6], [132, "#f7a35c", -18]].map(([x, c, d]) => `<path d="M${x} 0l${d - 22} 90h44z" fill="${c}" opacity=".2"/><circle cx="${x}" cy="2" r="3" fill="${c}"/>`).join("")}<path d="M0 90V62${[10, 27, 45, 62, 80, 97, 115, 132, 150].map((x, i) => { const y = 58 + i * 5 % 9; return `L${x - 7} ${y + 9}q1-4 4-5a5 5.500 0 1 1 6 0q3 1 4 5`; }).join("")}L160 64V90z" fill="#0b0e1c"/><path d="M36 68L30 46M54 68L60 44M106 68L101 45M124 68L131 47" stroke="#0b0e1c" stroke-width="3.400" stroke-linecap="round"/></svg><div class="bijfoto"><b>Wat een avond!</b><span>Foto van Mila</span></div>`),
@@ -2833,6 +2921,10 @@ const TV = (() => {
     });
   }
   ["input", "change", "click"].forEach(t => document.addEventListener(t, () => setTimeout(paint)));
+  if (motion) setInterval(() => {
+    const el = document.querySelector('.tv[data-tv="team"]');
+    if (el.offsetParent !== null && !document.hidden && Date.now() - tik > 5000) { wie++; paint(); }
+  }, 3600);
   if (motion) setInterval(() => {   // the welcome show goes through its slides
     const el = document.querySelector('.tv[data-tv="welcome"]'), sl = [...el.children];
     if (el.offsetParent === null || document.hidden || sl.length < 2) return;
@@ -3337,6 +3429,7 @@ function renderParty() {
     if (on && !el.classList.contains("on") && startedHere) { startedHere = false; setTimeout(() => $("s-party").scrollIntoView({ block: "start" }), 50); }
     el.classList.toggle("on", on);
   }
+  for (const a of [$("naar-gast"), $("do-gast")]) { const aan = Object.values(GAMES).some(g => pa[g[2]]); a.classList.toggle("speel", aan); a.lastElementChild.textContent = aan ? "Speel mee" : "Gastenpagina"; a.setAttribute("aria-label", aan ? "Speel mee op de gastenpagina" : "Naar de gastenpagina"); }
   $("q-toggle").textContent = pa.quiz_on ? "Stoppen" : "Starten";
   $("q-toggle").className = pa.quiz_on ? "bad" : "go";
   $("yr-toggle").textContent = pa.year_on ? "Stoppen" : "Starten";
@@ -3522,6 +3615,7 @@ function renderParty() {
 
   Wait.render(pa);
   Hosts.render(pa);
+  Guests.render(pa);
 
   const sc = pa.scores || [], raced = sc.some(s => s.race), flew = sc.some(s => s.pijl);
   $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>PubQuiz</th><th>Durf</th><th>Teken</th>${raced ? "<th>Race</th>" : ""}${flew ? "<th>Vuurpijl</th>" : ""}<th>Totaal</th></tr>` +
@@ -4483,6 +4577,8 @@ const Wait = (() => {
     const items = [
       ...[...(pa.dj_msgs || [])].sort((a, b) => b.urgent - a.urgent).map(m => ({ kind: "dj", id: m.id, icon: "headphones", urgent: m.urgent, blink: m.urgent && !m.by.length, label: m.urgent ? "Dringend van de DJ" : "Bericht van de DJ",
         html: `${Icon.rich(m.text)}${m.by.length ? `<br><small>${esc(m.by.join(" en "))} ${m.by.length > 1 ? "komen" : "komt"} eraan</small>` : ""}`, yes: "Oké", no: "Nu niet" })),
+      ...(pa.claims || []).map(c => ({ kind: "claim", id: c.key, icon: "users", label: { host: "Naam van de host", jarig: "Jarig", dj: "DJ" }[c.what] || "Hulp",
+        html: `Is telefoon <b>${c.code}</b> van <b>${esc(c.name)}</b>?<br><small>De code staat op die telefoon.</small>`, yes: "Ja", no: "Nee" })),
       ...(pa.reqs || []).map(r => ({ kind: "request", id: r.id, icon: "list-music", label: "Verzoeknummer",
         html: `<b>${esc(r.title)}</b> <small>${esc(r.artist)}</small><br><small>van ${esc(r.name)}</small>`, yes: dj ? "Straks" : "In de wachtrij", no: "Nee" })),
       ...(pa.msgs || []).map(m => ({ kind: "message", id: m.id, icon: m.photo ? "" : "message-square-text", photo: m.photo, label: m.photo ? "Foto" : "Bericht",
@@ -4508,7 +4604,7 @@ const Wait = (() => {
     const ok = b.dataset.ok === "1";
     try {
       await api(b.dataset.kind, { id: b.dataset.id, ok });
-      msg("wait-msg", b.dataset.kind === "dj" ? "De DJ ziet je antwoord." : !ok ? "" : b.dataset.kind === "message" ? "Komt zo op het scherm." :
+      msg("wait-msg", b.dataset.kind === "dj" ? "De DJ ziet je antwoord." : b.dataset.kind === "claim" ? (ok ? "Gekoppeld. Die telefoon heeft nu de naam en de badge." : "Die telefoon krijgt de naam niet.") : !ok ? "" : b.dataset.kind === "message" ? "Komt zo op het scherm." :
         djOn(state) ? "Staat op de DJ-pagina bij Straks draaien." : "Staat in de wachtrij.");
     } catch (err) { msg("wait-msg", err.message, true); }
     refresh();
@@ -4672,6 +4768,8 @@ const Tour = (() => {
         <li><b>Stand van de avond</b> zet de winnaar groot in beeld.</li></ul>` },
     { el: "s-guestpage", title: "Gastenpagina", icon: "smartphone",
       text: `<p>Hier doen je gasten alles: spelen, stemmen, nummers aanvragen en berichten sturen. Ze scannen de QR-code, hier of op het scherm. Een app is niet nodig, wel dezelfde wifi als de Hub.</p>` },
+    { el: "s-guests", title: "Gastenlijst", icon: "users",
+      text: `<p>Iedereen die meedoet, met punten en wat ze stuurden. Stuurt iemand vervelende dingen, dan zet je die gast met één tik stil.</p>` },
     { el: "s-msgs", title: "Berichten en foto's", icon: "message-square-text",
       text: `<p>Gasten sturen een berichtje, met een foto als ze willen. Jij keurt ze goed, of je laat ze meteen door.</p>
         <p style="margin-top:8px">Foto's komen in het fotoalbum. Bij <b>Foto's en slideshow</b> laat je ze op de schermen zien.</p>` },
@@ -4702,7 +4800,7 @@ const Tour = (() => {
     { el: "s-phone", title: "De Hub op je telefoon", icon: "smartphone",
       text: `<p>Open dit dashboard ook op je telefoon, met dezelfde PIN. Op Android is er een app die een melding geeft bij elk verzoek, bericht en elke foto.</p>` },
     { el: "s-hosts", title: "Host en wie er meehelpt", icon: "users",
-      text: `<p>Zet hier je naam en die van je helpers. Gasten zien dan aan wie ze hulp kunnen vragen.</p>` },
+      text: `<p>Zet hier je naam en die van je helpers, de jarige en de DJ. Gasten zien dan aan wie ze hulp kunnen vragen.</p>` },
     { el: "s-update", title: "Updates en back-up", icon: "download",
       text: `<p>Lees hier terug wat er nieuw is. Met <b>Back-up</b> bewaar je al je instellingen en foto's in één bestand.</p>` },
     { el: "tour-open", title: "Klaar", icon: "circle-check",
@@ -4877,44 +4975,166 @@ $("h-host").onchange = async () => {
 /** Helpers: a list that saves itself. Which guest gets the badge is pointed out here (hub/sp_hosts.py). */
 const Hosts = {
   key: "",
+  renderPage(pa) {
+    const pin = pa.help_pin || "", url = String(state.guest || "").replace(/\/gast$/, "/hulp");
+    if (document.activeElement !== $("hp-pin")) $("hp-pin").value = pin;
+    $("hp-on").hidden = !pin;
+    const hulp = !!pa.cohosts_on && (pa.cohosts || []).length > 0;
+    $("hp-box").hidden = !hulp;
+    $("hp-wacht").hidden = hulp;
+    if (pin && $("hp-link").getAttribute("href") !== url) { $("hp-link").href = url; $("hp-link").textContent = url.replace(/^https?:\/\//, ""); Qr.paint($("hp-qr"), url); }
+  },
+  async pin(pin, done) {
+    try { state.party = await api("help-pin", { pin }); $("hp-pin").blur(); this.renderPage(state.party); msg("hp-msg", done); } catch (e) { msg("hp-msg", e.message, true); }
+  },
   render(pa) {
-    const l = pa.cohosts || [], key = JSON.stringify([l, pa.cohosts_on, pa.host_star]);
+    this.renderPage(pa);
+    const l = pa.people || [], h = pa.host_star, key = JSON.stringify([l, pa.cohosts_on, h, pa.host_roles]);
     if (key === this.key) return;
     this.key = key;
+    const NAMES = { hulp: "Hulp", "mede-host": "Mede-host", jarig: "Jarig", dj: "DJ" };
+    const chips = (name, on, all) => all.map(r => `<button type="button" data-r="${r}" data-n="${esc(name)}" aria-pressed="${on.includes(r)}">${Icon.svg("rol-" + r)}${NAMES[r]}</button>`).join("");
+    const tel = c => c.linked ? `Gekoppeld · <button type="button" class="los" data-loose="${c.id}">Ontkoppelen</button>` : "Geen telefoon gekoppeld";
+    const ask = c => c.maybe.map(m => `<div class="cohost vraag"><div><b>Is telefoon ${m.code} van ${esc(c.name)}?</b><small>De code staat op die telefoon.</small></div>
+          <div class="acts"><button class="go" data-claim="${esc(m.key)}" data-ok="1">Ja</button><button data-claim="${esc(m.key)}">Nee</button></div></div>`).join("");
+    $("host-i").textContent = h ? [...h.name][0].toUpperCase() : "?";
+    $("host-tel").innerHTML = h ? tel(h) : "Gasten zien nu de naam van de Hub.";
+    $("host-chips").innerHTML = h ? st(2) + chips(h.name, pa.host_roles, ["jarig", "dj"]) : "";
+    $("host-vraag").innerHTML = h ? ask(h) : "";
+    $("co-list").innerHTML = l.map(c => `<div class="mens${c.off ? " uit" : ""}"><i style="--c:${c.color}">${esc([...c.name][0].toUpperCase())}</i>
+      <div class="wie"><b>${esc(c.name)}</b><small>${c.off && c.roles.length === 1 ? "Doet nu niet mee" : tel(c)}</small></div>
+      <div class="rollen">${chips(c.name, c.roles, Object.keys(NAMES))}</div><button type="button" class="weg-x" data-weg="${esc(c.name)}" aria-label="${esc(c.name)} weghalen">${Icon.svg("x")}</button></div>` + ask(c)).join("");
+    TV.paint();
+    $("co-switch").hidden = !(pa.cohosts || []).length;
     $("co-on").checked = !!pa.cohosts_on;
-    $("co-box").hidden = !pa.cohosts_on;
-    $("co-off").hidden = !!pa.cohosts_on;
-    const row = (c, what) => {
-      const n = esc(c.name), many = c.maybe.length > 1;
-      // The badge comes with being a helper. Only when the Hub can't tell which guest it is, the host picks.
-      const give = many ? c.maybe.map(m => `<button data-star="${c.id}" data-key="${esc(m.key)}">${m.pts} punten</button>`).join("")
-        : c.star ? "" : `<button data-star="${c.id}" data-key="${c.maybe.length ? esc(c.maybe[0].key) : "auto"}">Geef badge</button>`;
-      const say = many ? `${c.maybe.length} gasten heten ${n}. Wie krijgt de badge? Kies op punten.`
-        : c.linked ? "Doet ook mee op de gastenpagina" : c.star ? "" : `${what === "Host" ? "Host" : "Helpt mee"}, zonder badge`;
-      return `<div class="cohost${what === "Host" ? " gold" : ""}"><i style="--c:${c.color}">${esc([...c.name][0].toUpperCase())}</i><div><b>${n}${c.star ? `<span class="rol">${what === "Host" ? "Host" : "Hulp"}</span>` : ""}</b>${say ? `<small>${say}</small>` : ""}</div>
-        <div class="acts">${c.star && !many ? `<button data-star="${c.id}" data-key="">Badge weg</button>` : give}${what === "Host" ? "" : `<button data-del="${c.id}" aria-label="${n} weghalen">${Icon.svg("x")}</button>`}</div></div>`;
-    };
-    $("host-row").innerHTML = pa.host_star ? row(pa.host_star, "Host") : "";
-    $("co-list").innerHTML = l.map(c => row(c, "Helpt mee")).join("");
-    $("co-form").hidden = l.length >= 4;
   },
-  async send(body, done) {
-    try { state.party = await api("cohosts", body); this.render(state.party); msg("co-msg", done); } catch (e) { msg("co-msg", e.message, true); }
+  async send(body, done, what = "cohosts") {
+    try { state.party = await api(what, body); this.render(state.party); msg("co-msg", done); return true; } catch (e) { msg("co-msg", e.message, true); return false; }
   },
 };
-$("co-on").onchange = () => Hosts.send({ on: $("co-on").checked }, $("co-on").checked ? "Staat aan. Typ wie er meehelpt." : "Staat uit. De namen blijven bewaard.");
+const st = v => Icon.rollen(v, true);   // the badges behind a name; see sp_hosts.stars
+/** The guest list (hub/sp_guests.py): who joined, and what the host decides about one guest. */
+/*gastenlijst*/
+/** How the guest list looks, here and on the helpers' page (the Hub copies this block into help.html). */
+const Lijst = {
+  ago: s => s < 0 ? "Niet meer hier" : s < 3600 ? `${Math.max(1, Math.round(s / 60))} min geleden hier` : s < 86400 ? `${Math.round(s / 3600)} uur geleden hier` : "Eerder hier",
+  SOORT: { alle: ["Alle", () => true], hier: ["Nu hier", g => g.here], rol: ["Met badge", g => g.star], stil: ["Stil", g => g.mute] },
+  /** The filters, each with how many there are; one that fits nobody is left out. */
+  filters(l, f) {
+    return l.length < 2 ? "" : Object.entries(this.SOORT).map(([k, [name, ok]]) => [k, name, l.filter(ok).length]).filter(([k, , n]) => n || k === f)
+      .map(([k, name, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === f}">${name}<small>${n}</small></button>`).join("");
+  },
+  row(g, acts, more = "") {
+    const n = esc(g.name), num = (ic, k, een, meer) => k ? `<span title="${k} ${k === 1 ? een : meer}">${Icon.svg(ic)}${k}<i class="lees"> ${k === 1 ? een : meer}</i></span>` : "";
+    const did = num("trophy", g.pts, "punt", "punten") + num("message-square-text", g.msgs, "bericht", "berichten") + num("images", g.photos, "foto", "foto's") + num("list-music", g.reqs, "verzoek", "verzoeken");
+    return `<div class="cohost gast${g.mute ? " stil" : ""}${g.here ? "" : " weg"}" data-key="${esc(g.key)}"><i class="${g.here ? "hier" : ""}">${esc([...g.name][0].toUpperCase())}</i>
+      <div><b><span>${n}</span>${Icon.rollen(g.star, true)}${g.mute ? `<span class="rol uit">Stil${g.left ? ` · nog ${Math.ceil(g.left / 60)} min` : ""}</span>` : ""}</b>${did || !g.here ? `<small class="did">${g.here ? "" : `<span>${this.ago(g.ago)}</span>`}${did}</small>` : ""}</div>
+      <div class="acts">${acts(g, n)}</div>${more}</div>`;
+  },
+  mute: (g, n) => (g.star & 3) === 2 ? "" : `<button class="demp${g.mute ? " go" : ""}" data-do="mute" data-on="${g.mute ? 0 : 1}" title="${g.mute ? "Weer aanzetten" : "Stilzetten"}" aria-label="${n} ${g.mute ? "weer aanzetten" : "stilzetten"}">${Icon.svg(g.mute ? "volume-2" : "volume-x")}<span>${g.mute ? "Weer aan" : "Stilzetten"}</span></button>`,
+  /** Under a guest who is about to be muted: for how long. */
+  hoelang: () => `<div class="wijzig"><b>Hoelang stil?</b><div class="rollen">${[[10, "10 minuten"], [30, "30 minuten"], [60, "1 uur"], [0, "Zonder eindtijd"]].map(([m, t]) => `<button type="button" data-min="${m}">${t}</button>`).join("")}</div><form class="zelf"><label>Of zelf kiezen, in minuten<input name="mins" type="number" inputmode="numeric" min="1" max="720" step="1" required autocomplete="off" placeholder="Bijvoorbeeld 20"></label><button class="go">Stilzetten</button></form></div>`,
+  /** Everybody in groups, or only who fits the filter and the search. */
+  html(l, f, q, acts, more = () => "", max = 1e3) {
+    const rol = g => g.vast ?? g.star;   // vast: the guest being changed keeps its place
+    const fits = l.filter(g => this.SOORT[f][1](g) && g.name.toLowerCase().includes(q)), groups = f !== "alle" || q ? [["", fits]]
+      : [["Met een badge", fits.filter(rol)], ["Nu hier", fits.filter(g => !rol(g) && g.here)], ["Niet meer hier", fits.filter(g => !rol(g) && !g.here)]].filter(([, x]) => x.length);
+    let left = max;
+    return groups.map(([h, x]) => { const part = x.slice(0, left); left -= part.length; return part.length ? (h && groups.length > 1 ? `<h4>${h} <small>${x.length}</small></h4>` : "") + part.map(g => this.row(g, acts, more(g))).join("") : ""; }).join("");
+  },
+};
+/*einde*/
+/** The guest list (hub/sp_guests.py): who joined, and what the host decides about one guest. */
+const Guests = {
+  key: "", all: false, edit: "", stil: false, f: "alle", list: [],   // edit: the guest that is open; stil: to choose for how long
+  render(pa) {
+    this.list = pa.guests || [];
+    $("gl-check").checked = !!pa.names_check;
+    if (this.edit) return;   // a guest is open: the list waits
+    this.draw();
+  },
+  draw() {
+    const l = this.list.map(g => g.key === this.edit ? { ...g, vast: this.vast } : g), q = $("gl-q").value.trim().toLowerCase(), n = l.length;
+    const acts = (g, nm) => `<button data-do="edit" class="${this.edit === g.key && !this.stil ? "open" : ""}" aria-expanded="${this.edit === g.key && !this.stil}" aria-label="${nm} wijzigen" title="Naam en rol wijzigen">${Icon.svg("pencil")}</button>` + Lijst.mute(g, nm);
+    const html = Lijst.html(l, this.f, q, acts, g => this.edit === g.key ? this.stil ? Lijst.hoelang() : this.panel(g) : "", this.all || q ? 1e3 : 10);
+    $("gl-lead").hidden = !!n;
+    $("gl-q").hidden = n <= 8;
+    const key = JSON.stringify([html, n, this.all]);
+    if (key === this.key) return;
+    this.key = key;
+    $("gl-f").innerHTML = Lijst.filters(l, this.f);
+    $("gl-list").innerHTML = html || (n ? `<p class="hint">${q ? "Geen gast met die naam." : "Niemand."}</p>` : "");
+    const total = l.filter(Lijst.SOORT[this.f][1]).length;
+    $("gl-all").hidden = !!q || total <= 10;
+    $("gl-all").textContent = this.all ? "Minder tonen" : `Alle ${total} tonen`;
+  },
+  /** Under a guest whose pencil was tapped: another name, and what they are at this party. */
+  panel(g) {
+    const on = [["", "hulp", "", "mede-host"][g.star & 3], g.star & 4 && "jarig", g.star & 8 && "dj"].filter(Boolean), NAMES = { hulp: "Hulp", "mede-host": "Mede-host", jarig: "Jarig", dj: "DJ" };
+    return `<div class="wijzig"><form><label>Naam<input maxlength="24" autocomplete="off" value="${esc(g.name)}"></label><button class="go">Opslaan</button></form>
+      <div class="rollen">${Object.keys(NAMES).filter(r => (g.star & 3) !== 2 || r === "jarig" || r === "dj").map(r => `<button type="button" data-rol="${r}" data-r="${r}" aria-pressed="${on.includes(r)}">${Icon.svg("rol-" + r)}${NAMES[r]}</button>`).join("")}</div></div>`;
+  },
+  again() { this.key = ""; this.draw(); },
+  stilzetten(g, mins) { this.send({ key: g.key, mute: true, mins }, `${g.name} staat stil${mins ? ` en gaat over ${mins === 60 ? "1 uur" : mins === 1 ? "1 minuut" : mins + " minuten"} vanzelf weer aan` : ""}.`); },
+  async send(body, done, open) {
+    if (!open) this.edit = "";
+    try { state.party = await api("guest", body); this.list = state.party.guests || []; msg("gl-msg", done); Hosts.render(state.party); } catch (e) { msg("gl-msg", e.message, true); }
+    this.again();
+  },
+};
+$("gl-check").onchange = () => Guests.send({ check: $("gl-check").checked }, $("gl-check").checked ? "Vreemde namen worden geweigerd." : "Elke naam mag nu.");
+$("gl-q").oninput = () => Guests.again();
+$("gl-all").onclick = () => { Guests.all = !Guests.all; Guests.again(); };
+$("gl-f").onclick = ev => { const b = ev.target.closest("[data-f]"); if (b) { Guests.f = b.dataset.f; Guests.all = false; Guests.edit = ""; Guests.again(); } };
+$("gl-list").onclick = ev => {
+  const b = ev.target.closest("button"), row = b && b.closest("[data-key]"), g = row && Guests.list.find(x => x.key === row.dataset.key);
+  if (!g) return;
+  if (b.dataset.min) return Guests.stilzetten(g, +b.dataset.min);
+  if (b.dataset.do === "mute" && g.mute) return Guests.send({ key: g.key, mute: false }, `${g.name} kan weer berichten sturen.`);
+  if (b.dataset.do) {
+    const stil = b.dataset.do === "mute";
+    Guests.edit = Guests.edit === g.key && Guests.stil === stil ? "" : g.key;
+    Guests.stil = stil;
+    Guests.vast = g.star;
+    msg("gl-msg", "");
+    return Guests.again();
+  }
+  if (b.dataset.rol) {
+    const r = b.dataset.rol, on = [...row.querySelectorAll('[data-rol][aria-pressed="true"]')].map(x => x.dataset.rol), pair = ["hulp", "mede-host"];
+    Guests.send({ key: g.key, roles: on.includes(r) ? on.filter(x => x !== r) : [...on.filter(x => !(pair.includes(x) && pair.includes(r))), r] }, `Rol van ${g.name} aangepast.`, true);
+  }
+};
+$("gl-list").onsubmit = ev => {
+  ev.preventDefault();
+  const v = ev.target.querySelector("input").value.trim(), g = Guests.list.find(x => x.key === Guests.edit);
+  if (g && Guests.stil) return Guests.stilzetten(g, +v);
+  if (!g || v === g.name) { Guests.edit = ""; return Guests.again(); }
+  Guests.send({ key: g.key, name: v }, v ? `${g.name} heet nu ${v}.` : "De gast krijgt de eigen naam terug.");
+};
+$("co-on").onchange = () => Hosts.send({ on: $("co-on").checked }, $("co-on").checked ? "Staat aan." : "Staat uit. De namen blijven bewaard.");
+$("hp-form").onsubmit = ev => {
+  ev.preventDefault();
+  const pin = $("hp-pin").value.trim();
+  Hosts.pin(pin, pin ? "Opgeslagen. Geef de pincode aan je hulp." : "De hulppagina staat uit.");
+};
+$("hp-off").onclick = () => { $("hp-pin").value = ""; Hosts.pin("", "De hulppagina staat uit. Wie hem open had, kan niets meer doen."); };
 $("co-form").onsubmit = async ev => {
   ev.preventDefault();
   const n = $("co-name").value.trim();
-  await Hosts.send({ add: n }, `${n} helpt nu mee.`);
-  if ((state.party.cohosts || []).some(c => c.name === n)) $("co-name").value = "";
+  if (await Hosts.send({ person: n, roles: [$("co-role").value], more: true }, `${n} staat erbij.`)) $("co-name").value = "";
 };
-$("host-row").onclick = $("co-list").onclick = ev => {
-  const b = ev.target.closest("button");
-  if (!b) return;
-  if (b.dataset.del) Hosts.send({ del: b.dataset.del }, "Weggehaald.");
-  else Hosts.send({ star: b.dataset.star, key: b.dataset.key }, b.dataset.key ? "Badge gegeven." : "Badge weggehaald.");
-};
+$("s-hosts").addEventListener("click", ev => {
+  const b = ev.target.closest("button"), d = b && b.dataset;
+  if (!d) return;
+  if (d.r) {   // a role on or off; Hulp and Mede-host take each other's place
+    const on = [...b.parentElement.querySelectorAll('[data-r][aria-pressed="true"]')].map(x => x.dataset.r), pair = ["hulp", "mede-host"];
+    const roles = on.includes(d.r) ? on.filter(r => r !== d.r) : [...on.filter(r => !(pair.includes(r) && pair.includes(d.r))), d.r];
+    if (!roles.length && b.closest("#co-list")) return msg("co-msg", `Kies minstens één rol, of haal ${d.n} weg met het kruisje.`, true);
+    Hosts.send({ person: d.n, roles }, "");
+  } else if (d.weg) Hosts.send({ person: d.weg, roles: [] }, `${d.weg} is van de lijst.`);
+  else if (d.loose) Hosts.send({ loose: d.loose }, "Ontkoppeld. De naam blijft beschermd.");
+  else if (d.claim) Hosts.send({ id: d.claim, ok: !!d.ok }, d.ok ? "Gekoppeld." : "Die telefoon krijgt de naam niet.", "claim");
+});
 
 $("h-save").onclick = async () => {
   try {

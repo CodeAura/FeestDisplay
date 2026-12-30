@@ -5,7 +5,14 @@ const GLYPH = (() => {
   const vol = d => `<path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="${d}"/>`;
   const rond = "M12 1.8a10.2 10.2 0 1 0 0 20.4a10.2 10.2 0 1 0 0-20.4Z";
   const ster = vol("M12 3.2l2.6 5.7 6.2.7-4.6 4.2 1.3 6.1L12 16.8l-5.5 3.1 1.3-6.1L3.2 9.6l6.2-.7Z");
+  // The badges behind a name (Icon.rollen): a crown, two people, a hand, a cake and a record.
+  const kroon = vol("M3.6 7.6l4.600 3.700L12 4.600l3.800 6.700 4.600-3.700-1.700 9.200H5.300Z") + l("M5.600 20.600h12.800", 2.600);
+  const mede = `<circle cx="8.600" cy="7.800" r="4.200" fill="currentColor" stroke="none"/>` + f("M1.200 20.600c0-4.600 3-7.200 7.400-7.200s7.400 2.600 7.400 7.200Z") + l("M15.800 4.600a3.600 3.600 0 0 1 0 6.600M18.800 14.400c1.800 1 2.800 2.800 2.900 5", 2.400);
+  const taart = f("M12 .6c1.500 1.600 2.200 2.500 2.200 3.500a2.200 2.200 0 0 1-4.400 0c0-1 .7-1.900 2.200-3.500Z") + l("M12 7.600v2", 2.800) + f("M5.400 9.200h13.200a3.200 3.200 0 0 1 3.200 3.200v7.800a2 2 0 0 1-2 2H4.200a2 2 0 0 1-2-2v-7.800a3.200 3.200 0 0 1 3.200-3.200ZM2.200 14.200v2.300c1.700 0 1.700 1.400 3.300 1.400s1.600-1.400 3.250-1.400 1.600 1.400 3.250 1.400 1.600-1.400 3.250-1.400 1.600 1.400 3.250 1.400 1.600-1.400 3.300-1.400v-2.300c-1.700 0-1.700 1.400-3.300 1.400s-1.600-1.400-3.250-1.400-1.600 1.400-3.250 1.400-1.600-1.400-3.250-1.400-1.600 1.400-3.250 1.400-1.600-1.400-3.300-1.400Z");
+  const plaat = f("M12 1.800a10.200 10.200 0 1 0 0 20.400a10.200 10.200 0 1 0 0-20.400ZM12 9.200a2.800 2.800 0 1 1 0 5.600a2.800 2.800 0 1 1 0-5.600ZM12 4.300a7.700 7.700 0 0 0-7.700 7.700h1.900a5.800 5.800 0 0 1 5.800-5.800ZM12 19.700a7.700 7.700 0 0 0 7.700-7.700h-1.900a5.800 5.800 0 0 1-5.800 5.800Z");
   return {
+    "volume-x": vol("M3.4 9.400h3.800L12 5.200v13.600l-4.800-4.200H3.400Z") + l("M16.200 9.200l5.200 5.600M21.400 9.200l-5.200 5.600", 2.600),
+    "rol-host": kroon, "rol-mede-host": mede, "rol-jarig": taart, "rol-dj": plaat,
     "mic-vocal": `<rect x="7.8" y="1.8" width="8.4" height="13" rx="4.2" fill="currentColor" stroke="none"/>` + l("M4.6 11.5a7.4 7.4 0 0 0 14.8 0M12 19v2.6", 2.6),
     automodus: l("M3.4 10.6A8.800 8.800 0 0 1 19 6.700M20.600 13.400A8.800 8.800 0 0 1 5 17.300", 2.5) + vol("M20.600 3.600v4.600H16ZM3.400 20.400v-4.600H8Z") + vol("M10.400 9.300l4.600 2.700-4.600 2.700Z"),
     rocket: f("M12 1.2c3.300 2.500 4.600 5.900 4.600 9.500V17H7.400v-6.300c0-3.600 1.300-7 4.600-9.500ZM12 7a2 2 0 1 0 0 4a2 2 0 1 0 0-4Z") + vol("M5.800 12.500 3.200 18.500l2.600-.8ZM18.200 12.500l2.600 6-2.600-.8Z") + l("M12 19.300v2.700", 2.800),
@@ -69,8 +76,10 @@ const GLYPH = (() => {
     x: l("M5.5 5.5l13 13M18.5 5.5l-13 13", 3.2), check: l("M4 12.5l5.300 5.2L20 6.5", 3.2)
   };
 })();
-GLYPH["circle-help"] = GLYPH["help-circle"] = GLYPH["circle-question-mark"]; GLYPH.image = GLYPH.images; GLYPH["message-square"] = GLYPH["message-square-text"];
+GLYPH["rol-hulp"] = GLYPH.hand; GLYPH["circle-help"] = GLYPH["help-circle"] = GLYPH["circle-question-mark"]; GLYPH.image = GLYPH.images; GLYPH["message-square"] = GLYPH["message-square-text"];
 { const oud = Icon.svg.bind(Icon), nieuw = (n, c = "") => GLYPH[n] ? `<svg class="ic${c ? " " + c : ""}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${GLYPH[n]}</svg>` : oud(n, c).replace('stroke-width="2"', 'stroke-width="2.6"'), was = new Map(); const t = document.createElement("div");
   for (const n of Object.keys(GLYPH)) { t.innerHTML = oud(n); if (t.firstChild) was.set(t.firstChild.innerHTML, n); }
   Icon.fill = (root = document) => root.querySelectorAll("i[data-icon]").forEach(e => { e.outerHTML = nieuw(e.dataset.icon, e.className); });
   Icon.svg = nieuw; Icon.solid = () => document.querySelectorAll("svg.ic").forEach(e => { const n = was.get(e.innerHTML); if (n) { e.innerHTML = GLYPH[n]; ["stroke", "stroke-width"].forEach(a => e.removeAttribute(a)); } }); Icon.solid(); }
+/** The badges behind a name, by number (sp_hosts.stars). The word is in the CSS (data-r), so the name stays the name; woord: write it out. */
+Icon.rollen = (v, woord) => [["", "Hulp", "Host", "Mede-host"][v & 3], v & 4 && "Jarig", v & 8 && "DJ"].filter(Boolean).map(r => `<span class="rol ${r.toLowerCase()}"${woord ? "" : ` data-r="${r}"`}>${Icon.svg("rol-" + r.toLowerCase())}${woord ? r : ""}</span>`).join("");

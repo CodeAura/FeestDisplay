@@ -7,7 +7,7 @@
 // ?reveal=1 always plays it, ?reveal=0 never (and not in the Home Assistant card).
 "use strict";
 const Reveal = (() => {
-  const VERSION = ["6.2", "6.3"];
+  const VERSION = ["6.5", "6.6"];
   // What guests can do: a short handy thing, then an epic one, and the best last. [demo, title, line, the words of an
   // epic one: two short sentences].
   const ITEMS = [
@@ -26,6 +26,7 @@ const Reveal = (() => {
     ["juice", "juicewrld.io", "De nieuwe muziekbron van FeestDisplay"],
     ["bronnen", "Elk scherm zijn eigen bron", "De host kiest per scherm welke muziek je ziet."],
     ["automodus", "Automodus", "De spellen komen vanzelf. Op je telefoon zie je welk spel er hierna komt."],
+    ["gasten", "Meer controle over je gasten", "Aan de badge zie je wie helpt, wie jarig is en wie de DJ is."],
   ];
   // The holiday games: the big reveal at the end, on a screen that went completely dark. Only while they are there or
   // coming up (hub/sp_race.py, hub/sp_pijl.py): the race from 19 to 27 December, the rocket from 19 December to 2 January.
@@ -136,7 +137,7 @@ const Reveal = (() => {
     },
     help(gs) {
       const box = el("div", "demo help", [["Sanne", "Host", "#a1cca5"], ["Tim", "Hulp", "#e0b15c"], ["Noor", "Hulp", "#8fb8de"]].map(([n, what, c]) =>
-        `<div><i style="--c:${c}">${n[0]}</i><b>${n}</b><small><span class="rol${what === "Host" ? " host" : ""}" data-r="${what}"></span></small></div>`).join(""));
+        `<div><i style="--c:${c}">${n[0]}</i><b>${n}</b><small>${Icon.rollen(what === "Host" ? 2 : 1)}</small></div>`).join(""));
       const tl = gs.timeline()
         .from(box.children, { x: -40, opacity: 0, duration: .6, ease: "power3.out", stagger: .18 })
         .from(box.querySelectorAll("i"), { scale: 0, duration: .5, ease: "back.out(2.4)", stagger: .18 }, .2);
@@ -418,8 +419,10 @@ const Reveal = (() => {
   }
   const BRONNEN = 14.6;   // a source for every screen: glas.js
   const AUTOM = 14.5;   // the Automodus: glas.js
+  const GASTEN = 14.6;   // the guests: glas.js
   const FULL = { teken: [paint, PAINT], juice: [juice, JUICE], bronnen: [(gs, root, title, line) => Reveal.bronnen(gs, root, title, line, sparks, BRONNEN), BRONNEN],
-    automodus: [(gs, root, title, line) => Reveal.automodus(gs, root, title, line, sparks, AUTOM), AUTOM] };   // these take the whole screen instead of the stage
+    automodus: [(gs, root, title, line) => Reveal.automodus(gs, root, title, line, sparks, AUTOM), AUTOM],
+    gasten: [(gs, root, title, line) => Reveal.gasten(gs, root, title, line, sparks, GASTEN), GASTEN] };   // these take the whole screen instead of the stage
 
   /** The big reveal: everything goes black and quiet, a heartbeat, and then each holiday game crashes in.
    *  Returns [timeline, seconds]. */

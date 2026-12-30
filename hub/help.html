@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Hulp · FeestDisplay</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Feest hulp">
+<meta name="theme-color" content="#0a110b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23709775'/%3E%3Cstop offset='.5' stop-color='%23415D43'/%3E%3Cstop offset='1' stop-color='%23111D13'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='256' height='256' rx='48' fill='url(%23g)'/%3E%3Cg transform='translate(128 128) scale(0.9) translate(-131 -128)'%3E%3Cpath fill='%23FFFFFF' d='M144 21A21 21 0 0 1 144 63A23 23 0 0 0 121 86V99H142A21 21 0 0 1 142 141H121V170A65 65 0 0 1 56 235A21 21 0 0 1 56 193A23 23 0 0 0 79 170V141H62A21 21 0 0 1 62 99H79V86A65 65 0 0 1 144 21Z'/%3E%3Cpath class='px' fill='%23A1CCA5' d='M184 45A24 24 0 1 1 232 45A24 24 0 1 1 184 45Z'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/*dashboard*/
+</style>
+<style>
+  /* The page wears the dashboard's own styles (the Hub puts them in above); here only what differs. */
+  [hidden] { display: none !important; }
+  main { max-width: 860px; } main > section { margin-bottom: 16px; }
+  header .status { display: none; } #note { margin: 0 0 16px; padding: 12px 16px; border-radius: 10px; background: #3a2a16; color: #ffdca8; }
+  #wait-list .w-leeg { margin: 0; color: var(--muted); }
+  #login h2 { font-size: 20px; margin-bottom: 6px; } #login p { margin: 0 0 14px; color: var(--muted); } #login .go { width: 100%; margin-top: 14px; }
+  #uit, #terug { display: inline-flex; align-items: center; gap: 8px; flex: none; margin: 0; } #terug { margin-left: auto; } #terug.speel { background: var(--accent); color: #0c120d; } #terug .ic, #uit .ic { color: inherit; } #login .naar { display: block; margin-top: 16px; text-align: center; }
+  @media (max-width: 640px) { #side { right: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); } main { padding-top: 14px; } #uit, #terug { min-height: 44px; } #uit { width: 44px; padding: 0; justify-content: center; } #uit span { display: none; } }
+</style>
+</head>
+<body>
+<aside id="side" aria-label="Pagina's">
+  <i class="lens"></i>
+  <span class="logo"><svg viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#lg)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><path class="px" fill="#A1CCA5" d="M182 44A20 20 0 1 1 222 44A20 20 0 1 1 182 44Z"/></g></svg><span><b>FeestDisplay</b><small>Hulp</small></span></span>
+  <div id="side-pages" style="display:contents">
+    <button data-p="goedkeuren"><i data-icon="bell"></i><span>Goedkeuren</span><span class="dot" id="w-n"></span></button>
+    <button data-p="melding"><i data-icon="message-square-text"></i><span>Melding</span></button>
+    <button data-p="gasten"><i data-icon="users"></i><span>Gasten</span></button>
+  </div>
+  <div class="foot" id="foot"></div>
+</aside>
+<header>
+  <svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#lg2)"/><g transform="translate(128 128) scale(.82) translate(-131 -128)"><path fill="#fff" d="M144 25A17 17 0 0 1 144 59A27 27 0 0 0 117 86V103H142A17 17 0 0 1 142 137H117V170A61 61 0 0 1 56 231A17 17 0 0 1 56 197A27 27 0 0 0 83 170V137H62A17 17 0 0 1 62 103H83V86A61 61 0 0 1 144 25Z"/><path class="px" fill="#A1CCA5" d="M182 44A20 20 0 1 1 222 44A20 20 0 1 1 182 44Z"/></g></svg>
+  <h1><span id="page-title"></span></h1>
+  <a class="btn" id="terug" href="/gast#terug"><i data-icon="smartphone"></i><span>Gastenpagina</span></a>
+  <button id="uit" aria-label="Uitloggen"><i data-icon="lock"></i><span>Uitloggen</span></button>
+</header>
+<main>
+  <p id="note" role="status" hidden></p>
+  <section data-page="goedkeuren">
+    <h2>Wacht op goedkeuring</h2>
+    <div class="msgs" id="wait-list"></div>
+  </section>
+  <section data-page="melding">
+    <h2>Melding op het scherm</h2>
+    <div id="notice-live"></div>
+    <p>Groot in beeld, over alles heen, op alle schermen.</p>
+    <label for="n-text">Bericht</label>
+    <textarea id="n-text" maxlength="280" placeholder="Bijv. De pizza's zijn er!"></textarea>
+    <div class="row">
+      <label>Stijl<select id="n-style"><option value="info">Gewoon</option><option value="party">Feest</option><option value="alert">Belangrijk</option></select></label>
+      <label>Hoe lang<select id="n-secs"><option value="15">15 seconden</option><option value="30" selected>30 seconden</option><option value="60">1 minuut</option>
+        <option value="300">5 minuten</option><option value="0">Tot iemand hem weghaalt</option></select></label>
+    </div>
+    <div class="row"><button class="go" id="n-send">Op het scherm zetten</button></div>
+    <div class="msg" id="n-msg" role="status"></div>
+  </section>
+  <section data-page="gasten">
+    <h2>Gasten <small id="g-n"></small></h2>
+    <input id="q" type="search" placeholder="Zoek een gast" aria-label="Zoek een gast" autocomplete="off" hidden>
+    <div class="gl-f" id="g-f"></div>
+    <div id="guests"></div>
+  </section>
+</main>
+<div id="login">
+  <form>
+    <h2>Fijn dat je meehelpt</h2>
+    <p>Vul de pincode in die je van de host hebt gekregen.</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" aria-label="Pincode">
+    <button class="go">Openen</button>
+    <div class="msg" id="err" role="alert"></div>
+    <a class="naar" href="/gast#terug">Terug naar de gastenpagina</a>
+  </form>
+</div>
+<script src="/icons.js"></script>
+<script src="/symbols.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch { return ""; } };
+let pin = store("hulp.pin"), state = null, turn = 0, known = null;
+
+const TITLES = { goedkeuren: "Goedkeuren", melding: "Melding", gasten: "Gasten" };
+function setPage(p) {
+  if (!TITLES[p]) p = "goedkeuren";
+  document.querySelectorAll("[data-page]").forEach(e => e.classList.toggle("pg-on", e.dataset.page === p));
+  document.querySelectorAll("#side-pages button").forEach(b => { b.classList.toggle("on", b.dataset.p === p); b.setAttribute("aria-current", b.dataset.p === p ? "page" : "false"); });
+  $("page-title").textContent = TITLES[p];
+  if (location.hash.slice(1) !== p) history.replaceState(null, "", "#" + p);
+  scrollTo(0, 0); moveLens();
+}
+/** The pill of glass behind the page you are on, as in the dashboard. */
+function moveLens() {
+  const l = document.querySelector("#side .lens"), b = document.querySelector("#side button.on");
+  l.style.width = b.offsetWidth + "px"; l.style.height = b.offsetHeight + "px";
+  l.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
+  if (l.offsetWidth) requestAnimationFrame(() => l.classList.add("glijdt"));
+}
+new ResizeObserver(() => { document.querySelector("#side .lens").classList.remove("glijdt"); moveLens(); }).observe($("side"));
+$("side-pages").onclick = e => { const b = e.target.closest("button"); if (b) setPage(b.dataset.p); };
+addEventListener("hashchange", () => setPage(location.hash.slice(1)));
+
+function msg(id, text, bad) { $(id).textContent = text || ""; $(id).classList.toggle("err", !!bad); }
+function login(why) {
+  pin = ""; store("hulp.pin", ""); state = known = null; turn++;
+  $("note").hidden = true; $("w-n").textContent = ""; put("wait-list", ""); put("guests", ""); put("notice-live", "");
+  $("login").classList.add("open"); msg("err", why, true);
+  $("pin").value = "";
+  if (matchMedia("(hover: hover)").matches) $("pin").focus();   // on a phone the keyboard waits for a tap
+}
+function note(text) { $("note").textContent = text; $("note").hidden = !text; }
+async function call(path, body) {
+  const r = await fetch("/api/hulp" + path, { method: body ? "POST" : "GET", cache: "no-store",
+    headers: { "X-FeestDisplay-Hulp": pin, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 || r.status === 403) { login(d.error); return null; }
+  if (!r.ok) throw new Error(d.error || "Er ging iets mis.");
+  return d;
+}
+const why = e => e instanceof TypeError ? "Geen verbinding met de Hub. Zit je op hetzelfde wifi-netwerk?" : e.message;
+function show(d, mine) {
+  if (!d || mine !== turn) return;   // logged out, or not over the answer to a button pressed meanwhile
+  state = d; note(""); render();
+}
+async function refresh() {
+  if (!pin) return;
+  const mine = ++turn;
+  try { show(await call(""), mine); } catch (e) { note(why(e)); }
+}
+/** Sends it, and shows what the Hub answers. Returns whether it worked. */
+async function act(path, body, row) {
+  const off = on => row.querySelectorAll("button").forEach(b => { b.disabled = on; }), mine = ++turn;
+  off(true);
+  try { const d = await call(path, body); show(d, mine); off(false); return !!d; }
+  catch (e) { const text = why(e); await refresh(); if (pin) note(text); off(false); return false; }
+}
+/** Only touches the page when something changed, so a button never moves away under a finger for nothing. */
+function put(id, html) { if ($(id).dataset.html !== html) { $(id).dataset.html = html; $(id).innerHTML = html; } }
+const PIC = /^(\/foto\/[0-9a-f]{16}\.jpg|https:\/\/\S+|data:image\/\S+)$/;
+/*gastenlijst*/
+let soort = "alle", stil = "";   // stil: the guest to choose a time for
+function render() {
+  const s = state, all = [
+    ...s.reqs.map(r => ({ kind: "request", id: r.id, pic: r.art, icon: "list-music", label: "Verzoeknummer", html: `<b>${esc(r.title)}</b> <small>${esc(r.artist)}</small><br><small>van ${esc(r.name)}</small>`, yes: "In de wachtrij", no: "Nee" })),
+    ...s.msgs.map(m => ({ kind: "message", id: m.id, pic: m.photo ? `/foto/${m.photo}.jpg` : "", icon: "message-square-text", label: m.photo ? "Foto" : "Bericht", html: `<b>${esc(m.name)}</b>: ${Icon.rich(m.text)}`, yes: "Op het scherm", no: "Weg" }))];
+  if (known && navigator.vibrate && all.some(x => !known.has(x.id))) navigator.vibrate(60);
+  known = new Set(all.map(x => x.id));
+  document.title = (all.length ? `(${all.length}) ` : "") + "Hulp · FeestDisplay";
+  $("login").classList.remove("open");
+  $("foot").textContent = s.host ? "Feest bij " + s.host : s.hub;
+  $("w-n").textContent = all.length || "";
+  $("terug").classList.toggle("speel", s.game); $("terug").lastElementChild.textContent = s.game ? "Speel mee" : "Gastenpagina";   // a game is on
+  put("wait-list", all.map(x => `<div class="m" data-kind="${x.kind}" data-id="${esc(x.id)}">${PIC.test(x.pic || "") ? `<img class="thumb" src="${esc(x.pic)}" alt="">` : Icon.svg(x.icon)}
+    <div><span class="kind">${x.label}</span>${x.html}</div><button class="go" data-ok="1">${x.yes}</button><button data-ok="0">${x.no}</button></div>`).join("")
+    || `<p class="w-leeg">Niets te doen. ${s.dj ? "Nieuwe berichten komen hier vanzelf; de nummers kiest de DJ." : "Nieuwe berichten en verzoeknummers komen hier vanzelf."}</p>`);
+  put("notice-live", s.notice ? `<div class="live"><div><b>Staat nu op het scherm</b>${Icon.rich(s.notice.text)}</div><button class="bad" id="n-clear">Weghalen</button></div>` : "");
+  const q = $("q").value.trim().toLowerCase(), g = s.guests;
+  $("g-n").textContent = g.length || "";
+  $("q").hidden = g.length <= 8;
+  put("g-f", Lijst.filters(g, soort));
+  const typed = $("guests").querySelector("[name=mins]"), was = typed && [typed.value, document.activeElement === typed];
+  put("guests", Lijst.html(g, soort, q, (x, n) => x.star & 3 ? "" : Lijst.mute(x, n), x => x.key === stil && !x.mute ? Lijst.hoelang() : "") || `<p class="hint">${q ? "Geen gast met die naam." : g.length ? "Niemand." : "Er doet nog niemand mee."}</p>`);
+  const now = $("guests").querySelector("[name=mins]");
+  if (now && was && now !== typed) { now.value = was[0]; if (was[1]) now.focus(); }   // the list changed while a time was being typed
+}
+$("g-f").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { soort = b.dataset.f; render(); } };
+$("wait-list").onclick = e => { const b = e.target.closest("button"), r = b && b.closest(".m"); if (r) act("/answer", { kind: r.dataset.kind, id: r.dataset.id, ok: b.dataset.ok === "1" }, r); };
+$("guests").onclick = e => { const b = e.target.closest("button"), r = b && b.closest(".gast"); if (!r || b.closest("form")) return;
+  if (b.dataset.do === "mute" && b.dataset.on === "1") { stil = stil === r.dataset.key ? "" : r.dataset.key; return render(); }
+  stil = ""; act("/mute", { key: r.dataset.key, on: !!b.dataset.min, mins: +(b.dataset.min || 0) }, r); };
+$("guests").onsubmit = e => { e.preventDefault(); const r = e.target.closest(".gast"), mins = +e.target.mins.value; stil = ""; act("/mute", { key: r.dataset.key, on: true, mins }, r); };
+$("notice-live").onclick = async e => { if (e.target.closest("#n-clear") && await act("/notice-clear", {}, $("notice-live"))) msg("n-msg", "Van het scherm gehaald."); };
+$("n-send").onclick = async () => {
+  if (!$("n-text").value.trim()) { msg("n-msg", "Typ eerst een bericht.", true); return $("n-text").focus(); }
+  if (await act("/notice", { text: $("n-text").value, style: $("n-style").value, seconds: +$("n-secs").value }, $("n-send").parentElement)) { $("n-text").value = ""; msg("n-msg", "Staat op het scherm."); }
+};
+$("q").oninput = () => { if (state) render(); };
+$("uit").onclick = () => login("");
+$("login").querySelector("form").onsubmit = async e => {
+  e.preventDefault();
+  const p = $("pin").value.trim(), go = $("login").querySelector(".go");
+  if (!p || go.disabled) return $("pin").focus();
+  go.disabled = true; pin = p;
+  const mine = ++turn;
+  try { const d = await call(""); if (d) { store("hulp.pin", p); $("pin").blur(); show(d, mine); moveLens(); } }
+  catch (err) { pin = ""; msg("err", why(err), true); }
+  go.disabled = false;
+};
+Icon.fill();
+setPage(location.hash.slice(1));
+if (pin) refresh(); else login("");
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
