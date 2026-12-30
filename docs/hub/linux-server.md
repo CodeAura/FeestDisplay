@@ -54,6 +54,10 @@ Aan het eind staat het adres van het dashboard in beeld.
 | `--no-auto-update` | Geen automatische updates (zie hieronder)                  |
 | `--uninstall`  | Haalt de dienst en `/opt/feestdisplay` weg (je instellingen blijven) |
 
+### De juiste tijd
+
+Staat je server op UTC, zoals vaak bij Docker en Proxmox, dan rekent de Hub vanzelf met de Nederlandse tijd. Zo kloppen het aftellen naar het nieuwe jaar, de feestdagen en de huisregels. Woon je in een andere tijdzone? Stel die dan in op de server, of geef de container de omgevingsvariabele `TZ` mee.
+
 ### Bijwerken gaat vanzelf
 
 Het script zet ook de timer `feestdisplay-update` aan. Elke nacht rond **04:30** kijkt die op GitHub of er een nieuwere

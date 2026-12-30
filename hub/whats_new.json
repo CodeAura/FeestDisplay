@@ -1,8 +1,25 @@
 {
-  "version": "6.7.4",
-  "title": "Samen knallen",
-  "lead": "Groter, harder en mooier vuurwerk van je gasten.",
+  "version": "6.7.5",
+  "title": "Precies om middernacht",
+  "lead": "Belangrijk voor een Hub op een server: werk bij voor het aftellen begint.",
   "releases": [
+    {
+      "version": "6.7.5",
+      "items": [
+        [
+          "hourglass",
+          "Aftellen op de juiste tijd",
+          "Een Hub op een server liep soms een uur achter, waardoor het aftellen pas om 01:00 begon. Nu is het gewoon middernacht.",
+          "sfeer"
+        ],
+        [
+          "timer",
+          "Feestdagen en huisregels op tijd",
+          "Ook de decoratie, huisregels en verrassingen volgen op zo'n server nu de Nederlandse tijd.",
+          "hub"
+        ]
+      ]
+    },
     {
       "version": "6.7.4",
       "items": [

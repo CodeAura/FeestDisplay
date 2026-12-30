@@ -3179,7 +3179,16 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
         self._send(code, obj)
 
 
+def home_time():
+    """A server or container that was never told where it stands runs on UTC: midnight, the feast days, the house rules and the
+    surprises would all come an hour or two late. Then it is Dutch time. Another zone: set TZ (TZ=UTC keeps UTC)."""
+    if not os.environ.get("TZ") and hasattr(time, "tzset") and time.timezone == 0 and not time.daylight:
+        os.environ["TZ"] = "CET-1CEST,M3.5.0,M10.5.0/3"   # written out, since a small container has no list of time zones
+        time.tzset()
+
+
 def main():
+    home_time()
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("--data", type=pathlib.Path, default=default_data_dir())
