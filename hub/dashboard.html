@@ -3928,7 +3928,7 @@ $("d-nydemo").onclick = async () => {
   const on = !state.ny_demo;
   try {
     await api("ny-demo", { on });
-    msg("d-nydemo-msg", on ? "Het speelt nu op al je schermen, drie minuten lang. De muziek die aanstaat, zakt mee." : "Gestopt. Je ziet het gewone scherm weer.");
+    msg("d-nydemo-msg", on ? "Het speelt nu op al je schermen, vier minuten lang. Eerst wordt het scherm langzaam donker. De muziek die aanstaat, zakt mee." : "Gestopt. Je ziet het gewone scherm weer.");
     refresh();
   } catch (e) { msg("d-nydemo-msg", e.message, true); }
 };

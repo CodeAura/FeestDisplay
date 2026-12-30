@@ -58,8 +58,8 @@ const Decor = (() => {
     #decor-ny.out { animation: decor-fade .8s reverse both; }
     #decor-ny > * { grid-area: 1 / 1; place-self: center; }
     /* Real gold, whatever the cover's colour: of the sparks. The 999-stand stays purple. */
-    :is(#decor-ny, #decor-fly, #oproep) { --ny: #ffd166; --ny-soft: #ffe7a8; --ny-ink: linear-gradient(#fff8dd 8%, #ffd976 46%, #f3a832 94%); --ny-glow: #ffd16688; }
-    body.nine :is(#decor-ny, #decor-fly, #oproep) { --ny: #b98aff; --ny-soft: #e6d4ff; --ny-ink: linear-gradient(#fff 12%, #b98aff 82%); --ny-glow: #b98aff88; }
+    :is(#decor-ny, #decor-groei, #oproep) { --ny: #ffd166; --ny-soft: #ffe7a8; --ny-ink: linear-gradient(#fff8dd 8%, #ffd976 46%, #f3a832 94%); --ny-glow: #ffd16688; }
+    body.nine :is(#decor-ny, #decor-groei, #oproep) { --ny: #b98aff; --ny-soft: #e6d4ff; --ny-ink: linear-gradient(#fff 12%, #b98aff 82%); --ny-glow: #b98aff88; }
     #decor-ny small { display: block; font-size: 4.6vmin; font-weight: 600; color: var(--ny, #ffd166); }
     #decor-ny b { display: block; line-height: 1; font-weight: 800; }
     /* 60 to 21: a ring that runs empty around the seconds. */
@@ -71,22 +71,24 @@ const Decor = (() => {
     :is(#decor-swarm, .decor-swarm) { z-index: 8999; }
     #decor-ny .vonk { width: 100vmin; height: 100vmin; pointer-events: none; }
     #decor-ny .wait b { font-size: 30vmin; }
-    /* The small clock at the top (hub.js) flies to the middle and becomes the 60 (clockIn); then the ring opens around it. */
-    #decor-fly { position: fixed; inset: 0; z-index: 8999; display: grid; place-content: center; text-align: center; pointer-events: none;
-      font-variant-numeric: tabular-nums; color: #fff; }
-    #decor-dim { position: absolute; inset: 0; z-index: 6; background: #000; opacity: 0; transition: opacity .8s linear; pointer-events: none; }
-    #decor-dim[hidden] { display: none; }
-    #decor-fly small { display: block; font-size: 4.6vmin; font-weight: 600; visibility: hidden; }
-    #decor-fly b { display: block; font-size: 30vmin; line-height: 1; font-weight: 800; }
-    #decor-fly em { position: relative; display: inline-block; font-style: normal; color: transparent; }
-    #decor-fly i { position: absolute; inset: 0; font-style: normal; }
-    #decor-fly u { position: absolute; inset: 0; text-decoration: none; color: #fff; }
-    #decor-fly u:first-child { background: var(--ny-ink); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    #decor-ny.land .ring { animation: decor-open 1s cubic-bezier(.2, 1.2, .3, 1) both; }
-    #decor-ny.land .wait small { animation: decor-rise .6s .35s ease-out both; }
-    #decor-ny.land .wait .tick { animation: none; }
+    #decor-groei { position: fixed; inset: 0; z-index: 8990; display: grid; place-content: center; text-align: center; pointer-events: none; color: #fff; font-variant-numeric: tabular-nums; will-change: transform; }
+    #decor-groei > *, #decor-groei::before { grid-area: 1 / 1; place-self: center; margin-bottom: 11cqh; }
+    #decor-groei::before { content: ""; width: 104vmin; height: 104vmin; border-radius: 50%; background: radial-gradient(#04060fe0 46%, #04060f00 70%); }
+    /* Its heart beats: a gold ring runs out of it every second, stronger and stronger, and every ten seconds a big one. */
+    :is(#decor-ny, #decor-groei) .slag { width: 74vmin; height: 74vmin; border-radius: 50%; border: calc(.5vmin + var(--p) * .9vmin) solid var(--ny); opacity: 0; animation: decor-slag 1.1s cubic-bezier(.15, .7, .3, 1) both; }
+    :is(#decor-ny, #decor-groei) .slag.groot { border-width: 1.8vmin; animation: decor-knal 1.5s cubic-bezier(.12, .7, .3, 1) both; }
+    @keyframes decor-slag { from { opacity: calc(.3 + var(--p) * .6); transform: scale(1); } to { opacity: 0; transform: scale(calc(1.18 + var(--p) * .4)); } }
+    @keyframes decor-knal { from { opacity: 1; transform: scale(.96); } to { opacity: 0; transform: scale(2.5); } }
+    :is(#decor-ny, #decor-groei) .gloed { width: 150vmin; height: 150vmin; border-radius: 50%; z-index: -1; opacity: 0; background: radial-gradient(closest-side, #ffb84d00 40%, #ffb84d 48%, #ffb84d00); }
+    body.nine .gloed { background: radial-gradient(closest-side, #b98aff00 40%, #b98aff 48%, #b98aff00); }
+    #decor-groei small { display: block; font-size: 4.6vmin; font-weight: 600; color: var(--ny); }
+    #decor-groei b { display: block; font-size: 30vmin; line-height: 1; font-weight: 800; padding: 0 .06em; background: var(--ny-ink); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #decor-groei .ring { width: 74vmin; height: 74vmin; transform: rotate(-90deg); } #decor-groei .ring circle { fill: none; stroke: #ffffff52; stroke-width: 2.4; stroke-dasharray: .9 4.022; }
+    #decor-groei .ring .left { stroke: var(--ny); stroke-dasharray: 100; } #decor-groei .vonk { width: 100vmin; height: 100vmin; }
+    #decor-ny[data-door]:not(.out) { animation: none; }
+    #decor-dim { position: fixed; inset: 0; z-index: 5; background: #04060f; opacity: 0; transition: opacity .8s linear; pointer-events: none; }
     @keyframes decor-open { from { transform: rotate(-330deg) scale(.2); opacity: 0; } }
-    #decor-ny .tick { animation: decor-tick .9s cubic-bezier(.2, .9, .25, 1) both; }
+    :is(#decor-ny, #decor-groei) .tick { animation: decor-tick .9s cubic-bezier(.2, .9, .25, 1) both; }
     /* 20 to 1: everyone counts along. Every number lands with a shockwave, the last ten bigger, on turning rays. */
     #decor-ny .rays { width: 220vmax; height: 220vmax; opacity: .16; background: repeating-conic-gradient(var(--ny, #ffd166) 0 7deg, transparent 7deg 18deg);
       -webkit-mask-image: radial-gradient(circle, #000 5%, transparent 55%); mask-image: radial-gradient(circle, #000 5%, transparent 55%); animation: decor-turn 40s linear infinite; }
@@ -868,15 +870,16 @@ const Decor = (() => {
     const nine = document.body.classList.contains("nine"), HOT = nine ? ["#fff", "#e6d4ff", "#b98aff"] : ["#fff", "#ffe9b0", "#ffb84d"];
     let was = 0, size = 0;
     const step = (t) => {
-      if (nyEl !== el || !ring.isConnected || !ny) return;
-      const left = Math.max(0, ny.at - Date.now() - ny.off), part = Math.min(1, left / 60000), k = Math.min(3, (t - (was || t)) / 16.7), few = lite();
+      if ((nyEl !== el && grow !== el) || !ring.isConnected || !ny) return;
+      const left = Math.max(0, ny.at - Date.now() - ny.off), part = left > 60000 ? Math.max(0, (120000 - left) / 60000) : left / 60000, k = Math.min(3, (t - (was || t)) / 16.7), few = lite();
       if (few && was && t - was < 30) { requestAnimationFrame(step); return; }
       was = t;
       hand.style.strokeDashoffset = 100 - part * 100;
       const c = cv.getBoundingClientRect(), r = ring.getBoundingClientRect(), fine = few ? 1 : Math.min(2, devicePixelRatio || 1);
-      if (size !== c.width) { size = c.width; cv.width = cv.height = Math.round(size * fine); }
+      const maat = cv.clientWidth, z = c.width / maat || 1;
+      if (size !== maat) { size = maat; cv.width = cv.height = Math.round(size * fine); }
       g.setTransform(fine, 0, 0, fine, 0, 0); g.clearRect(0, 0, size, size);
-      const a = part * 2 * Math.PI, u = size / 100, R = r.width * .47, x = r.x + r.width / 2 - c.x + Math.sin(a) * R, y = r.y + r.height / 2 - c.y - Math.cos(a) * R;
+      const a = part * 2 * Math.PI, u = size / 100, R = r.width / z * .47, x = (r.x + r.width / 2 - c.x) / z + Math.sin(a) * R, y = (r.y + r.height / 2 - c.y) / z - Math.cos(a) * R;
       const hot = left < 10000 ? 1.7 - left / 14300 : 1;   // the last ten seconds it burns fiercer
       for (let n = (few ? .5 : 1.6) * hot * k; n > Math.random(); n--) {   // sparks fly off, mostly back over what is burnt
         const d = a + (Math.random() - .5) * 2.6, v = (.12 + Math.random() * .5) * u * hot;
@@ -899,7 +902,7 @@ const Decor = (() => {
   }
   function newyear(info) {
     if (preview && info !== true) return;   // the preview ignores the Hub
-    if (info === true) info = { at: Date.now() + 1000 * Math.min(60, +(location.search.match(/[?&]aftellen=(-?\d+)/) || [])[1] || 60), now: Date.now(), year: new Date().getFullYear() + 1 };
+    if (info === true) info = { at: Date.now() + 1000 * Math.min(121, +(location.search.match(/[?&]aftellen=(-?\d+)/) || [])[1] || 60), now: Date.now(), year: new Date().getFullYear() + 1 };
     if (!info) {
       if (ny && nyEl) { rush = hush = soft = salvo = 0; pops = []; }   // the host stopped a preview
       ny = null; nyTick(); return;
@@ -1108,74 +1111,109 @@ const Decor = (() => {
     [19000, 28000, 37000].forEach((ms, i) => at(ms, () => { fountain(.7, 1800); pair(["star", "ring", "heart"][i], .36); }));   // it stays a feast while the words stand
   }
   const noisy = (f) => { if (typeof Hub !== "undefined" && typeof Sound !== "undefined") f(Sound); };   // the screens only
-  /** One second before the big countdown: the figures of the small clock leave their place, swing to the middle with a tail
-   *  of sparks, grow, and turn into the 60 on the way. They land as the countdown starts, exactly where its own 60 stands. */
-  let flight = 0;   // when the last one took off
-  /** The last two minutes: the screen dims slowly around the small clock, which stays bright; a good deal faster in the
-   *  last five seconds before the big countdown, whose own background then takes over. Not while something else has the
-   *  whole screen: the clock is gone then too. */
+  let grow = null;   // the clock on its way from the island to the middle
+  /** The last two minutes: the whole screen goes dark slowly, only the clock in the island and the fireworks stay bright, until
+   *  the big countdown takes over with a background just as dark. Not while something else has the whole screen. */
+  const taken = () => document.body.matches(".clean, .idle, :has(#reveal, #omslag), :has(:is(#quiz, #notice, #wifibig, #ending, #pause, #held, #slides, #ident):not([hidden]))");
   function dim(left) {
-    const el = document.getElementById("yearclock");
     let d = document.getElementById("decor-dim");
-    if (left > 120000 || left <= 60000) {
-      if (d && !d.dataset.end) { d.dataset.end = 1; d.style.opacity = 0; setTimeout(() => d.remove(), 900); }
+    const on = left <= 120000 && left > 60000;
+    document.body.classList.toggle("bijna", on && left < 100000 && !taken());   // the fireworks over the dark
+    if (!on) {
+      if (d && !d.dataset.end) { d.dataset.end = 1; setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 900); }, left > 0 ? 900 : 0); }   // the countdown's own is there first
       return;
     }
-    if (!el) return;
     if (!d || d.dataset.end) {
       if (d) d.remove();
       d = document.createElement("div");
       d.id = "decor-dim";
-      el.before(d);   // over the song and the lyrics, just under the clock
+      document.body.append(d);
       d.getBoundingClientRect();   // so it fades in from nothing
     }
-    d.hidden = !el.getClientRects().length;
-    d.style.opacity = (left > 65000 ? .42 * Math.pow((120000 - left) / 55000, 1.5) : .42 + .23 * (65000 - left) / 5000).toFixed(3);
+    d.style.opacity = taken() ? 0 : (.88 * Math.pow((120000 - left) / 60000, 1.15)).toFixed(3);
   }
-  function clockIn(ms) {
-    const el = document.getElementById("yearclock"), src = el ? [...el.querySelectorAll(".u b i")].slice(-4) : [];
-    if (calm || ms < 700 || performance.now() - flight < 5000 || src.length < 4 || !src[0].getClientRects().length) return;
-    flight = performance.now();
-    const fly = document.createElement("div"), to = [..."6600"];   // two figures on top of each other become one
-    fly.id = "decor-fly";
-    fly.style.setProperty("--accent", getComputedStyle(el).getPropertyValue("--accent"));
-    fly.innerHTML = `<div><small>Nog even</small><b><em>6</em><em>0</em></b></div>`;
-    document.body.append(fly);
-    const ems = fly.querySelectorAll("em"), size = parseFloat(getComputedStyle(src[0]).fontSize) / parseFloat(getComputedStyle(ems[0]).fontSize);
-    const figs = src.map((s, n) => {
-      const a = s.getBoundingClientRect(), em = ems[n >> 1], z = em.getBoundingClientRect(), i = document.createElement("i");
-      const x = a.x + a.width / 2 - z.x - z.width / 2, y = a.y + a.height / 2 - z.y - z.height / 2, side = n % 2 ? 1 : -1;
-      i.innerHTML = `<u>${s.lastElementChild.textContent}</u><u>${to[n]}</u>`;
-      em.append(i);
-      i.animate(path(40, (p) => {
-        const e = p * p * (3 - 2 * p), swing = Math.sin(p * Math.PI) * side * .13 * innerWidth;
-        const scale = (size + (1 - size) * e) * (1 + .25 * Math.sin(Math.max(0, (p - .6) / .4) * Math.PI));
-        return { transform: `translate(${x * (1 - e) + swing}px, ${y * (1 - e) + Math.sin(p * Math.PI) * side * .05 * innerHeight}px) rotate(${side * 360 * e}deg) scale(${scale})` };
-      }), { duration: ms, fill: "both" });
-      i.firstChild.animate([{ opacity: 1, offset: .5 }, { opacity: 0, offset: .8 }, { opacity: 0 }], { duration: ms, fill: "both" });
-      i.lastChild.animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1, offset: .8 }, { opacity: 1 }], { duration: ms, fill: "both" });
-      return i;
-    });
-    const gone = el.animate({ opacity: [0, 0] }, { duration: ms + 5000 });   // the clock itself: its figures are in the air
-    tails = figs;
-    noisy((S) => S.whoosh(ms / 1000));
-    setTimeout(() => { if (tails === figs) tails = []; }, ms);
-    setTimeout(() => { fly.remove(); }, ms + 850);   // by then the countdown's own 60 has faded in underneath
-    setTimeout(() => gone.cancel(), ms + 1500);
+  /** From two minutes before midnight the clock leaves the island, hangs under it, and grows to the middle, while a spark draws the
+   *  ring around it. At 60 the ring is whole and the same element goes on as the countdown: then the spark burns it back. */
+  function groei(left) {
+    const off = calm || taken() || left > 119500 || left <= 60000;
+    document.body.classList.toggle("groeit", !off);
+    if (off) {
+      if (grow && !(ny && left <= 60000)) { const el = grow; grow = null; el.style.transition = "opacity .5s"; el.style.opacity = 0; setTimeout(() => el.remove(), 500); }   // a game or a message has the screen
+      return;
+    }
+    const secs = String(Math.ceil(left / 1000));
+    if (!grow) {
+      const el = grow = document.createElement("div"), from = document.querySelector("#yearclock .t")?.getBoundingClientRect(), born = performance.now();
+      el.id = "decor-groei";
+      el.innerHTML = `${RING}<div class="wait"><small>Nog even tot ${ny.year}</small><b></b></div><div class="gloed"></div>`;
+      document.body.append(el);
+      const q = el.querySelector(".ring").getBoundingClientRect(), W = innerWidth, H = innerHeight, cx = q.x + q.width / 2, cy = q.y + q.height / 2;
+      const x0 = from && from.width ? from.x + from.width / 2 : W / 2, y0 = from && from.width ? from.y + from.height / 2 : .06 * H, KLEIN = .25, label = el.querySelector("small"), gloed = el.querySelector(".gloed");
+      el.beat = [0, 0];
+      el.style.transformOrigin = `${cx}px ${cy}px`;
+      const step = () => {
+        if (grow !== el || !ny) return;
+        const p = Math.max(0, Math.min(1, (120000 - (ny.at - Date.now() - ny.off)) / 60000)), e = (1 - Math.cos(Math.PI * p)) / 2, big = KLEIN * Math.pow(1 / KLEIN, e);
+        const a = Math.min(1, (performance.now() - born) / 1700), k = 1 + 2.2 * Math.pow(a - 1, 3) + 1.2 * Math.pow(a - 1, 2), hit = el.beat[1] * Math.exp((el.beat[0] - performance.now()) / 170), z = (.05 + (big - .05) * k) * (1 + hit);   // out of the island with a little swing, and a kick at every beat
+        const top = .018 * H + q.height * KLEIN / 2, y = top + (cy - top) * e;
+        el.style.transform = `translate(${(x0 + (cx - x0) * k - cx).toFixed(2)}px, ${(y0 + (y - y0) * k - cy).toFixed(2)}px) scale(${z.toFixed(4)})`;
+        el.style.opacity = Math.min(1, a * 4).toFixed(2);
+        gloed.style.opacity = (.03 + .1 * p + hit * 1.6).toFixed(3);
+        label.style.opacity = Math.max(0, Math.min(1, (z - .42) / .2)).toFixed(2);   // readable by then
+        requestAnimationFrame(step);
+      };
+      step(); fuse(el);
+      for (let i = 0; i < 3; i++) pops.push([x0, y0 + .06 * H]);   // it breaks out with a bang
+      slag(el, 0, true);
+    }
+    const b = grow.querySelector("b");
+    if (b.textContent !== secs) {
+      const n = +secs, p = (120 - n) / 60, big = n % 10 === 0;
+      b.outerHTML = `<b class="tick">${secs}</b>`;
+      if (n < 119) {
+        slag(grow, p, big); grow.beat = [performance.now(), big ? .1 : .02 + .05 * p];
+        if (big || n < 66) pair(big ? ["ring", "star", "heart"][n / 10 % 3] : "", .5 - .28 * p);   // higher and higher, and the last five on every count
+      }
+      noisy((S) => S.heart(n));
+    }
+  }
+  function slag(el, p, big) {
+    if (lite() && !big) return;
+    const s = document.createElement("div");
+    s.className = "slag" + (big ? " groot" : ""); s.style.setProperty("--p", p);
+    s.onanimationend = () => s.remove();
+    el.append(s);
+  }
+  /** The last minute beats on: every second a gold ring, a kick and a glow, stronger and stronger, and on every tenth second, with
+   *  the church bell, a big one with fireworks on both sides. From 20 the figures have their own shockwave. */
+  function beat(el, secs) {
+    if (calm) return;
+    const p = Math.min(1, (60 - secs) / 50), big = secs % 10 === 0;
+    if (big || secs > 20) slag(el, p, big);
+    if (big && secs < 60) {
+      setTimeout(() => { if (nyEl === el) slag(el, p, true); }, 170);
+      if (secs > 10) { pair(["star", "heart", "ring", "mum"][secs / 10 % 4], .36 - .16 * p); if (secs < 50) pair("", .62 - .1 * p); }
+    }
+    const kick = 1 + (big ? .1 : .025 + .035 * p);
+    el.querySelectorAll(".ring, .wait").forEach((e) => e.animate([{ scale: kick }, { scale: 1 }], { duration: big ? 750 : 420, easing: "cubic-bezier(.2, .8, .3, 1)" }));
+    let gl = el.querySelector(".gloed");
+    if (!gl) { gl = document.createElement("div"); gl.className = "gloed"; el.append(gl); }
+    const rust = .07 + .1 * p;
+    gl.style.opacity = rust; gl.animate([{ opacity: rust + (big ? .3 : .1) }, { opacity: rust }], { duration: big ? 1400 : 800, easing: "ease-out" });
   }
   function nyTick() {
     const left = ny ? ny.at - (Date.now() + ny.off) : -Infinity;
     noisy((S) => {   // from the big countdown to the end of the maker's message over the music, whatever the slider says. 2027 is the loudest: as it lands and as it goes.
-      if (left > 60000 || left < -THANKS) S.loud(0);
+      if (left > 60000 && grow) S.loud(+(1.4 + 1.6 * (120000 - left) / 60000).toFixed(1));   // it climbs over the music along with the clock
+      else if (left > 60000 || left < -THANKS) S.loud(0);
       else if (left > 150) S.loud(left > 10500 ? 3 : 3.8);
       else if (left > -60000) S.loud(left > -6000 || left < YEAR_OUT - 60000 ? 4.5 : 2.8);
       else S.loud(left < -72000 && left > -BYE ? 2.4 : 3);
     });
     dim(left);
     // The fireworks build up along with it, not while a game or a message has the whole screen.
-    const small = document.getElementById("yearclock");
-    heat = left > 120000 || left <= 0 || (left > 60000 && !(small && small.getClientRects().length)) ? 0 : Math.min(1, .02 + (120000 - left) / 110000);
-    if (left > 60000 && left < 61300) clockIn(left - 60000);
+    heat = left > 120000 || left <= 0 || (left > 60000 && taken()) ? 0 : Math.min(1, .02 + (120000 - left) / 110000);
+    groei(left);
     if (left > 60000 || left < -THANKS) {   // not yet, or over
       if (nyEl && !nyEl.classList.contains("out")) {
         const el = nyEl; el.classList.add("out"); setTimeout(() => el.remove(), 800);
@@ -1187,7 +1225,14 @@ const Decor = (() => {
     if (!nyEl && left < 15000 - BYE) return;   // a screen that comes on this late: not worth starting any more
     if (nyEl && left < YEAR_OUT - 60000 && left > YEAR_OUT - 60400 && !nyEl.dataset.end) { nyEl.dataset.end = 1; yearOut(nyEl); }
     if (nyEl && left < -BYE && !nyEl.dataset.bye) { nyEl.dataset.bye = 1; flyOut(nyEl); }
-    if (!nyEl) {
+    const door = !nyEl && grow;
+    if (door) {   // the grown clock is the countdown from here on
+      nyEl = grow; grow = null;
+      nyEl.id = "decor-ny"; nyEl.dataset.door = 1; nyEl.style.transform = nyEl.style.opacity = nyEl.querySelector("small").style.opacity = "";
+      nyEl.insertAdjacentHTML("beforeend", `<div class="wave"></div><div class="wave two"></div>`); pop(nyEl.querySelector(".ring"), 2); pair("mum", .24);
+      nyEl.querySelectorAll(".slag").forEach((e) => e.remove());
+
+    } else if (!nyEl) {
       nyEl = document.createElement("div");
       nyEl.id = "decor-ny";
       document.body.append(nyEl);
@@ -1201,13 +1246,8 @@ const Decor = (() => {
     if (secs > 20) {
       if (!hand) nyEl.innerHTML = `${RING}<div class="wait"><small>Nog even tot ${ny.year}</small><b></b></div>`;
       if (!hand) fuse(nyEl);
-      if (secs === 60 && performance.now() - flight < 2000) {   // the small clock just landed here
-        const el = nyEl;
-        el.className = "land"; el.insertAdjacentHTML("beforeend", `<div class="wave"></div><div class="wave two"></div>`);
-        pop(el.querySelector(".ring"), 2);
-        setTimeout(() => el.classList.remove("land"), 1000);
-      }
       nyEl.querySelector("b").outerHTML = `<b class="tick">${secs}</b>`;
+      beat(nyEl, secs);
     } else if (left > 0) {
       if (secs <= 10) fountain(.12 + .055 * (10 - secs), 450, false, Math.ceil((11 - secs) / 2));   // every count higher, and more of them, from the edges to the middle
       if (secs <= 10) hush = performance.now() + left;   // no fireworks in the last ten seconds: they wait for midnight
@@ -1219,6 +1259,7 @@ const Decor = (() => {
       }
       nyEl.querySelector(".hit").outerHTML = `<div class="hit wave"></div>`;
       nyEl.querySelector("b").outerHTML = `<b>${secs}</b>`;
+      beat(nyEl, secs);
     } else if (show === "thanks") {
       nyEl.className = "thanks";
       const rays = Array.from({ length: 12 }, (_, n) => { const a = n * Math.PI / 6, x = Math.cos(a), y = Math.sin(a);

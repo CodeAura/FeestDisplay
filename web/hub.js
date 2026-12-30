@@ -1026,7 +1026,7 @@ const Hub = (() => {
     // The welcome show, once per start by the host (or the first guests); not with "Alleen de muziek". Another show still
     // running ("Nieuw in FeestDisplay")? Then right after it. Remembered per window: two screens in one browser both play it.
     const wel = d && d.welcome;
-    if (wel && wel.at && String(wel.at) !== welcomeSeen() && !d.clean && !document.getElementById("reveal") && typeof Reveal !== "undefined" && Reveal.welcome) {
+    if (wel && wel.at && String(wel.at) !== welcomeSeen() && !d.clean && !d.newyear && !document.querySelector("#reveal, #decor-ny, #decor-groei, #oproep") && typeof Reveal !== "undefined" && Reveal.welcome) {
       welcomeSeen(String(wel.at));
       Reveal.welcome(typeof Motion !== "undefined" ? Motion : null, wel, d);
     }

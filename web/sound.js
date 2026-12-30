@@ -567,12 +567,42 @@ const Sound = (() => {
   /** The New Year countdown, one call a second with the seconds left. A gong opens the minute; the fuse is lit and hisses all the way, louder and louder;
    *  a heartbeat comes in at 30, big drums at 20, from 10 a cannon far off and strings that climb to the chord of midnight, and
    *  the last three have a roll. 0: real bangs, and the church bells ring in the new year. */
+  const tick = (c, t, high, g) => { noise(c, t, 0.014, g * 2.2, high ? 3400 : 2300, 5); knock(c, t, g * 0.5, high ? 3.1 : 2.4); };
+  /** The clock that grows out of the island, once a second from 119 to 61. A clock ticks and a heart beats under it, both heavier
+   *  every second; every ten seconds a church bell strikes and the strings go a chord further, away from the F of midnight, so
+   *  the gong at 60 comes as a relief. The ticks double at 90, and in the last five seconds everything runs up to that gong. */
+  const NEAR = { 119: [41, 48], 110: [38, 50, 53], 100: [46, 53, 58], 90: [43, 55, 58, 62], 80: [48, 55, 60, 64], 70: [48, 58, 64, 67, 72] };
+  function heart(secs) {
+    const c = on && ready();
+    if (!c) return;
+    const p = Math.max(0, Math.min(1, (120 - secs) / 60)), chord = NEAR[secs];
+    tick(c, 0, secs % 2, 0.2 + 0.24 * p);
+    if (secs <= 90) tick(c, 0.5, !(secs % 2), 0.1 + 0.16 * p);
+    if (secs <= 70) [0.25, 0.75].forEach(t => tick(c, t, true, 0.07 + 0.1 * p));
+    if (chord) {
+      strings(c, chord, 0, secs === 119 ? 9.6 : 10.6, 0.075 + 0.085 * p, 1.6);
+      toll(c, F(chord[chord.length - 1] + (secs === 119 ? 5 : 0)), 0, 0.2 + 0.14 * p, 5);
+      boem(c, 0, 0.8 + 0.4 * p);
+      if (secs === 119) riser(c, 0.5); else sweep(c, 0, 0.7, 0.12 + 0.1 * p, 2600, 500);
+    } else { thud(c, 88, 42, 0, 0.24, 0.2 + 0.42 * p); thud(c, 74, 38, 0.2, 0.2, 0.11 + 0.25 * p); }
+    if (secs === 65) riser(c, 4.9);
+    if (secs <= 63) for (let i = 0; i < 10; i++) thud(c, 150, 95, i * 0.1, 0.1, 0.1 + 0.07 * (63 - secs) + i * 0.008);   // a roll
+  }
+  const STRIKES = { 50: [65, [41, 48, 53]], 40: [67, [46, 53, 58]], 30: [69, [43, 50, 58, 62]], 20: [72], 10: [77] };   // from 20 the drums and strings are there already
   function countdown(secs) {
     if (!on) return;
     const c = ready();
     if (!c) return;
     warm();
     if (secs) burn(c, 1, 0.07 + 0.2 * Math.pow((60 - Math.min(60, secs)) / 60, 2));
+    if (secs > 20 && secs < 60) { tick(c, 0, secs % 2, 0.36); if (secs > 30) { thud(c, 88, 42, 0, 0.24, 0.4); thud(c, 74, 38, 0.2, 0.2, 0.24); } }   // the clock and the heart go on
+    const slag = STRIKES[secs];
+    if (slag) {   // every ten seconds the church bell, a step higher and heavier each time
+      const p = (60 - secs) / 50;
+      toll(c, F(slag[0]), 0, 0.36 + 0.16 * p, 6); toll(c, F(slag[0] - 12), 0, 0.2 + 0.1 * p, 6);
+      boem(c, 0, 1 + 0.3 * p); sweep(c, 0, 0.8, 0.2 + 0.14 * p, 2800, 450);
+      if (slag[1]) strings(c, slag[1], 0, 10.4, 0.1 + 0.07 * p, 1.2);
+    }
     if (secs === 60) {   // the gong, and in its ring the fuse catches
       thud(c, 105, 50, 0, 3, 0.8); noise(c, 0, 0.1, 0.5, 260);
       [[110, 1.4, 11, 0.26], [165.5, 2.76, 9, 0.17], [277, 1.41, 6, 0.1]].forEach(([f, k, len, g]) => fm(c, f, 0, len, g, k, 1.6, 2.2, { wet: 0.5 }));
@@ -1051,5 +1081,5 @@ const Sound = (() => {
     play("tap");
   }
 
-  return { trap, pen, hearth, log, configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, rocket, shell, fountain, maker, loud, whoosh, bang, sparkle, climb, santa, gothic };
+  return { trap, pen, hearth, log, configure, play, spin, tap, count, ladder, vote, feel, setTheme, countdown, heart, rocket, shell, fountain, maker, loud, whoosh, bang, sparkle, climb, santa, gothic };
 })();

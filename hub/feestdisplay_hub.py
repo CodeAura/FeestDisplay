@@ -508,9 +508,9 @@ class Hub:
                     later = bool(e and e.get("kind") == "pause" and e.get("phase") == "soon" and e["until"] - time.time() > 240)
                     full = busy if not later else bool(n and (not n.get("until") or self.now_ms() < n["until"])) or \
                         bool(self.brk and not self.brk.get("resumed")) or self.sur.active()
-                    if self._demo_on():   # no game or welcome through the preview of the countdown
-                        busy = full = True
-                    self.party.games_auto(full)
+                    stil = self._countdown()   # nothing comes through the countdown by itself: no game, house rule or welcome show
+                    busy = busy or stil
+                    self.party.games_auto(full or stil)
                     self.party.miles_tick(len(self.album), not full and bool(played and played.get("title") and played.get("playing"))
                                           and not self.cfg.get("clean") and not self._near_midnight())
                     self._midnight_music()
@@ -520,7 +520,7 @@ class Hub:
                         if e and e.get("phase") == "thanks":   # the party is over
                             self.party.pilot_set(False, tell=False)
                             self._save()
-                        self.party.pilot_tick(full or self._near_midnight(), bool(played and played.get("title") and played.get("playing")), self.party.can_vote())
+                        self.party.pilot_tick(full or stil or self._near_midnight(), bool(played and played.get("title") and played.get("playing")), self.party.can_vote())
                     self._rules_tick(busy)
                     # The welcome show by itself: asked for (first song, after a Party Break), or every so many minutes
                     # (per 10) for the guests who came later. Only with music on, and never during a game, a notice,
@@ -1214,7 +1214,7 @@ class Hub:
         ready = self.party.ready_view(self.new_year())
         return dict(self.party.rockets.view(), names=self.party.socks(), finale=self.party.finale(), **({"ready": ready} if ready else {}))
 
-    NY_DEMO_S = 62   # the preview starts just before the big countdown
+    NY_DEMO_S = 120   # the preview starts as the screen and the music begin to go down
 
     def _demo_on(self, now=None):
         now = time.time() if now is None else now
@@ -1235,11 +1235,19 @@ class Hub:
             return "Het echte aftellen is te dichtbij voor een voorbeeld."
         if not self.screens_on():
             return "Er staat geen scherm aan."
-        if self.end or self.sur.active() or (self.brk and not self.brk.get("resumed")) or \
+        if self.end or self.sur.active() or self.now_ms() - self.welcome_at < 60000 or (self.brk and not self.brk.get("resumed")) or \
                 (n and (not n.get("until") or self.now_ms() < n["until"])) or self.party._screen_busy(t):
             return "Er staat nu iets anders op de schermen. Probeer het zo nog eens."
         self.ny_demo = t + self.NY_DEMO_S
         return ""
+
+    def _countdown(self, now=None):
+        """The countdown, midnight and the maker's message are on or about to be: from five minutes before (a show has to be
+        over by then), or during the host's preview."""
+        now = time.time() if now is None else now
+        year = datetime.date.fromtimestamp(now).year
+        return self._demo_on(now) or self.decor() == "oudnieuw" and any(
+            -300 <= now - datetime.datetime(y, 1, 1).timestamp() <= 125 for y in (year, year + 1))
 
     def _near_midnight(self):
         """New Year's Eve, a quarter of an hour either side of midnight: that belongs to the countdown and the fireworks."""
@@ -1265,6 +1273,8 @@ class Hub:
         """How long until the new year, for the clock at the top of the screens: in December, with the New Year decoration on. By
         the Hub's clock, like newyear()."""
         now = time.time() if now is None else now
+        if now < self.ny_demo + 115 and self._demo_on(now) and self.cfg.get("yearclock", True) and (ny := self.newyear()):   # after the maker's message the clock is back
+            return ny if now < self.ny_demo else None
         day = datetime.date.fromtimestamp(now)
         if day.month != 12 or self.decor() != "oudnieuw" or not self.cfg.get("yearclock", True):
             return None
@@ -1802,7 +1812,7 @@ class Hub:
 
     # New Year's Eve: from two minutes before midnight the music goes down slowly, it stays a bit softer under the last minute and
     # the first ten seconds of the fireworks, and then comes back.
-    NY_LOW, NY_FROM, NY_THERE, NY_BACK, NY_STEP = 0.4, 120, 60, 10, 2.0
+    NY_LOW, NY_FROM, NY_THERE, NY_BACK, NY_STEP = 0.6, 120, 60, 10, 2.0
 
     @classmethod
     def _ny_level(cls, left):
@@ -1840,13 +1850,14 @@ class Hub:
         def run():
             level, was = min(1.0, vol / orig), vol
             while self.ny_ride:
-                goal = self._ny_level(at - clock()) if self.acct() and not (demo and not self.ny_demo) else 1.0   # a preview that was stopped
+                halt = not self.acct() or demo and not self.ny_demo   # a preview that was stopped
+                goal = 1.0 if halt else self._ny_level(at - clock())
                 level = max(goal, level - 0.06) if goal < level else min(goal, level + 0.16)   # never a jump
                 now = max(1, round(orig * level))
                 if now != was:
                     sp.set_volume(now)
                     was = now
-                if goal == 1.0 and level == 1.0 and clock() > at - self.NY_FROM:
+                if goal == 1.0 and level == 1.0 and (halt or clock() > at):   # not at the very start, where it is still 1 too
                     break
                 time.sleep(self.NY_STEP)
             with self.lock:
@@ -2276,6 +2287,8 @@ class Hub:
                     m = int(b["welcome_every"] or 0)
                     self.cfg["welcome_every"] = m if m in range(0, 181, 10) else 0
                 if b.get("welcome_play"):
+                    if self._countdown():
+                        return 400, {"error": "Het aftellen naar het nieuwe jaar gaat nu voor. De welkomstshow kan daarna weer."}
                     self.welcome_at = self.now_ms()
                 if "karaoke" in b:
                     self.cfg["karaoke"] = bool(b["karaoke"])

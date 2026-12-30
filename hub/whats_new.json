@@ -1,8 +1,43 @@
 {
-  "version": "6.7.1",
-  "title": "Klaar voor 2027",
-  "lead": "Oud & nieuw is vernieuwd, van de laatste minuut tot het vuurwerk erna.",
+  "version": "6.7.2",
+  "title": "De laatste twee minuten",
+  "lead": "Het aftellen naar 2027 begint eerder, en veel spannender.",
   "releases": [
+    {
+      "version": "6.7.2",
+      "items": [
+        [
+          "hourglass",
+          "Aftellen vanaf twee minuten",
+          "De klok breekt om 23:58 uit het eiland en groeit tot het grote aftellen. Het hele scherm wordt langzaam donker.",
+          "sfeer"
+        ],
+        [
+          "volume-1",
+          "Spannende opbouw",
+          "Een tikkende klok en een hartslag worden steeds zwaarder, met elke tien tellen een kerkklok en vuurwerk. De muziek zakt nu naar 60%.",
+          "sfeer"
+        ],
+        [
+          "play",
+          "Langer voorbeeld",
+          "Speel het aftellen af begint nu ook bij twee minuten.",
+          "sfeer"
+        ],
+        [
+          "moon",
+          "Zon en maan lager",
+          "Ze staan nu boven de stad, vrij van de wifi-code. De sterren en wolken zakken mee.",
+          "sfeer"
+        ],
+        [
+          "sparkles",
+          "Niets komt ertussen",
+          "Rond het aftellen start er vanzelf geen welkomstshow, spel of huisregel.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.7.1",
       "items": [
