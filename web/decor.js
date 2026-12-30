@@ -1114,7 +1114,8 @@ const Decor = (() => {
   let grow = null;   // the clock on its way from the island to the middle
   /** The last two minutes: the whole screen goes dark slowly, only the clock in the island and the fireworks stay bright, until
    *  the big countdown takes over with a background just as dark. Not while something else has the whole screen. */
-  const taken = () => document.body.matches(".clean, .idle, :has(#reveal, #omslag), :has(:is(#quiz, #notice, #wifibig, #ending, #pause, #held, #slides, #ident):not([hidden]))");
+  const taken = () => !grow && /visible/.test(document.getElementById("wissel")?.style.visibility) ||   // a new song that came just before: it lands first
+    document.body.matches(".clean, .idle, :has(#reveal, #omslag), :has(:is(#quiz, #notice, #wifibig, #ending, #pause, #held, #slides, #ident):not([hidden]))");
   function dim(left) {
     let d = document.getElementById("decor-dim");
     const on = left <= 120000 && left > 60000;

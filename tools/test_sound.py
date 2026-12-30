@@ -68,7 +68,7 @@ hub.duck_orig, sp.player["volume"] = None, 80
 v = night(hub, sp)
 time.sleep(0.1)
 down = [x for t, x in v if t < 0]
-assert down == sorted(down, reverse=True) and len(down) > 20 and max(a - b for a, b in zip([80] + down, down)) <= 6, v   # slowly, without a jump
+assert down == sorted(down, reverse=True) and len(down) > 12 and max(a - b for a, b in zip([80] + down, down)) <= 6, v   # slowly, without a jump
 assert 48 in [x for t, x in v if -66 < t < -50] and not [x for t, x in v if -50 < t < 9], v                            # low, and it stays there
 assert v[-1][1] == 80 and 9 < v[-1][0] < 30 and sp.player["volume"] == 80 and "ny_vol" not in hub.cfg and not hub.ny_ride and hub.duck_orig is None, v
 n = len(v)

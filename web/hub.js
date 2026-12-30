@@ -225,10 +225,10 @@ const Hub = (() => {
     const still = document.body.classList.contains("lite");
     parts.forEach(([n, unit], i) => {
       const b = t.children[i].firstChild, s = String(n);   // 2 dagen 11 uur 9 min 5 sec
+      if (t.children[i].lastChild.textContent !== unit) t.children[i].lastChild.textContent = unit;   // before the return: from 1 sec to 1 dag the figure stays the same
       if (b.dataset.n === s) return;
       const was = b.dataset.n || "";
       b.dataset.n = s;
-      if (t.children[i].lastChild.textContent !== unit) t.children[i].lastChild.textContent = unit;
       if (was.length !== s.length) b.innerHTML = [...s].map(c => `<i><u>${c}</u></i>`).join("");
       else [...s].forEach((c, k) => {   // only the figures that change roll on: the old one up and out, the new one in from below
         if (c !== was[k]) b.children[k].innerHTML = still ? `<u>${c}</u>` : `<u class="out">${was[k]}</u><u class="in">${c}</u>`;

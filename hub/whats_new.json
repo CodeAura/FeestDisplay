@@ -1,8 +1,25 @@
 {
-  "version": "6.7.2",
-  "title": "De laatste twee minuten",
-  "lead": "Het aftellen naar 2027 begint eerder, en veel spannender.",
+  "version": "6.7.3",
+  "title": "Rust rond middernacht",
+  "lead": "Twee verbeteringen voor het aftellen naar 2027.",
   "releases": [
+    {
+      "version": "6.7.3",
+      "items": [
+        [
+          "hourglass",
+          "Aftellen zonder onderbreking",
+          "Een nieuw nummer komt niet meer groot in beeld tijdens de aftelklok, middernacht en het makersbericht.",
+          "sfeer"
+        ],
+        [
+          "play",
+          "Klok klopt na het voorbeeld",
+          "Na Speel het aftellen af bleef er Nieuwjaar over 1 sec staan. Nu staat er weer hoelang het echt nog duurt.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.7.2",
       "items": [
