@@ -134,7 +134,7 @@ with tempfile.TemporaryDirectory() as d:   # put ready for midnight
     p.ready_tell(at - 1801); assert not p.mile
     p.ready_tell(at - 1799); m = p.mile; assert (m["kind"], m["n"], m["small"]) == ("ready", 30, "Nog een half uur tot 2027")
     p.ready_tell(at - 1700); p.ready_tell(at - 1000); assert p.mile is m       # told once
-    p.ready_tell(at - 899); m = p.mile; assert m["n"] == 15
+    p.ready_tell(at - 899); m = p.mile; assert (m["n"], m["small"]) == (15, "Nog een kwartier tot 2027")
     p.ready_tell(at - 500); assert p.mile is m
     p.ready_tell(at - 290); assert p.mile["n"] == 5
     m = p.mile; p.ready_tell(at - 60); p.ready_tell(at + 10); assert p.mile is m

@@ -1,8 +1,25 @@
 {
-  "version": "6.7.7",
-  "title": "Het laatste half uur",
-  "lead": "Een klokje op weg naar middernacht. Werk bij voor 23:30 op oudjaarsavond.",
+  "version": "6.7.8",
+  "title": "Nog een kwartier",
+  "lead": "Een extra oproep om vuurwerk klaar te zetten. Werk bij voor 23:30 op oudjaarsavond.",
   "releases": [
+    {
+      "version": "6.7.8",
+      "items": [
+        [
+          "rocket",
+          "Nog een keer groot om 23:45",
+          "Een kwartier voor middernacht vullen de schermen zich opnieuw met Zet je vuurwerk klaar, met de QR-code groot in beeld.",
+          "sfeer"
+        ],
+        [
+          "hourglass",
+          "Rustiger bovenaan het scherm",
+          "Hoeveel minuten het nog duurt, staat er nu om de vijf minuten. Het zachte klokje blijft elke minuut klinken.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.7.7",
       "items": [

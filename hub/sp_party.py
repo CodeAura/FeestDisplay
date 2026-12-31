@@ -1599,7 +1599,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests, sp_bar
     READY_TELL = (30, 600), (15, 300), (5, 150)   # minutes before midnight, and how long after that it still makes sense (seconds)
 
     def ready_tell(self, now=None):
-        """The screens say that it can be done: half an hour before midnight across the whole screen, and twice more in the island."""
+        """The screens say that it can be done: half an hour and a quarter before midnight across the whole screen, and once more in the island."""
         now = time.time() if now is None else now
         at = self.ready_at(now)
         if not at or self._screen_busy(now):
@@ -1607,7 +1607,7 @@ class Party(sp_race.Race, sp_pijl.Pijl, sp_pilot.Pilot, sp_guests.Guests, sp_bar
         for mins, long in self.READY_TELL:
             if 0 <= now - (at - mins * 60) < long and self.ready_told != (at, mins):
                 self.ready_told = (at, mins)
-                small = f"Nog een half uur tot {time.localtime(at).tm_year}" if mins == 30 else "Zet je vuurwerk klaar op je telefoon"
+                small = f"Nog een {'half uur' if mins == 30 else 'kwartier'} tot {time.localtime(at).tm_year}" if mins > 5 else "Zet je vuurwerk klaar op je telefoon"
                 self.mile = {"id": secrets.token_hex(4), "at": now, "kind": "ready", "n": mins, "small": small}
 
     def finale(self, now=None) -> dict:

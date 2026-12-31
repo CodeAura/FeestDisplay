@@ -216,9 +216,9 @@ const Hub = (() => {
     ycTimer = setTimeout(ycTick, ms - (left - 1) * 1000 + 15);   // right on the next second
     // From the announcement at half past eleven a small clock sounds every minute, until at two minutes the big one starts to grow.
     if (left % 60 === 0 && left > 120 && left < 1800 && left !== ycMin && !yc.demo && !document.hidden && typeof Sound !== "undefined") {
-      const n = left / 60; ycMin = left; Sound.maker("minute", n);
-      // The island says it for a moment (glas.js); at 15 and 5 it already does, with the call to put fireworks ready.
-      if (!(ycPijl && (n === 15 || n === 5))) document.body.dataset.minuut = JSON.stringify({ n });
+      const n = left / 60; ycMin = left; if (!(ycPijl && n === 15)) Sound.maker("minute", n);   // at a quarter to, the big call has its own sound
+      // Every five minutes the island says it for a moment (glas.js); at 15 and 5 it already does, with the call to put fireworks ready.
+      if (n % 5 === 0 && !(ycPijl && (n === 15 || n === 5))) document.body.dataset.minuut = JSON.stringify({ n });
     }
     if (left % 60 === 49 || left <= 120) delete document.body.dataset.minuut;   // not shown by then: too late
     const days = Math.floor(left / 86400);   // days as long as there are any; the last 24 hours count down in hours, minutes and seconds
@@ -619,7 +619,7 @@ const Hub = (() => {
   function applyParty(p) {
     applyGames(p);
     party = p || null;
-    const call = party?.mile?.kind === "ready" && party.mile.n === 30;   // half an hour before midnight: across the whole screen (glas.js, oproep)
+    const call = party?.mile?.kind === "ready" && party.mile.n >= 15;   // half an hour and a quarter before midnight: across the whole screen (glas.js, oproep)
     document.body.dataset.oproep = call ? JSON.stringify(party.mile) : "";
     document.body.dataset.mile = party?.mile && !call ? JSON.stringify(party.mile) : "";   // ... and "50 nummers gedraaid"
     document.body.dataset.bar = party?.bar ? JSON.stringify(party.bar) : "";   // ... "Klaar voor Lars"
