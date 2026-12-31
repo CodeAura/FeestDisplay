@@ -573,6 +573,11 @@ const Sound = (() => {
       thud(c, 150, 36, 0, 2.2, 1); real(c, "boom", 2); real(c, "rain", 1, 1, 0.7); real(c, "rain", 0.8, 0.86, 1.4);
       strings(c, [41, 48, 53, 60, 65, 69, 72], 0, 4.2, 0.17, 0.1); [53, 65, 72, 77].forEach((k, n) => toll(c, F(k), n * 0.05, n ? 0.12 : 0.26, 6));
     }
+    else if (what === "minute") {   // the last half hour, softer than the music: another minute gone (i: how many are left). A small clock, a step higher every five minutes, and then with a second stroke
+      const f = F([82, 79, 77, 74, 72, 70][Math.min(5, Math.floor(i / 5))] - 5), five = i % 5 === 0;
+      noise(c, 0, 0.012, 0.5, 2600); toll(c, f, 0, 0.34, 2.6); toll(c, f * 1.5, 0.2, 0.2, 2.2, 0.25);
+      if (five) { toll(c, f, 0.62, 0.34, 3); toll(c, f * 2, 0.82, 0.19, 3, -0.25); strings(c, [53, 60, 65], 0, 2.6, 0.09, 0.5); }
+    }
     // The wish on New Year's Eve and New Year's Day (glas.js), moment by moment, so that it is quiet at once when somebody clicks it away.
     else if (what === "wensop") {   // the city comes up, and the strings swell all the way to the bang
       strings(c, [41, 48, 55, 60], 0, 2.3, 0.13, 1.8); [65, 69, 72].forEach((k, n) => keys(c, F(k), 0.35 + n * 0.16, 1.6, 0.18, n * 0.3 - 0.3));

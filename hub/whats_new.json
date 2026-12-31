@@ -1,8 +1,19 @@
 {
-  "version": "6.7.6",
-  "title": "Een fijne jaarwisseling",
-  "lead": "De nieuwjaarswens in goud, met nieuw vuurwerk en geluid. Ook het aftellen op de juiste tijd uit 6.7.5 zit erin.",
+  "version": "6.7.7",
+  "title": "Het laatste half uur",
+  "lead": "Een klokje op weg naar middernacht. Werk bij voor 23:30 op oudjaarsavond.",
   "releases": [
+    {
+      "version": "6.7.7",
+      "items": [
+        [
+          "hourglass",
+          "Elke minuut een klokje",
+          "Van 23:31 tot het aftellen begint klinkt elke minuut zacht een klokje. Bovenaan het scherm staat dan kort hoeveel minuten het nog duurt.",
+          "sfeer"
+        ]
+      ]
+    },
     {
       "version": "6.7.6",
       "items": [

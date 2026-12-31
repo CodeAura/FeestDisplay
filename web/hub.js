@@ -184,7 +184,7 @@ const Hub = (() => {
   let rulesN = -1, leaderWas = null, queuedKey = "", endKind = "", brkKey = "", pillKind = "", skipN = 0, brkLeft = 0;
   /** A guest's message in the pill above the lyrics; the vote card under the song; bingo in a pill under Hierna. */
   /** With the New Year decoration: how long until the new year, top centre. The Hub's clock counts, not this screen's. */
-  let yc = null, ycTimer = 0;
+  let yc = null, ycTimer = 0, ycMin = 0, ycPijl = false;
   // The fireplace behind the music (haard.js) burns and crackles only while a song plays; a few seconds of silence, between
   // two songs or while the host skips, don't put it out.
   /** The update show or the welcome show plays, or is about to: nothing else then draws on the screen. */
@@ -214,6 +214,13 @@ const Hub = (() => {
     el.hidden = left <= 0;
     if (left <= 0) return;
     ycTimer = setTimeout(ycTick, ms - (left - 1) * 1000 + 15);   // right on the next second
+    // From the announcement at half past eleven a small clock sounds every minute, until at two minutes the big one starts to grow.
+    if (left % 60 === 0 && left > 120 && left < 1800 && left !== ycMin && !yc.demo && !document.hidden && typeof Sound !== "undefined") {
+      const n = left / 60; ycMin = left; Sound.maker("minute", n);
+      // The island says it for a moment (glas.js); at 15 and 5 it already does, with the call to put fireworks ready.
+      if (!(ycPijl && (n === 15 || n === 5))) document.body.dataset.minuut = JSON.stringify({ n });
+    }
+    if (left % 60 === 49 || left <= 120) delete document.body.dataset.minuut;   // not shown by then: too late
     const days = Math.floor(left / 86400);   // days as long as there are any; the last 24 hours count down in hours, minutes and seconds
     const parts = days ? [[days, days === 1 ? "dag" : "dagen"]] : [[Math.floor(left / 3600), "uur"], [Math.floor(left / 60) % 60, "min"], [left % 60, "sec"]];
     while (parts.length > 1 && !parts[0][0]) parts.shift();   // no "0 uur" in the last hour
@@ -1058,6 +1065,7 @@ const Hub = (() => {
         decorWas = d.decor || "";
       }
       Decor.newyear(d && d.newyear || null);
+    ycPijl = !!d.rockets;
       Decor.rockets(d && !showing() && d.rockets || null);   // the guests' own, with their name
     }
     fireSays = d && d.fire || null; fireNine = nine; hearth(true);

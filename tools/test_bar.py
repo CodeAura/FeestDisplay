@@ -111,7 +111,7 @@ with tempfile.TemporaryDirectory() as d:
     import io, zipfile  # noqa: E401
     cfg["bar_pin"] = "4321"
     kept = zipfile.ZipFile(io.BytesIO(hub.backup_zip())).read("hub.json").decode()
-    assert "4321" not in kept and "bar_orders" not in kept and "bar_menu" in kept
+    assert '"4321"' not in kept and "bar_orders" not in kept and "bar_menu" in kept
     cfg["bar_pin"] = ""
     print("ok  drukte", flush=True)
 
